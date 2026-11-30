@@ -9,6 +9,7 @@ if hasattr(sys.stderr, "reconfigure"):
 import json
 import time
 import uuid
+from datetime import date
 import httpx
 from contextlib import nullcontext
 from typing import AsyncGenerator
@@ -23,10 +24,13 @@ from schemas import (
 from database import AsyncSessionLocal
 from models import (
     ChatLog,
+    CurriculumCourse,
     LecturerProfile,
+    StudentCourseRecord,
     StudentProfile as StudentProfileModel,
     User,
 )
+from academics import grade_points
 from auth import get_current_user
 from catalog import normalize_prodi
 from sqlalchemy import select
@@ -89,6 +93,104 @@ async def _chat_scope(user_id: uuid.UUID) -> tuple[str | None, bool]:
         return None, False
 
 
+def _max_sks_from_ips(ips: float) -> int:
+    if ips > 3.00:
+        return 24
+    if ips >= 2.51:
+        return 20
+    if ips >= 2.00:
+        return 18
+    return 15
+
+
+def _build_enriched_profile(
+    profile: StudentProfile | None, student, records
+) -> StudentProfile:
+    data = profile.model_dump() if profile else {}
+
+    if student is not None:
+        if student.study_program and student.study_program.program_name:
+            data["program_studi"] = student.study_program.program_name
+        data["semester_saat_ini"] = student.current_semester
+
+    passed = [
+        record
+        for record in records
+        if record.record_status == "passed" and record.curriculum_course is not None
+    ]
+    if not passed:
+        return StudentProfile(**data)
+
+    sks_lulus = sum(
+        int(record.curriculum_course.credits_total or 0) for record in passed
+    )
+    quality_points = sum(
+        grade_points(record.final_grade)
+        * int(record.curriculum_course.credits_total or 0)
+        for record in passed
+    )
+    data["riwayat_matkul_lulus"] = [
+        record.curriculum_course.course.course_name
+        if record.curriculum_course.course
+        else str(record.curriculum_course.course_id)
+        for record in passed
+    ]
+    data["sks_lulus"] = sks_lulus
+    if sks_lulus:
+        data["ipk"] = round(quality_points / sks_lulus, 2)
+
+    by_period: dict[uuid.UUID, list] = {}
+    for record in passed:
+        by_period.setdefault(record.academic_period_id, []).append(record)
+    latest_records = max(
+        by_period.values(),
+        key=lambda group: max(
+            (record.completed_at for record in group if record.completed_at),
+            default=date.min,
+        ),
+    )
+    ips_sks = sum(
+        int(record.curriculum_course.credits_total or 0)
+        for record in latest_records
+    )
+    ips_quality = sum(
+        grade_points(record.final_grade)
+        * int(record.curriculum_course.credits_total or 0)
+        for record in latest_records
+    )
+    if ips_sks:
+        ips = round(ips_quality / ips_sks, 2)
+        data["ips_terakhir"] = ips
+        data["maks_sks_per_semester"] = _max_sks_from_ips(ips)
+
+    return StudentProfile(**data)
+
+
+async def _enrich_student_profile(
+    user_id: uuid.UUID, profile: StudentProfile | None
+) -> StudentProfile:
+    async with AsyncSessionLocal() as db_session:
+        student = (
+            await db_session.execute(
+                select(StudentProfileModel)
+                .options(selectinload(StudentProfileModel.study_program))
+                .where(StudentProfileModel.user_id == user_id)
+            )
+        ).scalars().first()
+        records = (
+            await db_session.execute(
+                select(StudentCourseRecord)
+                .options(
+                    selectinload(StudentCourseRecord.curriculum_course).selectinload(
+                        CurriculumCourse.course
+                    )
+                )
+                .where(StudentCourseRecord.user_id == user_id)
+            )
+        ).scalars().all()
+    return _build_enriched_profile(profile, student, records)
+
+
 async def log_chat_metadata(
     session_id: str,
     user_message: str,
@@ -125,15 +227,17 @@ async def handle_chat(
     session_id = request.session_id or (client_request.headers.get("x-session-id") if client_request else None) or "default"
     user_id = user.user_id
     scoped_prodi, is_scoped = await _chat_scope(user_id)
+    request.student_profile = await _enrich_student_profile(
+        user_id, request.student_profile
+    )
     if is_scoped:
-        if request.student_profile is None:
-            request.student_profile = StudentProfile()
         request.student_profile.program_studi = scoped_prodi
 
     try:
         async with httpx.AsyncClient(timeout=settings.CHATBOT_TIMEOUT_SECONDS) as client:
             payload = {
                 "message": request.message,
+                "session_id": session_id,
                 "history": [{"role": m.role, "content": m.content} for m in request.history],
                 "student_profile": request.student_profile.model_dump() if request.student_profile else {},
             }
@@ -221,13 +325,15 @@ async def handle_chat_stream(
     session_id = request.session_id or (client_request.headers.get("x-session-id") if client_request else None) or "default"
     user_id = user.user_id
     scoped_prodi, is_scoped = await _chat_scope(user_id)
+    request.student_profile = await _enrich_student_profile(
+        user_id, request.student_profile
+    )
     if is_scoped:
-        if request.student_profile is None:
-            request.student_profile = StudentProfile()
         request.student_profile.program_studi = scoped_prodi
 
     payload = {
         "message": request.message,
+        "session_id": session_id,
         "history": [{"role": m.role, "content": m.content} for m in request.history],
         "student_profile": request.student_profile.model_dump() if request.student_profile else {},
     }
