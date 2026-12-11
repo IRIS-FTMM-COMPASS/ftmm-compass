@@ -308,14 +308,14 @@ export default function Login({ onLogin }: LoginProps) {
   }
 
   const hero = (
-    <div className="hidden lg:flex w-1/2 bg-navy relative overflow-hidden flex-col justify-between p-12">
+    <div className="hidden lg:flex w-1/2 bg-navy relative overflow-hidden flex-col justify-center p-12">
       <div className="absolute inset-0 z-0 bg-gradient-to-br from-navy-dark via-navy to-navy-light/90">
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(var(--color-gold)_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.04]" />
       </div>
 
-      <div className="relative z-10 flex items-center justify-between gap-6">
+      <div className="absolute inset-x-12 top-12 z-10 flex items-center justify-between gap-6">
         <div>
           <div className="font-heading font-bold text-xl text-white tracking-wide">
             FTMM COMPASS
@@ -328,7 +328,7 @@ export default function Login({ onLogin }: LoginProps) {
       </div>
 
       <div className="relative z-10 max-w-lg">
-        <h2 className="text-4xl font-heading font-bold text-white leading-tight mb-6">
+        <h2 className="text-4xl font-heading font-semibold text-white leading-tight mb-6">
           Navigasi Perjalanan Akademikmu Bersama FTMM
         </h2>
         <p className="text-teal-light text-lg">
