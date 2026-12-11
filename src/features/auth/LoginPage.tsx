@@ -317,7 +317,13 @@ export default function Login({ onLogin }: LoginProps) {
       </div>
 
       <div className="absolute inset-x-12 top-12 z-10 flex items-center justify-between gap-6">
-        <div>
+        <div className="flex items-center gap-3">
+          <img
+            src={compassIcon}
+            alt=""
+            aria-hidden="true"
+            className="h-11 w-11 shrink-0 object-contain"
+          />
           <div className="font-heading font-bold text-xl text-white tracking-wide">
             FTMM COMPASS
           </div>
