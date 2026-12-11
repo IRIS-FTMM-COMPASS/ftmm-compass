@@ -76,13 +76,13 @@ interface FieldMessageProps {
 const CURRENT_YEAR = new Date().getFullYear()
 
 const INPUT_CLASS =
-  "w-full min-h-11 rounded-xl border border-border bg-surface px-4 text-foreground placeholder:text-muted focus:border-gold focus:ring-1 focus:ring-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 transition-all disabled:opacity-70"
+  "w-full min-h-11 rounded-xl border border-border bg-surface px-4 text-foreground placeholder:text-muted focus:border-gold focus:ring-1 focus:ring-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 transition-[border-color,box-shadow,opacity] disabled:opacity-70"
 
 const ICON_INPUT_CLASS =
-  "w-full min-h-11 rounded-xl border border-border bg-surface pl-10 pr-4 text-foreground placeholder:text-muted focus:border-gold focus:ring-1 focus:ring-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 transition-all disabled:opacity-70"
+  "w-full min-h-11 rounded-xl border border-border bg-surface pl-10 pr-4 text-foreground placeholder:text-muted focus:border-gold focus:ring-1 focus:ring-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 transition-[border-color,box-shadow,opacity] disabled:opacity-70"
 
 const ACTION_CLASS =
-  "min-h-11 w-full flex justify-center items-center gap-2 px-4 rounded-xl font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+  "min-h-11 w-full flex justify-center items-center gap-2 px-4 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
 
 function FieldMessage({ message, id }: FieldMessageProps) {
   if (!message) return null
@@ -340,7 +340,7 @@ export default function Login({ onLogin }: LoginProps) {
         <h2 className="text-4xl xl:text-[3.5rem] font-heading font-semibold text-white leading-tight text-balance mb-6">
           Navigasi Perjalanan Akademikmu Bersama FTMM
         </h2>
-        <p className="max-w-xl text-teal-light text-lg">
+        <p className="max-w-xl text-white/90 text-lg">
           Platform penasihat akademik terpadu untuk mahasiswa Fakultas Teknologi
           Maju dan Multidisiplin Universitas Airlangga. Susun rencana studi,
           atur jadwal, dan capai target kelulusanmu.
@@ -402,7 +402,7 @@ export default function Login({ onLogin }: LoginProps) {
         <div className="max-w-md w-full">
           <div className="text-center mb-8">
             <BrandLogo variant="login-form" className="lg:hidden" />
-            <h1 className="text-3xl font-heading font-bold text-navy mb-2">
+            <h1 className="text-2xl md:text-3xl font-heading font-bold text-navy mb-2">
               {MODE_COPY[mode].title}
             </h1>
             <p className="text-muted text-sm">{MODE_COPY[mode].subtitle}</p>

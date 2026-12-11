@@ -2,59 +2,68 @@
 @import 'tailwindcss';
 
 @theme {
-  /* FTMM Blue-Yellow palette: primary, supporting, neutral, status */
-  --color-navy: #073B70;
-  --color-navy-light: #0B5598;
-  --color-navy-dark: #172B3A;
+  /* FTMM Bright Blue-Cyan palette: fresh, bright, professional academic */
+  --color-navy: #245A91;
+  --color-navy-light: #286DA8;
+  --color-navy-dark: #263746;
 
-  --color-gold: #F2D500;
-  --color-gold-hover: #FFD52A;
+  --color-gold: #F2C94C;
+  --color-gold-hover: #E9B92E;
 
   /* Legacy accent slots remapped into the palette */
-  --color-teal: #0B5598;
-  --color-teal-light: #D5E7F6;
-  --color-teal-dark: #073B70;
+  --color-teal: #3B8FC8;
+  --color-teal-light: #DDF1F9;
+  --color-teal-dark: #245A91;
 
-  --color-orange: #B45309;
+  --color-orange: #854D0E;
 
-  /* Supporting scale */
-  --color-blue-50: #EAF3FB;
-  --color-blue-100: #D5E7F6;
-  --color-blue-700: #0B5598;
-  --color-blue-900: #073B70;
-  --color-yellow-50: #FFF8D6;
-  --color-yellow-400: #FFD52A;
-  --color-yellow-500: #F2D500;
+  /* Concept scales */
+  --color-blue-50: #EEF5FA;
+  --color-blue-100: #DDF1F9;
+  --color-blue-500: #3B8FC8;
+  --color-blue-700: #286DA8;
+  --color-blue-800: #245A91;
+  --color-blue-900: #1E4A75;
+  --color-cyan-100: #DDF1F9;
+  --color-cyan-400: #70C8E9;
+  --color-cyan-500: #55C3ED;
+  --color-cyan-600: #2A7FB0;
+  --color-yellow-100: #FFF4C7;
+  --color-yellow-400: #F6D67C;
+  --color-yellow-500: #F2C94C;
+  --color-yellow-600: #E9B92E;
 
   /* Neutrals */
-  --color-gray-50: #F4F7FA;
-  --color-gray-200: #E5EBF1;
-  --color-gray-400: #9AA9B8;
-  --color-gray-600: #526579;
-  --color-gray-900: #172B3A;
-  --color-background: #F4F7FA;
-  --color-warm-bg: #F4F7FA;
+  --color-gray-50: #F6F9FC;
+  --color-gray-100: #EAF1F6;
+  --color-gray-200: #DFE8EF;
+  --color-gray-400: #9DB4C6;
+  --color-gray-500: #647789;
+  --color-gray-600: #526779;
+  --color-gray-900: #263746;
+  --color-background: #F6F9FC;
+  --color-warm-bg: #F6F9FC;
   --color-surface: #FFFFFF;
-  --color-foreground: #172B3A;
-  --color-muted: #526579;
-  --color-border: #E5EBF1;
-  --color-input: #E5EBF1;
-  --color-ring: #0B5598;
+  --color-foreground: #263746;
+  --color-muted: #647789;
+  --color-border: #DFE8EF;
+  --color-input: #DFE8EF;
+  --color-ring: #286DA8;
 
   /* shadcn/ui semantic tokens mapped to the palette */
-  --color-primary: #0B5598;
+  --color-primary: #286DA8;
   --color-primary-foreground: #FFFFFF;
-  --color-secondary: #EAF3FB;
-  --color-secondary-foreground: #073B70;
-  --color-destructive: #DC2626;
+  --color-secondary: #DDF1F9;
+  --color-secondary-foreground: #245A91;
+  --color-destructive: #B91C1C;
   --color-destructive-foreground: #FFFFFF;
   --color-card: #FFFFFF;
-  --color-card-foreground: #172B3A;
+  --color-card-foreground: #263746;
   --color-popover: #FFFFFF;
-  --color-popover-foreground: #172B3A;
-  --color-accent: #EAF3FB;
-  --color-accent-foreground: #073B70;
-  --color-muted-foreground: #526579;
+  --color-popover-foreground: #263746;
+  --color-accent: #EAF1F6;
+  --color-accent-foreground: #245A91;
+  --color-muted-foreground: #647789;
   
   /* Radius scale */
   --radius-sm: calc(var(--radius) - 4px);
@@ -66,13 +75,18 @@
   --color-prodi-tsd: #a16207;
   --color-prodi-rn: #be123c;
   --color-prodi-ti: #2563eb;
-  --color-prodi-trkb: #7c3aed;
+  --color-prodi-trkb: #7c3aed; /* taste-skill-ignore: warna kategori prodi TRKB */
   --color-prodi-te: #0f766e;
 
   /* Status */
-  --color-success: #15803D;
-  --color-warning: #B45309;
-  --color-danger: #DC2626;
+  --color-success: #166534;
+  --color-warning: #854D0E;
+  --color-danger: #B91C1C;
+  --color-success-bg: #DCFCE7;
+  --color-warning-bg: #FFF4C7;
+  --color-danger-bg: #FEE2E2;
+  --color-info-bg: #DDF1F9;
+  --color-neutral-bg: #EAF1F6;
   /* Heading font — Plus Jakarta Sans Bold (700) */
   --font-heading: 'Plus Jakarta Sans', sans-serif;
   --font-sans: 'Plus Jakarta Sans', sans-serif;
@@ -113,7 +127,7 @@
   html,
   body {
     background-color: #ffffff !important;
-    color: #172B3A !important;
+    color: #263746 !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;

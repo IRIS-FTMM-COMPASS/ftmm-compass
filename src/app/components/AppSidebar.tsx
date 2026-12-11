@@ -33,7 +33,7 @@ export default function AppSidebar({
       inert={!isOpen}
       aria-hidden={!isOpen}
       className={cn(
-        "bg-navy text-white flex flex-col flex-shrink-0 shadow-xl z-20 transition-all duration-300 ease-in-out absolute lg:relative h-full overflow-hidden",
+        "bg-surface text-foreground border-r border-border flex flex-col flex-shrink-0 z-20 transition-[width,transform,opacity] duration-300 ease-in-out absolute lg:relative h-full overflow-hidden",
         isOpen
           ? "w-64 translate-x-0 opacity-100"
           : "w-0 -translate-x-full lg:translate-x-0 opacity-0 pointer-events-none",
@@ -52,7 +52,7 @@ export default function AppSidebar({
           <BrandLogo variant="sidebar" />
         </div>
 
-        <nav className="flex-1 px-4 py-6 space-y-2 border-t border-navy-light/50">
+        <nav className="flex-1 px-4 py-6 space-y-2 border-t border-border">
           {navItems.map((item) => {
             const Icon = item.icon
             const isActive = visiblePage === item.id
@@ -65,7 +65,7 @@ export default function AppSidebar({
                   "w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors duration-150 group text-left",
                   isActive
                     ? "bg-navy-light border-l-4 border-gold text-white"
-                    : "text-white/80 hover:text-white hover:bg-navy-light/50 border-l-4 border-transparent",
+                    : "text-muted hover:text-navy hover:bg-accent border-l-4 border-transparent",
                 )}
               >
                 <Icon
@@ -73,7 +73,7 @@ export default function AppSidebar({
                     "w-5 h-5 flex-shrink-0",
                     isActive
                       ? "text-gold"
-                      : "text-teal-light group-hover:text-teal-light",
+                      : "text-blue-500 group-hover:text-navy",
                   )}
                 />
                 <span className="font-medium whitespace-nowrap">
@@ -84,13 +84,13 @@ export default function AppSidebar({
           })}
         </nav>
 
-        <div className="p-4 border-t border-navy-light/50">
+        <div className="p-4 border-t border-border">
           <div
             className={cn(
-              "flex items-center gap-2 p-1.5 rounded-xl transition-all",
+              "flex items-center gap-2 p-1.5 rounded-xl transition-colors",
               visiblePage === "profile"
                 ? "bg-navy-light border border-gold/40 text-white shadow-xs"
-                : "hover:bg-navy-light/50 text-teal-light hover:text-white border border-transparent",
+                : "hover:bg-accent text-muted hover:text-navy border border-transparent",
             )}
           >
             <a
@@ -103,7 +103,7 @@ export default function AppSidebar({
                 className={cn(
                   "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-heading font-bold text-xs transition-transform group-hover:scale-105",
                   visiblePage === "profile"
-                    ? "bg-gold text-navy"
+                    ? "bg-gold text-navy-dark"
                     : "bg-blue-100 text-navy",
                 )}
               >
@@ -120,10 +120,10 @@ export default function AppSidebar({
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium truncate text-white group-hover:text-gold transition-colors">
+                <p className="text-sm font-medium truncate text-foreground group-hover:text-navy transition-colors">
                   {user?.full_name || "Mahasiswa FTMM"}
                 </p>
-                <p className="text-xs text-white/70 font-mono truncate">
+                <p className="text-xs text-muted font-mono truncate">
                   {user?.student_profile?.student_number ||
                     user?.email ||
                     user?.role}
@@ -136,7 +136,7 @@ export default function AppSidebar({
               onClick={() => onLogoutRequest()}
               title="Keluar / Logout dari Sesi"
               aria-label="Logout"
-              className="min-h-11 min-w-11 rounded-lg flex items-center justify-center transition-colors text-white/70 hover:text-orange hover:bg-orange/15 flex-shrink-0 cursor-pointer"
+              className="min-h-11 min-w-11 rounded-lg flex items-center justify-center transition-colors text-muted hover:text-danger hover:bg-danger-bg flex-shrink-0 cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
             </button>

@@ -22,8 +22,7 @@ export default function BrandLogo({
   if (variant === "sidebar") {
     return (
       <div className={cn("flex flex-col gap-3", className)}>
-        {/* Elevated brand pill for optimal contrast on dark navy */}
-        <div className="bg-white/95 backdrop-blur-sm p-3 rounded-xl shadow-md border border-white/20 flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 flex-1 min-w-0">
             {!unairError ? (
               <img
@@ -54,16 +53,16 @@ export default function BrandLogo({
         </div>
 
         <div className="flex items-center gap-3 px-1 pt-1">
-          <div className="w-10 h-10 rounded-full bg-gold/10 flex items-center justify-center text-gold border border-gold/30 relative overflow-hidden group flex-shrink-0">
+          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-navy relative overflow-hidden group flex-shrink-0">
             <Compass className="w-6 h-6 transition-transform duration-700 group-hover:rotate-180" />
-            <div className="absolute w-[2px] h-4 bg-gold top-1 left-1/2 -translate-x-1/2 rounded-full" />
+            <div className="absolute w-[2px] h-4 bg-navy-light top-1 left-1/2 -translate-x-1/2 rounded-full" />
           </div>
           <div className="min-w-0">
-            <div className="font-heading font-bold text-lg tracking-wide text-gold whitespace-nowrap">
+            <div className="font-heading font-bold text-lg tracking-wide text-foreground whitespace-nowrap">
               FTMM COMPASS
             </div>
             {showSubtitle && (
-              <p className="text-[10px] text-teal-light uppercase tracking-wider font-mono whitespace-nowrap">
+              <p className="text-[10px] text-muted uppercase tracking-wider font-mono whitespace-nowrap">
                 Academic Advisor
               </p>
             )}
@@ -90,7 +89,7 @@ export default function BrandLogo({
       <div
         className={cn("flex items-center justify-center gap-3 mb-6", className)}
       >
-        <div className="bg-white p-3 rounded-2xl shadow-sm border border-border flex items-center gap-3">
+        <div className="bg-white p-3 rounded-2xl border border-border flex items-center gap-3">
           <img
             src={logoUnair}
             alt="Logo Universitas Airlangga"
