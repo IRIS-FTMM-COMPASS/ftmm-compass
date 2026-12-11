@@ -4,7 +4,6 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  Compass,
   Copy,
   KeyRound,
   Download,
@@ -316,32 +315,27 @@ export default function Login({ onLogin }: LoginProps) {
         <div className="absolute inset-0 bg-[radial-gradient(var(--color-gold)_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.04]" />
       </div>
 
-      <div className="relative z-10 flex items-center gap-3">
-        <div className="w-12 h-12 rounded-full bg-gold/10 flex items-center justify-center text-gold border border-gold/30">
-          <Compass className="w-7 h-7" />
-        </div>
+      <div className="relative z-10 flex items-center justify-between gap-6">
         <div>
-          <div className="font-heading font-bold text-xl text-gold tracking-wide">
+          <div className="font-heading font-bold text-xl text-white tracking-wide">
             FTMM COMPASS
           </div>
           <p className="text-xs text-teal-light uppercase tracking-wider font-mono">
             Academic Advisor
           </p>
         </div>
+        <BrandLogo variant="login-hero" />
       </div>
 
       <div className="relative z-10 max-w-lg">
         <h2 className="text-4xl font-heading font-bold text-white leading-tight mb-6">
           Navigasi Perjalanan Akademikmu Bersama FTMM
         </h2>
-        <p className="text-teal-light text-lg mb-8">
+        <p className="text-teal-light text-lg">
           Platform penasihat akademik terpadu untuk mahasiswa Fakultas Teknologi
           Maju dan Multidisiplin Universitas Airlangga. Susun rencana studi,
           atur jadwal, dan capai target kelulusanmu.
         </p>
-        <div className="flex gap-4 items-center">
-          <BrandLogo variant="login-hero" />
-        </div>
       </div>
     </div>
   )

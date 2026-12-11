@@ -79,7 +79,7 @@ export default function BrandLogo({
         <img
           src={logoUnairFtmmHero}
           alt="Logo Universitas Airlangga dan FTMM UNAIR"
-          className="h-14 w-auto object-contain"
+          className="h-12 w-auto object-contain"
         />
       </div>
     )
