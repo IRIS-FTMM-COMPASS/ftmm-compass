@@ -310,7 +310,7 @@ export default function Login({ onLogin }: LoginProps) {
 
   const hero = (
     <div className="hidden lg:flex w-1/2 bg-navy relative overflow-hidden flex-col justify-center p-12">
-      <div className="absolute inset-0 z-0 bg-gradient-to-br from-navy-dark via-navy to-navy-light/90">
+      <div className="absolute inset-0 z-0 bg-gradient-to-br from-blue-800 via-blue-700 to-cyan-600">
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(var(--color-gold)_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.04]" />
