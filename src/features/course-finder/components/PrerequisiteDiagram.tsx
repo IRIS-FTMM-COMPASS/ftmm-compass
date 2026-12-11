@@ -168,7 +168,7 @@ export default function PrerequisiteDiagram({
           width={svgWidth}
           height={svgHeight}
           className="block mx-auto"
-          style={{ fontFamily: "Inter, sans-serif" }}
+          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
         >
           <defs>
             <marker
