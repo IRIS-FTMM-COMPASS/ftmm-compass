@@ -3,6 +3,7 @@ import { Compass } from "lucide-react"
 import { cn } from "@/shared/utils"
 import logoFtmm from "@/assets/branding/logo-ftmm.webp"
 import logoUnair from "@/assets/branding/logo-unair.webp"
+import logoUnairFtmmHero from "@/assets/branding/logo-unair-ftmm-hero.png"
 
 interface BrandLogoProps {
   variant?: "sidebar" | "login-hero" | "login-form" | "header"
@@ -74,20 +75,12 @@ export default function BrandLogo({
 
   if (variant === "login-hero") {
     return (
-      <div className={cn("flex items-center gap-4", className)}>
-        <div className="bg-white/95 backdrop-blur-sm p-3 rounded-xl shadow-lg border border-white/20 flex items-center gap-3">
-          <img
-            src={logoUnair}
-            alt="Logo Universitas Airlangga"
-            className="w-12 h-12 object-contain"
-          />
-          <div className="h-8 w-px bg-border/80" />
-          <img
-            src={logoFtmm}
-            alt="Logo FTMM UNAIR"
-            className="h-9 max-w-[180px] object-contain"
-          />
-        </div>
+      <div className={cn("flex items-center", className)}>
+        <img
+          src={logoUnairFtmmHero}
+          alt="Logo Universitas Airlangga dan FTMM UNAIR"
+          className="h-14 w-auto object-contain"
+        />
       </div>
     )
   }
