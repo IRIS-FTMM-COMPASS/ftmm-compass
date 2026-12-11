@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import 'tailwindcss';
 
 @theme {
@@ -57,8 +57,8 @@
   /* Status */
   --color-warning: #d7b03d;
   --color-danger: #ad5712;
-  /* Heading font — Poppins, matching Cybercampus UNAIR style */
-  --font-heading: 'Poppins', sans-serif;
+  /* Heading font — Plus Jakarta Sans Bold (700) */
+  --font-heading: 'Plus Jakarta Sans', sans-serif;
   --font-sans: 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
