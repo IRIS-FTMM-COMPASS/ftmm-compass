@@ -322,14 +322,16 @@ export default function Login({ onLogin }: LoginProps) {
             src={compassIcon}
             alt=""
             aria-hidden="true"
-            className="h-11 w-11 shrink-0 object-contain"
+            className="h-8 w-8 shrink-0 object-contain"
           />
-          <div className="font-heading font-bold text-xl text-white tracking-wide">
-            FTMM COMPASS
+          <div>
+            <div className="font-heading font-bold text-xl text-white tracking-wide">
+              FTMM COMPASS
+            </div>
+            <p className="text-xs text-teal-light uppercase tracking-wider font-mono">
+              Academic Advisor
+            </p>
           </div>
-          <p className="text-xs text-teal-light uppercase tracking-wider font-mono">
-            Academic Advisor
-          </p>
         </div>
         <BrandLogo variant="login-hero" />
       </div>
