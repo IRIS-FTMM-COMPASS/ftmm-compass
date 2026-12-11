@@ -143,7 +143,7 @@ export default function PrerequisiteDiagram({
         <div className="flex flex-wrap items-center gap-3">
           {hasInbound && (
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-3 h-3 rounded bg-[#f0fdf4] border border-[#86efac]" />
+              <span className="w-3 h-3 rounded bg-[#EAF3FB] border border-[#0B5598]" />
               Prasyarat Diperlukan
             </span>
           )}
@@ -153,7 +153,7 @@ export default function PrerequisiteDiagram({
           </span>
           {hasOutbound && (
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-3 h-3 rounded bg-[#fefce8] border border-[#fde047]" />
+              <span className="w-3 h-3 rounded bg-[#FFF8D6] border border-[#F2D500]" />
               Membuka Matkul Lanjutan
             </span>
           )}
@@ -179,7 +179,7 @@ export default function PrerequisiteDiagram({
               refY="3"
               orient="auto"
             >
-              <polygon points="0 0, 7 3, 0 6" fill="#9ca3af" />
+              <polygon points="0 0, 7 3, 0 6" fill="#9AA9B8" />
             </marker>
           </defs>
 
@@ -193,7 +193,7 @@ export default function PrerequisiteDiagram({
                 <path
                   key={`edge-inbound-${p.id}`}
                   d={`M${x1},${y1} C${x1},${y1 + CTRL} ${x2},${y2 - CTRL} ${x2},${y2}`}
-                  stroke="#9ca3af"
+                  stroke="#9AA9B8"
                   strokeWidth="1.5"
                   fill="none"
                   markerEnd={`url(#arrow-down-${course.id})`}
@@ -211,7 +211,7 @@ export default function PrerequisiteDiagram({
                 <path
                   key={`edge-outbound-${p.id}`}
                   d={`M${x1},${y1} C${x1},${y1 + CTRL} ${x2},${y2 - CTRL} ${x2},${y2}`}
-                  stroke="#9ca3af"
+                  stroke="#9AA9B8"
                   strokeWidth="1.5"
                   fill="none"
                   markerEnd={`url(#arrow-down-${course.id})`}
@@ -241,8 +241,8 @@ export default function PrerequisiteDiagram({
                     width={NODE_W}
                     height={NODE_H}
                     rx="8"
-                    fill="#f0fdf4"
-                    stroke="#86efac"
+                    fill="#EAF3FB"
+                    stroke="#0B5598"
                     strokeWidth="1.5"
                     className="transition-colors group-hover:stroke-gold group-hover:stroke-2"
                   />
@@ -254,7 +254,7 @@ export default function PrerequisiteDiagram({
                       fontSize="9"
                       fontWeight="700"
                       letterSpacing="0.5"
-                      fill="#165a49"
+                      fill="#073B70"
                       fontFamily="JetBrains Mono, monospace"
                     >
                       {node.code}
@@ -265,7 +265,7 @@ export default function PrerequisiteDiagram({
                     y={node.code ? y + 32 : y + 26}
                     textAnchor="middle"
                     fontSize="10"
-                    fill="#165a49"
+                    fill="#073B70"
                     fontWeight="600"
                   >
                     {node.name.length > 22
@@ -277,7 +277,7 @@ export default function PrerequisiteDiagram({
                     y={node.code ? y + 46 : y + 42}
                     textAnchor="middle"
                     fontSize="8.5"
-                    fill="#6b7280"
+                    fill="#526579"
                   >
                     {isClickable ? "Prasyarat, klik detail" : "Prasyarat"}
                   </text>
@@ -292,8 +292,8 @@ export default function PrerequisiteDiagram({
               width={NODE_W}
               height={NODE_H}
               rx="8"
-              fill="#0f3e32"
-              stroke="#d7b03d"
+              fill="#073B70"
+              stroke="#F2D500"
               strokeWidth="2"
             />
             <text
@@ -303,7 +303,7 @@ export default function PrerequisiteDiagram({
               fontSize="9"
               fontWeight="700"
               letterSpacing="0.5"
-              fill="#93f08e"
+              fill="#FFD52A"
               fontFamily="JetBrains Mono, monospace"
             >
               {course.code ?? course.id}
@@ -325,7 +325,7 @@ export default function PrerequisiteDiagram({
               y={currentY + 47}
               textAnchor="middle"
               fontSize="8.5"
-              fill="#d7b03d"
+              fill="#F2D500"
               fontWeight="500"
             >
               Mata Kuliah Ini
@@ -354,8 +354,8 @@ export default function PrerequisiteDiagram({
                     width={NODE_W}
                     height={NODE_H}
                     rx="8"
-                    fill="#fefce8"
-                    stroke="#fde047"
+                    fill="#FFF8D6"
+                    stroke="#F2D500"
                     strokeWidth="1.5"
                     className="transition-colors group-hover:stroke-gold group-hover:stroke-2"
                   />
@@ -367,7 +367,7 @@ export default function PrerequisiteDiagram({
                       fontSize="9"
                       fontWeight="700"
                       letterSpacing="0.5"
-                      fill="#854d0e"
+                      fill="#073B70"
                       fontFamily="JetBrains Mono, monospace"
                     >
                       {node.code}
@@ -378,7 +378,7 @@ export default function PrerequisiteDiagram({
                     y={node.code ? y + 32 : y + 26}
                     textAnchor="middle"
                     fontSize="10"
-                    fill="#854d0e"
+                    fill="#073B70"
                     fontWeight="600"
                   >
                     {node.name.length > 22
@@ -390,7 +390,7 @@ export default function PrerequisiteDiagram({
                     y={node.code ? y + 46 : y + 42}
                     textAnchor="middle"
                     fontSize="8.5"
-                    fill="#713f12"
+                    fill="#526579"
                   >
                     {isClickable ? "Membuka Matkul, klik" : "Membuka Matkul"}
                   </text>

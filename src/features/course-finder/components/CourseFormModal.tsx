@@ -405,7 +405,7 @@ export default function CourseFormModal({
           <button
             type="submit"
             disabled={isLoading || !code.trim() || !name.trim()}
-            className="px-5 py-2 rounded-xl bg-navy text-gold text-xs font-semibold hover:bg-navy-light transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-5 py-2 rounded-xl bg-navy-light text-gold text-xs font-semibold hover:bg-navy transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             <span>{isEdit ? "Simpan Perubahan" : "Tambahkan Mata Kuliah"}</span>

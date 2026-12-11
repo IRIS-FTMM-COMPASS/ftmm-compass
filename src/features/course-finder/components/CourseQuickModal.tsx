@@ -114,15 +114,15 @@ export default function CourseQuickModal({
           </div>
         )}
         {course.category === "pdb_univ" && (
-          <div className="bg-purple-50 border border-purple-200 rounded-xl p-3.5 flex items-start gap-3">
-            <div className="p-1.5 bg-purple-100 text-purple-700 rounded-lg flex-shrink-0 mt-0.5">
+          <div className="bg-blue-50 border border-blue-100 rounded-xl p-3.5 flex items-start gap-3">
+            <div className="p-1.5 bg-blue-100 text-navy rounded-lg flex-shrink-0 mt-0.5">
               <GraduationCap className="w-4 h-4" />
             </div>
             <div className="text-xs">
-              <div className="font-bold text-purple-900 mb-0.5">
+              <div className="font-bold text-navy mb-0.5">
                 Mata Kuliah PDB Universitas
               </div>
-              <p className="text-purple-800 leading-relaxed">
+              <p className="text-muted leading-relaxed">
                 Pembelajaran Dasar Bersama (PDB) Universitas Airlangga. Meliputi
                 mata kuliah wajib kurikulum nasional/universitas dan sains dasar
                 yang diselenggarakan secara terpusat untuk mahasiswa tingkat
@@ -256,7 +256,7 @@ export default function CourseQuickModal({
                 ? "bg-teal/10 text-teal border border-teal/30 cursor-default"
                 : !isElectiveOpen
                   ? "bg-muted/20 text-muted border border-border cursor-not-allowed opacity-60"
-                  : "bg-navy text-white hover:bg-navy-light",
+                  : "bg-navy-light text-white hover:bg-navy",
             )}
           >
             {addedCourseIds.has(course.id) ? (

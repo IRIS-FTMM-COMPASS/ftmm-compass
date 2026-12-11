@@ -75,7 +75,7 @@ export default function DegreePlanActionCard({
           "w-full py-3 px-4 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer",
           isApplied
             ? "bg-teal/20 text-navy border border-teal/40 cursor-default"
-            : "bg-navy text-white hover:bg-navy-light active:scale-[0.99]",
+            : "bg-navy-light text-white hover:bg-navy active:scale-[0.99]",
         )}
       >
         {isApplied ? (

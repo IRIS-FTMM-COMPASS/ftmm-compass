@@ -104,7 +104,7 @@ export default function AppSidebar({
                   "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 font-heading font-bold text-xs transition-transform group-hover:scale-105",
                   visiblePage === "profile"
                     ? "bg-gold text-navy"
-                    : "bg-teal text-navy-dark",
+                    : "bg-blue-100 text-navy",
                 )}
               >
                 {user?.full_name ? (

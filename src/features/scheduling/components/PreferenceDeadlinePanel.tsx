@@ -591,7 +591,7 @@ export default function PreferenceDeadlinePanel() {
                       disabled={!deadlineDirty || saving || locked}
                       className={cn(
                         buttonClass,
-                        "bg-navy text-white hover:bg-navy-light",
+                        "bg-navy-light text-white hover:bg-navy",
                       )}
                       aria-busy={saving}
                     >

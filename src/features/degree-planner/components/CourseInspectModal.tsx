@@ -206,7 +206,7 @@ export default function CourseInspectModal({
                         )
                       }
                     }}
-                    className="min-h-11 px-3 text-xs font-semibold rounded-lg bg-navy text-white hover:bg-navy-light transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="min-h-11 px-3 text-xs font-semibold rounded-lg bg-navy-light text-white hover:bg-navy transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isMutatingRecord ? "Menyimpan..." : "Tandai Selesai"}
                   </button>
@@ -347,7 +347,7 @@ export default function CourseInspectModal({
                 onOpenInCourseFinder(course)
                 onClose()
               }}
-              className="min-h-11 px-3 text-xs font-semibold rounded-lg bg-navy text-white hover:bg-navy-light shadow-2xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              className="min-h-11 px-3 text-xs font-semibold rounded-lg bg-navy-light text-white hover:bg-navy shadow-2xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <span>Buka di Course Finder</span>
               <ExternalLink className="w-3.5 h-3.5 text-gold" />

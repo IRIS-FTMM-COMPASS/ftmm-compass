@@ -918,7 +918,7 @@ export default function InstructorMappingPanel({
           }
           className={cn(
             buttonClass,
-            "mt-3 border border-navy bg-navy text-white hover:bg-navy-light disabled:cursor-not-allowed disabled:opacity-50",
+            "mt-3 border border-navy bg-navy-light text-white hover:bg-navy disabled:cursor-not-allowed disabled:opacity-50",
           )}
         >
           Lanjut ke Penugasan Kelas
@@ -933,7 +933,7 @@ export default function InstructorMappingPanel({
             disabled={coursesLoading || courses.length === 0}
             className={cn(
               buttonClass,
-              "border border-navy bg-navy text-white hover:bg-navy-light",
+              "border border-navy bg-navy-light text-white hover:bg-navy",
             )}
           >
             <Plus className="h-4 w-4" aria-hidden="true" /> Tambah PJ MK
@@ -983,7 +983,7 @@ export default function InstructorMappingPanel({
               }
               className={cn(
                 buttonClass,
-                "border border-navy bg-navy text-white hover:bg-navy-light",
+                "border border-navy bg-navy-light text-white hover:bg-navy",
               )}
             >
               Lanjut atur penugasan kelas
@@ -1246,7 +1246,7 @@ export default function InstructorMappingPanel({
               disabled={savingForm || coursesLoading || candidatesLoading}
               className={cn(
                 buttonClass,
-                "border border-navy bg-navy text-white hover:bg-navy-light",
+                "border border-navy bg-navy-light text-white hover:bg-navy",
               )}
               aria-busy={savingForm}
             >

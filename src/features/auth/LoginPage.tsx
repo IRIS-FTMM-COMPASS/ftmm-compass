@@ -179,7 +179,7 @@ function RecoveryCodePanel({
       <button
         type="button"
         onClick={onAction}
-        className={cn(ACTION_CLASS, "bg-navy text-white hover:bg-navy-light")}
+        className={cn(ACTION_CLASS, "bg-navy-light text-white hover:bg-navy")}
       >
         {actionLabel} <ArrowRight className="w-5 h-5" />
       </button>
@@ -501,7 +501,7 @@ export default function Login({ onLogin }: LoginProps) {
                 disabled={isLoading}
                 className={cn(
                   ACTION_CLASS,
-                  "bg-navy text-white hover:bg-navy-light",
+                  "bg-navy-light text-white hover:bg-navy",
                 )}
               >
                 {isLoading ? (
@@ -682,7 +682,7 @@ export default function Login({ onLogin }: LoginProps) {
                 disabled={isLoading}
                 className={cn(
                   ACTION_CLASS,
-                  "bg-navy text-white hover:bg-navy-light",
+                  "bg-navy-light text-white hover:bg-navy",
                 )}
               >
                 {isLoading ? (
@@ -761,7 +761,7 @@ export default function Login({ onLogin }: LoginProps) {
                 disabled={isLoading}
                 className={cn(
                   ACTION_CLASS,
-                  "bg-navy text-white hover:bg-navy-light",
+                  "bg-navy-light text-white hover:bg-navy",
                 )}
               >
                 {isLoading ? (

@@ -178,7 +178,7 @@ export default function SchedulingControls({
                 type="button"
                 onClick={onRegenerate}
                 disabled={busyAction !== null || !periodId}
-                className="inline-flex min-h-11 items-center rounded-lg bg-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-navy-light disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex min-h-11 items-center rounded-lg bg-navy-light px-4 text-xs font-semibold text-white transition-colors hover:bg-navy disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer disabled:cursor-not-allowed"
               >
                 Buat ulang jadwal
               </button>

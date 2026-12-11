@@ -213,7 +213,7 @@ export default function ClassDetailDialog({
               onEdit(item)
             }}
             className={cn(
-              "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 text-sm font-semibold text-white hover:bg-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer sm:w-auto",
+              "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer sm:w-auto",
             )}
           >
             <Pencil className="h-4 w-4" aria-hidden="true" />

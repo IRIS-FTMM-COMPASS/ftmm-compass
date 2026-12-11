@@ -492,7 +492,7 @@ export default function AdminAccountsPage() {
               type="submit"
               className={cn(
                 ADMIN_ACTION_CLASS,
-                "bg-navy text-white hover:bg-navy-light",
+                "bg-navy-light text-white hover:bg-navy",
               )}
             >
               Terapkan
@@ -901,7 +901,7 @@ export default function AdminAccountsPage() {
                                   disabled={identityBusy}
                                   className={cn(
                                     ADMIN_ACTION_CLASS,
-                                    "bg-navy text-white hover:bg-navy-light",
+                                    "bg-navy-light text-white hover:bg-navy",
                                   )}
                                 >
                                   {identityBusy
@@ -1202,7 +1202,7 @@ export default function AdminAccountsPage() {
               }}
               className={cn(
                 ADMIN_ACTION_CLASS,
-                "w-full bg-navy text-white hover:bg-navy-light",
+                "w-full bg-navy-light text-white hover:bg-navy",
               )}
             >
               Selesai

@@ -2,44 +2,59 @@
 @import 'tailwindcss';
 
 @theme {
-  /* New Palette */
-  --color-navy: #0f3e32;
-  --color-navy-light: #165a49;
-  --color-navy-dark: #08221b;
-  
-  --color-gold: #d7b03d;
-  --color-gold-hover: #c09d35;
-  
-  --color-teal: #93f08e;
-  --color-teal-light: #b3f5b0;
-  --color-teal-dark: #6bd465;
+  /* FTMM Blue-Yellow palette: primary, supporting, neutral, status */
+  --color-navy: #073B70;
+  --color-navy-light: #0B5598;
+  --color-navy-dark: #172B3A;
 
-  --color-orange: #ad5712;
+  --color-gold: #F2D500;
+  --color-gold-hover: #FFD52A;
+
+  /* Legacy accent slots remapped into the palette */
+  --color-teal: #0B5598;
+  --color-teal-light: #D5E7F6;
+  --color-teal-dark: #073B70;
+
+  --color-orange: #B45309;
+
+  /* Supporting scale */
+  --color-blue-50: #EAF3FB;
+  --color-blue-100: #D5E7F6;
+  --color-blue-700: #0B5598;
+  --color-blue-900: #073B70;
+  --color-yellow-50: #FFF8D6;
+  --color-yellow-400: #FFD52A;
+  --color-yellow-500: #F2D500;
 
   /* Neutrals */
-  --color-background: #faf9f7;
-  --color-warm-bg: #faf9f7;
-  --color-surface: #ffffff;
-  --color-foreground: #2d333a;
-  --color-muted: #6b7280;
-  --color-border: #e5e7eb;
-  --color-input: #e5e7eb;
-  --color-ring: #0f3e32;
-  
-  /* shadcn/ui semantic tokens mapped to FTMM canonical palette */
-  --color-primary: #0f3e32;
-  --color-primary-foreground: #ffffff;
-  --color-secondary: #f4f6f4;
-  --color-secondary-foreground: #0f3e32;
-  --color-destructive: #ad5712;
-  --color-destructive-foreground: #ffffff;
-  --color-card: #ffffff;
-  --color-card-foreground: #2d333a;
-  --color-popover: #ffffff;
-  --color-popover-foreground: #2d333a;
-  --color-accent: #f0f7f4;
-  --color-accent-foreground: #0f3e32;
-  --color-muted-foreground: #6b7280;
+  --color-gray-50: #F4F7FA;
+  --color-gray-200: #E5EBF1;
+  --color-gray-400: #9AA9B8;
+  --color-gray-600: #526579;
+  --color-gray-900: #172B3A;
+  --color-background: #F4F7FA;
+  --color-warm-bg: #F4F7FA;
+  --color-surface: #FFFFFF;
+  --color-foreground: #172B3A;
+  --color-muted: #526579;
+  --color-border: #E5EBF1;
+  --color-input: #E5EBF1;
+  --color-ring: #0B5598;
+
+  /* shadcn/ui semantic tokens mapped to the palette */
+  --color-primary: #0B5598;
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #EAF3FB;
+  --color-secondary-foreground: #073B70;
+  --color-destructive: #DC2626;
+  --color-destructive-foreground: #FFFFFF;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #172B3A;
+  --color-popover: #FFFFFF;
+  --color-popover-foreground: #172B3A;
+  --color-accent: #EAF3FB;
+  --color-accent-foreground: #073B70;
+  --color-muted-foreground: #526579;
   
   /* Radius scale */
   --radius-sm: calc(var(--radius) - 4px);
@@ -55,8 +70,9 @@
   --color-prodi-te: #0f766e;
 
   /* Status */
-  --color-warning: #d7b03d;
-  --color-danger: #ad5712;
+  --color-success: #15803D;
+  --color-warning: #B45309;
+  --color-danger: #DC2626;
   /* Heading font — Plus Jakarta Sans Bold (700) */
   --font-heading: 'Plus Jakarta Sans', sans-serif;
   --font-sans: 'Plus Jakarta Sans', sans-serif;
@@ -97,7 +113,7 @@
   html,
   body {
     background-color: #ffffff !important;
-    color: #0f3e32 !important;
+    color: #172B3A !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;

@@ -195,7 +195,7 @@ export default function ConfirmDialog({
             "min-h-11 w-full rounded-xl px-4 text-sm font-medium text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
             tone === "orange"
               ? "bg-orange hover:bg-orange/90"
-              : "bg-navy hover:bg-navy-light",
+              : "bg-navy-light hover:bg-navy",
           )}
         >
           {confirmLabel}

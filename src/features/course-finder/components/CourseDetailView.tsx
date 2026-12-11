@@ -88,15 +88,15 @@ export default function CourseDetailView({
 
       <div className="flex-1 overflow-y-auto space-y-4 pb-4">
         {currentCourse.category === "pdb_univ" && (
-          <div className="bg-purple-50 border border-purple-200 rounded-xl p-4 flex items-start gap-3">
-            <div className="p-2 bg-purple-100 text-purple-700 rounded-lg flex-shrink-0 mt-0.5">
+          <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-start gap-3">
+            <div className="p-2 bg-blue-100 text-navy rounded-lg flex-shrink-0 mt-0.5">
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-heading font-bold text-sm text-purple-900 mb-1">
+              <h3 className="font-heading font-bold text-sm text-navy mb-1">
                 Pembelajaran Dasar Bersama (PDB) Tingkat Universitas
               </h3>
-              <p className="text-xs text-purple-800 leading-relaxed">
+              <p className="text-xs text-muted leading-relaxed">
                 Mata kuliah wajib kurikulum nasional/universitas serta fondasi
                 sains dasar yang diselenggarakan oleh Direktorat Pendidikan
                 UNAIR. Diikuti secara terpadu oleh mahasiswa tingkat pertama
@@ -180,7 +180,7 @@ export default function CourseDetailView({
                 "w-full py-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer",
                 addedCourseIds.has(currentCourse.id)
                   ? "bg-teal/10 text-teal border border-teal/30 cursor-default"
-                  : "bg-navy text-white hover:bg-navy-light",
+                  : "bg-navy-light text-white hover:bg-navy",
               )}
             >
               {addedCourseIds.has(currentCourse.id) ? (

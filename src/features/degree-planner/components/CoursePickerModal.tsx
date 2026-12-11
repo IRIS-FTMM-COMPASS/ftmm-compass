@@ -277,7 +277,7 @@ export default function CoursePickerModal({
                     <button
                       type="button"
                       onClick={() => onAddCourse(course)}
-                      className="min-h-11 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer bg-navy text-white hover:bg-navy-light"
+                      className="min-h-11 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer bg-navy-light text-white hover:bg-navy"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Tambah

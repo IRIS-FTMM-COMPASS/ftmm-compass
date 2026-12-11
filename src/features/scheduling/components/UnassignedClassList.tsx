@@ -77,7 +77,7 @@ export default function UnassignedClassList({
                 onDiagnostic(item)
               }
             }}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-navy bg-navy px-4 text-sm font-semibold text-white hover:bg-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer"
+            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-navy bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer"
           >
             {actionLabel(item.action)}
           </button>

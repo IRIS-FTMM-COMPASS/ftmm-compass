@@ -91,7 +91,7 @@ export default function ClassSelectorPanel({
                   type="button"
                   onClick={onAutoResolveConflicts}
                   disabled={!scheduleIsFinal}
-                  className="min-h-11 min-w-11 px-2.5 text-xs font-semibold rounded-lg bg-navy text-white hover:bg-navy-light transition-colors flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-navy"
+                  className="min-h-11 min-w-11 px-2.5 text-xs font-semibold rounded-lg bg-navy-light text-white hover:bg-navy transition-colors flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-navy-light"
                   title="Pilih kombinasi kelas yang tidak bentrok secara otomatis"
                 >
                   <RotateCcw className="w-3 h-3 text-gold" />
@@ -155,7 +155,7 @@ export default function ClassSelectorPanel({
           <button
             type="button"
             onClick={validationState.reload}
-            className="mt-2 min-h-11 px-3 rounded-lg bg-navy text-white text-xs font-semibold cursor-pointer hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
+            className="mt-2 min-h-11 px-3 rounded-lg bg-navy-light text-white text-xs font-semibold cursor-pointer hover:bg-navy focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
           >
             Coba validasi ulang
           </button>
@@ -260,7 +260,7 @@ export default function ClassSelectorPanel({
             <button
               type="button"
               onClick={sectionsState.reload}
-              className="mt-3 min-h-11 px-3 text-xs font-semibold rounded-lg bg-navy text-white hover:bg-navy-light transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
+              className="mt-3 min-h-11 px-3 text-xs font-semibold rounded-lg bg-navy-light text-white hover:bg-navy transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
             >
               Coba muat ulang
             </button>

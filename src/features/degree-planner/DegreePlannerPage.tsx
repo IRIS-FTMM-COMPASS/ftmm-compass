@@ -869,7 +869,7 @@ export default function DegreePlanner({
               type="button"
               onClick={() => void handleValidatePlan()}
               disabled={planValidationPending}
-              className="min-h-11 px-3 rounded-lg bg-navy text-white text-xs font-semibold cursor-pointer hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2 disabled:opacity-60"
+              className="min-h-11 px-3 rounded-lg bg-navy-light text-white text-xs font-semibold cursor-pointer hover:bg-navy focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2 disabled:opacity-60"
             >
               {planValidationPending
                 ? "Memvalidasi rencana..."

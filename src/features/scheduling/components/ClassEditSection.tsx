@@ -123,7 +123,7 @@ export default function ClassEditSection({
           <button
             type="submit"
             disabled={busy || draft.reason.trim().length === 0}
-            className="min-h-11 rounded-lg bg-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-navy-light disabled:opacity-60 cursor-pointer"
+            className="min-h-11 rounded-lg bg-navy-light px-4 text-xs font-semibold text-white transition-colors hover:bg-navy disabled:opacity-60 cursor-pointer"
           >
             Simpan perubahan
           </button>

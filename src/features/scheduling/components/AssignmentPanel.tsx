@@ -665,7 +665,7 @@ export default function AssignmentPanel({
               disabled={loading || saving || deleting}
               className={cn(
                 buttonClass,
-                "border border-navy bg-navy text-white hover:bg-navy-light",
+                "border border-navy bg-navy-light text-white hover:bg-navy",
               )}
               aria-busy={loading}
             >
@@ -1040,7 +1040,7 @@ export default function AssignmentPanel({
                   }
                   className={cn(
                     buttonClass,
-                    "bg-navy text-white hover:bg-navy-light",
+                    "bg-navy-light text-white hover:bg-navy",
                   )}
                   aria-busy={saving}
                 >

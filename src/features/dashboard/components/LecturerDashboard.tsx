@@ -205,7 +205,7 @@ function PreferencePanel({
         onClick={() => onNavigate("preferences")}
         className={cn(
           actionClass,
-          "mt-4 w-full bg-navy text-white hover:bg-navy-light",
+          "mt-4 w-full bg-navy-light text-white hover:bg-navy",
         )}
       >
         Atur Preferensi Jadwal

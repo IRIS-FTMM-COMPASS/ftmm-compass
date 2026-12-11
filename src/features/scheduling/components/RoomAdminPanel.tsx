@@ -370,7 +370,7 @@ export default function RoomAdminPanel() {
             onClick={openCreate}
             className={cn(
               buttonClass,
-              "border border-navy bg-navy text-white hover:bg-navy-light",
+              "border border-navy bg-navy-light text-white hover:bg-navy",
             )}
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -663,7 +663,7 @@ export default function RoomAdminPanel() {
               disabled={isSaving}
               className={cn(
                 buttonClass,
-                "border border-navy bg-navy text-white hover:bg-navy-light disabled:cursor-not-allowed disabled:opacity-60",
+                "border border-navy bg-navy-light text-white hover:bg-navy disabled:cursor-not-allowed disabled:opacity-60",
               )}
             >
               {isSaving ? "Menyimpan..." : "Simpan ruangan"}

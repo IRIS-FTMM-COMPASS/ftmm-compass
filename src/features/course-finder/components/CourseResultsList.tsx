@@ -227,7 +227,7 @@ export default function CourseResultsList({
                                   ? "bg-background border border-border text-muted cursor-not-allowed"
                                   : vote
                                     ? "bg-gold text-navy hover:bg-gold/90 cursor-pointer"
-                                    : "bg-navy text-white hover:bg-navy-light cursor-pointer",
+                                    : "bg-navy-light text-white hover:bg-navy cursor-pointer",
                               )}
                               title={
                                 lock.locked

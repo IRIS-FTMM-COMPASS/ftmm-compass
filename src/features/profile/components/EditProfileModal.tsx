@@ -196,7 +196,7 @@ export default function EditProfileModal({
           <button
             type="submit"
             disabled={isSaving}
-            className="w-full py-2.5 px-4 rounded-xl bg-navy hover:bg-navy-light text-white font-medium text-xs transition-colors cursor-pointer shadow-sm disabled:opacity-60"
+            className="w-full py-2.5 px-4 rounded-xl bg-navy-light hover:bg-navy text-white font-medium text-xs transition-colors cursor-pointer shadow-sm disabled:opacity-60"
           >
             {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
           </button>

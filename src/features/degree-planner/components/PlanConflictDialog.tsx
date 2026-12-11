@@ -41,7 +41,7 @@ export default function PlanConflictDialog({
         <button
           type="button"
           onClick={onConfirm}
-          className="min-h-11 rounded-lg bg-navy px-5 text-sm font-semibold text-white hover:bg-navy-light cursor-pointer"
+          className="min-h-11 rounded-lg bg-navy-light px-5 text-sm font-semibold text-white hover:bg-navy cursor-pointer"
         >
           {conflict.confirmLabel}
         </button>

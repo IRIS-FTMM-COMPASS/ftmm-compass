@@ -541,7 +541,7 @@ export default function PreferencePanel() {
                     disabled={locked}
                     className={cn(
                       buttonClass,
-                      "border border-navy bg-navy text-white hover:bg-navy-light",
+                      "border border-navy bg-navy-light text-white hover:bg-navy",
                     )}
                   >
                     <Pencil className="h-4 w-4" aria-hidden="true" />{" "}
@@ -812,7 +812,7 @@ export default function PreferencePanel() {
                   disabled={saving || locked}
                   className={cn(
                     buttonClass,
-                    "border border-navy bg-navy text-white hover:bg-navy-light",
+                    "border border-navy bg-navy-light text-white hover:bg-navy",
                   )}
                   aria-busy={saving}
                 >

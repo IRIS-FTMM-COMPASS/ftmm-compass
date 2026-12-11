@@ -273,7 +273,7 @@ export default function PlannerHeader({
                 }}
                 title="Buat skenario rencana studi baru"
                 aria-label="Buat skenario rencana studi baru"
-                className="min-h-11 min-w-11 px-2.5 text-xs font-semibold text-white bg-navy hover:bg-navy-light rounded-lg flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                className="min-h-11 min-w-11 px-2.5 text-xs font-semibold text-white bg-navy-light hover:bg-navy rounded-lg flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Skenario Baru</span>
