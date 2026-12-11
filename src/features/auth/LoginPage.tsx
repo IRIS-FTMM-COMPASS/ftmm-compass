@@ -327,8 +327,8 @@ export default function Login({ onLogin }: LoginProps) {
         <BrandLogo variant="login-hero" />
       </div>
 
-      <div className="relative z-10 max-w-lg">
-        <h2 className="text-4xl font-heading font-semibold text-white leading-tight mb-6">
+      <div className="relative z-10 max-w-xl">
+        <h2 className="max-w-2xl text-4xl xl:text-5xl font-heading font-semibold text-white leading-tight mb-6">
           Navigasi Perjalanan Akademikmu Bersama FTMM
         </h2>
         <p className="text-teal-light text-lg">
