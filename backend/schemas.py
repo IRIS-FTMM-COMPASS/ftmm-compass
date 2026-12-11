@@ -43,6 +43,15 @@ class StudentProfile(BaseModel):
     maks_sks_per_semester: int = Field(
         24, ge=12, le=24, description="Batas maksimum SKS per semester"
     )
+    ips_terakhir: Optional[float] = Field(
+        None, ge=0.0, le=4.0, description="IPS semester terakhir dari basis data akademik"
+    )
+    ipk: Optional[float] = Field(
+        None, ge=0.0, le=4.0, description="IPK kumulatif dari basis data akademik"
+    )
+    sks_lulus: Optional[int] = Field(
+        None, ge=0, le=160, description="Total SKS lulus dari basis data akademik"
+    )
     is_confirmed_by_user: bool = Field(
         False, description="Apakah mahasiswa sudah mengonfirmasi ringkasan data profil"
     )
