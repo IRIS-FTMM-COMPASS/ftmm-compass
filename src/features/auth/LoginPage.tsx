@@ -24,6 +24,7 @@ import DevAccountPicker from "@/features/auth/components/DevAccountPicker"
 import { cn } from "@/shared/utils"
 
 import BrandLogo from "@/shared/ui/BrandLogo"
+import compassIcon from "@/assets/branding/compass-icon.png"
 
 interface LoginProps {
   onLogin: (user: AuthUser, expiresInSeconds?: number) => void
