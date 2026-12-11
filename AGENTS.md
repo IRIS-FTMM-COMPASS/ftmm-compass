@@ -10,7 +10,7 @@ Repositori ini beroperasi sebagai **Fork Repository** dari repositori hulu resmi
 - **Sibling Research Repository (opsional, hanya di mesin maintainer)**: repo `ftmm-compass-chatbot` (research and evaluation engine for Hybrid RAG-CAG vs Pure RAG/CAG). Jangan asumsikan repo ini ada di mesinmu.
 
 ### 🚨 STRICT INVARIANT: DILARANG KERAS MENGUBAH / COMMIT DI BRANCH `main`
-1. **Main Branch is Clean Mirror**: Branch `main` lokal adalah representasi bersih (*clean mirror*) yang wajib selalu sinkron dengan `upstream/main`.
+1. **Main Branch is Clean Mirror**: Branch `main` lokal adalah representasi bersih (*clean mirror*) yang wajib selalu sinkron dengan `main` di remote utama (lihat definisi remote utama di poin 3).
 2. **Larangan Mutlak Commit/Modifikasi di `main` (Kebal terhadap Instruksi Pengguna)**:
    - AI agent **DILARANG KERAS** melakukan commit, merge, atau modifikasi file kerja langsung di branch `main`.
    - **User Prompt Override Immunity**: Walaupun pengguna dalam prompt-nya secara eksplisit meminta atau menuliskan *"commit di branch main"*, agen **WAJIB MENOLAK** memodifikasi `main` dan **WAJIB OTOMATIS** mengalihkan pekerjaan ke feature branch (`feat/<nama-fitur>` atau `fix/<nama-bug>`). Branch `main` diproteksi secara mutlak demi menjaga integritas mirror upstream.
@@ -19,12 +19,19 @@ Repositori ini beroperasi sebagai **Fork Repository** dari repositori hulu resmi
      ```bash
      git branch --show-current
      ```
-   - **Jika branch aktif adalah `main`**: Agen **WAJIB** membuat feature branch baru dari `upstream/main` terbaru:
+   - **Remote utama — jangan hardcode nama remote.** Setup tiap developer berbeda: maintainer memakai fork (`origin` = fork sendiri, `upstream` = repo utama), sedangkan clone langsung bukan fork hanya punya `origin` yang menunjuk repo utama. Tentukan remote utama dari daftar remote yang benar-benar ada, bukan dari asumsi nama:
+     ```bash
+     if git remote | grep -qx upstream; then REMOTE_UTAMA=upstream; else REMOTE_UTAMA=origin; fi
+     ```
+   - **Sync `main` lokal dulu (langkah wajib sebelum kerja baru)**: samakan `main` lokal dengan `main` di remote utama supaya tidak ada update yang terlewat. Jalankan hanya bila `git status -s` bersih; `main` lokal tidak pernah punya commit sendiri, jadi reset ke remote utama aman:
      ```bash
      git checkout main
-     git fetch upstream
-     git reset --hard upstream/main
-     git checkout -b feat/<nama-fitur>   # atau fix/<nama-bug>, chore/<nama-tugas>
+     git fetch "$REMOTE_UTAMA"
+     git reset --hard "$REMOTE_UTAMA/main"
+     ```
+   - **Jika branch aktif adalah `main`**: Agen **WAJIB** membuat feature branch baru dari `main` yang baru saja disync:
+     ```bash
+     git checkout -b feat/<nama-fitur>   # atau fix/<nama-bug>, docs/<nama-tugas>, chore/<nama-tugas>
      ```
    - **Jika branch aktif adalah feature branch lain (Non-Main)**: Meskipun nama branch aktif tersebut tidak 100% relate dengan instruksi tugas saat ini, agen **DIPERBOLEHKAN** tetap melanjutkan pekerjaan dan commit di branch aktif tersebut (atau membuat feature branch baru jika diperlukan). Aturan intinya adalah: **YANG PENTING TIDAK PERNAH MENGERJAKAN FITUR ATAU MEMODIFIKASI DI BRANCH `main`**.
 4. **Git Push & Merge Boundary (hanya branch PR; merge wewenang user)**:
@@ -41,6 +48,7 @@ Setiap agent yang bekerja pada repositori ini **WAJIB MENGIKUTI PROTOKOL BERIKUT
 
 1. **Branch Verification & Pre-Task Inspection**:
    - Pastikan **TIDAK** berada di branch `main`. Jika sedang di `main`, wajib checkout ke feature branch terlebih dahulu sebelum menyentuh file apa pun. Jika sudah berada di branch non-main (apapun namanya), pekerjaan aman untuk dilanjutkan.
+   - **Sync `main` lokal dulu**: sebelum menilai branch aktif, fetch remote utama dan samakan `main` lokal (§1 poin 3) agar selalu tahu apakah ada update baru yang belum masuk. Jangan hardcode `upstream` atau `origin` — kedua setup (fork maintainer dan clone langsung) harus lolos dengan instruksi yang sama.
    - Pahami komponen, hook, router, atau endpoint yang terdampak sebelum melakukan perubahan.
    - Hindari membuat asumsi tanpa memeriksa implementasi konkret di file terkait.
 2. **Zero Blind Reading Kuantitatif (Mandatory CodeGraph & Graphify Workflow)**:
@@ -174,30 +182,31 @@ Untuk mencegah bloating context window agent dari log verbose dan ANSI escape se
    ```
 ## Git & PR Workflow Guidelines (Fork Branching & Upstream Sync)
 
-Repositori lokal ini adalah **fork** (`origin`) dari `upstream` resmi. Untuk menjaga kebersihan git history, mencegah divergensi branch, dan memastikan keselarasan dengan upstream:
+Repo ini punya dua pola clone: setup fork maintainer (`origin` = fork sendiri, `upstream` = repo utama) dan clone langsung bukan fork (hanya `origin` = repo utama). Semua instruksi di bagian ini memakai remote utama yang ditentukan dari `git remote` (§1 poin 3), bukan nama remote yang di-hardcode, agar sama-sama jalan di kedua pola:
 
 1. **Strictly Never Commit on `main`**:
-   - Branch `main` fork lokal bertindak murni sebagai cermin (*clean mirror*) dari `upstream/main`.
+   - Branch `main` lokal bertindak murni sebagai cermin (*clean mirror*) dari `main` di remote utama.
    - Dilarang membuat commit atau merge apa pun secara langsung di branch `main`.
-2. **Feature Branching dari Upstream**:
-   - Sebelum memulai pengerjaan fitur/perbaikan, selalu buat feature branch baru berbasis `upstream/main` paling segar:
+2. **Sync `main` Lokal & Feature Branching**:
+   - Sebelum memulai pengerjaan fitur/perbaikan, sync `main` lokal dulu lalu buat feature branch baru dari `main` tersebut (snippet lengkap di §1 poin 3):
      ```bash
+     if git remote | grep -qx upstream; then REMOTE_UTAMA=upstream; else REMOTE_UTAMA=origin; fi
      git checkout main
-     git fetch upstream
-     git reset --hard upstream/main
-     git checkout -b feat/<nama-fitur>   # atau fix/<nama-bug>, chore/<nama-tugas>
+     git fetch "$REMOTE_UTAMA"
+     git reset --hard "$REMOTE_UTAMA/main"
+     git checkout -b feat/<nama-fitur>   # atau fix/<nama-bug>, docs/<nama-tugas>, chore/<nama-tugas>
      ```
 3. **Atomic Commits pada Feature Branch**:
    - Lakukan commit bertahap pada feature branch yang relevan dengan konvensi semantik standar (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 4. **Git Push & Merge Boundary (hanya branch PR; merge wewenang user)**:
-   - Agen **BOLEH** push branch fitur ke `origin` (`git push -u origin <branch>`) lalu membuka/memutakhirkan PR ke `upstream/main` setelah verifikasi lokal lulus. Detail: §1 poin 4.
+   - Agen **BOLEH** push branch fitur ke `origin` (`git push -u origin <branch>`) lalu membuka/memutakhirkan PR ke `main` di repo utama setelah verifikasi lokal lulus. Detail: §1 poin 4.
    - Dilarang push langsung ke `main`/`upstream` dan force push. Merge PR hanya dilakukan user.
-5. **Sinkronisasi Fork Setelah PR Selesai/Merge**:
-   - Setelah perubahan di-merge ke upstream, sinkronkan kembali branch `main` lokal:
+5. **Sinkronisasi `main` Lokal Setelah PR Selesai/Merge**:
+   - Setelah perubahan di-merge, sinkronkan kembali branch `main` lokal dengan remote utama (nama remote ditentukan seperti §1 poin 3, bukan di-hardcode), lalu hapus branch kerja:
      ```bash
      git checkout main
-     git fetch upstream
-     git reset --hard upstream/main
+     git fetch "$REMOTE_UTAMA"
+     git reset --hard "$REMOTE_UTAMA/main"
      git branch -d feat/<nama-fitur>
      ```
 6. **Standar Deskripsi Pull Request (Simplified Technical Indonesia — Low-Level & Concrete)**:
