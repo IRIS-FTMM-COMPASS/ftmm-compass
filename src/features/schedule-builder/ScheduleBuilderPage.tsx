@@ -189,9 +189,6 @@ export default function ScheduleBuilderPage() {
     [cart],
   )
 
-  const activeItems = cart.filter((item) => item.enabled)
-
-  const totalCredits = activeItems.reduce((sum, item) => sum + item.credits, 0)
 
   const handleAdd = (course: Course) => {
     const code = course.code || course.id
@@ -224,24 +221,6 @@ export default function ScheduleBuilderPage() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto w-full max-w-[1600px] space-y-4">
-        <div className="flex flex-wrap items-center justify-end gap-3">
-          <div className="flex flex-wrap items-center gap-3 print:hidden">
-            <p className="font-mono text-xs text-muted">
-              {activeItems.length} MK aktif • {totalCredits} SKS
-              {conflicts.length > 0
-                ? ` • ${conflicts.length} bentrok`
-                : " • Bebas bentrok"}
-            </p>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="brand-gradient inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold text-white transition hover:brightness-105"
-            >
-              <Printer className="h-4 w-4" aria-hidden="true" />
-              Cetak Jadwal
-            </button>
-          </div>
-        </div>
 
         {sectionsError && (
           <p
@@ -345,9 +324,14 @@ export default function ScheduleBuilderPage() {
               >
                 Pratinjau Jadwal Mingguan
               </h3>
-              <span className="font-mono text-[11px] text-muted">
-                Senin–Jumat • 07:00–17:00
-              </span>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="brand-gradient inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold text-white transition hover:brightness-105 print:hidden"
+              >
+                <Printer className="h-4 w-4" aria-hidden="true" />
+                Cetak Jadwal
+              </button>
             </div>
             <TimetableGrid
               schedule={schedule}
