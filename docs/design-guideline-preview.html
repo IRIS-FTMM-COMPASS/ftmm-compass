@@ -56,6 +56,7 @@
   .appframe { display:grid; grid-template-columns:230px 1fr; border:1px solid var(--gray200); border-radius:20px; overflow:hidden; background:var(--gray50); }
   .sidebar { background:#fff; border-right:1px solid var(--gray200); padding:18px 14px; }
   .sidebar .sname { font-weight:700; font-size:15px; color:var(--gray900); padding:2px 10px 2px; }
+  .sidebar .side-glyph { width:15px; height:28px; background:#245A91; -webkit-mask-image:url(../src/assets/branding/logo-ftmm-compass.png); mask-image:url(../src/assets/branding/logo-ftmm-compass.png); -webkit-mask-size:contain; mask-size:contain; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center; flex-shrink:0; }
   .sidebar .ssub { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.12em; color:var(--gray500); padding:0 10px 14px; text-transform:uppercase; }
   .navitem { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; font-size:14px; font-weight:500; color:var(--gray500); margin-bottom:4px; }
   .navitem.active { background:var(--cyan100); color:var(--blue800); font-weight:700; }
@@ -141,8 +142,13 @@
   <p class="sec-note">Primary Blue untuk aksi, Cyan 100 untuk state aktif, turquoise untuk badge terpilih, kuning hanya sebagai titik aksen kecil.</p>
   <div class="appframe">
     <div class="sidebar">
-      <div class="sname">FTMM COMPASS</div>
-      <div class="ssub">Academic Advisor</div>
+      <div style="display:flex;align-items:center;gap:10px;padding:2px 10px 12px;">
+        <span class="side-glyph"></span>
+        <div>
+          <div class="sname" style="padding:0;background:linear-gradient(90deg,#3365D4,#3972E4 50%,#2B54C8);-webkit-background-clip:text;background-clip:text;color:transparent;">FTMM COMPASS</div>
+          <div class="ssub" style="padding:0;">Academic Advisor</div>
+        </div>
+      </div>
       <div class="navitem active"><span class="dot"></span>Dashboard</div>
       <div class="navitem"><span class="dot"></span>Course Finder</div>
       <div class="navitem"><span class="dot"></span>Degree Planner</div>

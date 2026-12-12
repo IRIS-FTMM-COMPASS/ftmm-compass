@@ -345,11 +345,11 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
   logo kompas resmi FTMM Compass, dipakai di semua lockup wordmark "FTMM COMPASS".
 - Konteks gelap/gradient: dipakai langsung sebagai `<img>` (PUTIH) — lockup hero login.
 - Konteks terang (sidebar): warnai ulang persis token dengan CSS mask
-  (`background: var(--color-blue-800)` + `mask-image` aset yang sama) di dalam lingkaran
-  Cyan 100, bukan filter warna.
-- Ukuran lockup hero: ikon tinggi 32px (`h-8 w-auto`, mengikuti aspek asli glyph 184:256
+  (`background: var(--color-blue-800)` + `mask-image` aset yang sama) tanpa lingkaran
+  atau background tambahan — glyph langsung di atas permukaan sidebar (putih), bukan filter warna.
+ - Ukuran lockup hero: ikon tinggi 32px (`h-8 w-auto`, mengikuti aspek asli glyph 184:256
   agar tidak ada ruang mati di dalam box), jarak ke teks 12px (`gap-3`); glyph sidebar
-  mask setinggi 20px dengan aspect-ratio aset yang sama.
+  mask setinggi 28px (`h-7`) dengan aspect-ratio aset yang sama.
 - Lockup teks hero: "FTMM COMPASS" Plus Jakarta Sans Bold 20px di atas "ACADEMIC ADVISOR"
   12px uppercase mono — subtitle selalu tepat di bawah judul, rata kiri sejajar.
 
@@ -358,8 +358,9 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
 - Aset: `src/assets/branding/logo-unair-ftmm-hero.png` (1000×265).
 - Hero login: tanpa bingkai/background apa pun, tinggi 48px (`h-12`), di kanan atas sejajar
   baris brand. Wordmark putihnya mengandalkan zona biru yang cukup gelap pada gradient.
-- Sidebar: dua logo terpisah (`logo-unair.webp` + `logo-ftmm.webp`) tanpa pill putih,
-  langsung di atas permukaan putih.
+ - Sidebar tidak menampilkan logo UNAIR/FTMM — hanya lockup FTMM COMPASS (glyph mask +
+  wordmark); wordmark sidebar memakai teks gradasi brand (`brand-gradient` + `bg-clip-text`
+  + `text-transparent`), sama seperti judul form login. Logo UNAIR–FTMM hanya di hero login.
 - Jangan menimpa palet logo dengan filter warna; logo resmi selalu ditampilkan apa adanya.
 
 ## 7. Dekorasi dan imagery
