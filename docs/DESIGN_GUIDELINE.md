@@ -276,9 +276,11 @@ keadaan `disabled:opacity-70` dan `cursor-not-allowed`
 
 - Di halaman aplikasi: teks Blue 700/800, hover tidak berubah warna menjadi kuning
   (kuning hanya penanda sesaat). Focus-visible ring biru.
-- Di area login: tautan dan judul memakai gradasi brand sebagai teks
-  (`.brand-gradient` + `bg-clip-text text-transparent`) agar menyatu dengan hero;
-  hover `brightness-110`.
+ - Di area login dan display dashboard: tautan, judul, dan angka statistik besar memakai
+  gradasi brand sebagai teks (`.brand-gradient` + `bg-clip-text text-transparent`) agar
+  menyatu dengan hero; hover `brightness-110`. Display dashboard mencakup judul halaman
+  (`AppHeader`), judul kartu, dan angka statistik besar — label/isi tetap foreground,
+  caption tetap muted (hierarki teks halaman login).
 - Teks aksi yang bisa diklik selalu berupa `<button>` atau `<a>` asli — bukan `<span>` klik.
 
 ### 5.3 Form dan input

@@ -171,7 +171,7 @@ function PreferencePanel({
         <div>
           <h2
             id="lecturer-preference-title"
-            className="font-heading text-lg font-bold text-navy"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
           >
             Preferensi Jadwal
           </h2>
@@ -228,7 +228,7 @@ export default function LecturerDashboard({
         aria-live="polite"
         className="rounded-xl border border-border bg-surface p-8"
       >
-        <h2 className="font-heading text-2xl font-bold text-navy">
+        <h2 className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent">
           Dashboard Dosen
         </h2>
         <p className="mt-3 text-sm text-muted">
@@ -278,7 +278,7 @@ export default function LecturerDashboard({
     <div className="space-y-6">
       <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <h2 className="font-heading text-2xl font-bold text-navy">
+          <h2 className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent">
             Dashboard Dosen
           </h2>
           <p className="mt-1 text-sm text-foreground">
@@ -351,7 +351,7 @@ export default function LecturerDashboard({
               className="border-b border-border px-4 py-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0"
             >
               <p className="text-sm text-muted">{label}</p>
-              <p className="mt-1 font-heading text-2xl font-semibold text-navy tabular-nums">
+              <p className="mt-1 font-heading text-2xl font-semibold brand-gradient bg-clip-text text-transparent tabular-nums">
                 {value}
               </p>
             </div>
@@ -390,7 +390,7 @@ export default function LecturerDashboard({
             <div className="border-b border-border px-4 py-4">
               <h2
                 id="lecturer-unscheduled-title"
-                className="font-heading text-lg font-bold text-navy"
+                className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
               >
                 Kelas Belum Terjadwal
               </h2>

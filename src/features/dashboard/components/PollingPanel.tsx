@@ -56,7 +56,7 @@ export default function PollingPanel({
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-heading font-bold text-lg text-navy">
+                  <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
                     Status Partisipasi Polling Pre-KRS Saya
                   </h3>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gold/15 text-navy border border-gold/30">
@@ -87,7 +87,7 @@ export default function PollingPanel({
 
           {studentVotes.length === 0 ? (
             <div className="p-6 rounded-xl bg-background border border-dashed border-border text-center space-y-2">
-              <p className="text-sm font-semibold text-navy">
+              <p className="text-sm font-semibold text-foreground">
                 Anda belum memilih mata kuliah pilihan pada periode ini.
               </p>
               <p className="text-xs text-muted max-w-md mx-auto">
@@ -156,7 +156,7 @@ export default function PollingPanel({
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-heading font-bold text-lg text-navy">
+                  <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
                     Rekap Analitik Peminatan MK Pilihan (Pre-KRS)
                   </h3>
                   <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gold/15 text-navy border border-gold/30">
@@ -224,7 +224,7 @@ export default function PollingPanel({
               <span className="text-muted block text-[11px]">
                 Total Mahasiswa Partisipan
               </span>
-              <span className="text-xl font-heading font-bold text-navy flex items-center gap-1.5 mt-0.5">
+              <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent flex items-center gap-1.5 mt-0.5">
                 <Users className="w-4 h-4 text-teal" />
                 {demandAnalytics?.total_students_voted || 0}
               </span>
@@ -251,7 +251,7 @@ export default function PollingPanel({
               <span className="text-muted block text-[11px]">
                 Total Proyeksi Kelas
               </span>
-              <span className="text-xl font-heading font-bold text-navy flex items-center gap-1.5 mt-0.5">
+              <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent flex items-center gap-1.5 mt-0.5">
                 <GraduationCap className="w-4 h-4 text-gold" />
                 {items.reduce((acc, curr) => acc + curr.projected_classes, 0)}{" "}
                 Kelas

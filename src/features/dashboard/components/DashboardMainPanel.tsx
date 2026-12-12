@@ -51,7 +51,7 @@ export default function DashboardMainPanel({
                 <Activity className="w-5 h-5 text-navy" />
               </div>
               <div>
-                <h3 className="font-heading font-bold text-lg text-navy">
+                <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
                   Monitoring Operasional &amp; Layanan Akademik FTMM
                 </h3>
                 <p className="text-xs text-muted mt-0.5">
@@ -71,13 +71,13 @@ export default function DashboardMainPanel({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="p-4 rounded-xl bg-background border border-border space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-navy flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   <Database className="w-4 h-4 text-gold" />
                   Mahasiswa Aktif
                 </span>
                 <span className="h-2 w-2 rounded-full bg-teal"></span>
               </div>
-              <p className="text-xl font-heading font-bold text-navy">
+              <p className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {adminStats?.total_active_students ?? 0}
               </p>
               <p className="text-[11px] text-muted">
@@ -87,13 +87,13 @@ export default function DashboardMainPanel({
 
             <div className="p-4 rounded-xl bg-background border border-border space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-navy flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   <Server className="w-4 h-4 text-teal" />
                   Dosen
                 </span>
                 <span className="h-2 w-2 rounded-full bg-teal"></span>
               </div>
-              <p className="text-xl font-heading font-bold text-navy">
+              <p className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {adminStats?.total_lecturers ?? 0}
               </p>
               <p className="text-[11px] text-muted">
@@ -103,13 +103,13 @@ export default function DashboardMainPanel({
 
             <div className="p-4 rounded-xl bg-background border border-border space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-navy flex items-center gap-1.5">
+                <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
                   <BookOpen className="w-4 h-4 text-navy-light" />
                   Mata Kuliah Aktif
                 </span>
                 <span className="h-2 w-2 rounded-full bg-teal"></span>
               </div>
-              <p className="text-xl font-heading font-bold text-navy">
+              <p className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {adminStats?.total_courses ?? 0}
               </p>
               <p className="text-[11px] text-muted">
@@ -123,7 +123,7 @@ export default function DashboardMainPanel({
           <div className="p-5 border-b border-border flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3">
               <Calendar className="w-5 h-5 text-navy" />
-              <h3 className="font-heading font-bold text-lg text-navy">
+              <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
                 {dashboardData?.stats?.type === "lecturer"
                   ? "Jadwal Mengajar Dosen Minggu Ini"
                   : "Jadwal Perkuliahan Minggu Ini"}
@@ -152,7 +152,7 @@ export default function DashboardMainPanel({
             {user?.role === "student" && (
               <button
                 onClick={() => onNavigate("degree-planner")}
-                className="min-h-11 min-w-11 px-4 whitespace-nowrap shrink-0 text-sm font-medium text-navy hover:text-blue-700 transition-colors flex items-center gap-1 cursor-pointer"
+                className="min-h-11 min-w-11 px-4 whitespace-nowrap shrink-0 text-sm font-medium brand-gradient bg-clip-text text-transparent hover:brightness-110 transition flex items-center gap-1 cursor-pointer"
               >
                 Buka di Degree Planner <ChevronRight className="w-4 h-4" />
               </button>

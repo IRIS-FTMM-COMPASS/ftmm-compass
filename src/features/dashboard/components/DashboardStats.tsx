@@ -32,7 +32,7 @@ export default function DashboardStats({
               <Users className="w-3.5 h-3.5 text-teal" /> Mahasiswa Aktif
             </h3>
             <div className="flex items-end gap-2 mt-2">
-              <span className="text-3xl font-heading font-bold text-navy">
+              <span className="text-3xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {dashboardData.stats.total_active_students.toLocaleString(
                   "id-ID",
                 )}
@@ -50,7 +50,7 @@ export default function DashboardStats({
               <GraduationCap className="w-3.5 h-3.5 text-gold" /> Dosen Pengajar
             </h3>
             <div className="flex items-end gap-2 mt-2">
-              <span className="text-3xl font-heading font-bold text-navy">
+              <span className="text-3xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {dashboardData.stats.total_lecturers}
               </span>
               <span className="text-muted text-xs mb-1">Dosen</span>
@@ -66,7 +66,7 @@ export default function DashboardStats({
               <BookOpen className="w-3.5 h-3.5 text-navy" /> Kurikulum &amp; MK
             </h3>
             <div className="flex items-end gap-2 mt-2">
-              <span className="text-3xl font-heading font-bold text-navy">
+              <span className="text-3xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {dashboardData.stats.total_courses}
               </span>
               <span className="text-muted text-xs mb-1">Mata Kuliah</span>
@@ -82,7 +82,7 @@ export default function DashboardStats({
               <Calendar className="w-3.5 h-3.5 text-teal-dark" /> Periode Aktif
             </h3>
             <div className="flex items-end gap-1.5 mt-2">
-              <span className="text-xl font-heading font-bold text-navy">
+              <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {pollingPeriod
                   ? `${pollingPeriod.academic_year} ${
                       pollingPeriod.term === "ganjil" ? "Ganjil" : "Genap"
@@ -103,7 +103,7 @@ export default function DashboardStats({
               <BookOpen className="w-3.5 h-3.5 text-teal" /> SKS Ditempuh
             </h3>
             <div className="flex items-end gap-2 mt-2">
-              <span className="text-3xl font-heading font-bold text-navy">
+              <span className="text-3xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {dashboardData?.stats?.type === "student"
                   ? dashboardData.stats.sks_completed
                   : "-"}
@@ -141,7 +141,7 @@ export default function DashboardStats({
               <Clock className="w-3.5 h-3.5 text-gold" /> Semester Aktif
             </h3>
             <div className="flex items-end gap-2 mt-2">
-              <span className="text-3xl font-heading font-bold text-navy">
+              <span className="text-3xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {dashboardData?.stats?.type === "student"
                   ? dashboardData.stats.current_semester
                   : "-"}
@@ -165,7 +165,7 @@ export default function DashboardStats({
               Direncanakan
             </h3>
             <div className="flex items-end gap-2 mt-2">
-              <span className="text-3xl font-heading font-bold text-navy">
+              <span className="text-3xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {dashboardData?.stats?.type === "student"
                   ? dashboardData.stats.courses_planned
                   : "-"}
@@ -188,7 +188,7 @@ export default function DashboardStats({
               Kumulatif
             </h3>
             <div className="flex items-end gap-1.5 mt-2">
-              <span className="text-3xl font-heading font-bold text-navy">
+              <span className="text-3xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {dashboardData?.stats?.type === "student"
                   ? dashboardData.stats.gpa.toFixed(2)
                   : "-"}
