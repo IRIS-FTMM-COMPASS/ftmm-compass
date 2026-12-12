@@ -7,6 +7,14 @@ import {
   type DashboardScheduleItem,
 } from "@/features/dashboard/dashboardService"
 import type { ScheduleItem } from "@/shared/domain/models"
+import { BUILDER_COLOR_PALETTE } from "@/features/schedule-builder/builder"
+
+const SCHEDULE_COLOR_CLASSES: Record<string, string> = {
+  teal: BUILDER_COLOR_PALETTE[0],
+  navy: BUILDER_COLOR_PALETTE[2],
+  gold: BUILDER_COLOR_PALETTE[1],
+  orange: "bg-orange/15 text-navy border-orange/40",
+}
 
 function toScheduleItem(item: DashboardScheduleItem): ScheduleItem | null {
   const [startHour, startMinute] = item.start_time.split(":").map(Number)
@@ -24,7 +32,7 @@ function toScheduleItem(item: DashboardScheduleItem): ScheduleItem | null {
     day: item.day,
     start,
     duration: end - start,
-    color: item.color || "teal",
+    color: SCHEDULE_COLOR_CLASSES[item.color ?? ""] ?? BUILDER_COLOR_PALETTE[0],
     room: item.room || "Ruang belum ditentukan",
     sectionCode: item.class_name ?? undefined,
     lecturer: item.lecturer ?? undefined,
