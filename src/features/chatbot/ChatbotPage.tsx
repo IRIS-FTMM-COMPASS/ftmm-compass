@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react"
 
-import { Send, AlertCircle, RotateCcw, Square } from "lucide-react"
+import { Send, RotateCcw, Square, Info } from "lucide-react"
 
 import { cn } from "@/shared/utils"
 
@@ -65,6 +65,7 @@ export default function Chatbot({
   onResetChat,
 }: ChatbotProps) {
   const [input, setInput] = useState("")
+  const [showInfo, setShowInfo] = useState(false)
 
   const [isLoading, setIsLoading] = useState(false)
 
@@ -436,7 +437,7 @@ export default function Chatbot({
           aria-hidden="true"
           className="gradient-grain-overlay pointer-events-none absolute inset-0 z-[1]"
         />
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 relative z-10">
+        <div className="relative z-10 flex min-w-0 items-center gap-1">
           <div className="min-w-0">
             <h3 className="font-heading font-bold text-sm sm:text-base flex items-center gap-2 whitespace-nowrap">
               <span className="hidden sm:inline">FTMM Compass AI</span>
@@ -446,6 +447,16 @@ export default function Chatbot({
               Academic Advisor & Study Planner Engine
             </p>
           </div>
+          <button
+            type="button"
+            onClick={() => setShowInfo((prev) => !prev)}
+            aria-expanded={showInfo}
+            aria-label="Informasi Compass AI"
+            title="Informasi Compass AI"
+            className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          >
+            <Info className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
         <div className="flex items-center gap-2.5 relative z-10">
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -482,6 +493,20 @@ export default function Chatbot({
           </button>
         </div>
       </div>
+      {showInfo && (
+        <div className="border-b border-border bg-teal-100/60 px-4 py-2.5">
+          <p className="flex items-start justify-center gap-1.5 text-center text-xs text-muted">
+            <Info
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700"
+              aria-hidden="true"
+            />
+            <span>
+              Rencana studi yang dihasilkan divalidasi langsung oleh aturan
+              prasyarat kurikulum FTMM UNAIR.
+            </span>
+          </p>
+        </div>
+      )}
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-background/30">
         {messages.map((msg) => (
@@ -498,7 +523,7 @@ export default function Chatbot({
                 "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-sm font-bold text-xs",
 
                 msg.role === "user"
-                  ? "bg-teal text-navy-dark"
+                  ? "brand-gradient text-white"
                   : "brand-gradient text-white",
               )}
             >
@@ -511,7 +536,7 @@ export default function Chatbot({
                   "p-4 rounded-2xl text-sm leading-relaxed shadow-sm break-words",
 
                   msg.role === "user"
-                    ? "bg-teal text-navy-dark rounded-tr-none font-medium"
+                    ? "brand-gradient text-white rounded-tr-none"
                     : "bg-surface border border-border text-foreground rounded-tl-none",
                 )}
               >
@@ -608,11 +633,6 @@ export default function Chatbot({
             )}
           </button>
         </div>
-        <p className="text-[10px] text-muted text-center mt-2 flex items-center justify-center gap-1">
-          <AlertCircle className="w-3 h-3 text-teal-700" />
-          Rencana studi yang dihasilkan divalidasi langsung oleh aturan
-          prasyarat kurikulum FTMM UNAIR.
-        </p>
       </div>
     </div>
   )

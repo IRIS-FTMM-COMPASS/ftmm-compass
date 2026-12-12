@@ -26,7 +26,7 @@ export function MarkdownRenderer({
       className={cn(
         "text-sm leading-relaxed break-words space-y-2.5",
 
-        isUser ? "text-navy-dark" : "text-foreground",
+        isUser ? "text-white" : "text-foreground",
 
         className,
       )}
@@ -41,7 +41,7 @@ export function MarkdownRenderer({
               className={cn(
                 "font-semibold",
 
-                isUser ? "text-navy-dark" : "text-navy",
+                isUser ? "text-white" : "text-navy",
               )}
             >
               {children}
@@ -55,7 +55,7 @@ export function MarkdownRenderer({
               className={cn(
                 "font-heading font-bold text-base mt-3 mb-1.5 first:mt-0",
 
-                isUser ? "text-navy-dark" : "text-navy",
+                isUser ? "text-white" : "text-navy",
               )}
             >
               {children}
@@ -67,7 +67,7 @@ export function MarkdownRenderer({
               className={cn(
                 "font-heading font-bold text-sm mt-2.5 mb-1 first:mt-0",
 
-                isUser ? "text-navy-dark" : "text-navy",
+                isUser ? "text-white" : "text-navy",
               )}
             >
               {children}
@@ -79,7 +79,7 @@ export function MarkdownRenderer({
               className={cn(
                 "font-heading font-semibold text-xs mt-2 mb-1 first:mt-0 uppercase tracking-wider",
 
-                isUser ? "text-navy-dark" : "text-navy-light",
+                isUser ? "text-white" : "text-navy-light",
               )}
             >
               {children}
@@ -102,7 +102,7 @@ export function MarkdownRenderer({
                 "border-l-2 pl-3 py-1 my-2 text-xs italic rounded-r",
 
                 isUser
-                  ? "border-navy-dark/40 bg-navy-dark/5 text-navy-dark"
+                  ? "border-white/40 bg-white/10 text-white"
                   : "border-teal-500/50 bg-teal-100 text-muted",
               )}
             >
@@ -137,7 +137,7 @@ export function MarkdownRenderer({
                     "font-mono text-[12px] px-1.5 py-0.5 rounded",
 
                     isUser
-                      ? "bg-navy-dark/15 text-navy-dark"
+                      ? "bg-white/15 text-white"
                       : "bg-navy/10 text-navy font-medium",
                   )}
                   {...props}
@@ -199,7 +199,7 @@ export function MarkdownRenderer({
                 "underline underline-offset-2 transition-colors",
 
                 isUser
-                  ? "text-navy-dark font-medium hover:text-black"
+                  ? "text-white font-medium hover:text-white/80"
                   : "text-navy-light hover:text-navy font-medium",
               )}
             >

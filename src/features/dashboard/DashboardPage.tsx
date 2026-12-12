@@ -71,14 +71,6 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
   if (user?.role === "lecturer") {
     return (
       <div className="space-y-6">
-        <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
-          <span className="font-medium text-foreground">
-            {period?.label ?? "Periode akademik"}
-          </span>
-          {period?.week_label && (
-            <span className="font-mono text-xs">{period.week_label}</span>
-          )}
-        </p>
         <LecturerDashboard
           dashboardData={dashboardData}
           isLoading={isLoading}
@@ -115,14 +107,6 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
-        <span className="font-medium text-foreground">
-          {period?.label ?? "Periode akademik"}
-        </span>
-        {period?.week_label && (
-          <span className="font-mono text-xs">{period.week_label}</span>
-        )}
-      </p>
       {error && (
         <div
           role="alert"

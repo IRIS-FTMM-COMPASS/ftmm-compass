@@ -100,7 +100,7 @@ export default function CourseResultsList({
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pb-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 pb-4">
           {filtered.map((course) => {
             const lock = isCourseLocked(course, pollingPeriod)
 

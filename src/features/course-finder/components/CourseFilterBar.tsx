@@ -1,10 +1,7 @@
 import { useState } from "react"
 
 import {
-  CheckCircle2,
-  Clock,
   Flame,
-  GraduationCap,
   Layers,
   Plus,
   RotateCcw,
@@ -309,9 +306,6 @@ export default function CourseFilterBar({
                   &gt; 4 SKS (Tugas Akhir, {creditCounts.other})
                 </option>
               </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-muted">
-                <Clock className="w-3.5 h-3.5" />
-              </div>
             </div>
 
             <div className="relative">
@@ -326,9 +320,6 @@ export default function CourseFilterBar({
                 <option value="pdb_saintek">PDB Saintek</option>
                 <option value="prodi">Mata Kuliah Prodi</option>
               </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-muted">
-                <GraduationCap className="w-3.5 h-3.5" />
-              </div>
             </div>
 
             <div className="relative">
@@ -346,9 +337,6 @@ export default function CourseFilterBar({
                 <option value="open">Dibuka Semester Ini</option>
                 <option value="closed">Ditutup Semester Ini</option>
               </select>
-              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-muted">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-              </div>
             </div>
 
             <button
@@ -382,7 +370,7 @@ export default function CourseFilterBar({
           </div>
 
           <span className="hidden text-[11px] text-muted font-mono font-medium md:inline">
-            {filtered.length} dari {courses.length} matkul
+            {filtered.length} dari {courses.length} mata kuliah
           </span>
         </div>
       </div>
