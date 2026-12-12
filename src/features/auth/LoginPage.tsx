@@ -134,7 +134,9 @@ function RecoveryCodePanel({
         </div>
       </div>
       <div className="text-center space-y-1">
-        <h2 className="text-2xl font-heading font-bold text-navy">{title}</h2>
+        <h2 className="text-2xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
+          {title}
+        </h2>
         <p className="text-sm text-muted leading-relaxed">{description}</p>
       </div>
 
@@ -179,7 +181,10 @@ function RecoveryCodePanel({
       <button
         type="button"
         onClick={onAction}
-        className={cn(ACTION_CLASS, "bg-navy-light text-white hover:bg-navy")}
+        className={cn(
+          ACTION_CLASS,
+          "brand-gradient text-white hover:brightness-105",
+        )}
       >
         {actionLabel} <ArrowRight className="w-5 h-5" />
       </button>
