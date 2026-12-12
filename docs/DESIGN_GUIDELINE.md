@@ -244,9 +244,9 @@ yang memang tabular/kode — bukan untuk label dekoratif baru.
   per halaman (24–64px desktop).
  - **Navbar atas:** bar permanen di atas halaman (tinggi 64px `h-16`), putih, border bawah
   Gray 200 — brand kiri (lockup FTMM COMPASS yang dapat diklik ke dashboard), menu navigasi
-  tengah berupa pil, dan kanan berisi periode akademik, lonceng notifikasi, akun pengguna
-  (klik ke profil), dan tombol keluar. Di layar kecil menu runtuh menjadi panel dropdown
-  di bawah bar. Tidak ada sidebar atau show/hide.
+  tengah berupa pil, dan kanan berisi lonceng notifikasi, akun pengguna (klik ke profil),
+  dan tombol keluar. Label periode akademik hanya tampil di halaman dashboard. Di layar
+  kecil menu runtuh menjadi panel dropdown di bawah bar. Tidak ada sidebar atau show/hide.
 - **R-grid:** radius token `--radius: 0.5rem` — `sm` (−4px), `md` (−2px), `lg` (basis),
   `xl` (+4px). Pola pemakaian: **tombol berbentuk pil penuh (`rounded-full`, radius 100%)**,
   input `rounded-xl`, kartu `rounded-xl`, item navigasi pil penuh, badge/chip `rounded`

@@ -45,7 +45,6 @@ import AppNavbar from "@/app/components/AppNavbar"
 import { useSession } from "@/features/auth/session"
 import { useCatalog } from "@/features/catalog/catalog"
 import { usePlanner } from "@/features/degree-planner/state/planner"
-import { useAcademicPeriod } from "@/shared/academic-period/academic"
 import {
   isPage,
   pageFromLocation,
@@ -56,7 +55,6 @@ import {
 
 export default function AppShell() {
   const { user, isLoggedIn, login, logout, canAccess } = useSession()
-  const { period } = useAcademicPeriod()
   const { error: catalogError, reload: reloadCatalog } = useCatalog()
   useEffect(() => {
     if (user?.user_id) void reloadCatalog()
@@ -281,7 +279,6 @@ export default function AppShell() {
         navItems={navItems}
         visiblePage={visiblePage}
         user={user}
-        period={period}
         onNavigate={handleAnchorNavigate}
         onLogoutRequest={() => setIsLogoutModalOpen(true)}
       />

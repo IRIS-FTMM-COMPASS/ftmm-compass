@@ -6,10 +6,6 @@ import NotificationDropdown from "@/app/components/NotificationDropdown"
 import type { AuthUser } from "@/features/auth/authService"
 import { pageUrlWithContext, type Page } from "@/app/routes"
 
-interface PeriodLabel {
-  label?: string | null
-  week_label?: string | null
-}
 
 interface AppNavbarProps {
   navItems: readonly {
@@ -19,7 +15,6 @@ interface AppNavbarProps {
   }[]
   visiblePage: Page
   user: AuthUser | null
-  period: PeriodLabel | null
   onNavigate: (event: MouseEvent<HTMLAnchorElement>, page: Page) => void
   onLogoutRequest: () => void
 }
@@ -28,7 +23,6 @@ export default function AppNavbar({
   navItems,
   visiblePage,
   user,
-  period,
   onNavigate,
   onLogoutRequest,
 }: AppNavbarProps) {
@@ -78,15 +72,6 @@ export default function AppNavbar({
         </nav>
 
         <div className="ml-auto flex items-center gap-2 md:gap-3 lg:ml-0">
-          <div className="hidden max-w-[220px] text-right xl:block">
-            <p className="truncate text-sm font-medium text-foreground">
-              {period?.label ?? "Periode akademik"}
-            </p>
-            <p className="truncate font-mono text-xs text-muted">
-              {period?.week_label ?? ""}
-            </p>
-          </div>
-
           <NotificationDropdown currentUser={user} />
 
           <a
