@@ -309,7 +309,7 @@ export default function Login({ onLogin }: LoginProps) {
   }
 
   const hero = (
-    <div className="hidden lg:flex w-1/2 bg-blue-700 relative overflow-hidden flex-col justify-center p-12">
+    <div className="hidden lg:flex w-1/2 bg-teal-500 relative overflow-hidden flex-col justify-center p-12">
       <div className="hero-gradient absolute inset-0 z-0">
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
@@ -334,9 +334,7 @@ export default function Login({ onLogin }: LoginProps) {
             </p>
           </div>
         </div>
-        <div className="shrink-0 rounded-xl bg-blue-800 px-3 py-2 shadow-sm">
-          <BrandLogo variant="login-hero" />
-        </div>
+        <BrandLogo variant="login-hero" />
       </div>
 
       <div className="relative z-10 max-w-3xl">
