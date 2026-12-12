@@ -19,8 +19,8 @@ export default function AnimatedMenuToggle({
       aria-label={isOpen ? "Sembunyikan bilah navigasi" : "Buka bilah navigasi"}
       title={isOpen ? "Sembunyikan Sidebar" : "Buka Sidebar"}
       className={cn(
-        "min-h-11 min-w-11 flex items-center justify-center p-2 text-muted hover:text-navy hover:bg-background rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-gold/50 relative overflow-hidden group",
-        isOpen && "bg-background/80 text-navy",
+        "min-h-11 min-w-11 flex items-center justify-center p-2 text-muted hover:text-navy hover:bg-blue-50 rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-blue-700 relative overflow-hidden group",
+        isOpen && "text-navy",
         className,
       )}
     >
