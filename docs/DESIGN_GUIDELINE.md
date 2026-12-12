@@ -141,7 +141,7 @@ Aturan: status selalu pasangan background lembut + teks gelapnya. Kuning brand
 | Tombol primer (aplikasi) | `#286CB0` | `#FFFFFF` | — |
 | Tombol primer hover | `#245A91` | `#FFFFFF` | — |
 | Tombol sekunder | `#DDF1F9` | `#245A91` | `#DDF1F9` |
-| Accent badge | `#DDF7F2` | `#0F766E` | turquoise lembut |
+| Accent badge (Terpilih) | `#0F766E` | Putih | — |
 | Kartu | `#FFFFFF` | `#263746` | `#DFE8EF` |
 | Input | `#FFFFFF` | `#263746` | `#DFE8EF` |
 | Input fokus | `#FFFFFF` | `#263746` | `#286CB0` + ring biru |
@@ -246,8 +246,9 @@ yang memang tabular/kode — bukan untuk label dekoratif baru.
   (brand di atas, navigasi tengah, profil & logout di bawah). Pitch item navigasi rapat
   dan konsisten; grup dipisah ruang, bukan garis dekoratif berlebih.
 - **R-grid:** radius token `--radius: 0.5rem` — `sm` (−4px), `md` (−2px), `lg` (basis),
-  `xl` (+4px). Pola pemakaian: input & tombol utama `rounded-xl`, kartu `rounded-xl`,
-  item navigasi `rounded-lg`, badge/chip `rounded` kecil, avatar & titik status lingkaran penuh.
+  `xl` (+4px). Pola pemakaian: **tombol berbentuk pil penuh (`rounded-full`, radius 100%)**,
+  input `rounded-xl`, kartu `rounded-xl`, item navigasi `rounded-lg`, badge/chip `rounded`
+  kecil, avatar & titik status lingkaran penuh.
 - **Elevasi:** permukaan dibedakan oleh *tone step* (putih di atas Gray 50, Gray 100 untuk
   hover), bukan bayangan. Bayangan hanya untuk elemen yang benar-benar melayang
   (modal, dropdown, popover). Hindari shadow pada kartu/tombol dalam keadaan diam.
@@ -260,14 +261,16 @@ yang memang tabular/kode — bukan untuk label dekoratif baru.
 
 | Jenis | Background | Teks | Hover | Radius |
 | --- | --- | --- | --- | --- |
-| Primer aplikasi | `#286CB0` (`bg-navy-light`/`bg-primary`) | Putih | `#245A91` (`hover:bg-navy`) | `rounded-xl`/`rounded-lg` |
-| Primer brand (login) | `.brand-gradient` (royal blue) | Putih | `brightness-105` | `rounded-xl` |
-| Sekunder | `#DDF1F9` (`bg-secondary`) | `#245A91` | sedikit lebih pekat | `rounded-lg`/`xl` |
-| Ghost/ikon | transparan | tinta terkini | `bg-accent` (Gray 100) | `rounded-lg` |
+| Primer aplikasi | `#286CB0` (`bg-navy-light`/`bg-primary`) | Putih | `#245A91` (`hover:bg-navy`) | `rounded-full` (pil) |
+| Primer brand (login) | `.brand-gradient` (royal blue) | Putih | `brightness-105` | `rounded-full` (pil) |
+| Sekunder | `#DDF1F9` (`bg-secondary`) | `#245A91` | sedikit lebih pekat | `rounded-full` (pil) |
+| Ghost/ikon | transparan | tinta terkini | `bg-accent` (Gray 100) | `rounded-full` (pil) |
 
-Semua tombol: `min-h-11` (44px), transisi bernama (bukan `transition-all`),
-focus-visible ring 2px biru dengan offset, keadaan `disabled:opacity-70` dan
-`cursor-not-allowed` (lihat `ACTION_CLASS` pada `LoginPage.tsx`).
+Semua tombol: bentuk pil penuh, tinggi minimum 44px (`min-h-11`), padding horizontal
+ramping ±16px (`px-4`) agar ukuran tombol ringkas — teks tidak berjarak jauh dari tepi.
+Transisi bernama (bukan `transition-all`), focus-visible ring 2px biru dengan offset,
+keadaan `disabled:opacity-70` dan `cursor-not-allowed`
+(lihat `ACTION_CLASS` pada `LoginPage.tsx`).
 
 ### 5.2 Tautan dan teks aksi
 
@@ -293,14 +296,18 @@ focus-visible ring 2px biru dengan offset, keadaan `disabled:opacity-70` dan
 - Latar putih di atas background Gray 50, border Gray 200, radius `rounded-xl`.
 - Judul kartu 18px bold tinta Gray 900; isi 14px; meta 12px muted.
 - Kartu status sukses memakai pasangan success-bg/success; penekanan terpilih memakai
-  accent badge turquoise (Teal 100/700) — bukan hijau emerald Tailwind mentah.
-- Hindari kartu bertumpuk berbingkai ganda; satu lapis panel dengan isi langsung lebih bersih.
+  accent badge turquoise solid (Teal 700, teks putih) — bukan hijau emerald Tailwind mentah.
+- Tanpa garis aksen dekoratif (mis. garis emas) di bawah judul kartu; aksen kuning hanya
+  untuk badge mungil dan avatar inisial. Hindari kartu bertumpuk berbingkai ganda.
 
 ### 5.5 Badge dan chip
 
 - Bentuk: pil kecil radius penuh/rounded, teks 10–12px bold.
-- Pemetaan: Berhasil/Tersedia → success; Peringatan/Borderline → warning;
-  Terpilih/Qualified → accent turquoise; Informasi → info-bg/Blue 800; Netral → neutral-bg.
+- Pemetaan: Terpilih/Qualified → **solid Teal 700 dengan teks putih** (state pilihan pengguna,
+  paling menonjol di antara label status); Tersedia → success lembut (success-bg/success);
+  Peringatan/Borderline → warning; Informasi → info-bg/Blue 800; Netral → neutral-bg.
+  Terpilih dan Tersedia wajib dibedakan tegas: yang pertama pejal teal gelap, yang kedua
+  hijau sukses lembut — jangan keduanya hijau lembut yang mirip.
 - Warna prodi hanya untuk chip identitas prodi (§2.9).
 
 ### 5.6 Navigasi sidebar

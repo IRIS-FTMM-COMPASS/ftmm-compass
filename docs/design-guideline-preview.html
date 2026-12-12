@@ -46,7 +46,7 @@
   .hero-mock p { position:relative; margin:0; font-size:15px; line-height:1.6; max-width:480px; opacity:.95; }
   .brand-gradient { background-image: linear-gradient(to right,#3365D4 0%,#3972E4 45%,#2B54C8 100%); }
   .grad-text { background-image: linear-gradient(to right,#3365D4 0%,#3972E4 45%,#2B54C8 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .btn { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 20px; border-radius:12px; font-weight:600; font-size:14px; border:0; cursor:pointer; font-family:inherit; }
+  .btn { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 16px; border-radius:999px; font-weight:600; font-size:14px; border:0; cursor:pointer; font-family:inherit; }
   .btn-primary { background:var(--blue700); color:#fff; }
   .btn-primary:hover { background:var(--blue800); }
   .btn-secondary { background:var(--cyan100); color:var(--blue800); }
@@ -66,14 +66,13 @@
   .course-card .ttl { font-size:17px; font-weight:700; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
   .course-card .meta { color:var(--gray500); font-size:13px; margin:4px 0 14px; }
   .badge { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; }
-  .badge-teal { background:var(--teal100); color:var(--teal700); border:1px solid rgba(34,184,167,.4); }
+  .badge-teal { background:var(--teal700); color:#fff; border:1px solid var(--teal700); }
   .badge-gold { background:var(--yellow500); color:var(--gray900); }
   .badge-success { background:var(--success-bg); color:var(--success); border:1px solid rgba(22,101,52,.3); }
   .badge-warning { background:var(--warning-bg); color:var(--warning); border:1px solid rgba(133,77,14,.3); }
   .badge-error { background:var(--error-bg); color:var(--error); border:1px solid rgba(185,28,28,.3); }
   .badge-info { background:var(--info-bg); color:var(--info); }
   .badge-neutral { background:var(--neutral-bg); color:var(--gray600); }
-  .goldbar { width:44px; height:4px; border-radius:99px; background:var(--yellow500); margin:10px 0 0; }
   .avatar { width:34px; height:34px; border-radius:99px; background:var(--yellow500); color:var(--gray900); display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
   .field label { display:block; font-size:14px; font-weight:500; margin:0 0 8px; }
@@ -152,7 +151,6 @@
     <div class="content">
       <div class="course-card">
         <div class="ttl">IF4012 — Machine Learning <span class="badge badge-teal">● Terpilih</span></div>
-        <div class="goldbar"></div>
         <div class="meta">TSD · Semester 7 · 3 SKS · Prasyarat: IF3011</div>
         <div class="row">
           <button class="btn btn-primary">Tambah ke Rencana</button>
@@ -171,16 +169,16 @@
   </div>
 
   <h2 class="sec">4. Aksen kuning: dipakai seperti ini</h2>
-  <p class="sec-note">Kuning emas hanya ornamen kecil (±5%): titik penanda, garis bawah judul, avatar, atau badge mungil — selalu dengan teks gelap #263746 di atasnya (kontras ±7,7:1). Tidak pernah menjadi latar besar atau teks.</p>
+  <p class="sec-note">Kuning emas hanya ornamen kecil (±5%): titik penanda, avatar, atau badge mungil — selalu dengan teks gelap #263746 di atasnya (kontras ±7,7:1). Tidak pernah menjadi latar besar, teks, atau garis aksen pada judul kartu.</p>
   <div class="grid" style="grid-template-columns:1fr 1fr;">
     <div class="card">
       <div class="tag-do">✓ Benar — aksen kecil</div>
       <div class="row">
         <span class="badge badge-gold">Baru</span>
         <span class="avatar">TS</span>
-        <span style="font-weight:700;">Judul kartu <span style="border-bottom:4px solid #F2C94C; padding-bottom:2px;">dengan garis emas</span></span>
+        <span style="font-weight:700;">Judul kartu bersih tanpa ornamen</span>
       </div>
-      <p style="color:var(--gray500);font-size:14px;line-height:1.6;margin:14px 0 0;">Badge mungil, avatar inisial, dan garis bawah judul. Kecil, langka, dan selalu bertuliskan gelap.</p>
+      <p style="color:var(--gray500);font-size:14px;line-height:1.6;margin:14px 0 0;">Badge mungil dan avatar inisial. Kecil, langka, dan selalu bertuliskan gelap — tanpa garis aksen dekoratif pada judul kartu.</p>
     </div>
     <div>
       <div class="tag-dont">✗ Hindari — latar besar</div>
