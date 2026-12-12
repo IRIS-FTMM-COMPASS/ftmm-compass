@@ -3,7 +3,6 @@ import {
   CalendarDays,
   CalendarClock,
   LayoutDashboard,
-  LogOut,
   Map,
   MessageSquare,
   Search,
@@ -531,20 +530,14 @@ export default function AppShell() {
           labelledBy="logout-dialog-title"
           title="Konfirmasi Keluar"
           body={
-            <p className="text-xs text-muted leading-relaxed">
+            <p className="text-sm text-muted leading-relaxed">
               Apakah Anda yakin ingin mengakhiri sesi akademik di FTMM Compass?
               Anda dapat masuk kembali kapan saja dengan akun FTMM.
             </p>
           }
           cancelLabel="Batal"
           confirmLabel="Ya, Keluar"
-          tone="orange"
-          icon={
-            <div className="w-12 h-12 rounded-full bg-orange/10 text-orange flex items-center justify-center mx-auto border border-orange/20">
-              <LogOut className="w-6 h-6" />
-            </div>
-          }
-          panelClassName="bg-surface rounded-2xl border border-border shadow-2xl max-w-sm w-full p-6 space-y-4 animate-in zoom-in-95 duration-200"
+          panelClassName="max-w-sm"
           overlayClassName="bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
           onConfirm={handleLogout}
           onCancel={() => setIsLogoutModalOpen(false)}
