@@ -189,7 +189,6 @@ export default function ScheduleBuilderPage() {
     [cart],
   )
 
-
   const handleAdd = (course: Course) => {
     const code = course.code || course.id
 
@@ -221,7 +220,6 @@ export default function ScheduleBuilderPage() {
   return (
     <div className="h-full overflow-y-auto">
       <div className="mx-auto w-full max-w-[1600px] space-y-4">
-
         {sectionsError && (
           <p
             role="alert"
