@@ -278,6 +278,11 @@ export default function AppShell() {
       { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
       { id: "course-finder", label: "Course Finder", icon: Search },
       { id: "degree-planner", label: "Degree Planner", icon: Map },
+      {
+        id: "schedule-builder",
+        label: "Schedule Builder",
+        icon: CalendarClock,
+      },
       { id: "chatbot", label: "Compass AI", icon: MessageSquare },
     ] as const
   }, [user?.role, user?.is_program_coordinator, canManageSchedule])
@@ -324,7 +329,8 @@ export default function AppShell() {
         <div
           className={cn(
             "flex-1 overflow-auto relative",
-            visiblePage === "degree-planner"
+            visiblePage === "degree-planner" ||
+              visiblePage === "schedule-builder"
               ? "p-4 md:px-6 md:py-4"
               : "p-4 md:p-8",
           )}
