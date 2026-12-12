@@ -347,9 +347,9 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
 - Konteks terang (sidebar): warnai ulang persis token dengan CSS mask
   (`background: var(--color-blue-800)` + `mask-image` aset yang sama) di dalam lingkaran
   Cyan 100, bukan filter warna.
-- Ukuran lockup hero: ikon tinggi 36px (`h-9 w-auto`, mengikuti aspek asli glyph 184:256
+- Ukuran lockup hero: ikon tinggi 32px (`h-8 w-auto`, mengikuti aspek asli glyph 184:256
   agar tidak ada ruang mati di dalam box), jarak ke teks 12px (`gap-3`); glyph sidebar
-  mask setinggi 24px dengan aspect-ratio aset yang sama.
+  mask setinggi 20px dengan aspect-ratio aset yang sama.
 - Lockup teks hero: "FTMM COMPASS" Plus Jakarta Sans Bold 20px di atas "ACADEMIC ADVISOR"
   12px uppercase mono — subtitle selalu tepat di bawah judul, rata kiri sejajar.
 
