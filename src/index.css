@@ -4,7 +4,7 @@
 @theme {
   /* FTMM Bright Blue-Cyan palette: fresh, bright, professional academic */
   --color-navy: #245A91;
-  --color-navy-light: #286DA8;
+  --color-navy-light: #286CB0;
   --color-navy-dark: #263746;
 
   --color-gold: #F2C94C;
@@ -21,38 +21,42 @@
   --color-blue-50: #EEF5FA;
   --color-blue-100: #DDF1F9;
   --color-blue-500: #3B8FC8;
-  --color-blue-700: #286DA8;
+  --color-blue-700: #286CB0;
   --color-blue-800: #245A91;
   --color-blue-900: #1E4A75;
   --color-cyan-100: #DDF1F9;
   --color-cyan-400: #70C8E9;
   --color-cyan-500: #55C3ED;
   --color-cyan-600: #2A7FB0;
-  --color-tosca: #58BBBB;
+  --color-sky-450: #438FCA;
+  --color-cyan-200: #A9E5EB;
+  --color-teal-100: #DDF7F2;
+  --color-teal-500: #22B8A7;
+  --color-teal-700: #0F766E;
   --color-yellow-100: #FFF4C7;
   --color-yellow-400: #F6D67C;
   --color-yellow-500: #F2C94C;
   --color-yellow-600: #E9B92E;
 
   /* Neutrals */
-  --color-gray-50: #F6F9FC;
-  --color-gray-100: #EAF1F6;
+  --color-gray-50: #F6FAFC;
+  --color-gray-100: #EDF4F8;
   --color-gray-200: #DFE8EF;
   --color-gray-400: #9DB4C6;
   --color-gray-500: #647789;
   --color-gray-600: #526779;
   --color-gray-900: #263746;
-  --color-background: #F6F9FC;
-  --color-warm-bg: #F6F9FC;
+  --color-background: #F6FAFC;
+  --color-warm-bg: #F6FAFC;
   --color-surface: #FFFFFF;
   --color-foreground: #263746;
   --color-muted: #647789;
   --color-border: #DFE8EF;
   --color-input: #DFE8EF;
-  --color-ring: #286DA8;
+  --color-ring: #286CB0;
 
   /* shadcn/ui semantic tokens mapped to the palette */
-  --color-primary: #286DA8;
+  --color-primary: #286CB0;
   --color-primary-foreground: #FFFFFF;
   --color-secondary: #DDF1F9;
   --color-secondary-foreground: #245A91;
@@ -62,7 +66,7 @@
   --color-card-foreground: #263746;
   --color-popover: #FFFFFF;
   --color-popover-foreground: #263746;
-  --color-accent: #EAF1F6;
+  --color-accent: #EDF4F8;
   --color-accent-foreground: #245A91;
   --color-muted-foreground: #647789;
   
@@ -84,14 +88,25 @@
   --color-warning: #854D0E;
   --color-danger: #B91C1C;
   --color-success-bg: #DCFCE7;
-  --color-warning-bg: #FFF4C7;
+  --color-warning-bg: #FEF3C7;
   --color-danger-bg: #FEE2E2;
   --color-info-bg: #DDF1F9;
-  --color-neutral-bg: #EAF1F6;
+  --color-neutral-bg: #EDF4F8;
   /* Heading font — Plus Jakarta Sans Bold (700) */
   --font-heading: 'Plus Jakarta Sans', sans-serif;
   --font-sans: 'Plus Jakarta Sans', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+}
+
+@layer utilities {
+  .hero-gradient {
+    background-image: linear-gradient(to bottom right, var(--color-blue-700) 0%, var(--color-sky-450) 30%, var(--color-cyan-500) 55%, var(--color-teal-500) 78%, var(--color-teal-500) 100%);
+  }
+  .gradient-grain-overlay {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.14;
+    mix-blend-mode: soft-light;
+  }
 }
 
 @layer base {

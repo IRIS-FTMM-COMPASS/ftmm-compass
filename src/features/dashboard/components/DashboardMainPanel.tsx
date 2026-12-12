@@ -60,8 +60,8 @@ export default function DashboardMainPanel({
                 </p>
               </div>
             </div>
-            <span className="text-xs font-mono text-emerald-800 bg-emerald-100 border border-emerald-300 px-3 py-1 rounded-full flex items-center gap-1.5 font-semibold self-start sm:self-center">
-              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <span className="text-xs font-mono text-success bg-success-bg border border-success/30 px-3 py-1 rounded-full flex items-center gap-1.5 font-semibold self-start sm:self-center">
+              <CheckCircle2 className="w-3.5 h-3.5 text-success" />
               {dashboardData?.stats.type === "admin"
                 ? dashboardData.stats.system_status
                 : "Status tidak tersedia"}

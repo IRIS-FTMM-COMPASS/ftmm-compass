@@ -64,7 +64,7 @@ export default function AppSidebar({
                 className={cn(
                   "w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors duration-150 group text-left",
                   isActive
-                    ? "bg-navy-light border-l-4 border-gold text-white"
+                    ? "bg-blue-100 border-l-4 border-transparent text-navy"
                     : "text-muted hover:text-navy hover:bg-accent border-l-4 border-transparent",
                 )}
               >
@@ -72,7 +72,7 @@ export default function AppSidebar({
                   className={cn(
                     "w-5 h-5 flex-shrink-0",
                     isActive
-                      ? "text-gold"
+                      ? "text-navy"
                       : "text-blue-500 group-hover:text-navy",
                   )}
                 />
@@ -89,7 +89,7 @@ export default function AppSidebar({
             className={cn(
               "flex items-center gap-2 p-1.5 rounded-xl transition-colors",
               visiblePage === "profile"
-                ? "bg-navy-light border border-gold/40 text-white shadow-xs"
+                ? "bg-blue-100 border border-transparent text-navy"
                 : "hover:bg-accent text-muted hover:text-navy border border-transparent",
             )}
           >

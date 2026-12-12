@@ -309,12 +309,13 @@ export default function Login({ onLogin }: LoginProps) {
   }
 
   const hero = (
-    <div className="hidden lg:flex w-1/2 bg-tosca relative overflow-hidden flex-col justify-center p-12">
-      <div className="absolute inset-0 z-0 bg-tosca">
+    <div className="hidden lg:flex w-1/2 bg-blue-700 relative overflow-hidden flex-col justify-center p-12">
+      <div className="hero-gradient absolute inset-0 z-0">
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(var(--color-gold)_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.04]" />
       </div>
+      <div className="gradient-grain-overlay pointer-events-none absolute inset-0 z-[1]" />
 
       <div className="absolute inset-x-12 top-12 z-10 flex items-center justify-between gap-6">
         <div className="flex items-center gap-3">
@@ -328,21 +329,19 @@ export default function Login({ onLogin }: LoginProps) {
             <div className="font-heading font-bold text-xl text-white tracking-wide">
               FTMM COMPASS
             </div>
-            <p className="text-xs text-white/80 uppercase tracking-wider font-mono">
+            <p className="text-xs text-white uppercase tracking-wider font-mono">
               Academic Advisor
             </p>
           </div>
         </div>
-        <div className="shrink-0 rounded-xl bg-blue-800 px-3 py-2 shadow-sm">
-          <BrandLogo variant="login-hero" />
-        </div>
+        <BrandLogo variant="login-hero" />
       </div>
 
       <div className="relative z-10 max-w-3xl">
         <h2 className="text-4xl xl:text-[3.5rem] font-heading font-semibold text-white leading-tight text-balance mb-6">
           Navigasi Perjalanan Akademikmu Bersama FTMM
         </h2>
-        <p className="max-w-xl text-white/90 text-lg">
+        <p className="max-w-xl text-gray-900 text-lg">
           Platform penasihat akademik terpadu untuk mahasiswa Fakultas Teknologi
           Maju dan Multidisiplin Universitas Airlangga. Susun rencana studi,
           atur jadwal, dan capai target kelulusanmu.

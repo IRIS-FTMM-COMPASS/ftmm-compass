@@ -184,7 +184,7 @@ export default function CourseResultsList({
                           "font-medium",
                           lock.locked || !isElectiveOpen
                             ? "text-muted"
-                            : "text-emerald-700",
+                            : "text-success",
                         )}
                       >
                         {lock.locked ? (

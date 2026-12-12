@@ -233,8 +233,8 @@ export default function PollingPanel({
               <span className="text-muted block text-[11px]">
                 Mata Kuliah Qualified (&ge; 15)
               </span>
-              <span className="text-xl font-heading font-bold text-emerald-700 flex items-center gap-1.5 mt-0.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span className="text-xl font-heading font-bold text-success flex items-center gap-1.5 mt-0.5">
+                <CheckCircle2 className="w-4 h-4 text-success" />
                 {items.filter((i) => i.status === "QUALIFIED").length}
               </span>
             </div>
@@ -242,8 +242,8 @@ export default function PollingPanel({
               <span className="text-muted block text-[11px]">
                 Mata Kuliah Borderline (10–14)
               </span>
-              <span className="text-xl font-heading font-bold text-amber-700 flex items-center gap-1.5 mt-0.5">
-                <AlertTriangle className="w-4 h-4 text-amber-600" />
+              <span className="text-xl font-heading font-bold text-warning flex items-center gap-1.5 mt-0.5">
+                <AlertTriangle className="w-4 h-4 text-warning" />
                 {items.filter((i) => i.status === "BORDERLINE").length}
               </span>
             </div>
@@ -322,12 +322,12 @@ export default function PollingPanel({
                       </td>
                       <td className="px-3.5 py-3 text-center">
                         {row.status === "QUALIFIED" && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-teal-100 text-teal-700 border border-teal-500/40">
                             QUALIFIED
                           </span>
                         )}
                         {row.status === "BORDERLINE" && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-warning-bg text-warning border border-warning/30">
                             BORDERLINE
                           </span>
                         )}
