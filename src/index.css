@@ -100,12 +100,12 @@
 
 @layer utilities {
   .hero-gradient {
-    background-image: linear-gradient(to bottom right, var(--color-blue-700) 0%, var(--color-sky-450) 30%, var(--color-cyan-500) 55%, var(--color-teal-500) 78%, var(--color-teal-500) 100%);
+    background-image: linear-gradient(to right, #3365D4 0%, #3972E4 15%, #419DEE 30%, #5DD2F8 45%, #74E3F5 60%, #38D5D5 75%, #18D2C1 90%, #16CABB 100%);
   }
   .gradient-grain-overlay {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: 180px 180px;
-    opacity: 0.38;
+    opacity: 0.55;
     mix-blend-mode: normal;
   }
 }

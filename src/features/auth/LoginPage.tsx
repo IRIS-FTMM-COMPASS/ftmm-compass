@@ -334,14 +334,16 @@ export default function Login({ onLogin }: LoginProps) {
             </p>
           </div>
         </div>
-        <BrandLogo variant="login-hero" />
+        <div className="shrink-0 rounded-xl bg-blue-800 px-3 py-2 shadow-sm">
+          <BrandLogo variant="login-hero" />
+        </div>
       </div>
 
       <div className="relative z-10 max-w-3xl">
         <h2 className="text-4xl xl:text-[3.5rem] font-heading font-semibold text-white leading-tight text-balance mb-6">
           Navigasi Perjalanan Akademikmu Bersama FTMM
         </h2>
-        <p className="max-w-xl text-gray-900 text-lg">
+        <p className="max-w-xl text-white text-lg">
           Platform penasihat akademik terpadu untuk mahasiswa Fakultas Teknologi
           Maju dan Multidisiplin Universitas Airlangga. Susun rencana studi,
           atur jadwal, dan capai target kelulusanmu.
