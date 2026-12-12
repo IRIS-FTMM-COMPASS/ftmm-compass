@@ -6,6 +6,7 @@
     ".scratch/**",
     "backend/**",
     "database/**",
+    "docs/**",
     "**/*.md"
   ]
 }
