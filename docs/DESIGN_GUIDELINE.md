@@ -50,7 +50,7 @@ Karakter visual yang ingin dicapai, berurutan dari yang paling menentukan:
 5. **Konsisten** — komponen yang sama selalu terlihat sama. Warna baru hanya boleh masuk
    lewat token di `src/index.css`; tidak ada hex yang ditulis langsung di JSX/TSX.
 
-Kata kunci visual: *bright blue-cyan, turquoise accent fresh,
+Kata kunci visual: *bright blue-cyan, bright cyan & turquoise accents,
 grain texture halus pada momen brand, tipografi Plus Jakarta Sans yang bersahabat.*
 
 ## 2. Warna
@@ -63,11 +63,11 @@ grain texture halus pada momen brand, tipografi Plus Jakarta Sans yang bersahaba
 | | Blue 700 `#286CB0` | `--color-navy-light`, `--color-blue-700`, `--color-primary` | Link, focus ring, ikon interaktif, teks hover |
 | | Blue 500 `#3B8FC8` | `--color-blue-500`, slot `--color-teal` | Aksen terang, ikon, indikator progres |
 | | Sky 450 `#438FCA` | `--color-sky-450` | Stop tengah gradient brand |
-| Secondary Cyan | Cyan 100 `#DDF1F9` | `--color-cyan-100`, `--color-blue-100`, `--color-teal-light` | Surface terang, active navigation, badge informasi |
+| Accent Bright Cyan | Cyan 100 `#DDF1F9` | `--color-cyan-100`, `--color-blue-100`, `--color-teal-light` | Aksen terang: surface lembut, active navigation, badge informasi |
 | | Cyan 200 `#A9E5EB` | `--color-cyan-200` | Stop lembut gradient soft |
 | | Cyan 400 `#70C8E9` | `--color-cyan-400` | Dekorasi terang (tanpa teks kecil di atasnya) |
 | | Cyan 500 `#55C3ED` | `--color-cyan-500` | Warna vivid untuk gradient & ilustrasi |
-| Accent Turquoise | Teal 100 `#DDF7F2` | `--color-teal-100` | Background accent badge |
+| Accent Teal & Turquoise | Teal 100 `#DDF7F2` | `--color-teal-100` | Background accent badge |
 | | Teal 500 `#22B8A7` | `--color-teal-500` | Aksen turquoise vivid (ujung gradient) |
 | | Teal 700 `#0F766E` | `--color-teal-700` | Teks accent badge di atas Teal 100 |
 | Netral | White `#FFFFFF` | `--color-surface`, `--color-card` | Kartu, modal, input, navbar atas |
@@ -92,8 +92,8 @@ Komposisi warna keseluruhan aplikasi mengikuti proporsi ini (dari Color Guidelin
 | White | 45% | Kartu, modal, form, navbar atas, area konten |
 | Cool Gray | 25% | Background utama, border, teks sekunder |
 | Primary Blue | 15% | Tombol primer, link, active state, heading aksen |
-| Bright Cyan | 10% | Gradient brand, highlight visual, grafik |
-| Turquoise | 5% | Badge terpilih, sentuhan akhir gradient |
+| Bright Cyan | 10% | Aksen terang: gradient brand, highlight visual, grafik |
+| Turquoise | 5% | Badge terpilih, aksen teal kecil, sentuhan akhir gradient |
 
 Cyan tidak dipakai berlebihan dalam satu komponen yang sama.
 
@@ -389,8 +389,8 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
 **Lakukan**
 
 - Mulai dari token: ubah warna di `@theme`/`@layer utilities`, bukan di file komponen.
-- Pertahankan proporsi 45/25/15/10/5: putih & abu mendominasi, biru untuk aksi, cyan untuk
-  momen brand, turquoise sebagai aksen kecil.
+ - Pertahankan proporsi 45/25/15/10/5: putih & abu mendominasi, biru untuk aksi,
+  teal & cyan terang sebagai aksen kecil dan momen brand.
  - Pakai gradient untuk hero/banner, teks display, pil/tab/filter aktif, dan tombol
   primer; selalu solid untuk tabel dan form.
 - Uji setiap perubahan warna pada teks kecil terhadap kontras AA sebelum dipakai.

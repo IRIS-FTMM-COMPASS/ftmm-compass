@@ -311,13 +311,7 @@ export default function Chatbot({
 
   return (
     <div className="h-full flex flex-col bg-surface border border-border rounded-xl overflow-hidden animate-in fade-in duration-500">
-      <div
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, #16CABB 0%, #38D5D5 9%, #3365D4 30%, #3972E4 45%, #2B54C8 100%)",
-        }}
-        className="p-4 border-b border-border text-white flex justify-between items-center gap-2 relative overflow-hidden flex-shrink-0"
-      >
+      <div className="p-4 border-b border-border brand-gradient text-white flex justify-between items-center gap-2 relative overflow-hidden flex-shrink-0">
         <div className="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-3xl" />
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 relative z-10">
           <div className="min-w-0">
