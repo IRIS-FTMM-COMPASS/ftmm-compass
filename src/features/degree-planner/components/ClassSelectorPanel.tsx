@@ -376,7 +376,7 @@ export default function ClassSelectorPanel({
                             "min-h-11 p-2.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border",
 
                             isSelected
-                              ? "bg-navy text-white border-navy shadow-2xs font-medium"
+                              ? "brand-gradient text-white border-transparent shadow-2xs font-medium"
                               : "bg-surface border-border hover:border-navy/30 text-foreground",
                           )}
                         >

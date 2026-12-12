@@ -304,7 +304,7 @@ export default function TimetableGrid({
               type="button"
               onClick={handlePrint}
               title="Cetak jadwal atau simpan sebagai dokumen PDF"
-              className="min-h-11 px-4 rounded-full text-xs font-semibold border bg-navy-light text-white hover:bg-navy border-navy flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              className="min-h-11 px-4 rounded-full text-xs font-semibold border border-transparent brand-gradient text-white hover:brightness-105 flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Cetak Jadwal / Simpan PDF</span>

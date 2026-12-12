@@ -1377,7 +1377,7 @@ export default function DegreePlanner({
                       "min-h-11 min-w-11 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1",
 
                       isActive
-                        ? "bg-navy text-white shadow-2xs"
+                        ? "brand-gradient text-white shadow-2xs"
                         : "text-muted hover:text-navy hover:bg-navy/5",
                     )}
                   >
