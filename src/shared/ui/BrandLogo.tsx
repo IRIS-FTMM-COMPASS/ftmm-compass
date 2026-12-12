@@ -56,7 +56,7 @@ export default function BrandLogo({
           <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 group">
             <div
               aria-hidden="true"
-              className="h-7 aspect-[93/256] bg-navy transition-transform duration-700 group-hover:rotate-180"
+              className="h-7 aspect-[184/256] bg-navy transition-transform duration-700 group-hover:rotate-180"
               style={{
                 WebkitMaskImage: `url(${ftmmCompassLogo})`,
                 maskImage: `url(${ftmmCompassLogo})`,
