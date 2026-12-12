@@ -334,22 +334,19 @@ export default function AdminAccountsPage() {
     reload()
   }
 
-  const enrichActionAccount = useCallback(
-    async (userId: string) => {
-      try {
-        const profile = await authService.getAcademicIdentity(userId)
+  const enrichActionAccount = useCallback(async (userId: string) => {
+    try {
+      const profile = await authService.getAcademicIdentity(userId)
 
-        setAction((current) =>
-          current && current.account.user_id === userId
-            ? { ...current, account: { ...current.account, ...profile } }
-            : current,
-        )
-      } catch {
-        // Data dari daftar akun tetap dipakai bila endpoint profil belum tersedia.
-      }
-    },
-    [],
-  )
+      setAction((current) =>
+        current && current.account.user_id === userId
+          ? { ...current, account: { ...current.account, ...profile } }
+          : current,
+      )
+    } catch {
+      // Data dari daftar akun tetap dipakai bila endpoint profil belum tersedia.
+    }
+  }, [])
 
   const openAction = (next: AccountAction) => {
     setAction(next)
