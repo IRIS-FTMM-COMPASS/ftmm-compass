@@ -20,6 +20,10 @@ import type {
 import { PlacedCourse } from "@/features/degree-planner/types"
 
 import type { ReloadableResource } from "@/features/degree-planner/state/useReloadableFetch"
+import {
+  BUILDER_COLOR_DOTS,
+  BUILDER_COLOR_PALETTE,
+} from "@/features/schedule-builder/builder"
 
 interface ClassSelectorPanelProps {
   activeSemester: number
@@ -300,7 +304,7 @@ export default function ClassSelectorPanel({
             </button>
           </div>
         ) : (
-          offerings.map((offering) => {
+          offerings.map((offering, offeringIndex) => {
             const placedCourse = semesterCourses.find(
               (c) =>
                 c.id === offering.courseId || c.code === offering.courseCode,
@@ -312,38 +316,41 @@ export default function ClassSelectorPanel({
               ""
 
             const hasConflict = conflictingCourseIds.has(offering.courseCode)
+            const palette =
+              BUILDER_COLOR_PALETTE[
+                offeringIndex % BUILDER_COLOR_PALETTE.length
+              ]
+
+            const dot =
+              BUILDER_COLOR_DOTS[offeringIndex % BUILDER_COLOR_DOTS.length]
 
             return (
               <div
                 key={offering.courseId}
                 className={cn(
-                  "p-3.5 rounded-xl border transition-all",
+                  "p-3.5 rounded-xl border space-y-2.5 transition-all",
 
                   hasConflict
                     ? "bg-danger/4 border-danger/40 ring-1 ring-danger/20"
-                    : "bg-background border-border/80 hover:border-cyan-500/50",
+                    : palette,
                 )}
               >
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <span className="font-mono text-xs font-bold text-navy bg-navy/8 px-1.5 py-0.5 rounded">
-                        {offering.courseCode}
-                      </span>
-                      <span className="text-[11px] font-mono text-muted">
-                        {offering.credits} SKS
-                      </span>
-                      {placedCourse?.type && (
-                        <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface border border-border text-navy">
-                          {placedCourse.type}
-                        </span>
-                      )}
-                    </div>
-                    <h4 className="font-medium text-sm text-foreground break-words">
+                <div className="flex items-start gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full",
+                      dot,
+                    )}
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-heading text-sm font-bold leading-tight">
+                      {offering.courseCode}
+                    </p>
+                    <p className="mt-0.5 text-sm leading-snug line-clamp-2">
                       {offering.courseName}
-                    </h4>
+                    </p>
                   </div>
-
                   {hasConflict && (
                     <span className="flex-shrink-0 flex items-center gap-1 text-[11px] font-semibold text-danger bg-danger/10 px-2 py-0.5 rounded-md">
                       <AlertTriangle className="w-3 h-3" />
@@ -351,6 +358,10 @@ export default function ClassSelectorPanel({
                     </span>
                   )}
                 </div>
+                <p className="font-mono text-[11px] opacity-80">
+                  {offering.credits} SKS • Semester {activeSemester}
+                  {placedCourse?.type ? ` • ${placedCourse.type}` : ""}
+                </p>
 
                 {offering.sections.length === 0 ? (
                   <div className="p-3 rounded-lg border border-dashed border-border bg-surface">
@@ -377,7 +388,7 @@ export default function ClassSelectorPanel({
                             onSelectSection(offering.courseId, sec.sectionId)
                           }
                           className={cn(
-                            "min-h-11 p-2.5 rounded-full border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border",
+                            "min-h-11 p-2.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border",
 
                             isSelected
                               ? "bg-navy text-white border-navy shadow-2xs font-medium"
@@ -389,7 +400,7 @@ export default function ClassSelectorPanel({
                               className={cn(
                                 "font-bold text-xs",
 
-                                isSelected ? "text-teal-700" : "text-navy",
+                                isSelected ? "text-white" : "text-navy",
                               )}
                             >
                               {sec.sectionCode}
@@ -438,7 +449,7 @@ export default function ClassSelectorPanel({
                                         "w-3 h-3 flex-shrink-0",
 
                                         isSelected
-                                          ? "text-teal-700"
+                                          ? "text-white/80"
                                           : "text-muted",
                                       )}
                                     />
