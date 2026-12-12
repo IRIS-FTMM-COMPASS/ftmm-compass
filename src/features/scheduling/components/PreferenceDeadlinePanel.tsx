@@ -395,7 +395,7 @@ export default function PreferenceDeadlinePanel() {
       <div className="space-y-1">
         <h2
           id="preference-deadline-admin-title"
-          className="font-heading text-lg font-bold text-navy"
+          className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
         >
           Deadline dan Kelengkapan Preferensi
         </h2>
@@ -528,7 +528,7 @@ export default function PreferenceDeadlinePanel() {
               <div>
                 <h3
                   id="deadline-setting-title"
-                  className="font-heading text-base font-bold text-navy"
+                  className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
                 >
                   Pengaturan deadline
                 </h3>
@@ -640,7 +640,7 @@ export default function PreferenceDeadlinePanel() {
               <div>
                 <h3
                   id="preference-completeness-title"
-                  className="font-heading text-base font-bold text-navy"
+                  className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
                 >
                   Kelengkapan preferensi
                 </h3>

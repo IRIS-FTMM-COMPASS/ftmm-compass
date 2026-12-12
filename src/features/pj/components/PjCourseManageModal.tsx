@@ -459,7 +459,7 @@ export default function PjCourseManageModal({
               </p>
               <h2
                 id="pj-manage-modal-title"
-                className="font-heading text-lg font-bold text-navy"
+                className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
               >
                 {item.course_name}
               </h2>
@@ -506,7 +506,7 @@ export default function PjCourseManageModal({
             <div>
               <h3
                 id="pj-manage-quota-title"
-                className="font-heading text-sm font-bold text-navy"
+                className="font-heading text-sm font-bold brand-gradient bg-clip-text text-transparent"
               >
                 Kuota &amp; Status
               </h3>
@@ -743,7 +743,7 @@ export default function PjCourseManageModal({
               <div>
                 <h3
                   id="pj-manage-team-title"
-                  className="flex items-center gap-2 font-heading text-sm font-bold text-navy"
+                  className="flex items-center gap-2 font-heading text-sm font-bold brand-gradient bg-clip-text text-transparent"
                 >
                   <Users aria-hidden className="h-4 w-4 text-gold" />
                   Tim Pengajar

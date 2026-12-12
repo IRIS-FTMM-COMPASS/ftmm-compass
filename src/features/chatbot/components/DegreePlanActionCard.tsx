@@ -29,7 +29,7 @@ export default function DegreePlanActionCard({
             <GraduationCap className="w-5 h-5 text-navy" />
           </div>
           <div>
-            <h4 className="font-heading font-bold text-sm text-navy">
+            <h4 className="font-heading font-bold text-sm brand-gradient bg-clip-text text-transparent">
               {payload.summary.program_studi}
             </h4>
             <p className="text-xs text-muted">

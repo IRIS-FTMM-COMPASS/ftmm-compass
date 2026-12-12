@@ -93,7 +93,7 @@ export default function CourseDetailView({
               <GraduationCap className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-heading font-bold text-sm text-navy mb-1">
+              <h3 className="font-heading font-bold text-sm brand-gradient bg-clip-text text-transparent mb-1">
                 Pembelajaran Dasar Bersama (PDB) Tingkat Universitas
               </h3>
               <p className="text-xs text-muted leading-relaxed">
@@ -112,7 +112,7 @@ export default function CourseDetailView({
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-heading font-bold text-sm text-navy mb-1">
+              <h3 className="font-heading font-bold text-sm brand-gradient bg-clip-text text-transparent mb-1">
                 Mata Kuliah PDB Saintek (Terapan Dasar FTMM)
               </h3>
               <p className="text-xs text-navy/80 leading-relaxed">
@@ -131,7 +131,7 @@ export default function CourseDetailView({
                 <BookOpen className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-heading font-bold text-sm text-navy mb-1">
+                <h3 className="font-heading font-bold text-sm brand-gradient bg-clip-text text-transparent mb-1">
                   Mata Kuliah Agama Lanjutan (Kelas Khusus Program Studi{" "}
                   {currentCourse.prodiAbbr})
                 </h3>
@@ -146,7 +146,7 @@ export default function CourseDetailView({
           )}
 
         <div className="bg-surface rounded-xl border border-border p-6">
-          <h3 className="font-heading font-bold text-lg text-navy mb-3">
+          <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent mb-3">
             Deskripsi Mata Kuliah
           </h3>
           <CourseDescriptionView text={currentCourse.desc} />
@@ -161,7 +161,7 @@ export default function CourseDetailView({
         </div>
 
         <div className="bg-surface rounded-xl border border-border p-6">
-          <h3 className="font-heading font-bold text-lg text-navy mb-5">
+          <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent mb-5">
             Diagram Alur Prasyarat
           </h3>
           <PrerequisiteDiagram

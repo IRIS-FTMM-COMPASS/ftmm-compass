@@ -67,7 +67,7 @@ export default function SchedulingPageHeader({
           <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-gold">
             Penjadwalan kelas lintas prodi
           </p>
-          <h2 className="font-heading text-xl font-bold text-navy md:text-2xl">
+          <h2 className="font-heading text-xl font-bold brand-gradient bg-clip-text text-transparent md:text-2xl">
             Penjadwalan
           </h2>
           <p className="text-xs text-muted">

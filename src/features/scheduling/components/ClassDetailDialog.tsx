@@ -80,7 +80,7 @@ export default function ClassDetailDialog({
         <div className="min-w-0">
           <h2
             id="class-detail-title"
-            className="font-heading text-lg font-bold text-navy"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
           >
             {item.course_code} {item.course_name}
           </h2>
@@ -184,7 +184,7 @@ export default function ClassDetailDialog({
           <section aria-labelledby="class-conflict-title" className="space-y-2">
             <h3
               id="class-conflict-title"
-              className="font-heading text-base font-bold text-navy"
+              className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
             >
               Bentrok jadwal
             </h3>

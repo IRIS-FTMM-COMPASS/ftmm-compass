@@ -166,7 +166,7 @@ export default function CourseFormModal({
           <div>
             <h3
               id="course-modal-title"
-              className="font-heading font-bold text-lg text-navy"
+              className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
             >
               {isEdit ? "Edit Mata Kuliah" : "Tambah Mata Kuliah Baru"}
             </h3>

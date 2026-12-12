@@ -76,7 +76,7 @@ export default function CoursePickerModal({
           <div className="flex items-center gap-2">
             <h3
               id="course-picker-title"
-              className="font-heading font-bold text-lg text-navy"
+              className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
             >
               Tambah Matkul ke Semester {pickerSem}
             </h3>

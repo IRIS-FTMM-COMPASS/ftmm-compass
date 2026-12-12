@@ -91,7 +91,7 @@ export default function UnassignedDiagnosticDialog({
         <div>
           <h2
             id="unassigned-diagnostic-title"
-            className="font-heading text-lg font-bold text-navy"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
           >
             {copy.title}
           </h2>
@@ -120,7 +120,7 @@ export default function UnassignedDiagnosticDialog({
         >
           <h3
             id="unassigned-reason-title"
-            className="font-heading text-base font-bold text-navy"
+            className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
           >
             Alasan penjadwalan
           </h3>
@@ -136,7 +136,7 @@ export default function UnassignedDiagnosticDialog({
         >
           <h3
             id="unassigned-program-title"
-            className="font-heading text-base font-bold text-navy"
+            className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
           >
             Program studi terkait
           </h3>
@@ -168,7 +168,7 @@ export default function UnassignedDiagnosticDialog({
           >
             <h3
               id="unassigned-context-title"
-              className="font-heading text-base font-bold text-navy"
+              className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
             >
               Konteks kurikulum
             </h3>

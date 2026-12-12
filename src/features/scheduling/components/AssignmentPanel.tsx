@@ -517,7 +517,7 @@ export default function AssignmentPanel({
         <div className="space-y-1">
           <h2
             id="assignment-title"
-            className="font-heading text-lg font-bold text-navy"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
           >
             Penugasan Kelas
           </h2>
@@ -785,7 +785,7 @@ export default function AssignmentPanel({
                     <div className="border-b border-border p-4">
                       <h3
                         id={`assignment-course-${group.curriculum_course_id}`}
-                        className="font-heading text-base font-bold text-navy"
+                        className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
                       >
                         {group.course_code} {group.course_name}
                       </h3>

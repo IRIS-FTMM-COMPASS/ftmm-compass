@@ -986,7 +986,7 @@ export default function DegreePlanner({
           <div className="mb-4 flex flex-col md:flex-row md:flex-wrap md:justify-between md:items-center gap-3 flex-shrink-0">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-heading font-bold text-lg text-navy">
+                <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
                   Jadwal Kuliah Aktif
                 </h3>
                 <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-gold/15 text-navy border border-gold/30">

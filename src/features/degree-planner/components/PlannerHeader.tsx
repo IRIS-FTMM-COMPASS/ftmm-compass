@@ -91,7 +91,7 @@ export default function PlannerHeader({
               <Sparkles className="w-5 h-5 text-gold" />
             </div>
             <div>
-              <h4 className="font-heading font-bold text-sm text-navy flex items-center gap-2">
+              <h4 className="font-heading font-bold text-sm brand-gradient bg-clip-text text-transparent flex items-center gap-2">
                 Rencana Studi Personalisasi Compass AI
                 <span className="text-[10px] font-mono px-2 py-0.5 bg-navy text-white rounded-full">
                   {appliedSummary.program_studi}
@@ -304,7 +304,7 @@ export default function PlannerHeader({
 
       <div className="mb-4 flex flex-col md:flex-row md:items-end justify-between gap-3 flex-shrink-0">
         <div>
-          <h3 className="font-heading font-bold text-lg text-navy mb-1">
+          <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent mb-1">
             Rencana Studi (Roadmap)
           </h3>
           <p className="hidden text-sm text-muted sm:block">

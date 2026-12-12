@@ -59,7 +59,7 @@ export default function SchedulingControls({
         <div className="space-y-1">
           <h2
             id="scheduling-controls-title"
-            className="font-heading text-base font-bold text-navy"
+            className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
           >
             {canOperateSchedule ? "Kontrol Penjadwalan" : "Tampilan jadwal"}
           </h2>

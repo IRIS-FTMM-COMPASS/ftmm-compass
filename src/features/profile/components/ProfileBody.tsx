@@ -43,7 +43,7 @@ export default function ProfileBody({
         {user?.role === "admin" ? (
           <div className="bg-surface rounded-2xl border border-border p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-border/80 pb-3">
-              <h2 className="font-heading font-bold text-lg text-navy flex items-center gap-2">
+              <h2 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-gold" />
                 Identitas Pengelola Akademik FTMM
               </h2>
@@ -121,7 +121,7 @@ export default function ProfileBody({
         ) : user?.role === "lecturer" ? (
           <div className="bg-surface rounded-2xl border border-border p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-border/80 pb-3">
-              <h2 className="font-heading font-bold text-lg text-navy flex items-center gap-2">
+              <h2 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent flex items-center gap-2">
                 <GraduationCap className="w-5 h-5 text-gold" />
                 Identitas Akademik Dosen FTMM
               </h2>
@@ -197,7 +197,7 @@ export default function ProfileBody({
         ) : (
           <div className="bg-surface rounded-2xl border border-border p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-border/80 pb-3">
-              <h2 className="font-heading font-bold text-lg text-navy flex items-center gap-2">
+              <h2 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent flex items-center gap-2">
                 <GraduationCap className="w-5 h-5 text-gold" />
                 Identitas Akademik FTMM
               </h2>
@@ -295,7 +295,7 @@ export default function ProfileBody({
         )}
 
         <div className="bg-surface rounded-2xl border border-border p-6">
-          <h2 className="font-heading font-bold text-base text-navy mb-4 flex items-center gap-2">
+          <h2 className="font-heading font-bold text-base brand-gradient bg-clip-text text-transparent mb-4 flex items-center gap-2">
             <BookOpen className="w-4 h-4 text-teal" />
             Akses Cepat Modul Perencanaan Studi
           </h2>
@@ -351,7 +351,7 @@ export default function ProfileBody({
 
       <div className="space-y-6">
         <div className="bg-surface rounded-2xl border border-border p-6 space-y-4">
-          <h2 className="font-heading font-bold text-base text-navy flex items-center gap-2 border-b border-border/80 pb-3">
+          <h2 className="font-heading font-bold text-base brand-gradient bg-clip-text text-transparent flex items-center gap-2 border-b border-border/80 pb-3">
             <ShieldCheck className="w-4 h-4 text-teal" />
             Keamanan &amp; Sesi Aktif
           </h2>
@@ -405,7 +405,7 @@ export default function ProfileBody({
 
         <div className="bg-surface rounded-2xl border border-border p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-border/80 pb-3">
-            <h2 className="font-heading font-bold text-base text-navy flex items-center gap-2">
+            <h2 className="font-heading font-bold text-base brand-gradient bg-clip-text text-transparent flex items-center gap-2">
               <Phone className="w-4 h-4 text-gold" />
               Kontak &amp; Minat
             </h2>

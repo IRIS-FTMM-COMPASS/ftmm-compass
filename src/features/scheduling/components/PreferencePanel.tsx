@@ -354,7 +354,7 @@ export default function PreferencePanel() {
   if (user?.role !== "lecturer") {
     return (
       <section className="rounded-xl border border-border bg-surface p-6">
-        <h2 className="font-heading text-xl font-bold text-navy">
+        <h2 className="font-heading text-xl font-bold brand-gradient bg-clip-text text-transparent">
           Preferensi Jadwal
         </h2>
         <p className="mt-2 text-sm text-muted">
@@ -372,7 +372,7 @@ export default function PreferencePanel() {
       <header>
         <h2
           id="preference-title"
-          className="font-heading text-2xl font-bold text-navy"
+          className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent"
         >
           Preferensi Jadwal
         </h2>
@@ -519,7 +519,7 @@ export default function PreferencePanel() {
               <div className="rounded-xl border border-border bg-surface p-4 sm:p-6">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                   <div>
-                    <h2 className="font-heading text-lg font-bold text-navy">
+                    <h2 className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent">
                       {slots.length > 0
                         ? "Ringkasan preferensi"
                         : "Belum ada preferensi"}
@@ -646,7 +646,7 @@ export default function PreferencePanel() {
             >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="font-heading text-lg font-bold text-navy">
+                  <h2 className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent">
                     Ubah preferensi
                   </h2>
                   <p className="mt-1 text-sm text-muted">

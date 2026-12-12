@@ -256,7 +256,7 @@ export function SemesterColumn({
         )}
       >
         <div className="flex items-center gap-2">
-          <h4 className="font-heading font-bold text-navy text-sm">
+          <h4 className="font-heading font-bold brand-gradient bg-clip-text text-transparent text-sm">
             Semester {sem}
           </h4>
           <span
@@ -378,7 +378,7 @@ export function ElectiveCourseBank({
     <div className="border-t border-border pt-4 mt-3 flex-shrink-0">
       <div className="flex items-center gap-3 mb-3">
         <BookOpen className="w-4 h-4 text-navy" />
-        <h4 className="font-heading font-bold text-sm text-navy">
+        <h4 className="font-heading font-bold text-sm brand-gradient bg-clip-text text-transparent">
           Bank Matkul Pilihan
         </h4>
         <span className="text-xs font-mono text-muted bg-background border border-border px-2 py-0.5 rounded">

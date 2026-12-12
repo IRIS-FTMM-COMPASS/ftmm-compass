@@ -62,7 +62,7 @@ export default function ProfileHeader({
 
           <div className="space-y-1.5">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-2xl md:text-3xl font-heading font-bold text-navy">
+              <h2 className="text-2xl md:text-3xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {user?.full_name || "Civitas Academica FTMM"}
               </h2>
               <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gold/15 text-navy border border-gold/40">

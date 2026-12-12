@@ -237,7 +237,7 @@ export default function BoardGrid({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3
           id="board-grid-title"
-          className="font-heading text-base font-bold text-navy"
+          className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
         >
           Papan Jadwal Bersama
         </h3>
@@ -313,7 +313,7 @@ export default function BoardGrid({
               <div
                 key={day.day}
                 role="columnheader"
-                className="border-l border-border px-2 py-2 text-center font-heading text-xs font-semibold text-navy"
+                className="border-l border-border px-2 py-2 text-center font-heading text-xs font-semibold text-foreground"
               >
                 {day.label}
               </div>

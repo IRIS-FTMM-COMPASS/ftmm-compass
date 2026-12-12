@@ -832,7 +832,7 @@ export default function InstructorMappingPanel({
   if (!canManage) {
     return (
       <section className="rounded-xl border border-border bg-surface p-6">
-        <h2 className="font-heading text-lg font-bold text-navy">
+        <h2 className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent">
           PJ MK dan Tim Pengajar
         </h2>
         <p className="mt-2 text-sm text-muted">
@@ -852,7 +852,7 @@ export default function InstructorMappingPanel({
         <div>
           <h2
             id="mapping-title"
-            className="font-heading text-xl font-bold text-navy"
+            className="font-heading text-xl font-bold brand-gradient bg-clip-text text-transparent"
           >
             PJ MK dan Tim Pengajar
           </h2>
@@ -1012,7 +1012,7 @@ export default function InstructorMappingPanel({
           <div className="flex items-start justify-between gap-4">
             <h3
               id="mapping-form-title"
-              className="font-heading text-lg font-bold text-navy"
+              className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
             >
               {editingId
                 ? "Ubah referensi pengajar"
@@ -1306,7 +1306,7 @@ export default function InstructorMappingPanel({
           </div>
           {groups.length === 0 ? (
             <div className="rounded-xl border border-border bg-surface p-8 text-center">
-              <h3 className="font-heading text-lg font-bold text-navy">
+              <h3 className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent">
                 Belum ada pemetaan pada periode ini
               </h3>
               <p className="mx-auto mt-2 max-w-lg text-sm text-muted">
@@ -1328,7 +1328,7 @@ export default function InstructorMappingPanel({
                     >
                       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                         <div>
-                          <h3 className="font-heading text-lg font-bold text-navy">
+                          <h3 className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent">
                             {group.course?.course_code ?? "Mata kuliah"}{" "}
                             {group.course?.course_name ?? ""}
                           </h3>

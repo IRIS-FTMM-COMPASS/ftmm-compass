@@ -105,7 +105,7 @@ export default function CourseInspectModal({
             <span className="text-[10px] font-medium text-muted block mb-1">
               Bobot SKS
             </span>
-            <span className="font-heading font-bold text-base text-navy flex items-center gap-1.5">
+            <span className="font-heading font-bold text-base brand-gradient bg-clip-text text-transparent flex items-center gap-1.5">
               <Clock className="w-4 h-4 text-gold" />
               {course.credits} SKS
             </span>
@@ -115,7 +115,7 @@ export default function CourseInspectModal({
             <span className="text-[10px] font-medium text-muted block mb-1">
               Term Kurikulum
             </span>
-            <span className="font-heading font-bold text-base text-navy flex items-center gap-1.5">
+            <span className="font-heading font-bold text-base brand-gradient bg-clip-text text-transparent flex items-center gap-1.5">
               <Layers className="w-4 h-4 text-teal" />
               Sem {course.semester} (
               {course.parity === "odd" ? "Ganjil" : "Genap"})

@@ -177,7 +177,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
         <div>
           <h2
             id="pj-rekap-title"
-            className="font-heading text-lg font-bold text-navy md:text-xl"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
           >
             Rekap Peminatan
           </h2>
@@ -213,7 +213,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
           <div>
             <h2
               id="pj-kelola-title"
-              className="font-heading text-lg font-bold text-navy md:text-xl"
+              className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
             >
               Kelola Ketersediaan Mata Kuliah
             </h2>

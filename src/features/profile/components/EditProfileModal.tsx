@@ -61,7 +61,7 @@ export default function EditProfileModal({
           <Edit3 className="w-5 h-5 text-gold" />
           <h3
             id="edit-profile-title"
-            className="font-heading font-bold text-lg text-navy"
+            className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
           >
             Edit Preferensi Profil
           </h3>

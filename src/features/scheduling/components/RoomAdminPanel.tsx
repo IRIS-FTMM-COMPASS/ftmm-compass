@@ -96,7 +96,7 @@ function RoleNotice() {
     >
       <h2
         id="room-admin-title"
-        className="font-heading text-lg font-bold text-navy"
+        className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
       >
         Kelola Ruangan
       </h2>
@@ -348,7 +348,7 @@ export default function RoomAdminPanel() {
         <div>
           <h2
             id="room-admin-title"
-            className="font-heading text-lg font-bold text-navy md:text-xl"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
           >
             Kelola Ruangan
           </h2>
@@ -397,7 +397,7 @@ export default function RoomAdminPanel() {
         >
           <h3
             id="room-form-title"
-            className="font-heading text-base font-bold text-navy"
+            className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
           >
             {editingId ? "Ubah ruangan" : "Tambah ruangan"}
           </h3>

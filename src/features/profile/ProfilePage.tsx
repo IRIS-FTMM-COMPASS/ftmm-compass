@@ -82,7 +82,7 @@ function ChangePasswordForm() {
         <div>
           <h3
             id="change-password-title"
-            className="font-heading font-bold text-lg text-navy"
+            className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
           >
             Ganti Kata Sandi
           </h3>

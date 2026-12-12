@@ -417,7 +417,7 @@ export default function AdminAccountsPage() {
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-heading font-bold text-xl text-navy">
+              <h2 className="font-heading font-bold text-xl brand-gradient bg-clip-text text-transparent">
                 Manajemen Akun
               </h2>
               <p className="text-xs text-muted mt-1">
@@ -701,7 +701,7 @@ export default function AdminAccountsPage() {
                               className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4"
                             >
                               <div className="md:col-span-2 lg:col-span-4">
-                                <h3 className="font-heading font-semibold text-navy">
+                                <h3 className="font-heading font-semibold brand-gradient bg-clip-text text-transparent">
                                   Data identitas akademik terkunci
                                 </h3>
                                 <p className="mt-1 text-xs text-muted">
@@ -959,7 +959,7 @@ export default function AdminAccountsPage() {
       <section className="rounded-2xl border border-border bg-surface overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 md:px-6">
           <div>
-            <h2 className="font-heading font-bold text-lg text-navy">
+            <h2 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
               Jejak wewenang admin
             </h2>
             <p className="mt-1 text-xs text-muted">
@@ -1153,7 +1153,7 @@ export default function AdminAccountsPage() {
             <div className="text-center space-y-1">
               <h3
                 id="temporary-password-title"
-                className="font-heading font-bold text-lg text-navy"
+                className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
               >
                 Kata Sandi Sementara
               </h3>

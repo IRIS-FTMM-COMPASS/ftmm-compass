@@ -66,7 +66,7 @@ export default function ClassSelectorPanel({
         <div>
           <div className="flex items-center gap-2">
             <Calendar className="w-5 h-5 text-navy" />
-            <h3 className="font-heading font-bold text-base text-navy">
+            <h3 className="font-heading font-bold text-base brand-gradient bg-clip-text text-transparent">
               Pilihan Kelas Semester {activeSemester}
             </h3>
             <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-full bg-navy/8 text-navy border border-navy/15">

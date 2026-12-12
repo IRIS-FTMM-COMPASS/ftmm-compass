@@ -47,7 +47,7 @@ export default function ClassEditSection({
     >
       <h3
         id="class-edit-title"
-        className="font-heading text-base font-bold text-navy"
+        className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
       >
         Ubah jadwal {draft.item.course_code}, {draft.item.section_code}
       </h3>

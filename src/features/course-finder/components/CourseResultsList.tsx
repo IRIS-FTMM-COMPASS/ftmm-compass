@@ -96,7 +96,7 @@ export default function CourseResultsList({
                   <div className="flex-1 min-w-0">
                     <CourseIdentityBadges course={course} />
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-heading font-semibold text-base text-foreground mt-1.5 group-hover:text-navy transition-colors line-clamp-1">
+                      <h3 className="font-heading font-semibold text-base brand-gradient bg-clip-text text-transparent mt-1.5 transition line-clamp-1">
                         {course.name}
                       </h3>
                       {currentUser?.role === "admin" && (

@@ -49,7 +49,7 @@ export default function SchedulingLifecycleStatus({
       >
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
-            <h2 className="font-heading text-base font-bold text-navy">
+            <h2 className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent">
               {hasStaleSchedule
                 ? "Jadwal stale, regenerasi diperlukan"
                 : "Jadwal sesuai input terbaru"}
@@ -127,7 +127,7 @@ export default function SchedulingLifecycleStatus({
           <div className="space-y-1">
             <h2
               id="generation-result-title"
-              className="font-heading text-base font-bold text-navy"
+              className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
             >
               Hasil pembuatan ulang jadwal
             </h2>
@@ -177,7 +177,7 @@ export default function SchedulingLifecycleStatus({
           <div className="space-y-1">
             <h2
               id="finalize-result-title"
-              className="font-heading text-base font-bold text-navy"
+              className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
             >
               {finalizeResult.warnings.length > 0
                 ? "Finalisasi selesai dengan catatan"

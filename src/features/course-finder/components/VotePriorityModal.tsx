@@ -48,7 +48,7 @@ export default function VotePriorityModal({
             <span className="text-[10px] font-bold uppercase tracking-wider text-muted font-mono">
               Pre-KRS Elective Wishlist
             </span>
-            <h3 className="font-heading font-bold text-lg text-navy line-clamp-1">
+            <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent line-clamp-1">
               {course.name}
             </h3>
             <p className="text-xs text-muted font-mono">

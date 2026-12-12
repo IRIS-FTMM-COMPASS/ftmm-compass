@@ -23,7 +23,7 @@ export default function PlanConflictDialog({
     >
       <h2
         id="plan-conflict-title"
-        className="font-heading text-lg font-bold text-navy"
+        className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
       >
         {conflict.title}
       </h2>
