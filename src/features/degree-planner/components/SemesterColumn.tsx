@@ -1,4 +1,5 @@
 import React from "react"
+
 import {
   GripVertical,
   CheckCircle2,
@@ -9,9 +10,13 @@ import {
   AlertTriangle,
   BookOpen,
 } from "lucide-react"
+
 import { cn } from "@/shared/utils"
+
 import { Course } from "@/shared/domain/models"
+
 import { isOddSemester } from "@/shared/domain/academics"
+
 import {
   PlacedCourse,
   SemesterState,
@@ -21,34 +26,57 @@ import {
 
 interface PlannerCourseCardProps {
   course: PlacedCourse
+
   sem: number
+
   idx: number
+
   isDropTargetTop: boolean
+
   onDragStart: (
     e: React.DragEvent,
+
     course: PlacedCourse,
+
     sem: number,
+
     idx: number,
   ) => void
+
   onDragOver: (e: React.DragEvent, sem: number, idx: number) => void
+
   onDrop: (e: React.DragEvent, sem: number, idx: number) => void
+
   onDragEnd: () => void
+
   onDelete: (courseId: string, sem: number) => void
+
   onSelect: (course: PlacedCourse) => void
 }
+
 export function PlannerCourseCard({
   course,
+
   sem,
+
   idx,
+
   isDropTargetTop,
+
   onDragStart,
+
   onDragOver,
+
   onDrop,
+
   onDragEnd,
+
   onDelete,
+
   onSelect,
 }: PlannerCourseCardProps) {
   const completed = isCompleted(course)
+
   const semLocked = isSemLocked(course)
 
   return (
@@ -60,6 +88,7 @@ export function PlannerCourseCard({
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault()
+
           onSelect(course)
         }
       }}
@@ -67,12 +96,17 @@ export function PlannerCourseCard({
       onDrop={(e) => onDrop(e, sem, idx)}
       className={cn(
         "p-3 rounded-lg border bg-surface flex flex-col group transition-all select-none relative focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-700/60",
+
         completed
           ? "cursor-pointer opacity-85 hover:shadow-md"
           : "cursor-pointer hover:shadow-md",
+
         course.status === "completed" && "border-teal-light/50",
+
         course.status === "planned" && !semLocked && "border-teal-500/40",
+
         course.status === "planned" && semLocked && "border-navy/20",
+
         isDropTargetTop && "border-t-2 border-t-teal shadow-md",
       )}
     >
@@ -84,17 +118,20 @@ export function PlannerCourseCard({
               !completed
                 ? (e) => {
                     e.stopPropagation()
+
                     onDragStart(e, course, sem, idx)
                   }
                 : undefined
             }
             onDragEnd={(e) => {
               e.stopPropagation()
+
               onDragEnd()
             }}
             onClick={(e) => e.stopPropagation()}
             className={cn(
               "flex-shrink-0 min-h-11 min-w-11 -ml-2 rounded flex items-center justify-center transition-all",
+
               completed
                 ? "cursor-default text-teal"
                 : "cursor-grab active:cursor-grabbing hover:bg-navy/10 text-muted/60 hover:text-navy",
@@ -119,6 +156,7 @@ export function PlannerCourseCard({
         <div
           className={cn(
             "flex items-center gap-1.5 flex-shrink-0 transition-opacity duration-150",
+
             !completed &&
               "mr-11 md:mr-0 md:group-hover:opacity-0 md:pointer-events-none",
           )}
@@ -126,6 +164,7 @@ export function PlannerCourseCard({
           <span
             className={cn(
               "text-[8px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded leading-none flex items-center gap-1",
+
               course.type === "Wajib"
                 ? "bg-navy/8 text-navy"
                 : "bg-teal-100 text-navy",
@@ -167,6 +206,7 @@ export function PlannerCourseCard({
           type="button"
           onClick={(e) => {
             e.stopPropagation()
+
             onDelete(course.id, sem)
           }}
           title="Hapus dari rencana semester"
@@ -181,66 +221,109 @@ export function PlannerCourseCard({
 
 interface SemesterColumnProps {
   sem: number
+
   courses: PlacedCourse[]
+
   completedCourses?: PlacedCourse[]
+
   state: SemesterState
+
   dragging: {
     course: PlacedCourse
+
     fromSem: number | "bank"
+
     fromIndex?: number
   } | null
+
   dropTarget: {
     sem: number
+
     index: number
   } | null
+
   onDragOverColumn: (e: React.DragEvent, sem: number) => void
+
   onDropColumn: (e: React.DragEvent, sem: number) => void
+
   onDragLeaveColumn: (e: React.DragEvent) => void
+
   onCardDragStart: (
     e: React.DragEvent,
+
     course: PlacedCourse,
+
     sem: number,
+
     idx: number,
   ) => void
+
   onCardDragOver: (e: React.DragEvent, sem: number, idx: number) => void
+
   onCardDrop: (e: React.DragEvent, sem: number, idx: number) => void
+
   onDragEnd: () => void
+
   onDeleteCourse: (courseId: string, sem: number) => void
+
   onOpenManualPicker: (sem: number) => void
+
   onSelectCourse: (course: PlacedCourse) => void
 }
 
 export function SemesterColumn({
   sem,
+
   courses,
+
   completedCourses = [],
+
   state,
+
   dragging,
+
   dropTarget,
+
   onDragOverColumn,
+
   onDropColumn,
+
   onDragLeaveColumn,
+
   onCardDragStart,
+
   onCardDragOver,
+
   onCardDrop,
+
   onDragEnd,
+
   onDeleteCourse,
+
   onOpenManualPicker,
+
   onSelectCourse,
 }: SemesterColumnProps) {
   const totalSKS = [...completedCourses, ...courses].reduce(
     (acc, c) => acc + c.credits,
+
     0,
   )
+
   const odd = isOddSemester(sem)
+
   return (
     <div
       className={cn(
         "w-full min-w-0 md:w-[224px] lg:w-[256px] rounded-xl flex flex-col flex-shrink-0 border transition-all duration-150",
+
         state === "idle" && "bg-background border-border",
+
         state === "valid-hover" &&
           "bg-teal/5 border-teal ring-2 ring-teal/25 shadow-lg",
+
         state === "invalid" && "bg-foreground/3 border-border/70 opacity-55",
+
         state === "invalid-hover" && "bg-danger/5 border-danger/40",
       )}
       onDragOver={(e) => onDragOverColumn(e, sem)}
@@ -250,6 +333,7 @@ export function SemesterColumn({
       <div
         className={cn(
           "p-3 border-b rounded-t-xl flex justify-between items-center transition-colors",
+
           state === "valid-hover"
             ? "bg-teal/10 border-teal/30"
             : "bg-surface border-border",
@@ -262,6 +346,7 @@ export function SemesterColumn({
           <span
             className={cn(
               "text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full",
+
               odd ? "bg-teal/10 text-navy" : "bg-teal-100 text-navy",
             )}
           >
@@ -277,6 +362,7 @@ export function SemesterColumn({
         <div
           className={cn(
             "mx-2 mt-2 p-2 rounded-lg flex items-center gap-1.5 text-[11px] font-medium",
+
             state === "invalid-hover"
               ? "bg-danger/10 text-danger border border-danger/25"
               : "bg-muted/8 text-muted",
@@ -330,6 +416,7 @@ export function SemesterColumn({
           <div
             className={cn(
               "sm:col-span-2 md:col-span-1 h-[160px] flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-3 text-center transition-colors",
+
               state === "valid-hover"
                 ? "border-teal/50 bg-teal/5 text-navy"
                 : "border-border text-muted",
@@ -360,18 +447,25 @@ export function SemesterColumn({
 
 interface ElectiveCourseBankProps {
   pendingCourses: Course[]
+
   onDragStartBank: (e: React.DragEvent, course: PlacedCourse) => void
+
   onDragEnd: () => void
+
   onSelectCourse?: (course: PlacedCourse) => void
 }
 
 export function ElectiveCourseBank({
   pendingCourses,
+
   onDragStartBank,
+
   onDragEnd,
+
   onSelectCourse,
 }: ElectiveCourseBankProps) {
   const pilihanPending = pendingCourses.filter((c) => c.type === "Pilihan")
+
   if (pilihanPending.length === 0) return null
 
   return (
@@ -396,8 +490,10 @@ export function ElectiveCourseBank({
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault()
+
                 onSelectCourse?.({
                   ...course,
+
                   status: "planned",
                 } as PlacedCourse)
               }
@@ -405,6 +501,7 @@ export function ElectiveCourseBank({
             onClick={() =>
               onSelectCourse?.({
                 ...course,
+
                 status: "planned",
               } as PlacedCourse)
             }
@@ -418,13 +515,16 @@ export function ElectiveCourseBank({
                 draggable
                 onDragStart={(e) => {
                   e.stopPropagation()
+
                   onDragStartBank(e, {
                     ...course,
+
                     status: "planned",
                   } as PlacedCourse)
                 }}
                 onDragEnd={(e) => {
                   e.stopPropagation()
+
                   onDragEnd()
                 }}
                 onClick={(e) => e.stopPropagation()}
@@ -444,6 +544,7 @@ export function ElectiveCourseBank({
               <span
                 className={cn(
                   "text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full ml-auto",
+
                   course.parity === "odd"
                     ? "bg-teal/10 text-navy"
                     : "bg-teal-100 text-navy",

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+
 import {
   AlertCircle,
   CheckCircle2,
@@ -6,24 +7,35 @@ import {
   RefreshCw,
   Settings2,
 } from "lucide-react"
+
 import { useSession } from "@/features/auth/session"
+
 import { usePolling } from "@/features/polling/polling"
+
 import {
   pjService,
   type PjAvailabilityItem,
   type PjAvailabilityMeta,
 } from "@/features/polling/pollingService"
+
 import { schedulingService } from "@/features/scheduling/schedulingService"
+
 import { useDemandAnalytics } from "@/features/dashboard/hooks/useDemandAnalytics"
+
 import PollingPanel from "@/features/dashboard/components/PollingPanel"
+
 import PjCourseManageModal from "@/features/pj/components/PjCourseManageModal"
+
 import {
   SortableTh,
   TablePager,
   TableSearchInput,
 } from "@/shared/ui/TableControls"
+
 import { useTableControls } from "@/shared/hooks/useTableControls"
+
 import { apiErrorMessage } from "@/shared/api/client"
+
 import { cn } from "@/shared/utils"
 
 interface PjCoursesPageProps {
@@ -32,85 +44,124 @@ interface PjCoursesPageProps {
 
 const LOCK_REASON_LABELS: Record<string, string> = {
   semester_berjalan: "Semester berjalan — perubahan terkunci",
+
   bukan_pilihan: "Bukan MK Pilihan",
+
   dinonaktifkan: "MK sudah dinonaktifkan",
+
   prodi_lain: "Dikelola program studi lain",
 }
 
 const SCOPE_LABELS: Record<string, string> = {
   program_studi: "Program Studi",
+
   fakultas: "Fakultas",
+
   universitas: "Universitas",
 }
 
 function lockReasonLabel(reason: string | null | undefined): string {
   if (!reason) return ""
+
   return LOCK_REASON_LABELS[reason] ?? reason.replace(/_/g, " ")
 }
 
 export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
   const { user } = useSession()
+
   const { period: pollingPeriod, myVotes, error: pollingError } = usePolling()
+
   const {
     selectedProdi,
+
     setSelectedProdi,
+
     demandAnalytics,
+
     items: demandItems,
+
     isLoadingAnalytics,
+
     handleExportCSV,
   } = useDemandAnalytics(user)
 
   const [items, setItems] = useState<PjAvailabilityItem[]>([])
+
   const [meta, setMeta] = useState<PjAvailabilityMeta | null>(null)
+
   const [isLoading, setIsLoading] = useState(true)
+
   const [loadError, setLoadError] = useState<string | null>(null)
+
   const [reloadKey, setReloadKey] = useState(0)
+
   const [manageItem, setManageItem] = useState<PjAvailabilityItem | null>(null)
+
   const [pjmkByCourse, setPjmkByCourse] = useState<Record<string, string>>({})
+
   const [academicPeriodId, setAcademicPeriodId] = useState("")
 
   useEffect(() => {
     let active = true
+
     schedulingService
+
       .listPreferencePeriods()
+
       .then((response) => {
         if (active)
           setAcademicPeriodId(response.meta.current_academic_period_id ?? "")
       })
+
       .catch(() => {
         if (active) setAcademicPeriodId("")
       })
+
     return () => {
       active = false
     }
   }, [])
+
   useEffect(() => {
     let active = true
+
     if (!academicPeriodId) {
       setPjmkByCourse({})
+
       return () => {
         active = false
       }
     }
+
     schedulingService
+
       .listInstructorReferences({
         role: "pjmk",
+
         academic_period_id: academicPeriodId,
       })
+
       .then((references) => {
         if (!active) return
+
         const next: Record<string, string> = {}
+
         for (const reference of references) {
           if (!reference.curriculum_course_id) continue
+
           const name =
             reference.lecturer_name?.trim() || reference.instructor_name.trim()
+
           if (name) next[reference.curriculum_course_id] = name
         }
+
         setPjmkByCourse(next)
       })
+
       .catch(() => {
         if (active) setPjmkByCourse({})
       })
+
     return () => {
       active = false
     }
@@ -118,15 +169,23 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
 
   useEffect(() => {
     let active = true
+
     setIsLoading(true)
+
     setLoadError(null)
+
     pjService
+
       .getAvailability()
+
       .then((result) => {
         if (!active) return
+
         setItems(result.data)
+
         setMeta(result.meta)
       })
+
       .catch((cause) => {
         if (active) {
           setLoadError(
@@ -134,9 +193,11 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
           )
         }
       })
+
       .finally(() => {
         if (active) setIsLoading(false)
       })
+
     return () => {
       active = false
     }
@@ -145,18 +206,28 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
   const table = useTableControls<PjAvailabilityItem>(items, {
     searchFields: (item) => [
       item.course_code,
+
       item.course_name,
+
       pjmkByCourse[item.curriculum_course_id] ?? "",
+
       meta?.study_program ?? "",
     ],
+
     sorters: {
       course_code: (item) => item.course_code,
+
       course_name: (item) => item.course_name,
+
       pjmk: (item) => pjmkByCourse[item.curriculum_course_id] ?? "",
+
       study_program: () => meta?.study_program ?? "",
+
       semester: (item) => item.semester,
+
       status: (item) => (item.is_active ? 0 : 1),
     },
+
     initialSort: { key: "course_name", order: "asc" },
   })
 
@@ -168,6 +239,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
           : item,
       ),
     )
+
     setManageItem(null)
   }
 
@@ -355,20 +427,26 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
                     ) : (
                       table.pageItems.map((item) => {
                         const reason = lockReasonLabel(item.lock_reason)
+
                         const isLocked = !item.can_toggle
+
                         const reasonId = `pj-lock-reason-${item.curriculum_course_id}`
+
                         const pjmkName =
                           pjmkByCourse[item.curriculum_course_id] ?? ""
+
                         const quotaText = `${item.class_count ?? "—"} kelas, ${
                           item.capacity_per_class ?? "—"
                         }/kelas, total ${item.total_quota ?? "—"}, terdaftar ${
                           item.enrolled_count ?? "—"
                         }`
+
                         return (
                           <tr
                             key={item.curriculum_course_id}
                             className={cn(
                               "transition-colors hover:bg-background/60",
+
                               isLocked && "bg-background/40",
                             )}
                           >
@@ -428,6 +506,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
                               <span
                                 className={cn(
                                   "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider",
+
                                   item.is_active
                                     ? "border-teal-500/40 bg-teal-100 text-navy"
                                     : "border-border bg-secondary text-muted",

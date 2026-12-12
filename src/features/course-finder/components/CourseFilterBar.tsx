@@ -1,4 +1,5 @@
 import { useState } from "react"
+
 import {
   CheckCircle2,
   Clock,
@@ -10,44 +11,73 @@ import {
   Search,
   SlidersHorizontal,
 } from "lucide-react"
+
 import type { AuthUser } from "@/features/auth/authService"
+
 import type { CourseFiltersReturn } from "@/features/course-finder/hooks/useCourseFilters"
+
 import { getProdiAbbreviation } from "@/shared/domain/course"
+
 import { cn } from "@/shared/utils"
 
 interface CourseFilterBarProps {
   filters: CourseFiltersReturn
+
   currentUser: AuthUser | null
+
   onCreateCourse: () => void
 }
 
 export default function CourseFilterBar({
   filters,
+
   currentUser,
+
   onCreateCourse,
 }: CourseFilterBarProps) {
   const {
     searchQuery,
+
     setSearchQuery,
+
     activeProgram,
+
     setActiveProgram,
+
     availablePrograms,
+
     selectedType,
+
     setSelectedType,
+
     selectedAvailability,
+
     setSelectedAvailability,
+
     selectedParity,
+
     setSelectedParity,
+
     selectedCredits,
+
     setSelectedCredits,
+
     creditCounts,
+
     selectedCategory,
+
     setSelectedCategory,
+
     filterMostDemanded,
+
     setFilterMostDemanded,
+
     hasActiveFilters,
+
     handleResetFilters,
+
     filtered,
+
     courses,
   } = filters
 
@@ -55,10 +85,12 @@ export default function CourseFilterBar({
     currentUser?.role === "student" ||
     (currentUser?.role === "lecturer" &&
       currentUser?.is_program_coordinator === true)
+
   const scopedProdi =
     currentUser?.student_profile?.study_program ??
     currentUser?.unit_name ??
     "Program Studi"
+
   const [filtersOpen, setFiltersOpen] = useState(false)
 
   return (
@@ -108,6 +140,7 @@ export default function CourseFilterBar({
         id="course-filter-controls"
         className={cn(
           "space-y-3.5",
+
           filtersOpen
             ? "max-h-[60vh] overflow-y-auto pr-1 md:max-h-none md:overflow-visible"
             : "hidden md:block",
@@ -127,6 +160,7 @@ export default function CourseFilterBar({
               aria-pressed={activeProgram === "all"}
               className={cn(
                 "min-h-11 min-w-11 px-4 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0",
+
                 activeProgram === "all"
                   ? "brand-gradient text-white shadow-xs font-semibold"
                   : "bg-surface border border-border text-muted hover:text-navy hover:bg-navy/5",
@@ -137,7 +171,9 @@ export default function CourseFilterBar({
             </button>
             {availablePrograms.map((p) => {
               const abbr = getProdiAbbreviation(p)
+
               const isActive = activeProgram === p
+
               return (
                 <button
                   key={p}
@@ -147,6 +183,7 @@ export default function CourseFilterBar({
                   aria-pressed={isActive}
                   className={cn(
                     "min-h-11 min-w-11 px-4 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0",
+
                     isActive
                       ? "brand-gradient text-white shadow-xs font-bold"
                       : "bg-surface border border-border text-muted hover:text-navy hover:bg-navy/5",
@@ -171,6 +208,7 @@ export default function CourseFilterBar({
                 aria-pressed={selectedType === "all"}
                 className={cn(
                   "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
+
                   selectedType === "all"
                     ? "brand-gradient text-white font-semibold"
                     : "text-muted hover:text-navy",
@@ -184,6 +222,7 @@ export default function CourseFilterBar({
                 aria-pressed={selectedType === "Wajib"}
                 className={cn(
                   "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
+
                   selectedType === "Wajib"
                     ? "brand-gradient text-white font-semibold"
                     : "text-muted hover:text-navy",
@@ -197,6 +236,7 @@ export default function CourseFilterBar({
                 aria-pressed={selectedType === "Pilihan"}
                 className={cn(
                   "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
+
                   selectedType === "Pilihan"
                     ? "brand-gradient text-white font-bold shadow-xs"
                     : "text-muted hover:text-navy",
@@ -213,6 +253,7 @@ export default function CourseFilterBar({
                 aria-pressed={selectedParity === "all"}
                 className={cn(
                   "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
+
                   selectedParity === "all"
                     ? "brand-gradient text-white"
                     : "text-muted hover:text-navy",
@@ -226,6 +267,7 @@ export default function CourseFilterBar({
                 aria-pressed={selectedParity === "odd"}
                 className={cn(
                   "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
+
                   selectedParity === "odd"
                     ? "brand-gradient text-white"
                     : "text-muted hover:text-navy",
@@ -239,6 +281,7 @@ export default function CourseFilterBar({
                 aria-pressed={selectedParity === "even"}
                 className={cn(
                   "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
+
                   selectedParity === "even"
                     ? "brand-gradient text-white"
                     : "text-muted hover:text-navy",
@@ -314,6 +357,7 @@ export default function CourseFilterBar({
               aria-pressed={filterMostDemanded}
               className={cn(
                 "min-h-11 min-w-11 px-2.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer",
+
                 filterMostDemanded
                   ? "bg-orange text-white border-orange shadow-xs"
                   : "bg-surface border-border text-muted hover:text-orange hover:border-orange/50",

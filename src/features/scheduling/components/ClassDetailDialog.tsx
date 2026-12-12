@@ -1,20 +1,30 @@
 import { useEffect, useRef } from "react"
+
 import { Pencil, X } from "lucide-react"
+
 import { cn } from "@/shared/utils"
+
 import type { BoardClassItem, BoardConflictItem } from "../schedulingService"
 
 const DAYS = [
   { day: 1, label: "Senin" },
+
   { day: 2, label: "Selasa" },
+
   { day: 3, label: "Rabu" },
+
   { day: 4, label: "Kamis" },
+
   { day: 5, label: "Jumat" },
 ] as const
 
 function stateLabel(state: string): string {
   if (state === "final") return "Final"
+
   if (state === "draft") return "Draf"
+
   if (state === "mixed") return "Campuran, ada program studi final dan draf"
+
   return "Status tidak tersedia"
 }
 
@@ -24,22 +34,33 @@ function clockLabel(hour: number): string {
 
 interface ClassDetailDialogProps {
   item: BoardClassItem
+
   conflicts: BoardConflictItem[]
+
   canEdit: boolean
+
   onEdit?: (item: BoardClassItem) => void
+
   onClose: () => void
 }
 
 export default function ClassDetailDialog({
   item,
+
   conflicts,
+
   canEdit,
+
   onEdit,
+
   onClose,
 }: ClassDetailDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+
   const closeRef = useRef<HTMLButtonElement>(null)
+
   const onCloseRef = useRef(onClose)
+
   onCloseRef.current = onClose
 
   useEffect(() => {
@@ -47,22 +68,30 @@ export default function ClassDetailDialog({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null
+
     const dialog = dialogRef.current
+
     if (!dialog) return
+
     dialog.showModal()
+
     closeRef.current?.focus()
+
     return () => {
       dialog.close()
+
       opener?.focus()
     }
   }, [])
 
   const day = DAYS.find((entry) => entry.day === item.day_of_week)
+
   const lecturers =
     item.assigned_lecturer_name ??
     (item.lecturers.length > 0
       ? item.lecturers.join(", ")
       : "Dosen belum ditentukan")
+
   const room = item.room_code ?? "Ruangan belum ditentukan"
 
   return (
@@ -72,6 +101,7 @@ export default function ClassDetailDialog({
       aria-describedby="class-detail-description"
       onCancel={(event) => {
         event.preventDefault()
+
         onCloseRef.current()
       }}
       className="m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-xl border border-border bg-surface p-0 text-navy shadow-xl backdrop:bg-black/50"
@@ -210,6 +240,7 @@ export default function ClassDetailDialog({
             type="button"
             onClick={() => {
               onCloseRef.current()
+
               onEdit(item)
             }}
             className={cn(

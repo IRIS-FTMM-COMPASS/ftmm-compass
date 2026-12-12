@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+
 import {
   ChevronDown,
   ChevronLeft,
@@ -8,7 +9,9 @@ import {
   Search,
   X,
 } from "lucide-react"
+
 import { cn } from "@/shared/utils"
+
 import type { SortState } from "@/shared/hooks/useTableControls"
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50] as const
@@ -17,23 +20,33 @@ type Align = "left" | "center" | "right"
 
 const ALIGN_TH: Record<Align, string> = {
   left: "text-left",
+
   center: "text-center",
+
   right: "text-right",
 }
 
 const ALIGN_BUTTON: Record<Align, string> = {
   left: "justify-start text-left",
+
   center: "justify-center text-center",
+
   right: "justify-end text-right",
 }
 
 export interface SortableThProps {
   label: ReactNode
+
   sortKey: string
+
   sort: SortState
+
   onSort: (key: string) => void
+
   align?: Align
+
   className?: string
+
   srLabel?: string
 }
 
@@ -42,21 +55,30 @@ export interface SortableThProps {
  * pengguna keyboard mendapat target fokus yang jelas dan pembaca layar
  * menerima status aria-sort.
  */
+
 export function SortableTh({
   label,
+
   sortKey,
+
   sort,
+
   onSort,
+
   align = "left",
+
   className,
+
   srLabel,
 }: SortableThProps) {
   const active = sort.key === sortKey
+
   const ariaSort = active
     ? sort.order === "asc"
       ? "ascending"
       : "descending"
     : "none"
+
   const Indicator = !active
     ? ChevronsUpDown
     : sort.order === "asc"
@@ -69,7 +91,9 @@ export function SortableTh({
       aria-sort={ariaSort}
       className={cn(
         "px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted",
+
         ALIGN_TH[align],
+
         className,
       )}
     >
@@ -79,6 +103,7 @@ export function SortableTh({
         aria-label={srLabel}
         className={cn(
           "inline-flex min-h-11 w-full items-center gap-1.5 rounded-full px-1 text-xs font-semibold uppercase tracking-wide text-muted transition-colors hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer",
+
           ALIGN_BUTTON[align],
         )}
       >
@@ -87,6 +112,7 @@ export function SortableTh({
           aria-hidden
           className={cn(
             "h-3.5 w-3.5 shrink-0",
+
             active ? "text-navy" : "text-muted/70",
           )}
         />
@@ -97,30 +123,49 @@ export function SortableTh({
 
 export interface TablePagerProps {
   page: number
+
   pageCount: number
+
   pageSize: number
+
   total: number
+
   from: number
+
   to: number
+
   onPage: (page: number) => void
+
   onPageSize?: (pageSize: number) => void
+
   idPrefix: string
 }
 
 /** Kontrol paginasi: rentang baris, ukuran halaman, dan navigasi halaman. */
+
 export function TablePager({
   page,
+
   pageCount,
+
   pageSize,
+
   total,
+
   from,
+
   to,
+
   onPage,
+
   onPageSize,
+
   idPrefix,
 }: TablePagerProps) {
   const canPrev = page > 1
+
   const canNext = page < pageCount
+
   const selectId = `${idPrefix}-page-size`
 
   return (
@@ -183,18 +228,27 @@ export function TablePager({
 
 export interface TableSearchInputProps {
   value: string
+
   onChange: (value: string) => void
+
   label: string
+
   placeholder?: string
+
   id: string
 }
 
 /** Input pencarian tabel dengan label terlihat dan tombol hapus. */
+
 export function TableSearchInput({
   value,
+
   onChange,
+
   label,
+
   placeholder,
+
   id,
 }: TableSearchInputProps) {
   return (

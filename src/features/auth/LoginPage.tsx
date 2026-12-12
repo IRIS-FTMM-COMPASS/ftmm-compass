@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react"
+
 import {
   AlertCircle,
   ArrowRight,
@@ -13,6 +14,7 @@ import {
   Mail,
   User,
 } from "lucide-react"
+
 import {
   AuthApiError,
   authService,
@@ -22,10 +24,13 @@ import {
   fieldError,
   type AuthUser,
 } from "@/features/auth/authService"
+
 import DevAccountPicker from "@/features/auth/components/DevAccountPicker"
+
 import { cn } from "@/shared/utils"
 
 import BrandLogo from "@/shared/ui/BrandLogo"
+
 import ftmmCompassLogo from "@/assets/branding/logo-ftmm-compass.png"
 
 interface LoginProps {
@@ -36,27 +41,38 @@ type Mode = "login" | "register" | "recover"
 
 interface PendingSession {
   user: AuthUser
+
   expiresInSeconds: number
 }
 
 const MODE_COPY: Record<Mode, {
   title: string
+
   subtitle: string
+
   submit: string
 }> = {
   login: {
     title: "Selamat Datang",
+
     subtitle: "Gunakan akun FTMM untuk masuk",
+
     submit: "Masuk ke Dashboard",
   },
+
   register: {
     title: "Daftar Akun Baru",
+
     subtitle: "Gunakan email institusi yang valid untuk mendaftar",
+
     submit: "Buat Akun Mahasiswa",
   },
+
   recover: {
     title: "Pemulihan Kata Sandi",
+
     subtitle: "Masukkan kode pemulihan untuk mengatur ulang kata sandi",
+
     submit: "Perbarui Kata Sandi",
   },
 }
@@ -65,6 +81,7 @@ const INACTIVE_ACCOUNT_MESSAGE = "Akun Anda dinonaktifkan oleh admin"
 
 function isInactiveAccountError(error: unknown): boolean {
   if (!(error instanceof AuthApiError)) return false
+
   return (
     error.code === "account_inactive" ||
     error.message === INACTIVE_ACCOUNT_MESSAGE
@@ -73,8 +90,10 @@ function isInactiveAccountError(error: unknown): boolean {
 
 interface FieldMessageProps {
   message: string | null
+
   id?: string
 }
+
 const CURRENT_YEAR = new Date().getFullYear()
 
 const INPUT_CLASS =
@@ -88,22 +107,29 @@ const ACTION_CLASS =
 
 function FieldMessage({ message, id }: FieldMessageProps) {
   if (!message) return null
+
   return (
     <p id={id} className="mt-1 text-xs text-orange" role="alert">
       {message}
     </p>
   )
 }
+
 function PasswordVisibilityToggle({
   visible,
+
   onToggle,
+
   disabled,
 }: {
   visible: boolean
+
   onToggle: () => void
+
   disabled?: boolean
 }) {
   const Icon = visible ? EyeOff : Eye
+
   return (
     <button
       type="button"
@@ -120,23 +146,32 @@ function PasswordVisibilityToggle({
 
 interface RecoveryCodePanelProps {
   code: string
+
   title: string
+
   description: string
+
   actionLabel: string
+
   onAction: () => void
 }
 
 function RecoveryCodePanel({
   code,
+
   title,
+
   description,
+
   actionLabel,
+
   onAction,
 }: RecoveryCodePanelProps) {
   const [copyMessage, setCopyMessage] = useState<string | null>(null)
 
   const handleCopy = async () => {
     const copied = await copyToClipboard(code)
+
     setCopyMessage(
       copied
         ? "Kode berhasil disalin."
@@ -147,6 +182,7 @@ function RecoveryCodePanel({
   const handleDownload = () => {
     downloadTextFile(
       "kode-pemulihan-ftmm-compass.txt",
+
       `Kode Pemulihan FTMM Compass\n\nKode: ${code}\n\nSimpan kode ini di tempat yang aman. Kode ini hanya ditampilkan sekali.\n`,
     )
   }
@@ -181,6 +217,7 @@ function RecoveryCodePanel({
           onClick={() => void handleCopy()}
           className={cn(
             ACTION_CLASS,
+
             "border border-border bg-surface text-navy hover:bg-secondary",
           )}
         >
@@ -191,6 +228,7 @@ function RecoveryCodePanel({
           onClick={handleDownload}
           className={cn(
             ACTION_CLASS,
+
             "border border-border bg-surface text-navy hover:bg-secondary",
           )}
         >
@@ -208,6 +246,7 @@ function RecoveryCodePanel({
         onClick={onAction}
         className={cn(
           ACTION_CLASS,
+
           "brand-gradient text-white hover:brightness-105",
         )}
       >
@@ -219,34 +258,54 @@ function RecoveryCodePanel({
 
 export default function Login({ onLogin }: LoginProps) {
   const [mode, setMode] = useState<Mode>("login")
+
   const [nim, setNim] = useState("")
+
   const [password, setPassword] = useState("")
+
   const [showLoginPassword, setShowLoginPassword] = useState(false)
+
   const [showRegisterPassword, setShowRegisterPassword] = useState(false)
+
   const [showRecoverPassword, setShowRecoverPassword] = useState(false)
+
   const [registerForm, setRegisterForm] = useState({
     email: "",
+
     full_name: "",
+
     student_number: "",
+
     admission_year: "",
+
     password: "",
   })
+
   const [recoverForm, setRecoverForm] = useState({
     recovery_code: "",
+
     new_password: "",
   })
+
   const [isLoading, setIsLoading] = useState(false)
+
   const [error, setError] = useState<unknown>(null)
+
   const [notice, setNotice] = useState<string | null>(null)
+
   const [pendingSession, setPendingSession] = useState<PendingSession | null>(
     null,
   )
+
   const [recoveryCode, setRecoveryCode] = useState<string | null>(null)
+
   const [recoveredCode, setRecoveredCode] = useState<string | null>(null)
 
   const switchMode = (next: Mode) => {
     setMode(next)
+
     setError(null)
+
     setNotice(null)
   }
 
@@ -256,18 +315,23 @@ export default function Login({ onLogin }: LoginProps) {
       : mode === "recover"
         ? "Pemulihan kata sandi gagal. Silakan coba lagi."
         : "Terjadi kesalahan saat masuk. Silakan coba lagi."
+
   const errorMessage = error ? authErrorMessage(error, fallbackMessage) : null
+
   const isAccountInactive = mode === "login" && isInactiveAccountError(error)
 
   const performLogin = async (identifier: string, passwordValue: string) => {
     setIsLoading(true)
+
     setError(null)
 
     try {
       const response = await authService.login({
         identifier,
+
         password: passwordValue,
       })
+
       onLogin(response.user, response.expires_in)
     } catch (err: unknown) {
       setError(err)
@@ -278,26 +342,36 @@ export default function Login({ onLogin }: LoginProps) {
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault()
+
     await performLogin(nim.trim(), password)
   }
 
   const handleRegister = async (e: FormEvent) => {
     e.preventDefault()
+
     setIsLoading(true)
+
     setError(null)
 
     try {
       const response = await authService.register({
         email: registerForm.email.trim(),
+
         full_name: registerForm.full_name.trim(),
+
         student_number: registerForm.student_number.trim(),
+
         admission_year: Number(registerForm.admission_year),
+
         password: registerForm.password,
       })
+
       setPendingSession({
         user: response.user,
+
         expiresInSeconds: response.expires_in,
       })
+
       setRecoveryCode(response.recovery_code)
     } catch (err: unknown) {
       setError(err)
@@ -308,16 +382,22 @@ export default function Login({ onLogin }: LoginProps) {
 
   const handleRecover = async (e: FormEvent) => {
     e.preventDefault()
+
     setIsLoading(true)
+
     setError(null)
 
     try {
       const response = await authService.recover({
         recovery_code: recoverForm.recovery_code.trim(),
+
         new_password: recoverForm.new_password,
       })
+
       setRecoverForm({ recovery_code: "", new_password: "" })
+
       setRecoveredCode(response.recovery_code ?? "")
+
       setNotice(response.message ?? "Kata sandi berhasil diperbarui.")
     } catch (err: unknown) {
       setError(err)
@@ -330,14 +410,19 @@ export default function Login({ onLogin }: LoginProps) {
     if (pendingSession) {
       onLogin(pendingSession.user, pendingSession.expiresInSeconds)
     }
+
     setPendingSession(null)
+
     setRecoveryCode(null)
   }
 
   const backToLogin = () => {
     setRecoveredCode(null)
+
     setNotice(null)
+
     setError(null)
+
     setMode("login")
   }
 
@@ -543,6 +628,7 @@ export default function Login({ onLogin }: LoginProps) {
                 disabled={isLoading}
                 className={cn(
                   ACTION_CLASS,
+
                   "brand-gradient text-white hover:brightness-105",
                 )}
               >
@@ -583,6 +669,7 @@ export default function Login({ onLogin }: LoginProps) {
                     onChange={(e) =>
                       setRegisterForm((prev) => ({
                         ...prev,
+
                         email: e.target.value,
                       }))
                     }
@@ -617,6 +704,7 @@ export default function Login({ onLogin }: LoginProps) {
                     onChange={(e) =>
                       setRegisterForm((prev) => ({
                         ...prev,
+
                         full_name: e.target.value,
                       }))
                     }
@@ -647,6 +735,7 @@ export default function Login({ onLogin }: LoginProps) {
                       onChange={(e) =>
                         setRegisterForm((prev) => ({
                           ...prev,
+
                           student_number: e.target.value,
                         }))
                       }
@@ -678,6 +767,7 @@ export default function Login({ onLogin }: LoginProps) {
                     onChange={(e) =>
                       setRegisterForm((prev) => ({
                         ...prev,
+
                         admission_year: e.target.value,
                       }))
                     }
@@ -709,6 +799,7 @@ export default function Login({ onLogin }: LoginProps) {
                     onChange={(e) =>
                       setRegisterForm((prev) => ({
                         ...prev,
+
                         password: e.target.value,
                       }))
                     }
@@ -729,6 +820,7 @@ export default function Login({ onLogin }: LoginProps) {
                 disabled={isLoading}
                 className={cn(
                   ACTION_CLASS,
+
                   "brand-gradient text-white hover:brightness-105",
                 )}
               >
@@ -762,6 +854,7 @@ export default function Login({ onLogin }: LoginProps) {
                     onChange={(e) =>
                       setRecoverForm((prev) => ({
                         ...prev,
+
                         recovery_code: e.target.value,
                       }))
                     }
@@ -793,6 +886,7 @@ export default function Login({ onLogin }: LoginProps) {
                     onChange={(e) =>
                       setRecoverForm((prev) => ({
                         ...prev,
+
                         new_password: e.target.value,
                       }))
                     }
@@ -813,6 +907,7 @@ export default function Login({ onLogin }: LoginProps) {
                 disabled={isLoading}
                 className={cn(
                   ACTION_CLASS,
+
                   "brand-gradient text-white hover:brightness-105",
                 )}
               >

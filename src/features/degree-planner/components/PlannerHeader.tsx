@@ -1,4 +1,5 @@
 import { type AuthUser } from "@/features/auth/authService"
+
 import {
   Sparkles,
   RotateCcw,
@@ -11,73 +12,120 @@ import {
   Plus,
   Trash2,
 } from "lucide-react"
+
 import { PlacedCourse, isSemLocked } from "@/features/degree-planner/types"
+
 import type { DegreePlanDraft } from "@/shared/domain/plan"
 
 interface PlannerHeaderProps {
   appliedSummary?: {
     program_studi: string
+
     total_credits: number
+
     target_semester: number
+
     focus_tracks: string[]
+
     note?: string
   } | null
+
   onResetPlan?: () => void
+
   dragging: {
     course: PlacedCourse
+
     fromSem: number | "bank"
+
     fromIndex?: number
   } | null
+
   currentUser?: AuthUser | null
+
   drafts?: DegreePlanDraft[]
+
   activeDraftId?: string
+
   onSwitchDraft?: (draftId: string) => void
+
   onCreateDraft?: (name: string) => void
+
   onDuplicateDraft?: () => void
+
   onDeleteDraft?: (draftId: string) => void
+
   saveError?: string | null
+
   onRetrySave?: () => void
+
   onResetDraft?: () => void
+
   isSaving?: boolean
+
   lastSaved?: Date | null
 }
 
 const LEGEND_ITEMS = [
   {
     icon: <CheckCircle2 className="w-3.5 h-3.5 text-teal" />,
+
     label: "Selesai",
+
     badge: "Lulus (Terkunci)",
+
     badgeStyle: "bg-teal/10 text-navy border-teal/30",
   },
+
   {
     icon: <Lock className="w-3.5 h-3.5 text-muted/70" />,
+
     label: "Wajib",
+
     badge: "Urutan Atas/Bawah (Tetap di Sem)",
+
     badgeStyle: "bg-navy/8 text-navy border-navy/20",
   },
+
   {
     icon: <Clock className="w-3.5 h-3.5 text-teal-700" />,
+
     label: "Direncanakan",
+
     badge: "Geser Sem & Atas/Bawah ⋮⋮",
+
     badgeStyle: "bg-teal-100 text-navy border-teal-500/40",
   },
 ] as const
 
 export default function PlannerHeader({
   appliedSummary,
+
   onResetPlan,
+
   dragging,
+
   currentUser,
+
   drafts,
+
   activeDraftId,
+
   onSwitchDraft,
+
   onCreateDraft,
+
   onDuplicateDraft,
+
   onDeleteDraft,
+
   onResetDraft,
+
   isSaving,
+
   lastSaved,
+
   saveError,
+
   onRetrySave,
 }: PlannerHeaderProps) {
   const activeDraft = drafts?.find((d) => d.id === activeDraftId)
@@ -265,8 +313,10 @@ export default function PlannerHeader({
                 onClick={() => {
                   const name = window.prompt(
                     "Nama skenario / draft baru:",
+
                     `Draft ${(drafts?.length || 0) + 1}`,
                   )
+
                   if (name && name.trim()) {
                     onCreateDraft(name.trim())
                   }

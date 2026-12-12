@@ -1,7 +1,11 @@
 import { useState, useRef, useEffect } from "react"
+
 import { Send, AlertCircle, RotateCcw, Square } from "lucide-react"
+
 import { cn } from "@/shared/utils"
+
 import MarkdownRenderer from "@/features/chatbot/components/MarkdownRenderer"
+
 import {
   type StudentProfileState,
   type ChatMessage,
@@ -12,50 +16,80 @@ import {
   sanitizeErrorMessage,
   QUICK_PROMPTS,
 } from "@/features/chatbot/chatService"
+
 import { API_BASE, ApiError, apiFetch, authHeaders } from "@/shared/api/client"
+
 import type { DegreePlanPayload } from "@/shared/domain/plan"
+
 import DegreePlanActionCard from "@/features/chatbot/components/DegreePlanActionCard"
 
 interface ApiChatErrorDetail {
   code?: string
+
   message?: string
 }
 
 interface ChatbotProps {
   onApplyPlan: (payload: DegreePlanPayload) => void
+
   messages: ChatMessage[]
+
   onMessagesChange: React.Dispatch<React.SetStateAction<ChatMessage[]>>
+
   profile: StudentProfileState
+
   onProfileChange: React.Dispatch<React.SetStateAction<StudentProfileState>>
+
   appliedPlanId: string | null
+
   onAppliedPlanIdChange: (id: string | null) => void
+
   onResetChat: () => void
 }
 
 export default function Chatbot({
   onApplyPlan,
+
   messages,
+
   onMessagesChange: setMessages,
+
   profile,
+
   onProfileChange: setProfile,
+
   appliedPlanId,
+
   onAppliedPlanIdChange: setAppliedPlanId,
+
   onResetChat,
 }: ChatbotProps) {
   const [input, setInput] = useState("")
+
   const [isLoading, setIsLoading] = useState(false)
+
   const [backendStatus, setBackendStatus] = useState<{
     status?: string
+
     service?: string
+
     ollama_online?: boolean
+
     chatbot_service_online?: boolean
+
     chatbot_model?: string
+
     default_model?: string
+
     bonsai_online?: boolean
+
     generator_model?: string
+
     ollama?: {
       online?: boolean
+
       host?: string
+
       default_model?: string
     }
   } | null>(null)
@@ -63,23 +97,33 @@ export default function Chatbot({
   useEffect(() => {
     apiFetch<{
       status?: string
+
       service?: string
+
       ollama_online?: boolean
+
       chatbot_service_online?: boolean
+
       chatbot_model?: string
+
       default_model?: string
+
       bonsai_online?: boolean
+
       generator_model?: string
     }>(HEALTH_PATH, { signal: AbortSignal.timeout(4000) })
+
       .then((data) => {
         setBackendStatus({
           ...data,
+
           chatbot_service_online:
             data.chatbot_service_online ??
             (data.status === "healthy" ||
               data.status === "ok" ||
               data.status === "online" ||
               Boolean(data.ollama_online || data.bonsai_online)),
+
           chatbot_model:
             data.chatbot_model ||
             data.default_model ||
@@ -87,11 +131,14 @@ export default function Chatbot({
             "Hybrid Engine",
         })
       })
+
       .catch(() => {})
   }, [])
 
   const endOfMessagesRef = useRef<HTMLDivElement>(null)
+
   const abortRef = useRef<AbortController | null>(null)
+
   const activeAssistantIdRef = useRef<string | null>(null)
 
   useEffect(() => {
@@ -100,93 +147,133 @@ export default function Chatbot({
 
   const handleSend = async (messageText?: string) => {
     const textToSend = messageText || input
+
     if (!textToSend.trim() || isLoading) return
 
     const userMessage: ChatMessage = {
       id: `user-${Date.now()}`,
+
       role: "user",
+
       content: textToSend,
     }
 
     const assistantMsgId = `assistant-${Date.now()}`
+
     const initialAssistantMessage: ChatMessage = {
       id: assistantMsgId,
+
       role: "assistant",
+
       content: "",
     }
 
     setMessages((prev) => [...prev, userMessage, initialAssistantMessage])
+
     if (!messageText) setInput("")
+
     setIsLoading(true)
+
     const controller = new AbortController()
+
     abortRef.current = controller
+
     activeAssistantIdRef.current = assistantMsgId
 
     const chatBody = {
       message: textToSend,
+
       history: messages.slice(-6).map((m) => ({
         role: m.role,
+
         content: m.content,
       })),
+
       student_profile: profile,
     }
 
     try {
       const streamRes = await fetch(`${API_BASE}${CHAT_STREAM_PATH}`, {
         method: "POST",
+
         headers: { "Content-Type": "application/json", ...authHeaders() },
+
         body: JSON.stringify(chatBody),
+
         signal: controller.signal,
       })
 
       if (streamRes.ok && streamRes.body) {
         const reader = streamRes.body.getReader()
+
         const decoder = new TextDecoder()
+
         let accumulatedContent = ""
+
         let buffer = ""
 
         while (true) {
           const { done, value } = await reader.read()
+
           if (done) break
+
           buffer += decoder.decode(value, { stream: true })
+
           const lines = buffer.split("\n")
+
           buffer = lines.pop() || ""
 
           for (const line of lines) {
             const trimmed = line.trim()
+
             if (!trimmed || !trimmed.startsWith("data:")) continue
+
             const jsonStr = trimmed.replace(/^data:\s*/, "")
+
             try {
               const data = JSON.parse(jsonStr) as {
                 token?: string
+
                 done?: boolean
+
                 reply?: string
+
                 error?: ApiChatErrorDetail
+
                 updated_profile?: StudentProfileState
+
                 plan_payload?: DegreePlanPayload
+
                 action_type?: string
+
                 routing_mode?: string
+
                 latency_ms?: number
               }
 
               if (data.error) {
                 accumulatedContent = `**Layanan Tidak Tersedia**\n\n${sanitizeErrorMessage(data.error.message) || "Gagal memproses permintaan."}`
+
                 setMessages((prev) =>
                   prev.map((m) =>
                     m.id === assistantMsgId
                       ? {
                           ...m,
+
                           content: accumulatedContent,
+
                           action_type: "GENERAL",
                         }
                       : m,
                   ),
                 )
+
                 return
               }
 
               if (data.token) {
                 accumulatedContent += data.token
+
                 setMessages((prev) =>
                   prev.map((m) =>
                     m.id === assistantMsgId
@@ -204,18 +291,25 @@ export default function Chatbot({
                 ) {
                   accumulatedContent = data.reply
                 }
+
                 if (data.updated_profile) {
                   setProfile(data.updated_profile)
                 }
+
                 setMessages((prev) =>
                   prev.map((m) =>
                     m.id === assistantMsgId
                       ? {
                           ...m,
+
                           content: accumulatedContent,
+
                           plan_payload: data.plan_payload,
+
                           action_type: data.action_type || "GENERAL",
+
                           routing_mode: data.routing_mode,
+
                           latency_ms: data.latency_ms,
                         }
                       : m,
@@ -225,25 +319,36 @@ export default function Chatbot({
             } catch {}
           }
         }
+
         return
       }
 
       const data = await apiFetch<ChatResponse>(CHAT_PATH, {
         method: "POST",
+
         body: chatBody,
+
         auth: true,
+
         signal: controller.signal,
       })
+
       if (data.updated_profile) setProfile(data.updated_profile)
+
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantMsgId
             ? {
                 ...m,
+
                 content: data.reply,
+
                 plan_payload: data.plan_payload,
+
                 action_type: data.action_type,
+
                 routing_mode: data.routing_mode,
+
                 latency_ms: data.latency_ms,
               }
             : m,
@@ -251,19 +356,24 @@ export default function Chatbot({
       )
     } catch (error) {
       if (controller.signal.aborted) return
+
       const failed = error instanceof ApiError
+
       const retryNote =
         failed && (error.status === 503 || error.status === 502)
           ? "\n\n*Layanan AI sedang inisialisasi. Silakan ulangi dalam beberapa saat.*"
           : ""
+
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantMsgId
             ? {
                 ...m,
+
                 content: failed
                   ? `**Layanan Tidak Tersedia (${error.status})**\n\n${error.message}${retryNote}`
                   : "**Koneksi Terputus**\n\nTidak dapat terhubung ke server FTMM Compass AI. Pastikan backend Gateway (`pnpm dev:backend`) dan kontainer Docker Chatbot (`ftmm-compass-chatbot`) telah aktif.",
+
                 action_type: "GENERAL",
               }
             : m,
@@ -272,39 +382,48 @@ export default function Chatbot({
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null
+
         activeAssistantIdRef.current = null
       }
+
       setIsLoading(false)
     }
   }
 
   const handleStop = () => {
     abortRef.current?.abort()
+
     const assistantId = activeAssistantIdRef.current
+
     if (assistantId) {
       setMessages((prev) =>
         prev.map((message) =>
           message.id === assistantId
             ? {
                 ...message,
+
                 content: message.content
                   ? `${message.content}\n\n*Dihentikan.*`
                   : "Permintaan dihentikan.",
+
                 action_type: "GENERAL",
               }
             : message,
         ),
       )
     }
+
     setIsLoading(false)
   }
 
   const handleApplyPlanToVisualRoadmap = (
     msgId: string,
+
     payload: DegreePlanPayload,
   ) => {
     if (onApplyPlan) {
       onApplyPlan(payload)
+
       setAppliedPlanId(msgId)
     }
   }
@@ -333,6 +452,7 @@ export default function Chatbot({
             <span
               className={cn(
                 "w-2 h-2 rounded-full",
+
                 backendStatus?.chatbot_service_online
                   ? "bg-teal animate-pulse"
                   : "bg-warning animate-pulse",
@@ -369,12 +489,14 @@ export default function Chatbot({
             key={msg.id}
             className={cn(
               "flex gap-3 max-w-[85%] md:max-w-[75%]",
+
               msg.role === "user" ? "ml-auto flex-row-reverse" : "",
             )}
           >
             <div
               className={cn(
                 "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-sm font-bold text-xs",
+
                 msg.role === "user"
                   ? "bg-teal text-navy-dark"
                   : "brand-gradient text-white",
@@ -387,6 +509,7 @@ export default function Chatbot({
               <div
                 className={cn(
                   "p-4 rounded-2xl text-sm leading-relaxed shadow-sm break-words",
+
                   msg.role === "user"
                     ? "bg-teal text-navy-dark rounded-tr-none font-medium"
                     : "bg-surface border border-border text-foreground rounded-tl-none",

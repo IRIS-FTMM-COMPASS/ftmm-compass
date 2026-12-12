@@ -1,5 +1,7 @@
 import { CheckCircle2, Clock, AlertCircle } from "lucide-react"
+
 import { Course } from "@/shared/domain/models"
+
 import {
   findCourseByNameOrCode,
   findUnlockedCourses,
@@ -7,45 +9,63 @@ import {
 
 export interface PrerequisiteDiagramProps {
   course: Course
+
   catalog: Course[]
+
   onSelectCourse?: (targetCourse: Course) => void
 }
 
 interface DiagramNodeItem {
   id: string
+
   code?: string
+
   name: string
+
   courseObj?: Course
 }
 
 export default function PrerequisiteDiagram({
   course,
+
   catalog,
+
   onSelectCourse,
 }: PrerequisiteDiagramProps) {
   const allPrereqs = course.prerequisites || []
+
   const coursePrereqs = allPrereqs.filter((p) => !p.isAdministrative)
+
   const adminPrereqs = allPrereqs.filter((p) => p.isAdministrative)
 
   const inboundNodes: DiagramNodeItem[] = coursePrereqs.map((p) => {
     const matched = findCourseByNameOrCode(p.name, catalog, course.program)
+
     return {
       id: matched?.id || p.id,
+
       code: matched?.code,
+
       name: matched?.name || p.name,
+
       courseObj: matched,
     }
   })
 
   const unlockedCourses = findUnlockedCourses(course, catalog)
+
   const outboundNodes: DiagramNodeItem[] = unlockedCourses.map((c) => ({
     id: c.id,
+
     code: c.code,
+
     name: c.name,
+
     courseObj: c,
   }))
 
   const hasInbound = inboundNodes.length > 0
+
   const hasOutbound = outboundNodes.length > 0
 
   if (!hasInbound && !hasOutbound) {
@@ -91,28 +111,42 @@ export default function PrerequisiteDiagram({
   }
 
   const NODE_W = 168
+
   const NODE_H = 56
+
   const H_GAP = 20
+
   const V_GAP = 60
+
   const CTRL = 26
 
   let numTiers = 1
+
   let inboundTier = -1
+
   let currentTier = 0
+
   let outboundTier = -1
 
   if (hasInbound && hasOutbound) {
     numTiers = 3
+
     inboundTier = 0
+
     currentTier = 1
+
     outboundTier = 2
   } else if (hasInbound) {
     numTiers = 2
+
     inboundTier = 0
+
     currentTier = 1
   } else if (hasOutbound) {
     numTiers = 2
+
     currentTier = 0
+
     outboundTier = 1
   }
 
@@ -120,13 +154,17 @@ export default function PrerequisiteDiagram({
 
   const svgWidth = Math.max(
     maxNodesPerRow * NODE_W + (maxNodesPerRow - 1) * H_GAP + 80,
+
     320,
   )
+
   const svgHeight = numTiers * NODE_H + (numTiers - 1) * V_GAP + 50
 
   const getX = (index: number, total: number): number => {
     const contentW = total * NODE_W + (total - 1) * H_GAP
+
     const startX = (svgWidth - contentW) / 2
+
     return startX + index * (NODE_W + H_GAP)
   }
 
@@ -135,6 +173,7 @@ export default function PrerequisiteDiagram({
   }
 
   const currentX = getX(0, 1)
+
   const currentY = getY(currentTier)
 
   return (
@@ -186,9 +225,13 @@ export default function PrerequisiteDiagram({
           {hasInbound &&
             inboundNodes.map((p, pi) => {
               const x1 = getX(pi, inboundNodes.length) + NODE_W / 2
+
               const y1 = getY(inboundTier) + NODE_H
+
               const x2 = currentX + NODE_W / 2
+
               const y2 = currentY
+
               return (
                 <path
                   key={`edge-inbound-${p.id}`}
@@ -204,9 +247,13 @@ export default function PrerequisiteDiagram({
           {hasOutbound &&
             outboundNodes.map((p, pi) => {
               const x1 = currentX + NODE_W / 2
+
               const y1 = currentY + NODE_H
+
               const x2 = getX(pi, outboundNodes.length) + NODE_W / 2
+
               const y2 = getY(outboundTier)
+
               return (
                 <path
                   key={`edge-outbound-${p.id}`}
@@ -222,7 +269,9 @@ export default function PrerequisiteDiagram({
           {hasInbound &&
             inboundNodes.map((node, i) => {
               const x = getX(i, inboundNodes.length)
+
               const y = getY(inboundTier)
+
               const isClickable = Boolean(node.courseObj && onSelectCourse)
 
               return (
@@ -335,7 +384,9 @@ export default function PrerequisiteDiagram({
           {hasOutbound &&
             outboundNodes.map((node, i) => {
               const x = getX(i, outboundNodes.length)
+
               const y = getY(outboundTier)
+
               const isClickable = Boolean(node.courseObj && onSelectCourse)
 
               return (

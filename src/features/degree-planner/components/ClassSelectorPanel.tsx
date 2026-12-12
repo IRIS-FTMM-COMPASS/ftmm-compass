@@ -6,56 +6,90 @@ import {
   MapPin,
   RotateCcw,
 } from "lucide-react"
+
 import { cn } from "@/shared/utils"
+
 import { CourseOffering, formatTime } from "@/shared/domain/models"
+
 import type {
   ScheduleConflictDetail,
   ScheduleValidationResult,
   SectionAlternative,
 } from "@/shared/domain/timetable"
+
 import { PlacedCourse } from "@/features/degree-planner/types"
+
 import type { ReloadableResource } from "@/features/degree-planner/state/useReloadableFetch"
 
 interface ClassSelectorPanelProps {
   activeSemester: number
+
   semesterCourses: PlacedCourse[]
+
   offerings: CourseOffering[]
+
   selectedSections: Record<string, string>
+
   onSelectSection: (courseId: string, sectionId: string) => void
+
   conflicts: ScheduleConflictDetail[]
+
   validationState: ReloadableResource<ScheduleValidationResult>
+
   onApplyAlternative: (alternative: SectionAlternative) => void
+
   onAutoResolveConflicts?: () => void
+
   periodLabel: string
+
   sectionsState: Pick<ReloadableResource<unknown>, "status" | "error" | "reload">
+
   scheduleIsFinal?: boolean
 }
 
 export default function ClassSelectorPanel({
   activeSemester,
+
   semesterCourses,
+
   offerings,
+
   selectedSections,
+
   onSelectSection,
+
   conflicts,
+
   validationState,
+
   onApplyAlternative,
+
   onAutoResolveConflicts,
+
   periodLabel,
+
   sectionsState,
+
   scheduleIsFinal = true,
 }: ClassSelectorPanelProps) {
   const alternatives = validationState.data?.alternatives ?? []
+
   const validationError = validationState.error
+
   const sectionsStatus = sectionsState.status
+
   const sectionsError = sectionsState.error
+
   const conflictingCourseIds = new Set<string>()
+
   conflicts.forEach((conflict) => {
     conflictingCourseIds.add(conflict.courseACode)
+
     conflictingCourseIds.add(conflict.courseBCode)
   })
 
   const totalCredits = semesterCourses.reduce((sum, c) => sum + c.credits, 0)
+
   const selectedCount = semesterCourses.filter((c) =>
     Boolean(selectedSections[c.id]),
   ).length
@@ -271,10 +305,12 @@ export default function ClassSelectorPanel({
               (c) =>
                 c.id === offering.courseId || c.code === offering.courseCode,
             )
+
             const currentSectionId =
               selectedSections[offering.courseId] ||
               offering.sections[0]?.sectionId ||
               ""
+
             const hasConflict = conflictingCourseIds.has(offering.courseCode)
 
             return (
@@ -282,6 +318,7 @@ export default function ClassSelectorPanel({
                 key={offering.courseId}
                 className={cn(
                   "p-3.5 rounded-xl border transition-all",
+
                   hasConflict
                     ? "bg-danger/4 border-danger/40 ring-1 ring-danger/20"
                     : "bg-background border-border/80 hover:border-cyan-500/50",
@@ -341,6 +378,7 @@ export default function ClassSelectorPanel({
                           }
                           className={cn(
                             "min-h-11 p-2.5 rounded-full border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border",
+
                             isSelected
                               ? "bg-navy text-white border-navy shadow-2xs font-medium"
                               : "bg-surface border-border hover:border-navy/30 text-foreground",
@@ -350,6 +388,7 @@ export default function ClassSelectorPanel({
                             <span
                               className={cn(
                                 "font-bold text-xs",
+
                                 isSelected ? "text-teal-700" : "text-navy",
                               )}
                             >
@@ -359,6 +398,7 @@ export default function ClassSelectorPanel({
                               <span
                                 className={cn(
                                   "text-[10px] font-mono",
+
                                   isSelected ? "text-white/80" : "text-muted",
                                 )}
                               >
@@ -371,6 +411,7 @@ export default function ClassSelectorPanel({
                             <p
                               className={cn(
                                 "text-xs",
+
                                 isSelected ? "text-white" : "text-foreground",
                               )}
                             >
@@ -386,6 +427,7 @@ export default function ClassSelectorPanel({
                                   <div
                                     className={cn(
                                       "flex items-center gap-1 text-xs",
+
                                       isSelected
                                         ? "text-white"
                                         : "text-foreground",
@@ -394,7 +436,10 @@ export default function ClassSelectorPanel({
                                     <Clock
                                       className={cn(
                                         "w-3 h-3 flex-shrink-0",
-                                        isSelected ? "text-gold" : "text-muted",
+
+                                        isSelected
+                                          ? "text-teal-700"
+                                          : "text-muted",
                                       )}
                                     />
                                     <span className="font-medium">
@@ -405,6 +450,7 @@ export default function ClassSelectorPanel({
                                   <div
                                     className={cn(
                                       "flex items-center gap-1 text-[11px] pt-0.5",
+
                                       isSelected
                                         ? "text-white/80"
                                         : "text-muted",

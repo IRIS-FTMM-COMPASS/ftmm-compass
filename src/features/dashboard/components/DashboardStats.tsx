@@ -1,16 +1,22 @@
 import type { DashboardMeResponse } from "@/features/dashboard/dashboardService"
+
 import type { PollingPeriod } from "@/features/polling/pollingService"
+
 import type { AcademicPeriod } from "@/shared/academic-period/academicService"
 
 interface DashboardStatsProps {
   dashboardData: DashboardMeResponse | null
+
   pollingPeriod: PollingPeriod | null
+
   period: AcademicPeriod | null
 }
 
 export default function DashboardStats({
   dashboardData,
+
   pollingPeriod,
+
   period,
 }: DashboardStatsProps) {
   return (
@@ -46,9 +52,7 @@ export default function DashboardStats({
               </span>
               <span className="text-muted text-sm mb-1">Dosen</span>
             </div>
-            <p className="text-[10px] text-muted mt-3 font-mono">
-              Dosen Tetap &amp; LB FTMM
-            </p>
+            <p className="text-xs text-muted mt-3">Dosen Tetap &amp; LB FTMM</p>
           </div>
 
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">

@@ -1,10 +1,14 @@
 import { useRef, type KeyboardEvent as ReactKeyboardEvent } from "react"
+
 import { RefreshCw } from "lucide-react"
+
 import { cn } from "@/shared/utils"
 
 export const SCHEDULING_TABS = [
   { id: "board", label: "Papan Jadwal" },
+
   { id: "rooms", label: "Ruangan" },
+
   { id: "deadlines", label: "Deadline Preferensi" },
 ] as const
 
@@ -12,51 +16,83 @@ export type SchedulingTabId = typeof SCHEDULING_TABS[number]["id"]
 
 interface SchedulingPageHeaderProps {
   periodLabel?: string
+
   scopeLabel: string
+
   canOperateSchedule: boolean
+
   statusLabel: string
+
   isCurrentScopeFinal: boolean
+
   isAdmin: boolean
+
   isPjProdi: boolean
+
   activeTab: SchedulingTabId
+
   onSelectTab: (tab: SchedulingTabId) => void
+
   onReload: () => void
 }
 
 export default function SchedulingPageHeader({
   periodLabel,
+
   scopeLabel,
+
   canOperateSchedule,
+
   statusLabel,
+
   isCurrentScopeFinal,
+
   isAdmin,
+
   isPjProdi,
+
   activeTab,
+
   onSelectTab,
+
   onReload,
 }: SchedulingPageHeaderProps) {
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
+
   const visibleTabs = SCHEDULING_TABS.filter((tab) => {
     if (!canOperateSchedule) return tab.id === "board"
+
     if (tab.id === "rooms") return isAdmin
+
     if (tab.id === "deadlines") return isAdmin || isPjProdi
+
     return true
   })
 
   const handleKeyDown = (
     event: ReactKeyboardEvent<HTMLButtonElement>,
+
     index: number,
   ) => {
     let nextIndex: number | null = null
+
     if (event.key === "ArrowRight") nextIndex = (index + 1) % visibleTabs.length
+
     if (event.key === "ArrowLeft")
       nextIndex = (index - 1 + visibleTabs.length) % visibleTabs.length
+
     if (event.key === "Home") nextIndex = 0
+
     if (event.key === "End") nextIndex = visibleTabs.length - 1
+
     if (nextIndex === null) return
+
     event.preventDefault()
+
     const nextTab = visibleTabs[nextIndex]
+
     onSelectTab(nextTab.id)
+
     tabRefs.current[nextIndex]?.focus()
   }
 
@@ -83,6 +119,7 @@ export default function SchedulingPageHeader({
             aria-live="polite"
             className={cn(
               "inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold",
+
               isCurrentScopeFinal
                 ? "border-navy/25 bg-navy/10 text-navy"
                 : "border-teal-500/40 bg-teal-100 text-navy",
@@ -122,6 +159,7 @@ export default function SchedulingPageHeader({
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
               "min-h-11 rounded-t-lg border-b-2 px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring cursor-pointer",
+
               activeTab === tab.id
                 ? "border-navy text-navy"
                 : "border-transparent text-muted hover:text-navy",

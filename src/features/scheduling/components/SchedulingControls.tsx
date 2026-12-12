@@ -1,52 +1,91 @@
 import { cn } from "@/shared/utils"
+
 import { LINTAS_PRODI_FILTER } from "./BoardGrid"
+
 import type { ClassScope, SchedulingModel } from "../boardModel"
+
 import type { SchedulingBusyAction } from "../hooks/useSchedulingActions"
 
 interface SchedulingControlsProps {
   model: SchedulingModel
+
   selectedProgramId: string
+
   classScope: ClassScope
+
   busyAction: SchedulingBusyAction | null
+
   onSelectProgram: (programId: string) => void
+
   onSelectClassScope: (scope: ClassScope) => void
+
   onRegenerate: () => void
+
   onFullReset: () => void
+
   onFinalize: () => void
+
   onUnlock: () => void
 }
 
 export default function SchedulingControls({
   model,
+
   selectedProgramId,
+
   classScope,
+
   busyAction,
+
   onSelectProgram,
+
   onSelectClassScope,
+
   onRegenerate,
+
   onFullReset,
+
   onFinalize,
+
   onUnlock,
 }: SchedulingControlsProps) {
   const {
     canOperateSchedule,
+
     isAdmin,
+
     isPjProdi,
+
     isOrdinaryLecturer,
+
     programs,
+
     programLabels,
+
     actorStudyProgramId,
+
     viewScopeLabel,
+
     actionScopeLabel,
+
     blockingConflictCount,
+
     scopedUnassigned,
+
     finalizeBlockers,
+
     isCurrentScopeFinal,
+
     isPeriodFinal,
+
     hasFinalProgram,
+
     periodId,
+
     unmappedRoomCount,
+
     unmappedLecturerCount,
+
     emptySectionCount,
   } = model
 
@@ -77,13 +116,16 @@ export default function SchedulingControls({
                 <option value={LINTAS_PRODI_FILTER}>Lintas prodi</option>
                 {programs.map((program) => {
                   const label = programLabels.get(program.study_program_id)
+
                   return (
                     <option
                       key={program.study_program_id}
                       value={program.study_program_id}
                     >
                       {[label?.code ?? program.study_program_code, label?.name]
+
                         .filter(Boolean)
+
                         .join(" ") || "Program studi"}
                     </option>
                   )
@@ -126,20 +168,24 @@ export default function SchedulingControls({
             className="flex flex-wrap gap-2"
           >
             {programs
+
               .filter(
                 (program) =>
                   !isPjProdi ||
                   program.study_program_id === actorStudyProgramId,
               )
+
               .map((program) => {
                 const isActorProgram =
                   actorStudyProgramId !== null &&
                   program.study_program_id === actorStudyProgramId
+
                 return (
                   <li
                     key={program.study_program_id}
                     className={cn(
                       "inline-flex flex-wrap items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px]",
+
                       isActorProgram
                         ? "border-navy/30 bg-navy/10 text-navy"
                         : "border-border text-muted",
@@ -148,9 +194,12 @@ export default function SchedulingControls({
                     <span className="font-mono font-semibold">
                       {[
                         program.study_program_code,
+
                         programLabels.get(program.study_program_id)?.name,
                       ]
+
                         .filter(Boolean)
+
                         .join(" ") || "Program studi"}
                     </span>
                     <span>{program.label || program.state}</span>

@@ -1,26 +1,38 @@
 import type { Course } from "@/shared/domain/models"
+
 import { cn } from "@/shared/utils"
+
 import CourseIdentityBadges from "@/shared/ui/course/CourseIdentityBadges"
 
 interface CourseBadgesProps {
   course: Course
+
   variant?: "overlay" | "inline"
+
   showParity?: boolean
+
   showLecturer?: boolean
+
   children?: React.ReactNode
 }
 
 export default function CourseBadges({
   course,
+
   variant = "inline",
+
   showParity = false,
+
   showLecturer = false,
+
   children,
 }: CourseBadgesProps) {
   const overlay = variant === "overlay"
+
   const chip = overlay
     ? "bg-white/10 text-white backdrop-blur-sm"
     : "bg-navy/8 text-navy"
+
   const size = overlay ? "px-2.5 py-1 text-xs" : "px-1.5 py-0.5 text-[10px]"
 
   return (
@@ -35,7 +47,9 @@ export default function CourseBadges({
       <span
         className={cn(
           "font-bold uppercase tracking-wide rounded",
+
           size,
+
           overlay
             ? "bg-teal-100 text-teal-700 border border-teal-500/40"
             : course.type === "Wajib"

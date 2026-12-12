@@ -1,5 +1,7 @@
 import { RefreshCw } from "lucide-react"
+
 import { cn } from "@/shared/utils"
+
 import type {
   DashboardAssignedClass,
   DashboardMeResponse,
@@ -9,21 +11,29 @@ import type {
 
 interface LecturerDashboardProps {
   dashboardData: DashboardMeResponse | null
+
   isLoading: boolean
+
   error: string | null
+
   retry: () => void
+
   onNavigate: (page: string) => void
 }
 
 const dateFormatter = new Intl.DateTimeFormat("id-ID", {
   weekday: "long",
+
   day: "numeric",
+
   month: "long",
+
   year: "numeric",
 })
 
 const deadlineFormatter = new Intl.DateTimeFormat("id-ID", {
   dateStyle: "long",
+
   timeStyle: "short",
 })
 
@@ -35,6 +45,7 @@ function ScheduleState({ state }: { state: "draft" | "final" }) {
     <span
       className={cn(
         "inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold",
+
         state === "final"
           ? "border-teal/50 bg-teal/15 text-navy"
           : "border-teal-500/40 bg-teal-100 text-navy",
@@ -85,15 +96,23 @@ function ScheduleRow({ item }: { item: DashboardScheduleItem }) {
 
 function ScheduleSection({
   id,
+
   title,
+
   description,
+
   items,
+
   emptyMessage,
 }: {
   id: string
+
   title: string
+
   description: string
+
   items: DashboardScheduleItem[]
+
   emptyMessage: string
 }) {
   return (
@@ -155,12 +174,15 @@ function UnscheduledClass({ item }: { item: DashboardAssignedClass }) {
 
 function PreferencePanel({
   preference,
+
   onNavigate,
 }: {
   preference: DashboardMeResponse["preference"]
+
   onNavigate: (page: string) => void
 }) {
   const filled = preference?.status === "filled"
+
   const deadline = preference?.deadline
     ? deadlineFormatter.format(new Date(preference.deadline))
     : null
@@ -187,6 +209,7 @@ function PreferencePanel({
         <span
           className={cn(
             "inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold",
+
             filled
               ? "border-teal/50 bg-teal/15 text-navy"
               : "border-teal-500/40 bg-teal-100 text-navy",
@@ -208,6 +231,7 @@ function PreferencePanel({
         onClick={() => onNavigate("preferences")}
         className={cn(
           actionClass,
+
           "mt-4 w-full bg-navy-light text-white hover:bg-navy",
         )}
       >
@@ -219,9 +243,13 @@ function PreferencePanel({
 
 export default function LecturerDashboard({
   dashboardData,
+
   isLoading,
+
   error,
+
   retry,
+
   onNavigate,
 }: LecturerDashboardProps) {
   if (isLoading && !dashboardData) {
@@ -256,6 +284,7 @@ export default function LecturerDashboard({
           onClick={retry}
           className={cn(
             actionClass,
+
             "mt-4 border-orange bg-surface text-orange hover:bg-orange/10",
           )}
         >
@@ -269,10 +298,15 @@ export default function LecturerDashboard({
     dashboardData?.stats.type === "lecturer"
       ? dashboardData.stats as LecturerDashboardStats
       : null
+
   const todaySchedule = dashboardData?.today_schedule ?? []
+
   const weekSchedule = dashboardData?.schedule ?? []
+
   const unscheduled = dashboardData?.unscheduled_classes ?? []
+
   const assigned = dashboardData?.assigned_classes ?? []
+
   const todayLabel = dashboardData?.today
     ? dateFormatter.format(new Date(`${dashboardData.today}T00:00:00`))
     : "Hari ini"
@@ -300,6 +334,7 @@ export default function LecturerDashboard({
             disabled={isLoading}
             className={cn(
               actionClass,
+
               "border-border bg-surface text-navy hover:bg-background",
             )}
           >
@@ -310,6 +345,7 @@ export default function LecturerDashboard({
             onClick={() => onNavigate("scheduling")}
             className={cn(
               actionClass,
+
               "border-border bg-surface text-navy hover:bg-background",
             )}
           >
@@ -331,6 +367,7 @@ export default function LecturerDashboard({
             onClick={retry}
             className={cn(
               actionClass,
+
               "shrink-0 border-orange bg-surface text-orange hover:bg-orange/10",
             )}
           >
@@ -346,7 +383,9 @@ export default function LecturerDashboard({
         >
           {[
             ["Kelas ditugaskan", stats.assigned_classes],
+
             ["Kelas terjadwal", stats.scheduled_classes],
+
             ["Belum terjadwal", stats.unscheduled_classes],
           ].map(([label, value]) => (
             <div

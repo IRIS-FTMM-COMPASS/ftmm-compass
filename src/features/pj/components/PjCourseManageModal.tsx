@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react"
+
 import {
   AlertCircle,
   CheckCircle2,
@@ -9,18 +10,26 @@ import {
   Trash2,
   Users,
 } from "lucide-react"
+
 import ModalShell from "@/shared/ui/course/ModalShell"
+
 import ProdiBadge from "@/shared/ui/ProdiBadge"
+
 import SearchableCombobox, {
   type ComboboxOption,
 } from "@/shared/ui/SearchableCombobox"
+
 import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
+
 import { ApiError, apiErrorMessage } from "@/shared/api/client"
+
 import { cn } from "@/shared/utils"
+
 import {
   pjService,
   type PjAvailabilityItem,
 } from "@/features/polling/pollingService"
+
 import {
   schedulingService,
   type InstructorCandidateItem,
@@ -29,52 +38,79 @@ import {
 
 interface PjCourseManageModalProps {
   item: PjAvailabilityItem
+
   academicPeriodId: string
+
   studyProgram: string | null
+
   onClose: () => void
+
   onSaved: (item: PjAvailabilityItem) => void
 }
 
 interface QuotaFieldErrors {
   classCount?: string
+
   capacity?: string
 }
 
 const LOCK_REASON_LABELS: Record<string, string> = {
   semester_berjalan: "Semester berjalan — perubahan terkunci",
+
   bukan_pilihan: "Bukan MK Pilihan",
+
   dinonaktifkan: "MK sudah dinonaktifkan",
+
   prodi_lain: "Dikelola program studi lain",
 }
 
 function lockReasonLabel(reason: string | null | undefined): string {
   if (!reason) return ""
+
   return LOCK_REASON_LABELS[reason] ?? reason.replace(/_/g, " ")
 }
 
 const NAME_TITLES: Record<string, true> = {
   dr: true,
+
   ir: true,
+
   prof: true,
+
   drs: true,
+
   dra: true,
+
   eng: true,
+
   hj: true,
+
   h: true,
+
   cand: true,
+
   sp: true,
+
   btkv: true,
+
   k: true,
 }
 
 /** Samakan aturan backend: buang gelar setelah koma pertama, kecilkan, dan sisakan kata bermakna. */
+
 function normalizeInstructorName(raw: string | null | undefined): string {
   if (!raw) return ""
+
   const head = raw.split(",", 1)[0]?.toLowerCase() ?? ""
+
   return head
+
     .replace(/[^a-z]+/g, " ")
+
     .split(" ")
+
     .filter((token) => token.length > 1 && !NAME_TITLES[token])
+
     .join(" ")
 }
 
@@ -89,42 +125,67 @@ const inputClass =
 
 export default function PjCourseManageModal({
   item,
+
   academicPeriodId,
+
   studyProgram,
+
   onClose,
+
   onSaved,
 }: PjCourseManageModalProps) {
   const isReadOnly = item.lock_reason === "prodi_lain"
+
   const statusLocked = !item.can_toggle
+
   const statusReason = lockReasonLabel(item.lock_reason)
 
   const initialClassCount = item.class_count ?? 1
+
   const initialCapacity = item.capacity_per_class ?? 40
 
   const [classCount, setClassCount] = useState(String(initialClassCount))
+
   const [capacity, setCapacity] = useState(String(initialCapacity))
+
   const [isActive, setIsActive] = useState(item.is_active)
+
   const [reason, setReason] = useState("")
+
   const [fieldErrors, setFieldErrors] = useState<QuotaFieldErrors>({})
+
   const [saveError, setSaveError] = useState<string | null>(null)
+
   const [isSaving, setIsSaving] = useState(false)
 
   const [team, setTeam] = useState<InstructorReferenceResponse[]>([])
+
   const [pjmk, setPjmk] = useState<InstructorReferenceResponse | null>(null)
+
   const [teamLoading, setTeamLoading] = useState(true)
+
   const [teamError, setTeamError] = useState<string | null>(null)
+
   const [teamReloadKey, setTeamReloadKey] = useState(0)
+
   const [deletingId, setDeletingId] = useState<string | null>(null)
+
   const [deleteError, setDeleteError] = useState<Record<string, string | null>>(
     {},
   )
 
   const [candidates, setCandidates] = useState<InstructorCandidateItem[]>([])
+
   const [candidatesLoading, setCandidatesLoading] = useState(true)
+
   const [candidatesError, setCandidatesError] = useState<string | null>(null)
+
   const [selectedUserId, setSelectedUserId] = useState("")
+
   const [instructorName, setInstructorName] = useState("")
+
   const [isAdding, setIsAdding] = useState(false)
+
   const [addError, setAddError] = useState<string | null>(null)
 
   const dirty =
@@ -135,48 +196,64 @@ export default function PjCourseManageModal({
 
   const { requestClose, discardDialog } = useDiscardGuard({
     dirty: dirty && !isSaving,
+
     onClose,
   })
 
   useEffect(() => {
     let active = true
+
     if (!academicPeriodId) {
       setTeamLoading(false)
+
       setTeamError("Periode akademik tidak tersedia.")
+
       return () => {
         active = false
       }
     }
+
     setTeamLoading(true)
+
     setTeamError(null)
+
     schedulingService
+
       .listInstructorReferences({ academic_period_id: academicPeriodId })
+
       .then((references) => {
         if (!active) return
+
         const courseReferences = references.filter(
           (reference) =>
             reference.curriculum_course_id === item.curriculum_course_id,
         )
+
         setTeam(
           courseReferences.filter(
             (reference) => reference.instructor_role === "teaching_team",
           ),
         )
+
         setPjmk(
           courseReferences.find(
             (reference) => reference.instructor_role === "pjmk",
           ) ?? null,
         )
       })
+
       .catch((cause) => {
         if (!active) return
+
         setTeamError(
           apiErrorMessage(cause, "Daftar tim pengajar tidak dapat dimuat."),
         )
       })
+
       .finally(() => {
         if (active) setTeamLoading(false)
       })
+
     return () => {
       active = false
     }
@@ -184,35 +261,51 @@ export default function PjCourseManageModal({
 
   useEffect(() => {
     let active = true
+
     if (!academicPeriodId) {
       setCandidatesLoading(false)
+
       setCandidatesError("Periode akademik tidak tersedia.")
+
       return () => {
         active = false
       }
     }
+
     setCandidatesLoading(true)
+
     setCandidatesError(null)
+
     schedulingService
+
       .listInstructorCandidates({
         academic_period_id: academicPeriodId,
+
         page: 1,
+
         page_size: 100,
       })
+
       .then((items) => {
         if (!active) return
+
         setCandidates(items.filter((candidate) => candidate.is_active))
       })
+
       .catch((cause) => {
         if (!active) return
+
         setCandidates([])
+
         setCandidatesError(
           apiErrorMessage(cause, "Daftar akun dosen tidak dapat dimuat."),
         )
       })
+
       .finally(() => {
         if (active) setCandidatesLoading(false)
       })
+
     return () => {
       active = false
     }
@@ -220,75 +313,110 @@ export default function PjCourseManageModal({
 
   const totalQuota = useMemo(() => {
     const count = Number(classCount)
+
     const size = Number(capacity)
+
     if (!Number.isFinite(count) || !Number.isFinite(size)) return null
+
     return count * size
   }, [classCount, capacity])
 
   const pjmkName = pjmk ? (pjmk.lecturer_name ?? pjmk.instructor_name) : null
+
   const pjmkProdiCode = pjmk?.study_program_code ?? studyProgram
 
   /** Akun yang sudah mengajar MK ini: PJMK dan anggota tim yang ada. */
+
   const blockedAccounts = useMemo(() => {
     const userIds = new Set<string>()
+
     const names = new Set<string>()
+
     const addReference = (reference: InstructorReferenceResponse) => {
       if (reference.user_id) userIds.add(reference.user_id)
+
       for (const value of [
         reference.instructor_name,
+
         reference.lecturer_name,
       ]) {
         const normalized = normalizeInstructorName(value)
+
         if (normalized) names.add(normalized)
       }
     }
+
     if (pjmk) addReference(pjmk)
+
     team.forEach(addReference)
+
     return { userIds, names }
   }, [pjmk, team])
 
   const candidateOptions = useMemo<ComboboxOption[]>(
     () =>
       candidates
+
         .filter((candidate) => {
           if (blockedAccounts.userIds.has(candidate.user_id)) return false
+
           const normalized = normalizeInstructorName(candidate.full_name)
+
           return !normalized || !blockedAccounts.names.has(normalized)
         })
+
         .map((candidate) => ({
           value: candidate.user_id,
+
           label: candidate.full_name,
+
           hint: candidate.email,
         })),
+
     [blockedAccounts, candidates],
   )
 
   const accountOptions = useMemo<ComboboxOption[]>(
     () => [
       { value: "", label: "Dosen eksternal / tanpa akun" },
+
       ...candidateOptions,
     ],
+
     [candidateOptions],
   )
 
   const duplicateMessage = (userId: string, name: string): string | null => {
     const normalized = normalizeInstructorName(name)
+
     if (pjmk) {
       const samePjmkUser = Boolean(userId) && userId === pjmk.user_id
+
       const pjmkNames = [pjmk.instructor_name, pjmk.lecturer_name]
+
         .map(normalizeInstructorName)
+
         .filter(Boolean)
+
       const samePjmkName = Boolean(normalized) && pjmkNames.includes(normalized)
+
       if (samePjmkUser || samePjmkName) return PJMK_TEAM_MESSAGE
     }
+
     const inTeam = team.some((member) => {
       const sameUser = Boolean(userId) && userId === member.user_id
+
       const memberNames = [member.instructor_name, member.lecturer_name]
+
         .map(normalizeInstructorName)
+
         .filter(Boolean)
+
       const sameName = Boolean(normalized) && memberNames.includes(normalized)
+
       return sameUser || sameName
     })
+
     return inTeam ? TEAM_MEMBER_MESSAGE : null
   }
 
@@ -296,50 +424,71 @@ export default function PjCourseManageModal({
     if (isReadOnly || isSaving) return
 
     const count = Number(classCount)
+
     const size = Number(capacity)
+
     const errors: QuotaFieldErrors = {}
+
     if (!Number.isInteger(count) || count < 1 || count > 3) {
       errors.classCount = "Jumlah kelas harus berupa angka antara 1 dan 3."
     }
+
     if (!Number.isInteger(size) || size < 1 || size > 100) {
       errors.capacity =
         "Kapasitas per kelas harus berupa angka antara 1 dan 100."
     }
+
     setFieldErrors(errors)
+
     if (errors.classCount || errors.capacity) return
 
     setIsSaving(true)
+
     setSaveError(null)
+
     try {
       const quota = await pjService.setQuota(item.curriculum_course_id, {
         class_count: count,
+
         capacity_per_class: size,
       })
 
       let merged: PjAvailabilityItem = {
         ...item,
+
         class_count: quota.class_count,
+
         capacity_per_class: quota.capacity_per_class,
+
         total_quota: quota.total_quota,
+
         enrolled_count: quota.enrolled_count,
       }
 
       if (isActive !== item.is_active) {
         const availability = await pjService.setAvailability(
           item.curriculum_course_id,
+
           isActive,
+
           reason.trim() || undefined,
         )
+
         merged = {
           ...availability,
+
           class_count: quota.class_count,
+
           capacity_per_class: quota.capacity_per_class,
+
           total_quota: quota.total_quota,
+
           enrolled_count: quota.enrolled_count,
         }
       }
 
       onSaved(merged)
+
       onClose()
     } catch (cause) {
       setSaveError(apiErrorMessage(cause, "Perubahan gagal disimpan."))
@@ -350,43 +499,65 @@ export default function PjCourseManageModal({
 
   const handleCandidateChange = (userId: string) => {
     setSelectedUserId(userId)
+
     const selected = candidates.find(
       (candidate) => candidate.user_id === userId,
     )
+
     setInstructorName(selected?.full_name ?? "")
+
     setAddError(null)
   }
 
   const handleAddInstructor = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+
     if (isReadOnly || isAdding || !academicPeriodId) return
+
     const name = instructorName.trim()
+
     if (!name) {
       setAddError("Nama pengajar wajib diisi.")
+
       return
     }
+
     const duplicate = duplicateMessage(selectedUserId, name)
+
     if (duplicate) {
       setAddError(duplicate)
+
       return
     }
+
     setIsAdding(true)
+
     setAddError(null)
+
     try {
       const created = await schedulingService.createInstructorReference({
         curriculum_course_id: item.curriculum_course_id,
+
         academic_period_id: academicPeriodId,
+
         instructor_name: name,
+
         instructor_role: "teaching_team",
+
         ...(selectedUserId ? { user_id: selectedUserId } : {}),
       })
+
       setTeam((previous) => [...previous, created])
+
       setSelectedUserId("")
+
       setInstructorName("")
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 409) {
         const code = cause.code
+
         const message = cause.message
+
         if (code === "pjmk_is_team" || /pjmk/i.test(message)) {
           setAddError(PJMK_TEAM_MESSAGE)
         } else if (
@@ -416,16 +587,22 @@ export default function PjCourseManageModal({
       !academicPeriodId
     )
       return
+
     setDeletingId(reference.reference_id)
+
     setDeleteError((previous) => ({
       ...previous,
+
       [reference.reference_id]: null,
     }))
+
     try {
       await schedulingService.deleteInstructorReference(
         reference.reference_id,
+
         academicPeriodId,
       )
+
       setTeam((previous) =>
         previous.filter(
           (entry) => entry.reference_id !== reference.reference_id,
@@ -434,8 +611,10 @@ export default function PjCourseManageModal({
     } catch (cause) {
       setDeleteError((previous) => ({
         ...previous,
+
         [reference.reference_id]: apiErrorMessage(
           cause,
+
           "Pengajar gagal dihapus dari tim.",
         ),
       }))
@@ -471,6 +650,7 @@ export default function PjCourseManageModal({
             <span
               className={cn(
                 "inline-flex items-center gap-1 self-start whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider",
+
                 item.is_active
                   ? "border-teal-500/40 bg-teal-100 text-navy"
                   : "border-border bg-secondary text-muted",
@@ -541,13 +721,16 @@ export default function PjCourseManageModal({
                   }
                   onChange={(event) => {
                     setClassCount(event.target.value)
+
                     setFieldErrors((previous) => ({
                       ...previous,
+
                       classCount: undefined,
                     }))
                   }}
                   className={cn(
                     inputClass,
+
                     fieldErrors.classCount && "border-orange",
                   )}
                 />
@@ -586,13 +769,16 @@ export default function PjCourseManageModal({
                   }
                   onChange={(event) => {
                     setCapacity(event.target.value)
+
                     setFieldErrors((previous) => ({
                       ...previous,
+
                       capacity: undefined,
                     }))
                   }}
                   className={cn(
                     inputClass,
+
                     fieldErrors.capacity && "border-orange",
                   )}
                 />
@@ -660,15 +846,19 @@ export default function PjCourseManageModal({
                   disabled={isReadOnly || statusLocked || isSaving}
                   onClick={() => {
                     setIsActive((previous) => !previous)
+
                     setSaveError(null)
                   }}
                   className={cn(
                     "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2",
+
                     isActive
                       ? "border-teal-500/40 bg-teal-500"
                       : "border-border bg-secondary",
+
                     (isReadOnly || statusLocked || isSaving) &&
                       "cursor-not-allowed opacity-60",
+
                     !isReadOnly && !statusLocked && "cursor-pointer",
                   )}
                 >
@@ -676,6 +866,7 @@ export default function PjCourseManageModal({
                     aria-hidden
                     className={cn(
                       "inline-block h-5 w-5 transform rounded-full bg-surface shadow transition-transform",
+
                       isActive ? "translate-x-5" : "translate-x-0.5",
                     )}
                   />
@@ -816,7 +1007,9 @@ export default function PjCourseManageModal({
                   <ul className="divide-y divide-border/60 rounded-xl border border-border bg-background">
                     {team.map((reference) => {
                       const isDeleting = deletingId === reference.reference_id
+
                       const error = deleteError[reference.reference_id]
+
                       return (
                         <li
                           key={reference.reference_id}
@@ -915,7 +1108,9 @@ export default function PjCourseManageModal({
                           placeholder="Nama lengkap dosen"
                           onChange={(event) => {
                             setInstructorName(event.target.value)
+
                             setSelectedUserId("")
+
                             setAddError(null)
                           }}
                           className={inputClass}

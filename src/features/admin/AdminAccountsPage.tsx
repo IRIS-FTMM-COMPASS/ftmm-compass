@@ -10,6 +10,7 @@ import {
   Search,
   ShieldCheck,
 } from "lucide-react"
+
 import {
   Fragment,
   useCallback,
@@ -18,7 +19,9 @@ import {
   useState,
   type FormEvent,
 } from "react"
+
 import { cn } from "@/shared/utils"
+
 import {
   authService,
   authErrorMessage,
@@ -29,13 +32,16 @@ import {
   type AdminAcademicIdentityUpdate,
   type AdminAuthorityTrace,
 } from "@/features/auth/authService"
+
 import ConfirmDialog, {
   type ConfirmDialogValues,
 } from "@/shared/ui/ConfirmDialog"
 
 const ADMIN_ROLE_LABELS: Record<string, string> = {
   admin: "Administrator",
+
   lecturer: "Dosen",
+
   student: "Mahasiswa",
 }
 
@@ -49,17 +55,21 @@ const TRACE_PAGE_SIZE = 10
 
 interface StatusAction {
   kind: "status"
+
   account: AdminAccount
+
   nextActive: boolean
 }
 
 interface ResetAction {
   kind: "reset"
+
   account: AdminAccount
 }
 
 interface AnonymizeAction {
   kind: "anonymize"
+
   account: AdminAccount
 }
 
@@ -67,64 +77,85 @@ type AccountAction = StatusAction | ResetAction | AnonymizeAction
 
 const TRACE_ACTION_LABELS: Record<string, string> = {
   status_change: "Perubahan status",
+
   password_reset: "Reset kata sandi",
+
   profile_correction: "Koreksi identitas akademik",
+
   anonymize: "Anonimisasi akun",
+
   instructor_reference_create: "Tambah pengajar",
+
   instructor_reference_order: "Ubah urutan pengajar",
+
   course_quota_change: "Ubah kuota mata kuliah",
+
   course_availability_change: "Ubah ketersediaan mata kuliah",
+
   class_instructor_assignment_solver_fallback: "Fallback penugasan dosen",
 }
 
 function traceSnapshotLabel(raw: string | null): string {
   if (!raw) return "Tidak tersedia"
+
   try {
     const parsed: unknown = JSON.parse(raw)
+
     if (
       parsed !== null &&
       typeof parsed === "object" &&
       !Array.isArray(parsed)
     ) {
       const snapshot = parsed as Record<string, unknown>
+
       const name =
         typeof snapshot.full_name === "string" ? snapshot.full_name : ""
+
       const identity =
         typeof snapshot.student_number === "string"
           ? snapshot.student_number
           : typeof snapshot.email === "string"
             ? snapshot.email
             : ""
+
       const label = [name, identity].filter(Boolean).join(", ")
+
       if (label) return label
     }
   } catch {
     // Snapshot bukan JSON: tampilkan teks aslinya.
   }
+
   return raw
 }
 
 function traceTimeLabel(value: string): string {
   if (!value) return "Tidak tersedia"
+
   const parsed = new Date(value)
+
   return Number.isNaN(parsed.getTime())
     ? value
     : parsed.toLocaleString("id-ID", {
         dateStyle: "medium",
+
         timeStyle: "short",
       })
 }
 
 function accountStatusLabel(
   account: AdminAccount,
+
   anonymized: boolean,
 ): string {
   if (anonymized || account.anonymized_at) return "Akun dianonimisasi"
+
   return account.is_active ? "Aktif" : "Akun nonaktif"
 }
 
 function AdminFieldMessage({ message }: { message: string | null }) {
   if (!message) return null
+
   return (
     <p className="mt-1 text-xs text-orange" role="alert">
       {message}
@@ -134,71 +165,116 @@ function AdminFieldMessage({ message }: { message: string | null }) {
 
 export default function AdminAccountsPage() {
   const [items, setItems] = useState<AdminAccount[]>([])
+
   const [total, setTotal] = useState(0)
+
   const [page, setPage] = useState(1)
+
   const [pages, setPages] = useState(1)
+
   const pageSize = 20
+
   const [searchInput, setSearchInput] = useState("")
+
   const [search, setSearch] = useState("")
+
   const [role, setRole] = useState("all")
+
   const [status, setStatus] = useState("all")
+
   const [isLoading, setIsLoading] = useState(false)
+
   const [error, setError] = useState<unknown>(null)
+
   const [success, setSuccess] = useState<string | null>(null)
+
   const [action, setAction] = useState<AccountAction | null>(null)
+
   const [actionBusy, setActionBusy] = useState(false)
+
   const [actionError, setActionError] = useState<string | null>(null)
+
   const [anonymizedIds, setAnonymizedIds] = useState<Set<string>>(
     () => new Set<string>(),
   )
+
   const [revalidatingIds, setRevalidatingIds] = useState<Set<string>>(
     () => new Set<string>(),
   )
+
   const [identityEditorId, setIdentityEditorId] = useState<string | null>(null)
+
   const [identityForm, setIdentityForm] = useState({
     study_program_id: "",
+
     admission_year: "",
+
     student_number: "",
+
     current_semester: "",
+
     reason: "",
   })
+
   const [identityBusy, setIdentityBusy] = useState(false)
+
   const [identityError, setIdentityError] = useState<unknown>(null)
+
   const identityLoadRef = useRef(0)
+
   const identitySubmittingRef = useRef(false)
+
   const [temporaryPassword, setTemporaryPassword] = useState<string | null>(
     null,
   )
+
   const [copyMessage, setCopyMessage] = useState<string | null>(null)
+
   const [reloadToken, setReloadToken] = useState(0)
 
   const reload = useCallback(() => setReloadToken((value) => value + 1), [])
 
   const [traces, setTraces] = useState<AdminAuthorityTrace[]>([])
+
   const [traceTotal, setTraceTotal] = useState(0)
+
   const [tracePage, setTracePage] = useState(1)
+
   const [tracePages, setTracePages] = useState(1)
+
   const [traceLoading, setTraceLoading] = useState(false)
+
   const [traceError, setTraceError] = useState<unknown>(null)
 
   useEffect(() => {
     let isCurrent = true
+
     setTraceLoading(true)
+
     setTraceError(null)
+
     authService
+
       .listAuthorityTraces({ page: tracePage, page_size: TRACE_PAGE_SIZE })
+
       .then((result) => {
         if (!isCurrent) return
+
         setTraces(result.items)
+
         setTraceTotal(result.total)
+
         setTracePages(result.pages)
       })
+
       .catch((err: unknown) => {
         if (isCurrent) setTraceError(err)
       })
+
       .finally(() => {
         if (isCurrent) setTraceLoading(false)
       })
+
     return () => {
       isCurrent = false
     }
@@ -206,22 +282,33 @@ export default function AdminAccountsPage() {
 
   useEffect(() => {
     let isCurrent = true
+
     setIsLoading(true)
+
     setError(null)
+
     authService
+
       .listAccounts({ search, role, status, page, page_size: pageSize })
+
       .then((result) => {
         if (!isCurrent) return
+
         setItems(result.items)
+
         setTotal(result.total)
+
         setPages(result.pages)
       })
+
       .catch((err: unknown) => {
         if (isCurrent) setError(err)
       })
+
       .finally(() => {
         if (isCurrent) setIsLoading(false)
       })
+
     return () => {
       isCurrent = false
     }
@@ -229,51 +316,72 @@ export default function AdminAccountsPage() {
 
   const applyFilters = (e: FormEvent) => {
     e.preventDefault()
+
     setPage(1)
+
     setSearch(searchInput.trim())
+
     reload()
   }
 
   const applySelection = (nextRole: string, nextStatus: string) => {
     setPage(1)
+
     setRole(nextRole)
+
     setStatus(nextStatus)
+
     reload()
   }
 
-  const enrichActionAccount = useCallback(async (userId: string) => {
-    try {
-      const profile = await authService.getAcademicIdentity(userId)
-      setAction((current) =>
-        current && current.account.user_id === userId
-          ? { ...current, account: { ...current.account, ...profile } }
-          : current,
-      )
-    } catch {
-      // Data dari daftar akun tetap dipakai bila endpoint profil belum tersedia.
-    }
-  }, [])
+  const enrichActionAccount = useCallback(
+    async (userId: string) => {
+      try {
+        const profile = await authService.getAcademicIdentity(userId)
+
+        setAction((current) =>
+          current && current.account.user_id === userId
+            ? { ...current, account: { ...current.account, ...profile } }
+            : current,
+        )
+      } catch {
+        // Data dari daftar akun tetap dipakai bila endpoint profil belum tersedia.
+      }
+    },
+    [],
+  )
 
   const openAction = (next: AccountAction) => {
     setAction(next)
+
     setActionBusy(false)
+
     setActionError(null)
+
     setSuccess(null)
+
     void enrichActionAccount(next.account.user_id)
   }
 
   const confirmAction = async (values: ConfirmDialogValues) => {
     if (!action || actionBusy) return
+
     setActionBusy(true)
+
     setActionError(null)
+
     const currentAction = action
+
     try {
       if (currentAction.kind === "status") {
         await authService.setAccountStatus(
           currentAction.account.user_id,
+
           currentAction.nextActive,
+
           values.reason || undefined,
         )
+
         setSuccess(
           currentAction.nextActive
             ? "Akun berhasil diaktifkan kembali. Token lama tetap tidak berlaku."
@@ -282,27 +390,37 @@ export default function AdminAccountsPage() {
       } else if (currentAction.kind === "reset") {
         const result = await authService.resetAccountPassword(
           currentAction.account.user_id,
+
           values.reason || undefined,
         )
+
         if (result.temporary_password) {
           setTemporaryPassword(result.temporary_password)
+
           setCopyMessage(null)
         }
+
         setSuccess("Kata sandi akun berhasil direset.")
       } else {
         await authService.anonymizeAccount(
           currentAction.account.user_id,
+
           currentAction.account.student_number ?? currentAction.account.email,
+
           values.reason,
         )
+
         setAnonymizedIds((previous) =>
           new Set(previous).add(currentAction.account.user_id),
         )
+
         setSuccess(
           "Akun dianonimisasi. Data pribadi dibersihkan dan riwayat akademik tetap tersimpan.",
         )
       }
+
       setAction(null)
+
       reload()
     } catch (err: unknown) {
       setActionError(authErrorMessage(err, "Aksi gagal. Silakan coba lagi."))
@@ -314,37 +432,56 @@ export default function AdminAccountsPage() {
   const openIdentityEditor = (account: AdminAccount) => {
     if (identityEditorId === account.user_id) {
       setIdentityEditorId(null)
+
       return
     }
+
     const loadId = identityLoadRef.current + 1
+
     identityLoadRef.current = loadId
+
     setIdentityError(null)
+
     setIdentityForm({
       study_program_id: account.study_program_id ?? "",
+
       admission_year: account.admission_year?.toString() ?? "",
+
       student_number: account.student_number ?? "",
+
       current_semester: account.current_semester?.toString() ?? "",
+
       reason: "",
     })
+
     setIdentityEditorId(account.user_id)
+
     void authService
+
       .getAcademicIdentity(account.user_id)
+
       .then((profile) => {
         if (identityLoadRef.current !== loadId) return
+
         setIdentityForm((previous) => ({
           study_program_id:
             previous.study_program_id || profile.study_program_id || "",
+
           admission_year:
             previous.admission_year || profile.admission_year?.toString() || "",
+
           student_number:
             previous.student_number || profile.student_number || "",
+
           current_semester:
             previous.current_semester ||
             profile.current_semester?.toString() ||
             "",
+
           reason: previous.reason,
         }))
       })
+
       .catch(() => {
         // Nilai dari daftar akun tetap dipakai bila prefill gagal dimuat.
       })
@@ -352,36 +489,53 @@ export default function AdminAccountsPage() {
 
   const saveIdentity = async (event: FormEvent, account: AdminAccount) => {
     event.preventDefault()
+
     if (identityBusy || identitySubmittingRef.current) return
+
     identitySubmittingRef.current = true
+
     setIdentityBusy(true)
+
     setIdentityError(null)
+
     const payload: AdminAcademicIdentityUpdate = {
       study_program_id: identityForm.study_program_id.trim(),
+
       admission_year: Number(identityForm.admission_year),
+
       student_number: identityForm.student_number.trim(),
+
       current_semester: Number(identityForm.current_semester),
+
       reason: identityForm.reason.trim(),
     }
+
     try {
       await authService.updateAcademicIdentity(account.user_id, payload)
+
       setIdentityEditorId(null)
+
       setSuccess(
         "Data identitas akademik terkunci berhasil dikoreksi. Mahasiswa perlu validasi ulang.",
       )
+
       setRevalidatingIds((previous) => new Set(previous).add(account.user_id))
+
       reload()
     } catch (err: unknown) {
       setIdentityError(err)
     } finally {
       identitySubmittingRef.current = false
+
       setIdentityBusy(false)
     }
   }
 
   const copyTemporaryPassword = async () => {
     if (!temporaryPassword) return
+
     const copied = await copyToClipboard(temporaryPassword)
+
     setCopyMessage(
       copied
         ? "Kata sandi sementara berhasil disalin."
@@ -391,8 +545,10 @@ export default function AdminAccountsPage() {
 
   const downloadTemporaryPassword = () => {
     if (!temporaryPassword) return
+
     downloadTextFile(
       "kata-sandi-sementara-ftmm-compass.txt",
+
       `Kata Sandi Sementara FTMM Compass\n\nKata sandi: ${temporaryPassword}\n\nGunakan kata sandi ini sekali dan segera ganti setelah masuk.\n`,
     )
   }
@@ -492,6 +648,7 @@ export default function AdminAccountsPage() {
               type="submit"
               className={cn(
                 ADMIN_ACTION_CLASS,
+
                 "bg-navy-light text-white hover:bg-navy",
               )}
             >
@@ -501,11 +658,14 @@ export default function AdminAccountsPage() {
               type="button"
               onClick={() => {
                 setSearchInput("")
+
                 setSearch("")
+
                 applySelection("all", "all")
               }}
               className={cn(
                 ADMIN_ACTION_CLASS,
+
                 "border border-border bg-background text-foreground hover:bg-secondary",
               )}
             >
@@ -572,9 +732,12 @@ export default function AdminAccountsPage() {
                   const isAnonymized =
                     Boolean(account.anonymized_at) ||
                     anonymizedIds.has(account.user_id)
+
                   const isStudent = account.role === "student"
+
                   const isActionBusy =
                     actionBusy && action?.account.user_id === account.user_id
+
                   return (
                     <Fragment key={account.user_id}>
                       <tr className="hover:bg-secondary/60">
@@ -601,6 +764,7 @@ export default function AdminAccountsPage() {
                           <span
                             className={cn(
                               "inline-flex items-center rounded-full px-2 py-1 text-xs font-medium",
+
                               account.is_active && !isAnonymized
                                 ? "bg-teal/15 text-navy"
                                 : "bg-orange/10 text-orange",
@@ -635,12 +799,15 @@ export default function AdminAccountsPage() {
                               onClick={() =>
                                 openAction({
                                   kind: "status",
+
                                   account,
+
                                   nextActive: !account.is_active,
                                 })
                               }
                               className={cn(
                                 ADMIN_ACTION_CLASS,
+
                                 "border border-border bg-background text-navy hover:bg-secondary px-3",
                               )}
                             >
@@ -654,6 +821,7 @@ export default function AdminAccountsPage() {
                               }
                               className={cn(
                                 ADMIN_ACTION_CLASS,
+
                                 "border border-orange/30 bg-orange/10 text-orange hover:bg-orange/20 px-3",
                               )}
                             >
@@ -668,6 +836,7 @@ export default function AdminAccountsPage() {
                                 onClick={() => openIdentityEditor(account)}
                                 className={cn(
                                   ADMIN_ACTION_CLASS,
+
                                   "border border-border bg-background text-navy hover:bg-secondary px-3",
                                 )}
                               >
@@ -682,6 +851,7 @@ export default function AdminAccountsPage() {
                               }
                               className={cn(
                                 ADMIN_ACTION_CLASS,
+
                                 "border border-orange/30 bg-background text-orange hover:bg-orange/10 px-3",
                               )}
                             >
@@ -725,6 +895,7 @@ export default function AdminAccountsPage() {
                                   onChange={(event) =>
                                     setIdentityForm((previous) => ({
                                       ...previous,
+
                                       study_program_id: event.target.value,
                                     }))
                                   }
@@ -732,6 +903,7 @@ export default function AdminAccountsPage() {
                                   aria-invalid={Boolean(
                                     fieldError(
                                       identityError,
+
                                       "study_program_id",
                                     ),
                                   )}
@@ -740,6 +912,7 @@ export default function AdminAccountsPage() {
                                 <AdminFieldMessage
                                   message={fieldError(
                                     identityError,
+
                                     "study_program_id",
                                   )}
                                 />
@@ -761,6 +934,7 @@ export default function AdminAccountsPage() {
                                   onChange={(event) =>
                                     setIdentityForm((previous) => ({
                                       ...previous,
+
                                       admission_year: event.target.value,
                                     }))
                                   }
@@ -772,6 +946,7 @@ export default function AdminAccountsPage() {
                                 <AdminFieldMessage
                                   message={fieldError(
                                     identityError,
+
                                     "admission_year",
                                   )}
                                 />
@@ -791,6 +966,7 @@ export default function AdminAccountsPage() {
                                   onChange={(event) =>
                                     setIdentityForm((previous) => ({
                                       ...previous,
+
                                       student_number: event.target.value,
                                     }))
                                   }
@@ -803,6 +979,7 @@ export default function AdminAccountsPage() {
                                 <AdminFieldMessage
                                   message={fieldError(
                                     identityError,
+
                                     "student_number",
                                   )}
                                 />
@@ -824,12 +1001,14 @@ export default function AdminAccountsPage() {
                                   onChange={(event) =>
                                     setIdentityForm((previous) => ({
                                       ...previous,
+
                                       current_semester: event.target.value,
                                     }))
                                   }
                                   aria-invalid={Boolean(
                                     fieldError(
                                       identityError,
+
                                       "current_semester",
                                     ),
                                   )}
@@ -838,6 +1017,7 @@ export default function AdminAccountsPage() {
                                 <AdminFieldMessage
                                   message={fieldError(
                                     identityError,
+
                                     "current_semester",
                                   )}
                                 />
@@ -857,6 +1037,7 @@ export default function AdminAccountsPage() {
                                   onChange={(event) =>
                                     setIdentityForm((previous) => ({
                                       ...previous,
+
                                       reason: event.target.value,
                                     }))
                                   }
@@ -879,6 +1060,7 @@ export default function AdminAccountsPage() {
                                   <span>
                                     {authErrorMessage(
                                       identityError,
+
                                       "Koreksi identitas akademik gagal. Periksa kembali nilai yang dimasukkan.",
                                     )}
                                   </span>
@@ -891,6 +1073,7 @@ export default function AdminAccountsPage() {
                                   disabled={identityBusy}
                                   className={cn(
                                     ADMIN_ACTION_CLASS,
+
                                     "border border-border bg-background text-foreground hover:bg-secondary",
                                   )}
                                 >
@@ -901,6 +1084,7 @@ export default function AdminAccountsPage() {
                                   disabled={identityBusy}
                                   className={cn(
                                     ADMIN_ACTION_CLASS,
+
                                     "bg-navy-light text-white hover:bg-navy",
                                   )}
                                 >
@@ -932,6 +1116,7 @@ export default function AdminAccountsPage() {
               onClick={() => setPage((value) => Math.max(1, value - 1))}
               className={cn(
                 ADMIN_ACTION_CLASS,
+
                 "min-w-11 border border-border bg-background text-navy hover:bg-secondary px-2",
               )}
             >
@@ -947,6 +1132,7 @@ export default function AdminAccountsPage() {
               onClick={() => setPage((value) => Math.min(pages, value + 1))}
               className={cn(
                 ADMIN_ACTION_CLASS,
+
                 "min-w-11 border border-border bg-background text-navy hover:bg-secondary px-2",
               )}
             >
@@ -978,6 +1164,7 @@ export default function AdminAccountsPage() {
             <span>
               {authErrorMessage(
                 traceError,
+
                 "Jejak wewenang admin tidak dapat dimuat.",
               )}
             </span>
@@ -1110,6 +1297,7 @@ export default function AdminAccountsPage() {
               onClick={() => setTracePage((value) => Math.max(1, value - 1))}
               className={cn(
                 ADMIN_ACTION_CLASS,
+
                 "min-w-11 border border-border bg-background text-navy hover:bg-secondary px-2",
               )}
             >
@@ -1124,6 +1312,7 @@ export default function AdminAccountsPage() {
               }
               className={cn(
                 ADMIN_ACTION_CLASS,
+
                 "min-w-11 border border-border bg-background text-navy hover:bg-secondary px-2",
               )}
             >
@@ -1178,6 +1367,7 @@ export default function AdminAccountsPage() {
                 onClick={() => void copyTemporaryPassword()}
                 className={cn(
                   ADMIN_ACTION_CLASS,
+
                   "border border-border bg-surface text-navy hover:bg-secondary",
                 )}
               >
@@ -1188,6 +1378,7 @@ export default function AdminAccountsPage() {
                 onClick={downloadTemporaryPassword}
                 className={cn(
                   ADMIN_ACTION_CLASS,
+
                   "border border-border bg-surface text-navy hover:bg-secondary",
                 )}
               >
@@ -1198,10 +1389,12 @@ export default function AdminAccountsPage() {
               type="button"
               onClick={() => {
                 setTemporaryPassword(null)
+
                 setCopyMessage(null)
               }}
               className={cn(
                 ADMIN_ACTION_CLASS,
+
                 "w-full bg-navy-light text-white hover:bg-navy",
               )}
             >
@@ -1296,15 +1489,19 @@ export default function AdminAccountsPage() {
             (action.kind === "status" && !action.nextActive)
               ? {
                   required: true,
+
                   label:
                     action.kind === "anonymize"
                       ? "Alasan anonimisasi"
                       : "Alasan penonaktifan",
+
                   placeholder: "Tuliskan alasan tindakan ini",
                 }
               : {
                   required: false,
+
                   label: "Alasan",
+
                   placeholder: "Tuliskan alasan jika perlu",
                 }
           }
@@ -1312,10 +1509,12 @@ export default function AdminAccountsPage() {
             action.kind === "anonymize"
               ? {
                   expected: dialogConfirmationTarget,
+
                   label:
                     action.account.role === "student"
                       ? `Ketik NIM ${dialogConfirmationTarget} untuk mengonfirmasi.`
                       : `Ketik email ${dialogConfirmationTarget} untuk mengonfirmasi.`,
+
                   placeholder: "Ketik identitas akun dengan tepat",
                 }
               : undefined

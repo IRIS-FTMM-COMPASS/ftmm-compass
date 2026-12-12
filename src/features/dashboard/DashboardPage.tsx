@@ -1,11 +1,19 @@
 import { useAcademicPeriod } from "@/shared/academic-period/academic"
+
 import { useSession } from "@/features/auth/session"
+
 import DashboardMainPanel from "@/features/dashboard/components/DashboardMainPanel"
+
 import DashboardStats from "@/features/dashboard/components/DashboardStats"
+
 import LecturerDashboard from "@/features/dashboard/components/LecturerDashboard"
+
 import PollingPanel from "@/features/dashboard/components/PollingPanel"
+
 import { useDashboardData } from "@/features/dashboard/hooks/useDashboardData"
+
 import { useDemandAnalytics } from "@/features/dashboard/hooks/useDemandAnalytics"
+
 import { usePolling } from "@/features/polling/polling"
 
 interface DashboardProps {
@@ -14,31 +22,48 @@ interface DashboardProps {
 
 export default function Dashboard({ onNavigate }: DashboardProps) {
   const { user } = useSession()
+
   const { period } = useAcademicPeriod()
+
   const {
     period: pollingPeriod,
+
     myVotes: studentVotes,
+
     error: pollingError,
   } = usePolling()
+
   const {
     dashboardData,
+
     isLoading,
+
     displayedSchedule,
+
     hasConflict,
+
     error,
+
     retry,
   } = useDashboardData(user)
+
   const {
     selectedProdi,
+
     setSelectedProdi,
+
     demandAnalytics,
+
     items,
+
     isLoadingAnalytics,
+
     handleExportCSV,
   } = useDemandAnalytics(user)
 
   const adminStats =
     dashboardData?.stats.type === "admin" ? dashboardData.stats : null
+
   const canViewPollingAnalytics =
     user?.role === "admin" ||
     (user?.role === "lecturer" && user.is_program_coordinator === true)

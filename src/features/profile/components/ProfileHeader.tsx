@@ -8,27 +8,42 @@ import {
   Sparkles,
   User,
 } from "lucide-react"
+
 import type { AuthUser } from "@/features/auth/authService"
 
 interface ProfileHeaderProps {
   user: AuthUser | null
+
   roleLabel: string
+
   academicId: string
+
   isRefreshing: boolean
+
   refreshSuccess: boolean
+
   refreshError: string | null
+
   onOpenEditModal: () => void
+
   onRefreshProfile: () => void
 }
 
 export default function ProfileHeader({
   user,
+
   roleLabel,
+
   academicId,
+
   isRefreshing,
+
   refreshSuccess,
+
   refreshError,
+
   onOpenEditModal,
+
   onRefreshProfile,
 }: ProfileHeaderProps) {
   return (
@@ -42,11 +57,17 @@ export default function ProfileHeader({
             <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-teal-700 text-white flex items-center justify-center font-heading font-bold text-3xl border-2 border-teal-100">
               {user?.full_name ? (
                 user.full_name
+
                   .split(" ")
+
                   .filter(Boolean)
+
                   .slice(0, 2)
+
                   .map((n) => n[0])
+
                   .join("")
+
                   .toUpperCase()
               ) : (
                 <User className="w-10 h-10 text-teal-700" />

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react"
+
 import {
   AlertCircle,
   Copy,
@@ -7,12 +8,19 @@ import {
   RefreshCw,
   Trash2,
 } from "lucide-react"
+
 import { apiErrorMessage } from "@/shared/api/client"
+
 import { useSession } from "@/features/auth/session"
+
 import { canManageSchedule } from "@/features/auth/access"
+
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
+
 import { cn } from "@/shared/utils"
+
 import SearchableCombobox from "@/shared/ui/SearchableCombobox"
+
 import {
   schedulingService,
   type PreferencePeriod,
@@ -24,35 +32,48 @@ import {
 
 const DAYS = [
   { value: 1, label: "Senin" },
+
   { value: 2, label: "Selasa" },
+
   { value: 3, label: "Rabu" },
+
   { value: 4, label: "Kamis" },
+
   { value: 5, label: "Jumat" },
 ] as const
 
 const START_TIMES = Array.from(
   { length: 10 },
+
   (_, index) => `${String(index + 7).padStart(2, "0")}:00`,
 )
+
 const END_TIMES = Array.from(
   { length: 10 },
+
   (_, index) => `${String(index + 8).padStart(2, "0")}:00`,
 )
+
 const inputClass =
   "min-h-11 w-full rounded-full border border-input bg-surface px-4 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+
 const buttonClass =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 function timeMinutes(value: string): number {
   const [hours, minutes] = value.split(":").map(Number)
+
   return hours * 60 + minutes
 }
 
 function validateSlots(slots: PreferenceSlot[]): string | null {
   for (let index = 0; index < slots.length; index += 1) {
     const slot = slots[index]
+
     const start = timeMinutes(slot.start_time)
+
     const end = timeMinutes(slot.end_time)
+
     if (
       !Number.isFinite(start) ||
       !Number.isFinite(end) ||
@@ -61,6 +82,7 @@ function validateSlots(slots: PreferenceSlot[]): string | null {
     ) {
       return "Gunakan jam penuh, misalnya 07:00 atau 09:00."
     }
+
     if (
       start < 420 ||
       start >= 1020 ||
@@ -70,12 +92,14 @@ function validateSlots(slots: PreferenceSlot[]): string | null {
     ) {
       return "Setiap rentang harus berada di antara 07:00 dan 17:00, dengan jam selesai setelah jam mulai."
     }
+
     for (
       let otherIndex = index + 1;
       otherIndex < slots.length;
       otherIndex += 1
     ) {
       const other = slots[otherIndex]
+
       if (
         slot.day_of_week === other.day_of_week &&
         start < timeMinutes(other.end_time) &&
@@ -85,71 +109,114 @@ function validateSlots(slots: PreferenceSlot[]): string | null {
       }
     }
   }
+
   return null
 }
 
 function formatDeadline(value: string | null): string | null {
   if (!value) return null
+
   const date = new Date(value)
+
   if (Number.isNaN(date.getTime())) return null
+
   return new Intl.DateTimeFormat("id-ID", {
     dateStyle: "long",
+
     timeStyle: "short",
   }).format(date)
 }
 
 function warningMessage(warning: string | PreferenceWarning): string {
   if (typeof warning === "string") return warning
+
   if (warning.message) return warning.message
+
   const day =
     warning.day_name ??
     (warning.day_of_week ? DAYS[warning.day_of_week - 1]?.label : "")
+
   return [
     warning.course_code,
+
     warning.section_code,
+
     day,
+
     warning.overlap_start_time,
+
     warning.overlap_end_time,
   ]
+
     .filter(Boolean)
+
     .join(", ")
 }
 
 export default function PreferencePanel() {
   const { user } = useSession()
+
   const canReadSettings = canManageSchedule(user)
+
   const [periods, setPeriods] = useState<PreferencePeriod[]>([])
+
   const [periodId, setPeriodId] = useState("")
+
   const [periodsLoading, setPeriodsLoading] = useState(true)
+
   const [periodsError, setPeriodsError] = useState<string | null>(null)
+
   const [periodReloadKey, setPeriodReloadKey] = useState(0)
+
   const [preference, setPreference] = useState<PreferenceResponse | null>(null)
+
   const [draft, setDraft] = useState<PreferenceSlot[]>([])
+
   const [loading, setLoading] = useState(false)
+
   const [loadError, setLoadError] = useState<string | null>(null)
+
   const [reloadKey, setReloadKey] = useState(0)
+
   const [editing, setEditing] = useState(false)
+
   const [periodSettings, setPeriodSettings] =
     useState<SchedulePeriodSettings | null>(null)
+
   const [settingsLoading, setSettingsLoading] = useState(false)
+
   const [settingsError, setSettingsError] = useState<string | null>(null)
+
   const [settingsReloadKey, setSettingsReloadKey] = useState(0)
+
   const [saving, setSaving] = useState(false)
+
   const [saveError, setSaveError] = useState<string | null>(null)
+
   const [notice, setNotice] = useState<string | null>(null)
+
   const [copyTarget, setCopyTarget] = useState<PreferencePeriod | null>(null)
+
   const [copying, setCopying] = useState(false)
+
   const [copyError, setCopyError] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
+
     setPeriodsLoading(true)
+
     setPeriodsError(null)
+
     schedulingService
+
       .listPreferencePeriods()
+
       .then((response) => {
         if (!active) return
+
         setPeriods(response.data)
+
         setPeriodId(
           (current) =>
             current ||
@@ -158,18 +225,22 @@ export default function PreferencePanel() {
             "",
         )
       })
+
       .catch((cause) => {
         if (active)
           setPeriodsError(
             apiErrorMessage(
               cause,
+
               "Daftar periode akademik tidak dapat dimuat.",
             ),
           )
       })
+
       .finally(() => {
         if (active) setPeriodsLoading(false)
       })
+
     return () => {
       active = false
     }
@@ -178,28 +249,41 @@ export default function PreferencePanel() {
   useEffect(() => {
     if (!periodId || !canReadSettings) {
       setPeriodSettings(null)
+
       setSettingsError(null)
+
       setSettingsLoading(false)
+
       return
     }
+
     let active = true
+
     setSettingsError(null)
+
     setSettingsLoading(true)
+
     setPeriodSettings(null)
+
     schedulingService
+
       .getPeriodSettings({ academic_period_id: periodId })
+
       .then((response) => {
         if (active) setPeriodSettings(response)
       })
+
       .catch((cause) => {
         if (active)
           setSettingsError(
             apiErrorMessage(cause, "Deadline preferensi tidak dapat dimuat."),
           )
       })
+
       .finally(() => {
         if (active) setSettingsLoading(false)
       })
+
     return () => {
       active = false
     }
@@ -207,28 +291,41 @@ export default function PreferencePanel() {
 
   useEffect(() => {
     if (!periodId) return
+
     setLoading(true)
+
     let active = true
+
     setPreference(null)
+
     setLoadError(null)
+
     setNotice(null)
+
     setEditing(false)
+
     schedulingService
+
       .getMyPreferences(periodId)
+
       .then((response) => {
         if (active) setPreference(response)
       })
+
       .catch((cause) => {
         if (active) {
           setPreference(null)
+
           setLoadError(
             apiErrorMessage(cause, "Preferensi jadwal tidak dapat dimuat."),
           )
         }
       })
+
       .finally(() => {
         if (active) setLoading(false)
       })
+
     return () => {
       active = false
     }
@@ -238,11 +335,15 @@ export default function PreferencePanel() {
     () =>
       (preference?.data ?? preference?.slots ?? []).map((slot) => ({
         ...slot,
+
         start_time: slot.start_time.slice(0, 5),
+
         end_time: slot.end_time.slice(0, 5),
       })),
+
     [preference],
   )
+
   const previousPeriod = useMemo(() => {
     const chronological = [...periods].sort(
       (a, b) =>
@@ -250,24 +351,30 @@ export default function PreferencePanel() {
         (b.semester_number ?? 0) - (a.semester_number ?? 0) ||
         (b.term ?? "").localeCompare(a.term ?? ""),
     )
+
     const index = chronological.findIndex(
       (period) => period.academic_period_id === periodId,
     )
+
     return index >= 0 ? (chronological[index + 1] ?? null) : null
   }, [periods, periodId])
+
   const locked = Boolean(
     preference?.meta.locked ||
       preference?.meta.is_read_only ||
       preference?.meta.read_only ||
       periodSettings?.finalized_at,
   )
+
   const deadline = formatDeadline(
     preference?.meta.deadline ?? periodSettings?.preference_deadline ?? null,
   )
 
   const beginEdit = () => {
     setDraft(slots.map((slot) => ({ ...slot })))
+
     setSaveError(null)
+
     setEditing(true)
   }
 
@@ -277,43 +384,60 @@ export default function PreferencePanel() {
         slotIndex === index ? { ...slot, ...patch } : slot,
       ),
     )
+
     setSaveError(null)
   }
 
   const addSlot = (kind: PreferenceSlot["kind"]) => {
     setDraft((current) => [
       ...current,
+
       { day_of_week: 1, start_time: "07:00", end_time: "08:00", kind },
     ])
+
     setSaveError(null)
   }
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+
     const validationError = validateSlots(draft)
+
     if (validationError) {
       setSaveError(validationError)
+
       return
     }
+
     setSaving(true)
+
     setSaveError(null)
+
     try {
       const response = await schedulingService.replaceMyPreferences({
         academic_period_id: periodId,
+
         slots: draft.map(({ day_of_week, start_time, end_time, kind }) => ({
           day_of_week,
+
           start_time,
+
           end_time,
+
           kind,
         })),
       })
+
       setPreference(response)
+
       setEditing(false)
+
       setNotice("Preferensi jadwal tersimpan.")
     } catch (cause) {
       setSaveError(
         apiErrorMessage(
           cause,
+
           "Preferensi gagal disimpan. Periksa rentang yang beririsan.",
         ),
       )
@@ -324,23 +448,34 @@ export default function PreferencePanel() {
 
   const requestCopy = () => {
     if (!previousPeriod) return
+
     setCopyError(null)
+
     setCopyTarget(previousPeriod)
   }
 
   const copyPreference = async () => {
     if (!copyTarget) return
+
     setCopying(true)
+
     setCopyError(null)
+
     try {
       const response = await schedulingService.copyMyPreferences({
         from_academic_period_id: copyTarget.academic_period_id,
+
         academic_period_id: periodId,
+
         overwrite: slots.length > 0,
       })
+
       setPreference(response)
+
       setEditing(false)
+
       setCopyTarget(null)
+
       setNotice(`Preferensi disalin dari ${copyTarget.label}.`)
     } catch (cause) {
       setCopyError(
@@ -395,6 +530,7 @@ export default function PreferencePanel() {
               onClick={() => setPeriodReloadKey((key) => key + 1)}
               className={cn(
                 buttonClass,
+
                 "border border-border bg-surface text-navy hover:bg-accent",
               )}
             >
@@ -411,7 +547,9 @@ export default function PreferencePanel() {
             label="Periode akademik"
             options={periods.map((period) => ({
               value: period.academic_period_id,
+
               label: period.label,
+
               hint: period.is_current ? "Aktif" : undefined,
             }))}
             value={periodId}
@@ -452,6 +590,7 @@ export default function PreferencePanel() {
                   onClick={() => setSettingsReloadKey((key) => key + 1)}
                   className={cn(
                     buttonClass,
+
                     "border border-border bg-surface text-navy hover:bg-accent",
                   )}
                 >
@@ -506,6 +645,7 @@ export default function PreferencePanel() {
                 onClick={() => setReloadKey((key) => key + 1)}
                 className={cn(
                   buttonClass,
+
                   "border border-orange bg-surface text-orange hover:bg-orange/10",
                 )}
               >
@@ -541,6 +681,7 @@ export default function PreferencePanel() {
                     disabled={locked}
                     className={cn(
                       buttonClass,
+
                       "border border-navy bg-navy-light text-white hover:bg-navy",
                     )}
                   >
@@ -559,6 +700,7 @@ export default function PreferencePanel() {
                   <div className="mt-6 grid gap-6 lg:grid-cols-2">
                     {([
                       ["preferred", "Jam Preferensi"],
+
                       ["unavailable", "Blok Tidak Tersedia"],
                     ] as const).map(([kind, title]) => (
                       <div key={kind}>
@@ -568,7 +710,9 @@ export default function PreferencePanel() {
                         {slots.some((slot) => slot.kind === kind) ? (
                           <ul className="mt-3 divide-y divide-border rounded-lg border border-border">
                             {slots
+
                               .filter((slot) => slot.kind === kind)
+
                               .map((slot, index) => (
                                 <li
                                   key={`${slot.day_of_week}-${slot.start_time}-${index}`}
@@ -605,6 +749,7 @@ export default function PreferencePanel() {
                     disabled={locked || copying}
                     className={cn(
                       buttonClass,
+
                       "border border-border bg-surface text-navy hover:bg-accent",
                     )}
                   >
@@ -664,6 +809,7 @@ export default function PreferencePanel() {
                       disabled={saving || locked}
                       className={cn(
                         buttonClass,
+
                         "border border-border bg-surface text-navy hover:bg-accent",
                       )}
                     >
@@ -684,6 +830,7 @@ export default function PreferencePanel() {
               <div className="mt-6 grid gap-6 lg:grid-cols-2">
                 {([
                   ["preferred", "Jam Preferensi"],
+
                   ["unavailable", "Blok Tidak Tersedia"],
                 ] as const).map(([kind, title]) => (
                   <fieldset key={kind}>
@@ -765,6 +912,7 @@ export default function PreferencePanel() {
                                 }
                                 className={cn(
                                   buttonClass,
+
                                   "mt-3 w-full border border-orange/40 text-orange hover:bg-orange/10",
                                 )}
                               >
@@ -782,6 +930,7 @@ export default function PreferencePanel() {
                         onClick={() => addSlot(kind)}
                         className={cn(
                           buttonClass,
+
                           "border border-dashed border-navy text-navy hover:bg-accent",
                         )}
                       >
@@ -798,10 +947,12 @@ export default function PreferencePanel() {
                   disabled={saving}
                   onClick={() => {
                     setEditing(false)
+
                     setSaveError(null)
                   }}
                   className={cn(
                     buttonClass,
+
                     "border border-border bg-surface text-navy hover:bg-accent",
                   )}
                 >
@@ -812,6 +963,7 @@ export default function PreferencePanel() {
                   disabled={saving || locked}
                   className={cn(
                     buttonClass,
+
                     "border border-navy bg-navy-light text-white hover:bg-navy",
                   )}
                   aria-busy={saving}

@@ -1,19 +1,28 @@
 import { useState, type FormEvent } from "react"
+
 import { AlertCircle, Check, Lock } from "lucide-react"
+
 import EditProfileModal from "@/features/profile/components/EditProfileModal"
+
 import ProfileBody from "@/features/profile/components/ProfileBody"
+
 import ProfileHeader from "@/features/profile/components/ProfileHeader"
+
 import { useProfileEditor } from "@/features/profile/hooks/useProfileEditor"
+
 import { useAcademicPeriod } from "@/shared/academic-period/academic"
+
 import {
   authService,
   authErrorMessage,
   fieldError,
 } from "@/features/auth/authService"
+
 import { cn } from "@/shared/utils"
 
 interface ProfileProps {
   onNavigate: (page: string) => void
+
   onRequestLogout: () => void
 }
 
@@ -22,6 +31,7 @@ const INPUT_CLASS =
 
 function FieldMessage({ message }: { message: string | null }) {
   if (!message) return null
+
   return (
     <p className="mt-1 text-xs text-orange" role="alert">
       {message}
@@ -31,30 +41,45 @@ function FieldMessage({ message }: { message: string | null }) {
 
 function ChangePasswordForm() {
   const [currentPassword, setCurrentPassword] = useState("")
+
   const [newPassword, setNewPassword] = useState("")
+
   const [confirmPassword, setConfirmPassword] = useState("")
+
   const [isSaving, setIsSaving] = useState(false)
+
   const [error, setError] = useState<unknown>(null)
+
   const [success, setSuccess] = useState(false)
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
+
     setError(null)
+
     setSuccess(false)
+
     if (newPassword !== confirmPassword) {
       setError(new Error("Konfirmasi kata sandi baru tidak sama."))
+
       return
     }
 
     setIsSaving(true)
+
     try {
       await authService.changePassword({
         current_password: currentPassword,
+
         new_password: newPassword,
       })
+
       setCurrentPassword("")
+
       setNewPassword("")
+
       setConfirmPassword("")
+
       setSuccess(true)
     } catch (err: unknown) {
       setError(err)
@@ -188,7 +213,9 @@ function ChangePasswordForm() {
             disabled={isSaving}
             className={cn(
               "min-h-11 px-4 rounded-full bg-navy text-white font-medium transition-all",
+
               "hover:bg-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2",
+
               "disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer",
             )}
           >
@@ -202,14 +229,18 @@ function ChangePasswordForm() {
 
 export default function Profile({ onNavigate, onRequestLogout }: ProfileProps) {
   const { period } = useAcademicPeriod()
+
   const editor = useProfileEditor()
 
   return (
     <div
       className={cn(
         "space-y-6 w-full animate-in fade-in duration-300 pb-12",
+
         "[&_button:not(.group)]:min-h-11 [&_button:not(.group)]:min-w-11",
+
         "[&_button:not(.group)]:inline-flex [&_button:not(.group)]:items-center [&_button:not(.group)]:justify-center",
+
         "[&_input]:min-h-11 [&_select]:min-h-11 [&_textarea]:min-h-11",
       )}
     >

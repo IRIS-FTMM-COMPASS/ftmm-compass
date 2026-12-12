@@ -1,9 +1,12 @@
 import { useEffect, useRef } from "react"
+
 import { X } from "lucide-react"
+
 import type { UnassignedItem } from "../schedulingService"
 
 interface DiagnosticCopy {
   title: string
+
   guidance: string
 }
 
@@ -15,10 +18,12 @@ function diagnosticCopy(item: UnassignedItem): DiagnosticCopy {
   ) {
     return {
       title: "Detail kendala ruangan",
+
       guidance:
         "Kelas belum mendapatkan ruangan yang memenuhi aturan kapasitas atau kepemilikan program studi. Tinjau data ruangan bersama admin melalui kanal resmi.",
     }
   }
+
   if (
     item.action === "open_course_detail" ||
     item.reason_code === "course_locked" ||
@@ -26,21 +31,26 @@ function diagnosticCopy(item: UnassignedItem): DiagnosticCopy {
   ) {
     return {
       title: "Detail kendala mata kuliah",
+
       guidance:
         item.reason_code === "course_locked"
           ? "Mata kuliah terkunci sehingga belum dapat dijadwalkan. PJ Prodi perlu meninjau penguncian melalui kanal resmi."
           : "Paritas kelas belum sesuai dengan aturan program studi. Hubungi PJ Prodi melalui kanal resmi untuk meninjau kelas ini.",
     }
   }
+
   if (item.reason_code === "curriculum_context_required") {
     return {
       title: "Detail konteks kurikulum",
+
       guidance:
         "Konteks kurikulum kelas perlu ditentukan oleh admin atau PJ Prodi penanggung jawab sebelum Assignment Pengajar dapat diubah.",
     }
   }
+
   return {
     title: "Detail kelas belum terjadwal",
+
     guidance:
       "Hubungi PJ Prodi melalui kanal resmi untuk meninjau kendala penjadwalan kelas ini.",
   }
@@ -48,17 +58,23 @@ function diagnosticCopy(item: UnassignedItem): DiagnosticCopy {
 
 interface UnassignedDiagnosticDialogProps {
   item: UnassignedItem
+
   onClose: () => void
 }
 
 export default function UnassignedDiagnosticDialog({
   item,
+
   onClose,
 }: UnassignedDiagnosticDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+
   const closeRef = useRef<HTMLButtonElement>(null)
+
   const onCloseRef = useRef(onClose)
+
   onCloseRef.current = onClose
+
   const copy = diagnosticCopy(item)
 
   useEffect(() => {
@@ -66,12 +82,18 @@ export default function UnassignedDiagnosticDialog({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null
+
     const dialog = dialogRef.current
+
     if (!dialog) return
+
     dialog.showModal()
+
     closeRef.current?.focus()
+
     return () => {
       dialog.close()
+
       opener?.focus()
     }
   }, [])
@@ -83,6 +105,7 @@ export default function UnassignedDiagnosticDialog({
       aria-describedby="unassigned-diagnostic-description"
       onCancel={(event) => {
         event.preventDefault()
+
         onCloseRef.current()
       }}
       className="m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto rounded-xl border border-border bg-surface p-0 text-navy shadow-xl backdrop:bg-black/50"

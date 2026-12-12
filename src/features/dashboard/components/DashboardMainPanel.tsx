@@ -8,32 +8,49 @@ import {
   Database,
   Server,
 } from "lucide-react"
+
 import type { AuthUser } from "@/features/auth/authService"
+
 import type {
   AdminDashboardStats,
   DashboardMeResponse,
 } from "@/features/dashboard/dashboardService"
+
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
+
 import { TIMETABLE_DAYS, type ScheduleItem } from "@/shared/domain/models"
+
 import type { AcademicPeriod } from "@/shared/academic-period/academicService"
 
 interface DashboardMainPanelProps {
   user: AuthUser | null
+
   dashboardData: DashboardMeResponse | null
+
   adminStats: AdminDashboardStats | null
+
   period: AcademicPeriod | null
+
   displayedSchedule: ScheduleItem[]
+
   hasConflict: boolean
+
   onNavigate: (page: string) => void
 }
 
 export default function DashboardMainPanel({
   user,
+
   dashboardData,
+
   adminStats,
+
   period,
+
   displayedSchedule,
+
   hasConflict,
+
   onNavigate,
 }: DashboardMainPanelProps) {
   const scheduleStatus =
@@ -41,6 +58,7 @@ export default function DashboardMainPanel({
     dashboardData.schedule_status !== "Jadwal final"
       ? dashboardData.schedule_status
       : null
+
   return (
     <>
       {user?.role === "admin" ? (

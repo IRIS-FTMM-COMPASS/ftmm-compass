@@ -1,4 +1,5 @@
 import { cn } from "@/shared/utils"
+
 import type {
   BoardClassItem,
   BoardProgramStatus,
@@ -8,31 +9,48 @@ import type {
 
 interface SchedulingLifecycleStatusProps {
   staleCount: number
+
   inputRevision: number | null
+
   stalePrograms: BoardProgramStatus[]
+
   staleClasses: BoardClassItem[]
+
   generationResult: GenerateResponse | null
+
   finalizeResult: FinalizeResponse | null
+
   generationScopeLabel: string | null
 }
 
 const VISIBLE_STALE_CLASSES = 6
+
 const VISIBLE_MISSING_USERS = 6
 
 export default function SchedulingLifecycleStatus({
   staleCount,
+
   inputRevision,
+
   stalePrograms,
+
   staleClasses,
+
   generationResult,
+
   finalizeResult,
+
   generationScopeLabel,
 }: SchedulingLifecycleStatusProps) {
   const hasStaleSchedule = staleCount > 0 || stalePrograms.length > 0
+
   const visibleStaleClasses = staleClasses.slice(0, VISIBLE_STALE_CLASSES)
+
   const hiddenStaleClassCount = staleClasses.length - visibleStaleClasses.length
+
   const missingUsers =
     finalizeResult?.completeness.preferences.missing_user_ids ?? []
+
   const visibleMissingUsers = missingUsers.slice(0, VISIBLE_MISSING_USERS)
 
   return (
@@ -42,6 +60,7 @@ export default function SchedulingLifecycleStatus({
         aria-live="polite"
         className={cn(
           "space-y-3 rounded-xl border p-4",
+
           hasStaleSchedule
             ? "border-teal-500/40 bg-teal-100"
             : "border-teal/40 bg-teal/10",
@@ -145,10 +164,15 @@ export default function SchedulingLifecycleStatus({
           <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[
               ["Kelas dibuat ulang", generationResult.regenerated_count],
+
               ["Final dipertahankan", generationResult.preserved_final_count],
+
               ["Manual dipertahankan", generationResult.preserved_manual_count],
+
               ["Kelas ditempatkan", generationResult.assigned_count],
+
               ["Kelas belum terjadwal", generationResult.unassigned_count],
+
               ["Bentrok terdeteksi", generationResult.conflict_count],
             ].map(([label, value]) => (
               <div key={label} className="space-y-0.5">

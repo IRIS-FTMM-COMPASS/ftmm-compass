@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+
 import {
   ArrowLeft,
   CheckCircle2,
@@ -6,48 +7,70 @@ import {
   GraduationCap,
   BookOpen,
 } from "lucide-react"
+
 import { cn } from "@/shared/utils"
+
 import { Course } from "@/shared/domain/models"
+
 import { type AuthUser } from "@/features/auth/authService"
+
 import PrerequisiteDiagram from "@/features/course-finder/components/PrerequisiteDiagram"
+
 import CourseDescriptionView from "@/features/course-finder/components/CourseDescriptionView"
+
 import CourseBadges from "@/shared/ui/course/CourseBadges"
+
 import WorkloadGrid from "@/shared/ui/course/WorkloadGrid"
 
 export interface CourseDetailViewProps {
   course: Course
+
   catalog: Course[]
+
   onBack: () => void
+
   onAdd: (c: Course) => void
+
   addedCourseIds: Set<string>
+
   currentUser?: AuthUser | null
 }
 
 export default function CourseDetailView({
   course,
+
   catalog,
+
   onBack,
+
   onAdd,
+
   addedCourseIds,
+
   currentUser,
 }: CourseDetailViewProps) {
   const [currentCourse, setCurrentCourse] = useState<Course>(course)
+
   const [navHistory, setNavHistory] = useState<Course[]>([])
 
   useEffect(() => {
     setCurrentCourse(course)
+
     setNavHistory([])
   }, [course])
 
   const handleSelectCourse = (target: Course) => {
     setNavHistory((prev) => [...prev, currentCourse])
+
     setCurrentCourse(target)
   }
 
   const handleBack = () => {
     if (navHistory.length > 0) {
       const prevCourse = navHistory[navHistory.length - 1]
+
       setNavHistory((prev) => prev.slice(0, -1))
+
       setCurrentCourse(prevCourse)
     } else {
       onBack()
@@ -178,6 +201,7 @@ export default function CourseDetailView({
               disabled={addedCourseIds.has(currentCourse.id)}
               className={cn(
                 "w-full py-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer",
+
                 addedCourseIds.has(currentCourse.id)
                   ? "bg-teal/10 text-teal border border-teal/30 cursor-default"
                   : "bg-navy-light text-white hover:bg-navy",

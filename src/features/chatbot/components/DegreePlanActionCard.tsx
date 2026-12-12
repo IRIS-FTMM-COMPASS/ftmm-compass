@@ -5,20 +5,28 @@ import {
   Map,
   ArrowRight,
 } from "lucide-react"
+
 import { cn } from "@/shared/utils"
+
 import type { DegreePlanPayload } from "@/shared/domain/plan"
 
 export interface DegreePlanActionCardProps {
   messageId: string
+
   payload: DegreePlanPayload
+
   isApplied: boolean
+
   onApplyPlan: (messageId: string, payload: DegreePlanPayload) => void
 }
 
 export default function DegreePlanActionCard({
   messageId,
+
   payload,
+
   isApplied,
+
   onApplyPlan,
 }: DegreePlanActionCardProps) {
   return (
@@ -73,6 +81,7 @@ export default function DegreePlanActionCard({
         disabled={isApplied}
         className={cn(
           "w-full py-3 px-4 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer",
+
           isApplied
             ? "bg-teal/20 text-navy border border-teal/40 cursor-default"
             : "bg-navy-light text-white hover:bg-navy active:scale-[0.99]",

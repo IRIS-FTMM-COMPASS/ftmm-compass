@@ -1,86 +1,143 @@
 import { useState, useEffect } from "react"
+
 import { X, BookPlus, Edit3, AlertCircle, Loader2 } from "lucide-react"
+
 import { Course } from "@/shared/domain/models"
+
 import { apiErrorMessage, apiFetch } from "@/shared/api/client"
+
 import { termOfSemester } from "@/shared/domain/academics"
+
 import { normalizeCourse } from "@/shared/domain/course"
+
 import ModalShell from "@/shared/ui/course/ModalShell"
 
 interface CourseFormModalProps {
   isOpen: boolean
+
   onClose: () => void
+
   onSuccess: (course: Course) => void
+
   initialCourse?: Course | null
+
   availablePrograms: string[]
 }
 
 function normalizeSavedCourse(raw: Course, program: string): Course {
   return normalizeCourse({
     code: raw.code ?? raw.id,
+
     fallbackId: raw.id,
+
     name: raw.name,
+
     credits: raw.credits,
+
     semester: raw.semester,
+
     type: raw.type,
+
     parity: raw.parity,
+
     desc: raw.desc,
+
     program: raw.program || program,
+
     prerequisites: raw.prerequisites,
+
     is_active: raw.is_active,
+
     course_scope: raw.course_scope,
   })
 }
 
 export default function CourseFormModal({
   isOpen,
+
   onClose,
+
   onSuccess,
+
   initialCourse,
+
   availablePrograms,
 }: CourseFormModalProps) {
   const isEdit = Boolean(initialCourse)
 
   const [code, setCode] = useState("")
+
   const [name, setName] = useState("")
+
   const [program, setProgram] = useState("")
+
   const [credits, setCredits] = useState(3)
+
   const [semester, setSemester] = useState(1)
+
   const [term, setTerm] = useState<"ganjil" | "genap">("ganjil")
+
   const [type, setType] = useState<"Wajib" | "Pilihan">("Pilihan")
+
   const [desc, setDesc] = useState("")
+
   const [lecturer, setLecturer] = useState("")
+
   const [prereqInput, setPrereqInput] = useState("")
+
   const [isLoading, setIsLoading] = useState(false)
+
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
   useEffect(() => {
     if (initialCourse) {
       setCode(initialCourse.code || initialCourse.id || "")
+
       setName(initialCourse.name || "")
+
       setProgram(initialCourse.program || availablePrograms[0] || "")
+
       setCredits(initialCourse.credits || 3)
+
       setSemester(initialCourse.semester || 1)
+
       setTerm(initialCourse.parity === "even" ? "genap" : "ganjil")
+
       setType(initialCourse.type === "Wajib" ? "Wajib" : "Pilihan")
+
       setDesc(initialCourse.desc || "")
+
       setLecturer(initialCourse.lecturer || "")
+
       setPrereqInput(
         initialCourse.prerequisites
+
           ?.map((prereq) => prereq.id || prereq.name)
+
           .join(", ") || "",
       )
     } else {
       setCode("")
+
       setName("")
+
       setProgram(availablePrograms[0] || "")
+
       setCredits(3)
+
       setSemester(1)
+
       setTerm("ganjil")
+
       setType("Pilihan")
+
       setDesc("")
+
       setLecturer("")
+
       setPrereqInput("")
     }
+
     setErrorMessage(null)
   }, [initialCourse, isOpen, availablePrograms])
 
@@ -88,56 +145,87 @@ export default function CourseFormModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+
     setIsLoading(true)
+
     setErrorMessage(null)
 
     const prereqs = prereqInput
+
       .split(",")
+
       .map((s) => s.trim())
+
       .filter(Boolean)
 
     try {
       if (isEdit && initialCourse) {
         const payload = {
           course_code: code.trim().toUpperCase(),
+
           course_name: name.trim(),
+
           program_name: program,
+
           credits,
+
           recommended_semester: semester,
+
           term,
+
           course_type: type,
+
           description: desc,
+
           lecturer: lecturer.trim(),
+
           prerequisites: prereqs,
         }
 
         const courseId = initialCourse.code || initialCourse.id
+
         const saved = await apiFetch<Course>(
           `/api/v1/admin/courses/${encodeURIComponent(courseId)}`,
+
           { method: "PUT", body: payload, auth: true },
         )
+
         onSuccess(normalizeSavedCourse(saved, program))
+
         onClose()
       } else {
         const payload = {
           course_code: code.trim().toUpperCase(),
+
           course_name: name.trim(),
+
           program_name: program,
+
           credits,
+
           recommended_semester: semester,
+
           term,
+
           course_type: type,
+
           description: desc,
+
           lecturer: lecturer.trim(),
+
           prerequisites: prereqs,
         }
 
         const created = await apiFetch<Course>("/api/v1/admin/courses", {
           method: "POST",
+
           body: payload,
+
           auth: true,
         })
+
         onSuccess(normalizeSavedCourse(created, program))
+
         onClose()
       }
     } catch (err: unknown) {
@@ -247,7 +335,9 @@ export default function CourseFormModal({
               className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
             >
               {availablePrograms
+
                 .filter((p) => p !== "all")
+
                 .map((p) => (
                   <option key={p} value={p}>
                     {p}
@@ -290,7 +380,9 @@ export default function CourseFormModal({
                 value={semester}
                 onChange={(e) => {
                   const s = Number(e.target.value)
+
                   setSemester(s)
+
                   setTerm(termOfSemester(s))
                 }}
                 className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"

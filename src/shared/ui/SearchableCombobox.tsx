@@ -5,29 +5,46 @@ import {
   type JSX,
   type KeyboardEvent,
 } from "react"
+
 import { ChevronDown } from "lucide-react"
+
 import { cn } from "@/shared/utils"
 
 export type ComboboxOption = {
   value: string
+
   label: string
+
   hint?: string
 }
 
 export type SearchableComboboxProps = {
   id: string
+
   label?: string
+
   options: ComboboxOption[]
+
   value: string
+
   onChange: (value: string) => void
+
   placeholder?: string
+
   searchPlaceholder?: string
+
   emptyLabel?: string
+
   disabled?: boolean
+
   className?: string
+
   describeBy?: string
+
   invalid?: boolean
+
   errorId?: string
+
   pageSize?: number
 }
 
@@ -36,35 +53,58 @@ export default function SearchableCombobox(
 ): JSX.Element {
   const {
     id,
+
     label,
+
     options,
+
     value,
+
     onChange,
+
     placeholder = "Pilih opsi",
+
     searchPlaceholder = "Cari opsi",
+
     emptyLabel = "Tidak ada pilihan.",
+
     disabled = false,
+
     className,
+
     describeBy,
+
     invalid = false,
+
     errorId,
+
     pageSize = 10,
   } = props
 
   const [open, setOpen] = useState(false)
+
   const [query, setQuery] = useState("")
+
   const [activeIndex, setActiveIndex] = useState(0)
+
   const [page, setPage] = useState(0)
+
   const rootRef = useRef<HTMLDivElement>(null)
+
   const triggerRef = useRef<HTMLButtonElement>(null)
+
   const inputRef = useRef<HTMLInputElement>(null)
 
   const labelId = `${id}-label`
+
   const panelId = `${id}-panel`
+
   const listId = `${id}-listbox`
 
   const selected = options.find((option) => option.value === value)
+
   const normalizedQuery = query.trim().toLowerCase()
+
   const filteredOptions = normalizedQuery
     ? options.filter(
         (option) =>
@@ -72,14 +112,20 @@ export default function SearchableCombobox(
           (option.hint ?? "").toLowerCase().includes(normalizedQuery),
       )
     : options
+
   const size = Math.max(1, pageSize)
+
   const totalPages = Math.max(1, Math.ceil(filteredOptions.length / size))
+
   const visiblePage = Math.min(page, totalPages - 1)
+
   const firstIndex = visiblePage * size
+
   const visibleOptions = filteredOptions.slice(firstIndex, firstIndex + size)
 
   useEffect(() => {
     if (!open) return
+
     inputRef.current?.focus()
   }, [open])
 
@@ -88,40 +134,53 @@ export default function SearchableCombobox(
 
     const handlePointerDown = (event: PointerEvent) => {
       const target = event.target
+
       if (target instanceof Node && rootRef.current?.contains(target)) return
+
       setOpen(false)
+
       setQuery("")
     }
 
     document.addEventListener("pointerdown", handlePointerDown)
+
     return () => document.removeEventListener("pointerdown", handlePointerDown)
   }, [open])
 
   const close = () => {
     setOpen(false)
+
     setQuery("")
+
     triggerRef.current?.focus()
   }
 
   const select = (optionValue: string) => {
     onChange(optionValue)
+
     close()
   }
 
   const openPanel = () => {
     if (disabled) return
+
     setQuery("")
+
     setPage(0)
+
     setActiveIndex(0)
+
     setOpen(true)
   }
 
   const handleTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault()
+
       openPanel()
     } else if (event.key === "Escape" && open) {
       event.preventDefault()
+
       close()
     }
   }
@@ -129,11 +188,13 @@ export default function SearchableCombobox(
   const handleInputKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === "ArrowDown") {
       event.preventDefault()
+
       setActiveIndex((index) =>
         visibleOptions.length === 0 ? 0 : (index + 1) % visibleOptions.length,
       )
     } else if (event.key === "ArrowUp") {
       event.preventDefault()
+
       setActiveIndex((index) =>
         visibleOptions.length === 0
           ? 0
@@ -141,10 +202,13 @@ export default function SearchableCombobox(
       )
     } else if (event.key === "Enter") {
       event.preventDefault()
+
       const option = visibleOptions[activeIndex]
+
       if (option) select(option.value)
     } else if (event.key === "Escape") {
       event.preventDefault()
+
       close()
     }
   }
@@ -156,7 +220,9 @@ export default function SearchableCombobox(
       ref={rootRef}
       className={cn(
         "relative w-full",
+
         disabled && "cursor-not-allowed opacity-60",
+
         className,
       )}
     >
@@ -185,8 +251,11 @@ export default function SearchableCombobox(
         onKeyDown={handleTriggerKeyDown}
         className={cn(
           "flex min-h-10 w-full items-center justify-between gap-2 rounded-lg border border-border bg-white px-3 text-left text-xs text-navy",
+
           "hover:border-cyan-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700",
+
           "disabled:cursor-not-allowed disabled:opacity-60",
+
           invalid &&
             "border-orange ring-1 ring-orange hover:border-orange focus-visible:ring-orange",
         )}
@@ -220,7 +289,9 @@ export default function SearchableCombobox(
             disabled={disabled}
             onChange={(event) => {
               setQuery(event.target.value)
+
               setActiveIndex(0)
+
               setPage(0)
             }}
             onKeyDown={handleInputKeyDown}
@@ -247,7 +318,9 @@ export default function SearchableCombobox(
                   onMouseEnter={() => setActiveIndex(index)}
                   className={cn(
                     "flex min-h-9 cursor-pointer items-center justify-between gap-2 px-3 py-2 text-xs text-navy",
+
                     index === activeIndex && "bg-navy/5",
+
                     option.value === value && "font-semibold",
                   )}
                 >
@@ -270,6 +343,7 @@ export default function SearchableCombobox(
                   disabled={visiblePage === 0}
                   onClick={() => {
                     setPage(visiblePage - 1)
+
                     setActiveIndex(0)
                   }}
                   className="min-h-8 rounded border border-border bg-white px-2 text-xs font-semibold text-navy disabled:cursor-not-allowed disabled:opacity-40"
@@ -281,6 +355,7 @@ export default function SearchableCombobox(
                   disabled={visiblePage >= totalPages - 1}
                   onClick={() => {
                     setPage(visiblePage + 1)
+
                     setActiveIndex(0)
                   }}
                   className="min-h-8 rounded border border-border bg-white px-2 text-xs font-semibold text-navy disabled:cursor-not-allowed disabled:opacity-40"

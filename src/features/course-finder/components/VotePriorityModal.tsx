@@ -1,35 +1,60 @@
 import { AlertCircle, X } from "lucide-react"
+
 import type { PollingPeriod } from "@/features/polling/pollingService"
+
 import type { Course } from "@/shared/domain/models"
+
 import { cn } from "@/shared/utils"
 
 interface VotePriorityModalProps {
   course: Course | null
+
   priority: 1 | 2 | 3
+
   onPriorityChange: (priority: 1 | 2 | 3) => void
+
   isVoted: boolean
+
   remainingSlots: number
+
   maxVotes: number
+
   pollingPeriod: PollingPeriod | null
+
   isSubmitting: boolean
+
   error: string | null
+
   onSave: () => void
+
   onRemove: (courseId: string) => void
+
   onClose: () => void
 }
 
 export default function VotePriorityModal({
   course,
+
   priority,
+
   onPriorityChange,
+
   isVoted,
+
   remainingSlots,
+
   maxVotes,
+
   pollingPeriod,
+
   isSubmitting,
+
   error,
+
   onSave,
+
   onRemove,
+
   onClose,
 }: VotePriorityModalProps) {
   if (!course) return null
@@ -82,7 +107,9 @@ export default function VotePriorityModal({
           <div className="grid grid-cols-3 gap-2">
             {([
               { level: 1, label: "Prioritas 1", desc: "Paling Diinginkan" },
+
               { level: 2, label: "Prioritas 2", desc: "Pilihan Cadangan" },
+
               { level: 3, label: "Prioritas 3", desc: "Alternatif Ketiga" },
             ] as const).map((item) => (
               <button
@@ -91,6 +118,7 @@ export default function VotePriorityModal({
                 onClick={() => onPriorityChange(item.level)}
                 className={cn(
                   "p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1",
+
                   priority === item.level
                     ? "bg-navy text-white border-navy ring-2 ring-blue-700/50 shadow-xs"
                     : "bg-surface border-border text-foreground hover:border-cyan-500",

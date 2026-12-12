@@ -1,34 +1,56 @@
 import { useEffect, useMemo, useState } from "react"
+
 import { AlertCircle } from "lucide-react"
+
 import { useSession } from "@/features/auth/session"
+
 import ConfirmDialog, {
   type ConfirmDialogValues,
 } from "@/shared/ui/ConfirmDialog"
+
 import type { ComboboxOption } from "@/shared/ui/SearchableCombobox"
+
 import BoardGrid from "./components/BoardGrid"
+
 import ClassEditSection from "./components/ClassEditSection"
+
 import SchedulingConflictSection from "./components/SchedulingConflictSection"
+
 import SchedulingControls from "./components/SchedulingControls"
+
 import SchedulingDiagnosticsSection from "./components/SchedulingDiagnosticsSection"
+
 import SchedulingLifecycleStatus from "./components/SchedulingLifecycleStatus"
+
 import SchedulingPageHeader, {
   type SchedulingTabId,
 } from "./components/SchedulingPageHeader"
+
 import RoomAdminPanel from "./components/RoomAdminPanel"
+
 import PreferenceDeadlinePanel from "./components/PreferenceDeadlinePanel"
+
 import UnassignedDiagnosticDialog from "./components/UnassignedDiagnosticDialog"
+
 import { useSchedulingStatus } from "./hooks/useSchedulingStatus"
+
 import { useSchedulingBoard } from "./hooks/useSchedulingBoard"
+
 import { useSchedulingActions } from "./hooks/useSchedulingActions"
+
 import { buildSchedulingModel, type ClassScope } from "./boardModel"
+
 import type { UnassignedItem } from "./schedulingService"
 
 interface SchedulingPageProps {
   onOpenPanel?: (
     target: "teaching-team" | "class-assignment",
+
     params: {
       period?: string | null
+
       course?: string | null
+
       reference?: string | null
     },
   ) => void
@@ -36,15 +58,21 @@ interface SchedulingPageProps {
 
 export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
   const { user } = useSession()
+
   const { isFinal, retry: refreshSchedulingStatus } = useSchedulingStatus()
+
   const { board, rooms, isLoading, loadError, loadBoard, reload } =
     useSchedulingBoard(
       user?.role === "admin" ||
         (user?.role === "lecturer" && user.is_program_coordinator === true),
     )
+
   const [selectedProgramId, setSelectedProgramId] = useState("")
+
   const [classScope, setClassScope] = useState<ClassScope>("all")
+
   const [activeTab, setActiveTab] = useState<SchedulingTabId>("board")
+
   const [diagnosticItem, setDiagnosticItem] = useState<UnassignedItem | null>(
     null,
   )
@@ -53,23 +81,36 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
     () =>
       buildSchedulingModel({
         board,
+
         user,
+
         selectedProgramId,
+
         classScope,
+
         isFinal,
       }),
+
     [board, user, selectedProgramId, classScope, isFinal],
   )
 
   const actions = useSchedulingActions({
     isAdmin: model.isAdmin,
+
     isPjProdi: model.isPjProdi,
+
     canGenerate: model.canGenerate,
+
     generationTargetProgramId: model.generationTargetProgramId,
+
     finalizeBlockers: model.finalizeBlockers,
+
     periodId: model.periodId,
+
     canEditClass: model.canEditClass,
+
     loadBoard,
+
     refreshSchedulingStatus,
   })
 
@@ -79,14 +120,18 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
 
   useEffect(() => {
     if (!board) return
+
     actions.setGenerationResult((current) => {
       if (!current) return current
+
       const program = current.study_program_id
         ? board.data.programs.find(
             (item) => item.study_program_id === current.study_program_id,
           )
         : undefined
+
       const revision = program?.input_revision ?? board.meta.input_revision
+
       return current.input_revision === revision ? current : null
     })
   }, [board, actions.setGenerationResult])
@@ -94,35 +139,45 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
   const roomOptions = useMemo<ComboboxOption[]>(
     () => [
       { value: "", label: "Tanpa ruangan" },
+
       ...rooms
+
         .filter((room) => room.is_active)
+
         .map((room) => ({
           value: room.room_id,
+
           label: `${room.room_code}, ${room.capacity} kursi`,
         })),
     ],
+
     [rooms],
   )
 
   const generationProgram = actions.generationResult?.study_program_id
     ? model.programLabels.get(actions.generationResult.study_program_id)
     : null
+
   const generationScopeLabel = actions.generationResult
     ? generationProgram
       ? [generationProgram.code, generationProgram.name]
+
           .filter(Boolean)
+
           .join(" ")
       : "semua program studi"
     : null
 
   const openMappingForUnassigned = (item: UnassignedItem) => {
     const contexts = item.eligible_curriculum_contexts
+
     const actorContexts =
       model.isPjProdi && model.actorStudyProgramId
         ? contexts.filter(
             (context) => context.study_program_id === model.actorStudyProgramId,
           )
         : contexts
+
     const context =
       actorContexts.find(
         (candidate) =>
@@ -136,13 +191,18 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
           candidate.pjmk_reference_id === item.pjmk_reference_id,
       ) ??
       contexts[0]
+
     if (!context || !model.periodId) {
       setDiagnosticItem(item)
+
       return
     }
+
     onOpenPanel?.("teaching-team", {
       period: model.periodId,
+
       course: context.curriculum_course_id,
+
       reference: item.pjmk_reference_id,
     })
   }
@@ -150,10 +210,13 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
   const openAssignmentForUnassigned = (item: UnassignedItem) => {
     if (!model.periodId || item.eligible_curriculum_contexts.length === 0) {
       setDiagnosticItem(item)
+
       return
     }
+
     onOpenPanel?.("class-assignment", {
       period: model.periodId,
+
       course:
         item.eligible_curriculum_contexts.length === 1
           ? item.eligible_curriculum_contexts[0].curriculum_course_id
@@ -359,7 +422,9 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
           errorMessage={actions.actionError}
           manualField={{
             expected: "RESET",
+
             label: "Ketik RESET untuk mengonfirmasi",
+
             placeholder: "RESET",
           }}
           onConfirm={() => void actions.runGenerate("full_reset")}

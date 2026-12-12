@@ -1,19 +1,23 @@
 import { Component, ErrorInfo, ReactNode } from "react"
+
 import { AlertTriangle, RotateCcw } from "lucide-react"
 
 interface ErrorBoundaryProps {
   children: ReactNode
+
   fallbackTitle?: string
 }
 
 interface ErrorBoundaryState {
   hasError: boolean
+
   error: Error | null
 }
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
     super(props)
+
     this.state = { hasError: false, error: null }
   }
 
@@ -24,7 +28,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error(
       "[FTMM Compass] Uncaught UI Component Error:",
+
       error,
+
       errorInfo,
     )
   }

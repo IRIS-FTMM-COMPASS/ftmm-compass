@@ -7,41 +7,66 @@ import {
   BookOpen,
   AlertTriangle,
 } from "lucide-react"
+
 import { cn } from "@/shared/utils"
+
 import { Course } from "@/shared/domain/models"
+
 import { type AuthUser } from "@/features/auth/authService"
+
 import { findCourseByNameOrCode } from "@/shared/domain/course"
+
 import CourseDescriptionView from "@/features/course-finder/components/CourseDescriptionView"
+
 import CourseBadges from "@/shared/ui/course/CourseBadges"
+
 import ModalShell from "@/shared/ui/course/ModalShell"
+
 import WorkloadGrid from "@/shared/ui/course/WorkloadGrid"
 
 export interface CourseQuickModalProps {
   course: Course | null
+
   catalog: Course[]
+
   addedCourseIds: Set<string>
+
   onClose: () => void
+
   onAddToPlanner: (course: Course) => void
+
   onOpenDetail: (course: Course) => void
+
   currentUser?: AuthUser | null
+
   demandStats?: Record<string, number>
+
   minQuorum?: number
 }
 
 export default function CourseQuickModal({
   course,
+
   catalog,
+
   addedCourseIds,
+
   onClose,
+
   onAddToPlanner,
+
   onOpenDetail,
+
   currentUser,
+
   demandStats,
+
   minQuorum = 0,
 }: CourseQuickModalProps) {
   if (!course) return null
 
   const votes = demandStats?.[course.code || course.id] ?? 0
+
   const isElectiveOpen =
     course.type === "Wajib" || (minQuorum > 0 && votes >= minQuorum)
 
@@ -80,6 +105,7 @@ export default function CourseQuickModal({
               <span
                 className={cn(
                   "px-2.5 py-1 rounded-md text-xs font-bold backdrop-blur-sm",
+
                   isElectiveOpen
                     ? "bg-emerald-500/20 text-emerald-200 border border-emerald-300/40"
                     : "bg-white/10 text-white/80 border border-white/20",
@@ -184,11 +210,15 @@ export default function CourseQuickModal({
               {course.prerequisites.map((p) => {
                 const matched = findCourseByNameOrCode(
                   p.name,
+
                   catalog,
+
                   course.program,
                 )
+
                 const displayCode =
                   matched?.code || (p.id !== p.name ? p.id : undefined)
+
                 const isClickable = Boolean(matched)
 
                 return (
@@ -201,6 +231,7 @@ export default function CourseQuickModal({
                     }}
                     className={cn(
                       "flex items-center justify-between gap-2 p-2 rounded-lg border border-border/60 transition-all text-sm",
+
                       isClickable
                         ? "hover:border-cyan-500 hover:bg-teal-100 cursor-pointer group"
                         : "bg-background/50",
@@ -235,6 +266,7 @@ export default function CourseQuickModal({
       <div
         className={cn(
           "p-4 border-t border-border flex-shrink-0",
+
           currentUser?.role === "student"
             ? "grid grid-cols-2 gap-3"
             : "flex justify-end",
@@ -252,6 +284,7 @@ export default function CourseQuickModal({
             }
             className={cn(
               "py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer",
+
               addedCourseIds.has(course.id)
                 ? "bg-teal/10 text-teal border border-teal/30 cursor-default"
                 : !isElectiveOpen
@@ -279,6 +312,7 @@ export default function CourseQuickModal({
           onClick={() => onOpenDetail(course)}
           className={cn(
             "py-2.5 rounded-lg border border-border text-sm font-medium text-navy hover:border-cyan-500 hover:bg-teal-100 transition-all flex items-center justify-center gap-2 cursor-pointer",
+
             currentUser?.role === "student" ? "w-full" : "px-6",
           )}
         >

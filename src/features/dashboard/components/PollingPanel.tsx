@@ -10,7 +10,9 @@ import {
   Sparkles,
   Users,
 } from "lucide-react"
+
 import type { AuthUser } from "@/features/auth/authService"
+
 import type {
   CourseDemandItem,
   DemandAnalyticsResponse,
@@ -20,31 +22,50 @@ import type {
 
 interface PollingPanelProps {
   user: AuthUser | null
+
   studentVotes: StudentVote[]
+
   pollingPeriod: PollingPeriod | null
+
   onNavigate: (page: string) => void
+
   selectedProdi: string
+
   setSelectedProdi: (value: string) => void
+
   items: CourseDemandItem[]
+
   demandAnalytics: DemandAnalyticsResponse | undefined
+
   isLoadingAnalytics: boolean
+
   handleExportCSV: () => void
 }
 
 export default function PollingPanel({
   user,
+
   studentVotes,
+
   pollingPeriod,
+
   onNavigate,
+
   selectedProdi,
+
   setSelectedProdi,
+
   items,
+
   demandAnalytics,
+
   isLoadingAnalytics,
+
   handleExportCSV,
 }: PollingPanelProps) {
   const isProgramCoordinator =
     user?.role === "lecturer" && Boolean(user?.is_program_coordinator)
+
   return (
     <>
       {user?.role === "student" ? (
@@ -137,7 +158,9 @@ export default function PollingPanel({
                       Waktu Vote:{" "}
                       {new Date(v.created_at).toLocaleDateString("id-ID", {
                         day: "numeric",
+
                         month: "short",
+
                         year: "numeric",
                       })}
                     </p>

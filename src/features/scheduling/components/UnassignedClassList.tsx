@@ -2,24 +2,35 @@ import type { UnassignedItem } from "../schedulingService"
 
 interface UnassignedClassListProps {
   items: UnassignedItem[]
+
   onMapping: (item: UnassignedItem) => void
+
   onAssignment: (item: UnassignedItem) => void
+
   onDiagnostic: (item: UnassignedItem) => void
 }
 
 function actionLabel(action: string): string {
   if (action === "edit_pjmk") return "Perbaiki PJ MK"
+
   if (action === "open_pjmk_form") return "Tambah PJ MK"
+
   if (action === "open_assignment") return "Atur Assignment Pengajar"
+
   if (action === "open_room_detail") return "Detail ruangan"
+
   if (action === "open_course_detail") return "Detail mata kuliah"
+
   return "Detail kendala"
 }
 
 export default function UnassignedClassList({
   items,
+
   onMapping,
+
   onAssignment,
+
   onDiagnostic,
 }: UnassignedClassListProps) {
   if (items.length === 0) {

@@ -1,16 +1,24 @@
 import { useState, useRef, useEffect } from "react"
+
 import { Bell, Check, Clock, AlertTriangle, BookOpen } from "lucide-react"
+
 import { cn } from "@/shared/utils"
 
 import { apiFetch, apiErrorMessage } from "@/shared/api/client"
+
 import { type AuthUser } from "@/features/auth/authService"
 
 export interface AcademicNotification {
   id: string
+
   title: string
+
   message: string
+
   type: "warning" | "deadline" | "info"
+
   timestamp: string
+
   isRead: boolean
 }
 
@@ -22,48 +30,69 @@ export default function NotificationDropdown({
   currentUser,
 }: NotificationDropdownProps) {
   const [isOpen, setIsOpen] = useState(false)
+
   const [notifications, setNotifications] = useState<AcademicNotification[]>([])
+
   const [error, setError] = useState<string | null>(null)
+
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let mounted = true
+
     setError(null)
+
     apiFetch<{
       items: {
         id: string
+
         title: string
+
         message: string
+
         type: AcademicNotification["type"]
+
         timestamp: string
+
         is_read: boolean
       }[]
     }>("/api/v1/notifications/me", { auth: true })
+
       .then((data) => {
         if (!mounted) return
+
         setNotifications(
           (data.items ?? []).map((item) => ({
             id: item.id,
+
             title: item.title,
+
             message: item.message,
+
             type: item.type,
+
             timestamp: item.timestamp,
+
             isRead: item.is_read,
           })),
         )
       })
+
       .catch((cause: unknown) => {
         if (mounted) {
           setNotifications([])
+
           setError(
             apiErrorMessage(cause, "Notifikasi tidak dapat dimuat. Coba lagi."),
           )
         }
       })
+
     return () => {
       mounted = false
     }
   }, [currentUser?.role, attempt])
+
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   const unreadCount = notifications.filter((n) => !n.isRead).length
@@ -77,9 +106,11 @@ export default function NotificationDropdown({
         setIsOpen(false)
       }
     }
+
     if (isOpen) {
       document.addEventListener("mousedown", handleClickOutside)
     }
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside)
     }
@@ -91,9 +122,11 @@ export default function NotificationDropdown({
         setIsOpen(false)
       }
     }
+
     if (isOpen) {
       window.addEventListener("keydown", handleKeyDown)
     }
+
     return () => {
       window.removeEventListener("keydown", handleKeyDown)
     }
@@ -101,8 +134,10 @@ export default function NotificationDropdown({
 
   const markAllAsRead = async () => {
     setNotifications((prev) => prev.map((item) => ({ ...item, isRead: true })))
+
     await apiFetch("/api/v1/notifications/mark-all-read", {
       method: "POST",
+
       auth: true,
     }).catch(() => undefined)
   }
@@ -111,11 +146,14 @@ export default function NotificationDropdown({
     setNotifications((prev) =>
       prev.map((item) => (item.id === id ? { ...item, isRead: true } : item)),
     )
+
     await apiFetch(`/api/v1/notifications/${id}/read`, {
       method: "PATCH",
+
       auth: true,
     }).catch(() => undefined)
   }
+
   return (
     <div className="relative z-50" ref={dropdownRef}>
       <button
@@ -126,6 +164,7 @@ export default function NotificationDropdown({
         aria-label={`Notifikasi akademik (${unreadCount} belum dibaca)`}
         className={cn(
           "min-h-11 min-w-11 flex items-center justify-center p-2 text-muted hover:text-navy hover:bg-background rounded-full transition-colors relative focus-visible:ring-2 focus-visible:ring-blue-700",
+
           isOpen && "bg-background text-navy",
         )}
       >
@@ -181,13 +220,16 @@ export default function NotificationDropdown({
             ) : (
               notifications.map((item) => {
                 const isWarning = item.type === "warning"
+
                 const isDeadline = item.type === "deadline"
+
                 return (
                   <div
                     key={item.id}
                     onClick={() => markAsRead(item.id)}
                     className={cn(
                       "p-3.5 hover:bg-background/80 transition-colors cursor-pointer flex gap-3 text-left",
+
                       !item.isRead && "bg-teal-100",
                     )}
                   >
@@ -211,6 +253,7 @@ export default function NotificationDropdown({
                         <p
                           className={cn(
                             "text-xs font-semibold truncate",
+
                             !item.isRead
                               ? "text-navy"
                               : "text-muted-foreground",

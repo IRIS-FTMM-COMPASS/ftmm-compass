@@ -1,4 +1,5 @@
 import { useState } from "react"
+
 import {
   X,
   BookOpen,
@@ -10,24 +11,40 @@ import {
   GraduationCap,
   Layers,
 } from "lucide-react"
+
 import { cn } from "@/shared/utils"
+
 import { isOddSemester } from "@/shared/domain/academics"
+
 import { PlacedCourse, isCompleted } from "@/features/degree-planner/types"
+
 import { evaluatePrerequisites } from "@/shared/domain/prerequisites"
+
 import ModalShell from "@/shared/ui/course/ModalShell"
+
 import CourseBadges from "@/shared/ui/course/CourseBadges"
+
 import WorkloadGrid from "@/shared/ui/course/WorkloadGrid"
 
 interface CourseInspectModalProps {
   course: PlacedCourse | null
+
   currentSem: number
+
   allPlan: Record<number, PlacedCourse[]>
+
   onClose: () => void
+
   onDeleteCourse?: (courseId: string, sem: number) => void
+
   onOpenInCourseFinder?: (course: PlacedCourse) => void
+
   onMarkPassed?: (course: PlacedCourse, grade: string) => Promise<boolean>
+
   onUnmarkPassed?: (recordId: string) => Promise<boolean>
+
   isMutatingRecord?: boolean
+
   completedGrade?: string | null
 }
 
@@ -35,17 +52,27 @@ const PASSING_GRADES = ["A", "AB", "B", "BC", "C", "D"]
 
 export default function CourseInspectModal({
   course,
+
   currentSem,
+
   allPlan,
+
   onClose,
+
   onDeleteCourse,
+
   onOpenInCourseFinder,
+
   onMarkPassed,
+
   onUnmarkPassed,
+
   isMutatingRecord,
+
   completedGrade,
 }: CourseInspectModalProps) {
   const [grade, setGrade] = useState("A")
+
   const [actionError, setActionError] = useState<string | null>(null)
 
   if (!course) return null
@@ -53,6 +80,7 @@ export default function CourseInspectModal({
   const completed = isCompleted(course)
 
   const evaluatedPrereqs = evaluatePrerequisites(course, allPlan, currentSem)
+
   const hasPrereqIssues = evaluatedPrereqs.some(
     (item) => item.status === "missing" || item.status === "warning",
   )
@@ -129,6 +157,7 @@ export default function CourseInspectModal({
             <span
               className={cn(
                 "font-heading font-bold text-xs uppercase px-2 py-1 rounded inline-flex items-center gap-1",
+
                 course.status === "completed"
                   ? "bg-teal/15 text-navy"
                   : "bg-teal-100 text-navy",
@@ -159,7 +188,9 @@ export default function CourseInspectModal({
                     disabled={isMutatingRecord}
                     onClick={async () => {
                       setActionError(null)
+
                       const ok = await onUnmarkPassed(course.id)
+
                       if (!ok) {
                         setActionError(
                           "Gagal membatalkan status lulus mata kuliah.",
@@ -199,7 +230,9 @@ export default function CourseInspectModal({
                     disabled={isMutatingRecord}
                     onClick={async () => {
                       setActionError(null)
+
                       const ok = await onMarkPassed(course, grade)
+
                       if (!ok) {
                         setActionError(
                           "Gagal menandai mata kuliah selesai. Pastikan backend aktif lalu coba lagi.",
@@ -270,12 +303,16 @@ export default function CourseInspectModal({
                   key={`${item.node.id}-${idx}`}
                   className={cn(
                     "p-3 rounded-xl border text-xs flex items-start justify-between gap-3 transition-colors",
+
                     item.status === "satisfied" &&
                       "bg-teal/5 border-teal/30 text-navy",
+
                     item.status === "warning" &&
                       "bg-warning/10 border-warning/30 text-navy",
+
                     item.status === "missing" &&
                       "bg-danger/5 border-danger/30 text-danger",
+
                     item.status === "administrative" &&
                       "bg-navy/5 border-navy/20 text-navy",
                   )}
@@ -329,6 +366,7 @@ export default function CourseInspectModal({
               type="button"
               onClick={() => {
                 onDeleteCourse(course.id, currentSem)
+
                 onClose()
               }}
               className="min-h-11 px-4 text-xs font-medium rounded-full text-danger hover:bg-danger/10 border border-transparent hover:border-danger/20 transition-colors flex items-center gap-1.5 cursor-pointer"
@@ -345,6 +383,7 @@ export default function CourseInspectModal({
               type="button"
               onClick={() => {
                 onOpenInCourseFinder(course)
+
                 onClose()
               }}
               className="min-h-11 px-4 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy shadow-2xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
