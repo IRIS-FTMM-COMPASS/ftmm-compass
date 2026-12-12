@@ -159,12 +159,14 @@ export default function DashboardMainPanel({
             )}
           </div>
 
-          <TimetableGrid
-            schedule={displayedSchedule}
-            days={TIMETABLE_DAYS}
-            compact
-            onNavigate={onNavigate}
-          />
+          <div className="p-4">
+            <TimetableGrid
+              schedule={displayedSchedule}
+              days={TIMETABLE_DAYS}
+              showActions={false}
+              onNavigate={onNavigate}
+            />
+          </div>
         </div>
       )}
     </>
