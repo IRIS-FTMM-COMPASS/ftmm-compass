@@ -158,6 +158,10 @@ primer aplikasi, badge identitas, dan banner header halaman — **tidak** untuk 
 Catatan distribusi: stop warna terang (teal/cyan) sengaja menyempit di pojok kiri atas
 karena radial `circle at 0% 0%` menyebar ke diagonal; ujung biru tua menahan keterbacaan
 teks putih di kanan bawah dan di belakang wordmark logo kanan atas.
+Stop-stop di atas adalah **nilai terkunci**: zona teal/cyan terang harus tetap menempati
+sekitar separuh tepi atas dan kiri panel hero. Mempersempit stop terang (atau menimpanya
+dengan blob dekoratif yang terlalu pekat) mengubah identitas hero dan tidak boleh
+dilakukan tanpa persetujuan produk.
 
 ### 2.7 Grain texture
 

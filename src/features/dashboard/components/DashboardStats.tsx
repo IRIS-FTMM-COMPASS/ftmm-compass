@@ -42,7 +42,7 @@ export default function DashboardStats({
           </div>
 
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal-100 rounded-full blur-2xl group-hover:bg-teal-100 transition-colors" />
+            <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal-500/10 rounded-full blur-2xl group-hover:bg-teal-500/20 transition-colors" />
             <h3 className="text-muted text-sm font-semibold mb-1.5">
               Dosen Pengajar
             </h3>
@@ -131,7 +131,7 @@ export default function DashboardStats({
           </div>
 
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal-100 rounded-full blur-2xl group-hover:bg-teal-100 transition-colors" />
+            <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal-500/10 rounded-full blur-2xl group-hover:bg-teal-500/20 transition-colors" />
             <h3 className="text-muted text-sm font-semibold mb-1.5">
               Semester Aktif
             </h3>

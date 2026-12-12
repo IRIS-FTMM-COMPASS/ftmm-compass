@@ -49,7 +49,7 @@ export default function ProfileHeader({
   return (
     <div className="bg-surface rounded-2xl border border-border p-6 md:p-8 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-80 h-80 bg-teal/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-teal-100 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
         <div className="flex items-start md:items-center gap-5">
