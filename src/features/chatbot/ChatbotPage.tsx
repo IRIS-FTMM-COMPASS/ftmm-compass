@@ -514,68 +514,68 @@ export default function Chatbot({
             return null
           }
           return (
-          <div
-            key={msg.id}
-            className={cn(
-              "flex gap-3 max-w-[85%] md:max-w-[75%]",
-
-              msg.role === "user" ? "ml-auto flex-row-reverse" : "",
-            )}
-          >
             <div
+              key={msg.id}
               className={cn(
-                "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-sm font-bold text-xs",
+                "flex gap-3 max-w-[85%] md:max-w-[75%]",
 
-                msg.role === "user"
-                  ? "brand-gradient text-white"
-                  : "brand-gradient text-white",
+                msg.role === "user" ? "ml-auto flex-row-reverse" : "",
               )}
             >
-              {msg.role === "user" ? "ME" : "AI"}
-            </div>
-
-            <div className="flex flex-col gap-2 max-w-full min-w-0">
               <div
                 className={cn(
-                  "p-4 rounded-2xl text-sm leading-relaxed shadow-sm break-words",
+                  "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-sm font-bold text-xs",
 
                   msg.role === "user"
-                    ? "brand-gradient text-white rounded-tr-none"
-                    : "bg-surface border border-border text-foreground rounded-tl-none",
+                    ? "brand-gradient text-white"
+                    : "brand-gradient text-white",
                 )}
               >
-                <MarkdownRenderer
-                  content={msg.content}
-                  role={msg.role === "user" ? "user" : "assistant"}
-                />
+                {msg.role === "user" ? "ME" : "AI"}
               </div>
 
-              {msg.role === "assistant" &&
-                (msg.routing_mode || msg.latency_ms !== undefined) && (
-                  <div className="flex items-center gap-2 text-[10px] text-muted font-mono px-1">
-                    {msg.routing_mode && (
-                      <span className="bg-navy/5 px-1.5 py-0.5 rounded border border-navy/10 text-navy font-bold">
-                        Mode: {msg.routing_mode}
-                      </span>
-                    )}
-                    {msg.latency_ms !== undefined && (
-                      <span className="text-muted">
-                        Latency: {Math.round(msg.latency_ms)}ms
-                      </span>
-                    )}
-                  </div>
-                )}
+              <div className="flex flex-col gap-2 max-w-full min-w-0">
+                <div
+                  className={cn(
+                    "p-4 rounded-2xl text-sm leading-relaxed shadow-sm break-words",
 
-              {msg.plan_payload && (
-                <DegreePlanActionCard
-                  messageId={msg.id}
-                  payload={msg.plan_payload}
-                  isApplied={appliedPlanId === msg.id}
-                  onApplyPlan={handleApplyPlanToVisualRoadmap}
-                />
-              )}
+                    msg.role === "user"
+                      ? "brand-gradient text-white rounded-tr-none"
+                      : "bg-surface border border-border text-foreground rounded-tl-none",
+                  )}
+                >
+                  <MarkdownRenderer
+                    content={msg.content}
+                    role={msg.role === "user" ? "user" : "assistant"}
+                  />
+                </div>
+
+                {msg.role === "assistant" &&
+                  (msg.routing_mode || msg.latency_ms !== undefined) && (
+                    <div className="flex items-center gap-2 text-[10px] text-muted font-mono px-1">
+                      {msg.routing_mode && (
+                        <span className="bg-navy/5 px-1.5 py-0.5 rounded border border-navy/10 text-navy font-bold">
+                          Mode: {msg.routing_mode}
+                        </span>
+                      )}
+                      {msg.latency_ms !== undefined && (
+                        <span className="text-muted">
+                          Latency: {Math.round(msg.latency_ms)}ms
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                {msg.plan_payload && (
+                  <DegreePlanActionCard
+                    messageId={msg.id}
+                    payload={msg.plan_payload}
+                    isApplied={appliedPlanId === msg.id}
+                    onApplyPlan={handleApplyPlanToVisualRoadmap}
+                  />
+                )}
+              </div>
             </div>
-          </div>
           )
         })}
 
