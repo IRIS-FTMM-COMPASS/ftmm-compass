@@ -102,6 +102,9 @@
   .hero-gradient {
     background-image: radial-gradient(circle at 0% 0%, #16CABB 0%, #38D5D5 20%, #74E3F5 36%, #419DEE 54%, #3972E4 70%, #2B54C8 82%, #2143B0 92%, #1B3796 100%);
   }
+  .brand-gradient {
+    background-image: linear-gradient(to right, #3365D4 0%, #3972E4 45%, #2B54C8 100%);
+  }
   .gradient-grain-overlay {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     background-size: 180px 180px;

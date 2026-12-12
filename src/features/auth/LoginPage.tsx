@@ -76,10 +76,10 @@ interface FieldMessageProps {
 const CURRENT_YEAR = new Date().getFullYear()
 
 const INPUT_CLASS =
-  "w-full min-h-11 rounded-xl border border-border bg-surface px-4 text-foreground placeholder:text-muted focus:border-gold focus:ring-1 focus:ring-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 transition-[border-color,box-shadow,opacity] disabled:opacity-70"
+  "w-full min-h-11 rounded-xl border border-border bg-surface px-4 text-foreground placeholder:text-muted focus:border-blue-700 focus:ring-1 focus:ring-blue-700/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700/40 transition-[border-color,box-shadow,opacity] disabled:opacity-70"
 
 const ICON_INPUT_CLASS =
-  "w-full min-h-11 rounded-xl border border-border bg-surface pl-10 pr-4 text-foreground placeholder:text-muted focus:border-gold focus:ring-1 focus:ring-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 transition-[border-color,box-shadow,opacity] disabled:opacity-70"
+  "w-full min-h-11 rounded-xl border border-border bg-surface pl-10 pr-4 text-foreground placeholder:text-muted focus:border-blue-700 focus:ring-1 focus:ring-blue-700/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700/40 transition-[border-color,box-shadow,opacity] disabled:opacity-70"
 
 const ACTION_CLASS =
   "min-h-11 w-full flex justify-center items-center gap-2 px-4 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
@@ -338,7 +338,7 @@ export default function Login({ onLogin }: LoginProps) {
       </div>
 
       <div className="relative z-10 max-w-3xl">
-        <h2 className="text-4xl xl:text-[3.5rem] font-heading font-semibold text-white leading-tight text-balance mb-6">
+        <h2 className="text-4xl xl:text-[3.5rem] font-heading font-bold text-white leading-tight text-balance mb-6">
           Navigasi Perjalanan Akademikmu Bersama FTMM
         </h2>
         <p className="max-w-xl text-white text-lg">
@@ -403,7 +403,7 @@ export default function Login({ onLogin }: LoginProps) {
         <div className="max-w-md w-full">
           <div className="text-center mb-8">
             <BrandLogo variant="login-form" className="lg:hidden" />
-            <h1 className="text-2xl md:text-3xl font-heading font-bold text-navy mb-2">
+            <h1 className="text-2xl md:text-3xl font-heading font-bold brand-gradient bg-clip-text text-transparent mb-2">
               {MODE_COPY[mode].title}
             </h1>
             <p className="text-muted text-sm">{MODE_COPY[mode].subtitle}</p>
@@ -479,7 +479,7 @@ export default function Login({ onLogin }: LoginProps) {
                   <button
                     type="button"
                     onClick={() => switchMode("recover")}
-                    className="min-h-11 inline-flex items-center text-xs text-navy font-medium hover:text-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
+                    className="min-h-11 inline-flex items-center text-xs brand-gradient bg-clip-text text-transparent font-medium hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
                   >
                     Lupa sandi?
                   </button>
@@ -505,7 +505,7 @@ export default function Login({ onLogin }: LoginProps) {
                 disabled={isLoading}
                 className={cn(
                   ACTION_CLASS,
-                  "bg-navy-light text-white hover:bg-navy",
+                  "brand-gradient text-white hover:brightness-105",
                 )}
               >
                 {isLoading ? (
@@ -686,7 +686,7 @@ export default function Login({ onLogin }: LoginProps) {
                 disabled={isLoading}
                 className={cn(
                   ACTION_CLASS,
-                  "bg-navy-light text-white hover:bg-navy",
+                  "brand-gradient text-white hover:brightness-105",
                 )}
               >
                 {isLoading ? (
@@ -765,7 +765,7 @@ export default function Login({ onLogin }: LoginProps) {
                 disabled={isLoading}
                 className={cn(
                   ACTION_CLASS,
-                  "bg-navy-light text-white hover:bg-navy",
+                  "brand-gradient text-white hover:brightness-105",
                 )}
               >
                 {isLoading ? (
@@ -784,7 +784,7 @@ export default function Login({ onLogin }: LoginProps) {
                 <button
                   type="button"
                   onClick={() => switchMode("register")}
-                  className="min-h-11 inline-flex items-center font-semibold text-navy hover:text-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
+                  className="min-h-11 inline-flex items-center font-semibold brand-gradient bg-clip-text text-transparent hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
                 >
                   Daftar akun
                 </button>
@@ -795,7 +795,7 @@ export default function Login({ onLogin }: LoginProps) {
                 <button
                   type="button"
                   onClick={() => switchMode("login")}
-                  className="min-h-11 inline-flex items-center font-semibold text-navy hover:text-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
+                  className="min-h-11 inline-flex items-center font-semibold brand-gradient bg-clip-text text-transparent hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
                 >
                   Kembali ke masuk
                 </button>
