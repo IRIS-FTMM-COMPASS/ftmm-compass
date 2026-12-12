@@ -103,6 +103,10 @@ function ScheduleSection({
     >
       <div className="border-b border-border px-4 py-4">
         <h2 id={id} className="font-heading text-lg font-bold text-navy">
+        <h2
+          id={id}
+          className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
+        >
           {title}
         </h2>
         <p className="mt-1 text-sm text-muted">{description}</p>
