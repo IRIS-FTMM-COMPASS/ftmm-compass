@@ -102,7 +102,6 @@ function ScheduleSection({
       className="overflow-hidden rounded-xl border border-border bg-surface"
     >
       <div className="border-b border-border px-4 py-4">
-        <h2 id={id} className="font-heading text-lg font-bold text-navy">
         <h2
           id={id}
           className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
