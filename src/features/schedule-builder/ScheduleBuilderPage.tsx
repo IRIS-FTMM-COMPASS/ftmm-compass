@@ -1,9 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import {
-  AlertTriangle,
-  Printer,
-  ShoppingCart,
-} from "lucide-react"
+import { AlertTriangle, Printer, ShoppingCart } from "lucide-react"
 import { useSession } from "@/features/auth/session"
 import { fetchCatalog } from "@/features/catalog/courseData"
 import {
