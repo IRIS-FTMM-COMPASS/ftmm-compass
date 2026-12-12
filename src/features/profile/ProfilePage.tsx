@@ -212,7 +212,7 @@ function ChangePasswordForm() {
             type="submit"
             disabled={isSaving}
             className={cn(
-              "min-h-11 px-4 rounded-full bg-navy text-white font-medium transition-all",
+              "min-h-9 px-4 rounded-full bg-navy text-white font-medium transition-all",
 
               "hover:bg-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2",
 
@@ -237,7 +237,7 @@ export default function Profile({ onNavigate, onRequestLogout }: ProfileProps) {
       className={cn(
         "space-y-6 w-full animate-in fade-in duration-300 pb-12",
 
-        "[&_button:not(.group)]:min-h-11 [&_button:not(.group)]:min-w-11",
+        "[&_button:not(.group)]:min-h-9 [&_button:not(.group)]:min-w-11",
 
         "[&_button:not(.group)]:inline-flex [&_button:not(.group)]:items-center [&_button:not(.group)]:justify-center",
 

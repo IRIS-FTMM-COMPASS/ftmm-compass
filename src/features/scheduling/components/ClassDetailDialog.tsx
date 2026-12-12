@@ -123,7 +123,7 @@ export default function ClassDetailDialog({
           type="button"
           onClick={() => onCloseRef.current()}
           aria-label="Tutup detail kelas"
-          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-navy hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
+          className="inline-flex min-h-9 min-w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-navy hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -244,7 +244,7 @@ export default function ClassDetailDialog({
               onEdit(item)
             }}
             className={cn(
-              "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer sm:w-auto",
+              "inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-full bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer sm:w-auto",
             )}
           >
             <Pencil className="h-4 w-4" aria-hidden="true" />

@@ -116,7 +116,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
           <button
             type="button"
             onClick={retry}
-            className="min-h-11 px-4 rounded-full bg-navy-light text-white font-medium hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+            className="min-h-9 px-4 rounded-full bg-navy-light text-white font-medium hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
             Coba lagi
           </button>

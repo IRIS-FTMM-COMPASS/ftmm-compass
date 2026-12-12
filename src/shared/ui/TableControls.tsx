@@ -102,7 +102,7 @@ export function SortableTh({
         onClick={() => onSort(sortKey)}
         aria-label={srLabel}
         className={cn(
-          "inline-flex min-h-11 w-full items-center gap-1.5 rounded-full px-1 text-xs font-semibold uppercase tracking-wide text-muted transition-colors hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer",
+          "inline-flex min-h-9 w-full items-center gap-1.5 rounded-full px-1 text-xs font-semibold uppercase tracking-wide text-muted transition-colors hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer",
 
           ALIGN_BUTTON[align],
         )}
@@ -204,7 +204,7 @@ export function TablePager({
             onClick={() => onPage(page - 1)}
             disabled={!canPrev}
             aria-label="Halaman sebelumnya"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="inline-flex h-9 w-11 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             <ChevronLeft aria-hidden className="h-4 w-4" />
           </button>
@@ -216,7 +216,7 @@ export function TablePager({
             onClick={() => onPage(page + 1)}
             disabled={!canNext}
             aria-label="Halaman berikutnya"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="inline-flex h-9 w-11 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             <ChevronRight aria-hidden className="h-4 w-4" />
           </button>

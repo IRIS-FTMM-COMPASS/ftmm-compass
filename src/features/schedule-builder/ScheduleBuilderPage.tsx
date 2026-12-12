@@ -179,7 +179,7 @@ export default function ScheduleBuilderPage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="brand-gradient inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold text-white transition hover:brightness-105"
+              className="brand-gradient inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold text-white transition hover:brightness-105"
             >
               <Printer className="h-4 w-4" aria-hidden="true" />
               Cetak Jadwal
@@ -235,7 +235,7 @@ export default function ScheduleBuilderPage() {
                 Kelas Dipilih
               </h3>
               <span className="rounded-full bg-accent px-2.5 py-0.5 font-mono text-[11px] font-semibold text-navy">
-                {cart.length} MK
+                {cart.length} MATA KULIAH
               </span>
             </div>
 
@@ -316,7 +316,7 @@ export default function ScheduleBuilderPage() {
                 <button
                   type="button"
                   onClick={() => setCatalogRetry((value) => value + 1)}
-                  className="min-h-11 cursor-pointer rounded-full border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
+                  className="min-h-9 cursor-pointer rounded-full border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors hover:bg-accent"
                 >
                   Coba Lagi
                 </button>

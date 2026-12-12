@@ -170,7 +170,7 @@ export default function DashboardMainPanel({
             {user?.role === "student" && (
               <button
                 onClick={() => onNavigate("degree-planner")}
-                className="min-h-11 min-w-11 px-4 whitespace-nowrap shrink-0 text-sm font-medium brand-gradient bg-clip-text text-transparent hover:brightness-110 transition flex items-center gap-1 cursor-pointer"
+                className="min-h-9 min-w-11 px-4 whitespace-nowrap shrink-0 text-sm font-medium brand-gradient bg-clip-text text-transparent hover:brightness-110 transition flex items-center gap-1 cursor-pointer"
               >
                 Buka di Degree Planner <ChevronRight className="w-4 h-4" />
               </button>

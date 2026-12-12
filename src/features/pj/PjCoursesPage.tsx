@@ -321,7 +321,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
             <button
               type="button"
               onClick={() => setReloadKey((key) => key + 1)}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-orange/40 px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
+              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-orange/40 px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Coba lagi
@@ -551,7 +551,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
                                     : "Kelola kuota, status, dan tim pengajar"
                                 }
                                 onClick={() => setManageItem(item)}
-                                className="inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-navy/30 bg-navy/5 px-4 text-xs font-semibold text-navy transition-colors hover:bg-navy/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
+                                className="inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-navy/30 bg-navy/5 px-4 text-xs font-semibold text-navy transition-colors hover:bg-navy/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
                               >
                                 <Settings2 className="h-3.5 w-3.5" />
                                 Kelola

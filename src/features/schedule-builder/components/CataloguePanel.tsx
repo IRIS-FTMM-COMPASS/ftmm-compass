@@ -181,7 +181,7 @@ export default function CataloguePanel({
                   disabled={added}
                   onClick={() => onAdd(course)}
                   className={cn(
-                    "mt-3 inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition",
+                    "mt-3 inline-flex min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition",
                     added
                       ? "cursor-not-allowed border border-border bg-background text-muted"
                       : "brand-gradient text-white hover:brightness-105",
@@ -210,7 +210,7 @@ export default function CataloguePanel({
           type="button"
           disabled={safePage <= 1}
           onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           Sebelumnya
@@ -222,7 +222,7 @@ export default function CataloguePanel({
           type="button"
           disabled={safePage >= pageCount}
           onClick={() => setPage((prev) => Math.min(pageCount, prev + 1))}
-          className="inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
         >
           Berikutnya
           <ChevronRight className="h-4 w-4" aria-hidden="true" />

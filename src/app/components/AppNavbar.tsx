@@ -58,7 +58,7 @@ export default function AppNavbar({
                 onClick={(event) => onNavigate(event, item.id as Page)}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-11 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-colors",
+                  "inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-colors",
                   isActive
                     ? "bg-blue-50 text-blue-800"
                     : "text-foreground hover:bg-accent hover:text-navy",
@@ -79,7 +79,7 @@ export default function AppNavbar({
             aria-current={isProfileActive ? "page" : undefined}
             title="Buka Halaman Profil Pengguna"
             className={cn(
-              "flex min-h-11 items-center gap-2.5 rounded-full p-1 pr-1 transition-colors md:pr-3",
+              "flex min-h-9 items-center gap-2.5 rounded-full p-1 pr-1 transition-colors md:pr-3",
               isProfileActive
                 ? "bg-blue-50 text-navy"
                 : "text-muted hover:bg-accent hover:text-navy",
@@ -122,7 +122,7 @@ export default function AppNavbar({
             onClick={onLogoutRequest}
             title="Keluar / Logout dari Sesi"
             aria-label="Logout"
-            className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-input px-3 text-sm font-semibold text-muted transition-colors hover:border-danger/40 hover:bg-danger-bg hover:text-danger"
+            className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-input px-3 text-sm font-semibold text-muted transition-colors hover:border-danger/40 hover:bg-danger-bg hover:text-danger"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
             <span className="hidden xl:inline">Keluar</span>
@@ -134,7 +134,7 @@ export default function AppNavbar({
             aria-expanded={mobileOpen}
             aria-controls="app-mobile-nav"
             aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
-            className="flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-navy lg:hidden"
+            className="flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-navy lg:hidden"
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -162,7 +162,7 @@ export default function AppNavbar({
                   onClick={(event) => onNavigate(event, item.id as Page)}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors",
+                    "flex min-h-9 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors",
                     isActive
                       ? "bg-blue-50 text-blue-800"
                       : "text-foreground hover:bg-accent",

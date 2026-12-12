@@ -125,7 +125,7 @@ export default function ClassSelectorPanel({
                   type="button"
                   onClick={onAutoResolveConflicts}
                   disabled={!scheduleIsFinal}
-                  className="min-h-11 min-w-11 px-2.5 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy transition-colors flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-navy-light"
+                  className="min-h-9 min-w-11 px-2.5 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy transition-colors flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-navy-light"
                   title="Pilih kombinasi kelas yang tidak bentrok secara otomatis"
                 >
                   <RotateCcw className="w-3 h-3 text-teal-700" />
@@ -189,7 +189,7 @@ export default function ClassSelectorPanel({
           <button
             type="button"
             onClick={validationState.reload}
-            className="mt-2 min-h-11 px-4 rounded-full bg-navy-light text-white text-xs font-semibold cursor-pointer hover:bg-navy focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
+            className="mt-2 min-h-9 px-4 rounded-full bg-navy-light text-white text-xs font-semibold cursor-pointer hover:bg-navy focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
           >
             Coba validasi ulang
           </button>
@@ -234,7 +234,7 @@ export default function ClassSelectorPanel({
                     type="button"
                     onClick={() => onApplyAlternative(alternative)}
                     disabled={!scheduleIsFinal}
-                    className="min-h-11 px-4 rounded-full bg-teal text-white text-xs font-semibold cursor-pointer hover:bg-navy focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-teal"
+                    className="min-h-9 px-4 rounded-full bg-teal text-white text-xs font-semibold cursor-pointer hover:bg-navy focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-teal"
                   >
                     Terapkan Solusi
                   </button>
@@ -294,7 +294,7 @@ export default function ClassSelectorPanel({
             <button
               type="button"
               onClick={sectionsState.reload}
-              className="mt-3 min-h-11 px-4 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
+              className="mt-3 min-h-9 px-4 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
             >
               Coba muat ulang
             </button>
@@ -373,7 +373,7 @@ export default function ClassSelectorPanel({
                             onSelectSection(offering.courseId, sec.sectionId)
                           }
                           className={cn(
-                            "min-h-11 p-2.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border",
+                            "min-h-9 p-2.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border",
 
                             isSelected
                               ? "brand-gradient text-white border-transparent shadow-2xs font-medium"

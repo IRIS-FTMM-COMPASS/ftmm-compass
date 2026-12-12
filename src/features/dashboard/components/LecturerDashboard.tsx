@@ -38,7 +38,7 @@ const deadlineFormatter = new Intl.DateTimeFormat("id-ID", {
 })
 
 const actionClass =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
 
 function ScheduleState({ state }: { state: "draft" | "final" }) {
   return (

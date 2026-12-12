@@ -227,7 +227,7 @@ export default function SchedulingControls({
                 type="button"
                 onClick={onRegenerate}
                 disabled={busyAction !== null || !periodId}
-                className="inline-flex min-h-11 items-center rounded-full bg-navy-light px-4 text-xs font-semibold text-white transition-colors hover:bg-navy disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex min-h-9 items-center rounded-full bg-navy-light px-4 text-xs font-semibold text-white transition-colors hover:bg-navy disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
               >
                 Buat ulang jadwal
               </button>
@@ -237,7 +237,7 @@ export default function SchedulingControls({
                 type="button"
                 onClick={onFullReset}
                 disabled={busyAction !== null || !periodId}
-                className="inline-flex min-h-11 items-center rounded-full border border-orange/40 px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/10 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex min-h-9 items-center rounded-full border border-orange/40 px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/10 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
               >
                 Reset &amp; generate ulang
               </button>
@@ -252,7 +252,7 @@ export default function SchedulingControls({
                     !periodId ||
                     finalizeBlockers.length > 0
                   }
-                  className="inline-flex min-h-11 items-center rounded-full bg-teal-500 px-4 text-xs font-semibold text-navy-dark transition-colors hover:bg-cyan-600 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
+                  className="inline-flex min-h-9 items-center rounded-full bg-teal-500 px-4 text-xs font-semibold text-navy-dark transition-colors hover:bg-cyan-600 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
                 >
                   Finalisasi jadwal
                 </button>
@@ -271,7 +271,7 @@ export default function SchedulingControls({
                 type="button"
                 onClick={onUnlock}
                 disabled={busyAction !== null || !periodId}
-                className="inline-flex min-h-11 items-center rounded-full border border-navy/30 px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex min-h-9 items-center rounded-full border border-navy/30 px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
               >
                 Buka kunci jadwal
               </button>

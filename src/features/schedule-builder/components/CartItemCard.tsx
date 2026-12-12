@@ -67,7 +67,7 @@ export default function CartItemCard({
           onClick={onRemove}
           aria-label={`Hapus ${item.code} dari keranjang`}
           title="Hapus dari keranjang"
-          className="-my-2 -mr-2 flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/60 hover:text-danger"
+          className="-my-2 -mr-2 flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/60 hover:text-danger"
         >
           <X className="h-4 w-4" />
         </button>

@@ -99,7 +99,7 @@ export default function PollingPanel({
             <button
               type="button"
               onClick={() => onNavigate("course-finder")}
-              className="min-h-11 min-w-11 px-4 rounded-full bg-navy-light hover:bg-navy text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs self-start md:self-center"
+              className="min-h-9 min-w-11 px-4 rounded-full bg-navy-light hover:bg-navy text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs self-start md:self-center"
             >
               <span>Pilih MK di Course Finder</span>
               <ChevronRight className="w-4 h-4" />
@@ -119,7 +119,7 @@ export default function PollingPanel({
               <button
                 type="button"
                 onClick={() => onNavigate("course-finder")}
-                className="mt-2 inline-flex items-center gap-1.5 min-h-11 min-w-11 px-4 rounded-full bg-teal-100 hover:bg-teal-100 text-navy border border-teal-500/40 text-xs font-semibold transition-colors cursor-pointer"
+                className="mt-2 inline-flex items-center gap-1.5 min-h-9 min-w-11 px-4 rounded-full bg-teal-100 hover:bg-teal-100 text-navy border border-teal-500/40 text-xs font-semibold transition-colors cursor-pointer"
               >
                 Mulai Memilih MK Pilihan
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -234,7 +234,7 @@ export default function PollingPanel({
                 type="button"
                 onClick={handleExportCSV}
                 disabled={!items.length || isLoadingAnalytics}
-                className="min-h-11 min-w-11 px-4.5 rounded-full bg-navy-light hover:bg-navy text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                className="min-h-9 min-w-11 px-4.5 rounded-full bg-navy-light hover:bg-navy text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export CSV</span>

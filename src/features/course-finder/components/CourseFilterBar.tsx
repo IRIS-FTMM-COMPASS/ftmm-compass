@@ -109,7 +109,7 @@ export default function CourseFilterBar({
             onClick={onCreateCourse}
             title="Tambah Mata Kuliah"
             aria-label="Tambah Mata Kuliah"
-            className="min-h-11 min-w-11 px-4.5 rounded-full brand-gradient text-white hover:brightness-105 font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer flex-shrink-0"
+            className="min-h-9 min-w-11 px-4.5 rounded-full brand-gradient text-white hover:brightness-105 font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer flex-shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">Tambah Mata Kuliah</span>
@@ -126,7 +126,7 @@ export default function CourseFilterBar({
           onClick={() => setFiltersOpen((open) => !open)}
           aria-expanded={filtersOpen}
           aria-controls="course-filter-controls"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-semibold text-navy transition-colors hover:border-cyan-500"
+          className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-semibold text-navy transition-colors hover:border-cyan-500"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
           {filtersOpen ? "Tutup Filter" : "Filter"}

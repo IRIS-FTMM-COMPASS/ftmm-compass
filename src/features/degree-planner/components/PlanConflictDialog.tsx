@@ -34,14 +34,14 @@ export default function PlanConflictDialog({
         <button
           type="button"
           onClick={onCancel}
-          className="min-h-11 rounded-full border border-border px-4 text-sm font-semibold text-navy hover:bg-navy/5 cursor-pointer"
+          className="min-h-9 rounded-full border border-border px-4 text-sm font-semibold text-navy hover:bg-navy/5 cursor-pointer"
         >
           Batalkan
         </button>
         <button
           type="button"
           onClick={onConfirm}
-          className="min-h-11 rounded-full bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy cursor-pointer"
+          className="min-h-9 rounded-full bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy cursor-pointer"
         >
           {conflict.confirmLabel}
         </button>

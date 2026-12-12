@@ -237,7 +237,7 @@ export default function TimetableGrid({
           </div>
           <button
             onClick={handleDismissShared}
-            className="min-h-11 min-w-11 px-2.5 rounded-full bg-surface border border-border text-navy font-semibold hover:bg-navy/5 cursor-pointer transition-colors"
+            className="min-h-9 min-w-11 px-2.5 rounded-full bg-surface border border-border text-navy font-semibold hover:bg-navy/5 cursor-pointer transition-colors"
           >
             Kembali ke Jadwal Default
           </button>
@@ -264,7 +264,7 @@ export default function TimetableGrid({
               onClick={handleCopyLink}
               title="Salin tautan jadwal ke clipboard ala NUSMods"
               className={cn(
-                "min-h-11 px-4 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
+                "min-h-9 px-4 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
 
                 copied
                   ? "bg-teal/20 text-navy border-teal/50"
@@ -289,7 +289,7 @@ export default function TimetableGrid({
               onClick={handleExportIcs}
               title="Ekspor ke iCalendar (.ics) untuk Google Calendar / Apple Calendar"
               className={cn(
-                "min-h-11 px-4 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
+                "min-h-9 px-4 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
 
                 exported
                   ? "bg-sky-100 text-navy border-sky-400/40"
@@ -304,7 +304,7 @@ export default function TimetableGrid({
               type="button"
               onClick={handlePrint}
               title="Cetak jadwal atau simpan sebagai dokumen PDF"
-              className="min-h-11 px-4 rounded-full text-xs font-semibold border border-transparent brand-gradient text-white hover:brightness-105 flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              className="min-h-9 px-4 rounded-full text-xs font-semibold border border-transparent brand-gradient text-white hover:brightness-105 flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Cetak Jadwal / Simpan PDF</span>
@@ -617,7 +617,7 @@ export default function TimetableGrid({
               onClick={() =>
                 onNavigate?.("degree-planner", { tab: "timetable" })
               }
-              className="min-h-11 px-2 text-xs font-medium text-danger hover:underline flex-shrink-0 whitespace-nowrap cursor-pointer"
+              className="min-h-9 px-2 text-xs font-medium text-danger hover:underline flex-shrink-0 whitespace-nowrap cursor-pointer"
             >
               Perbaiki &rarr;
             </button>

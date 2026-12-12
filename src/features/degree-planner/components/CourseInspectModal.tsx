@@ -120,7 +120,7 @@ export default function CourseInspectModal({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-11 min-w-11 flex items-center justify-center rounded-full text-muted hover:text-navy hover:bg-navy/5 transition-colors cursor-pointer flex-shrink-0"
+          className="min-h-9 min-w-11 flex items-center justify-center rounded-full text-muted hover:text-navy hover:bg-navy/5 transition-colors cursor-pointer flex-shrink-0"
           aria-label="Tutup jendela informasi mata kuliah"
         >
           <X className="w-5 h-5" />
@@ -197,7 +197,7 @@ export default function CourseInspectModal({
                         )
                       }
                     }}
-                    className="min-h-11 px-4 text-xs font-medium rounded-full text-orange hover:bg-orange/10 border border-border transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="min-h-9 px-4 text-xs font-medium rounded-full text-orange hover:bg-orange/10 border border-border transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Batalkan status lulus
                   </button>
@@ -239,7 +239,7 @@ export default function CourseInspectModal({
                         )
                       }
                     }}
-                    className="min-h-11 px-4 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="min-h-9 px-4 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isMutatingRecord ? "Menyimpan..." : "Tandai Selesai"}
                   </button>
@@ -369,7 +369,7 @@ export default function CourseInspectModal({
 
                 onClose()
               }}
-              className="min-h-11 px-4 text-xs font-medium rounded-full text-danger hover:bg-danger/10 border border-transparent hover:border-danger/20 transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="min-h-9 px-4 text-xs font-medium rounded-full text-danger hover:bg-danger/10 border border-transparent hover:border-danger/20 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Hapus
@@ -386,7 +386,7 @@ export default function CourseInspectModal({
 
                 onClose()
               }}
-              className="min-h-11 px-4 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy shadow-2xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              className="min-h-9 px-4 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy shadow-2xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <span>Buka di Course Finder</span>
               <ExternalLink className="w-3.5 h-3.5 text-teal-700" />
@@ -396,7 +396,7 @@ export default function CourseInspectModal({
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 px-4 text-xs font-medium rounded-full text-muted hover:text-navy hover:bg-navy/5 transition-colors cursor-pointer"
+            className="min-h-9 px-4 text-xs font-medium rounded-full text-muted hover:text-navy hover:bg-navy/5 transition-colors cursor-pointer"
           >
             Tutup
           </button>

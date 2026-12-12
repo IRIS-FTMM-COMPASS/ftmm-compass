@@ -157,7 +157,7 @@ export default function PlannerHeader({
           {onResetPlan && (
             <button
               onClick={onResetPlan}
-              className="min-h-11 min-w-11 self-start px-4 text-xs font-medium text-navy hover:bg-navy/10 rounded-full transition-colors flex items-center justify-center gap-1.5 border border-navy/20 cursor-pointer sm:self-auto"
+              className="min-h-9 min-w-11 self-start px-4 text-xs font-medium text-navy hover:bg-navy/10 rounded-full transition-colors flex items-center justify-center gap-1.5 border border-navy/20 cursor-pointer sm:self-auto"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Default
@@ -269,7 +269,7 @@ export default function PlannerHeader({
                 onClick={onResetDraft}
                 title="Muat ulang skenario ini dari server"
                 aria-label="Muat ulang skenario dari server"
-                className="min-h-11 min-w-11 px-2.5 text-xs font-medium text-navy hover:bg-navy/5 rounded-full border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                className="min-h-9 min-w-11 px-2.5 text-xs font-medium text-navy hover:bg-navy/5 rounded-full border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors"
               >
                 <RotateCcw className="w-3 h-3 text-muted" />
                 <span className="hidden sm:inline">Reset</span>
@@ -287,7 +287,7 @@ export default function PlannerHeader({
                     : "Hapus skenario aktif"
                 }
                 aria-label="Hapus skenario aktif"
-                className="min-h-11 min-w-11 px-2.5 text-xs font-medium text-orange hover:bg-orange/10 rounded-full border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="min-h-9 min-w-11 px-2.5 text-xs font-medium text-orange hover:bg-orange/10 rounded-full border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Trash2 className="w-3 h-3" />
                 <span className="hidden sm:inline">Hapus</span>
@@ -300,7 +300,7 @@ export default function PlannerHeader({
                 onClick={onDuplicateDraft}
                 title="Salin skenario aktif sebagai draft baru"
                 aria-label="Salin skenario aktif sebagai draft baru"
-                className="min-h-11 min-w-11 px-2.5 text-xs font-medium text-navy hover:bg-navy/5 rounded-full border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                className="min-h-9 min-w-11 px-2.5 text-xs font-medium text-navy hover:bg-navy/5 rounded-full border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors"
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Salin Skenario</span>
@@ -323,7 +323,7 @@ export default function PlannerHeader({
                 }}
                 title="Buat skenario rencana studi baru"
                 aria-label="Buat skenario rencana studi baru"
-                className="min-h-11 min-w-11 px-2.5 text-xs font-semibold text-white brand-gradient hover:brightness-105 rounded-full flex items-center justify-center gap-1 cursor-pointer transition shadow-2xs"
+                className="min-h-9 min-w-11 px-2.5 text-xs font-semibold text-white brand-gradient hover:brightness-105 rounded-full flex items-center justify-center gap-1 cursor-pointer transition shadow-2xs"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Skenario Baru</span>
@@ -344,7 +344,7 @@ export default function PlannerHeader({
               type="button"
               onClick={onRetrySave}
               disabled={isSaving}
-              className="self-start sm:self-auto min-h-11 px-4 text-xs font-semibold text-navy bg-surface border border-border rounded-full hover:bg-navy/5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              className="self-start sm:self-auto min-h-9 px-4 text-xs font-semibold text-navy bg-surface border border-border rounded-full hover:bg-navy/5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
               Coba lagi
             </button>

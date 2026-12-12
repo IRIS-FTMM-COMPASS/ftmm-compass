@@ -210,7 +210,7 @@ export function PlannerCourseCard({
             onDelete(course.id, sem)
           }}
           title="Hapus dari rencana semester"
-          className="absolute top-2 right-2 min-h-11 min-w-11 flex items-center justify-center rounded-full bg-background border border-border text-muted hover:bg-danger/10 hover:text-danger hover:border-danger/30 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all z-10 cursor-pointer shadow-2xs"
+          className="absolute top-2 right-2 min-h-9 min-w-11 flex items-center justify-center rounded-full bg-background border border-border text-muted hover:bg-danger/10 hover:text-danger hover:border-danger/30 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all z-10 cursor-pointer shadow-2xs"
         >
           <X className="w-3 h-3" />
         </button>
@@ -435,7 +435,7 @@ export function SemesterColumn({
         <button
           type="button"
           onClick={() => onOpenManualPicker(sem)}
-          className="w-full min-h-11 text-xs font-semibold text-navy bg-navy/5 hover:bg-navy/10 rounded-full border border-dashed border-navy/20 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+          className="w-full min-h-9 text-xs font-semibold text-navy bg-navy/5 hover:bg-navy/10 rounded-full border border-dashed border-navy/20 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           Tambah Manual

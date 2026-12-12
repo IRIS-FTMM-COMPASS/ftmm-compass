@@ -475,7 +475,7 @@ export default function Chatbot({
             type="button"
             onClick={onResetChat}
             title="Reset percakapan ke awal"
-            className="flex items-center justify-center gap-1.5 min-h-11 min-w-11 px-2.5 text-xs rounded-full bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors cursor-pointer border border-white/10 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-1 focus-visible:ring-offset-navy"
+            className="flex items-center justify-center gap-1.5 min-h-9 min-w-11 px-2.5 text-xs rounded-full bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors cursor-pointer border border-white/10 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-1 focus-visible:ring-offset-navy"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span className="hidden sm:inline whitespace-nowrap">
@@ -597,7 +597,7 @@ export default function Chatbot({
               key={i}
               type="button"
               onClick={() => handleSend(prompt)}
-              className="min-h-11 w-full max-w-full rounded-full border border-border bg-surface px-4 py-2 text-left text-xs text-muted transition-all hover:border-cyan-500 hover:text-navy shadow-2xs cursor-pointer line-clamp-2 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 sm:w-auto sm:rounded-full sm:whitespace-nowrap"
+              className="min-h-9 w-full max-w-full rounded-full border border-border bg-surface px-4 py-2 text-left text-xs text-muted transition-all hover:border-cyan-500 hover:text-navy shadow-2xs cursor-pointer line-clamp-2 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 sm:w-auto sm:rounded-full sm:whitespace-nowrap"
             >
               {prompt}
             </button>

@@ -103,7 +103,7 @@ const ICON_INPUT_CLASS =
   "w-full min-h-11 rounded-xl border border-border bg-surface pl-10 pr-4 text-foreground placeholder:text-muted focus:border-blue-700 focus:ring-1 focus:ring-blue-700/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700/40 transition-[border-color,box-shadow,opacity] disabled:opacity-70"
 
 const ACTION_CLASS =
-  "min-h-11 w-full flex justify-center items-center gap-2 px-4 rounded-full font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+  "min-h-9 w-full flex justify-center items-center gap-2 px-4 rounded-full font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
 
 function FieldMessage({ message, id }: FieldMessageProps) {
   if (!message) return null
@@ -137,7 +137,7 @@ function PasswordVisibilityToggle({
       disabled={disabled}
       aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
       aria-pressed={visible}
-      className="absolute right-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:opacity-50"
+      className="absolute right-1 top-1/2 flex min-h-9 min-w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:opacity-50"
     >
       <Icon className="h-5 w-5" />
     </button>
@@ -597,7 +597,7 @@ export default function Login({ onLogin }: LoginProps) {
                   <button
                     type="button"
                     onClick={() => switchMode("recover")}
-                    className="min-h-11 inline-flex items-center text-xs brand-gradient bg-clip-text text-transparent font-medium hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
+                    className="min-h-9 inline-flex items-center text-xs brand-gradient bg-clip-text text-transparent font-medium hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
                   >
                     Lupa sandi?
                   </button>
@@ -927,7 +927,7 @@ export default function Login({ onLogin }: LoginProps) {
                 <button
                   type="button"
                   onClick={() => switchMode("register")}
-                  className="min-h-11 inline-flex items-center font-semibold brand-gradient bg-clip-text text-transparent hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
+                  className="min-h-9 inline-flex items-center font-semibold brand-gradient bg-clip-text text-transparent hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
                 >
                   Daftar akun
                 </button>
@@ -938,7 +938,7 @@ export default function Login({ onLogin }: LoginProps) {
                 <button
                   type="button"
                   onClick={() => switchMode("login")}
-                  className="min-h-11 inline-flex items-center font-semibold brand-gradient bg-clip-text text-transparent hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
+                  className="min-h-9 inline-flex items-center font-semibold brand-gradient bg-clip-text text-transparent hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
                 >
                   Kembali ke masuk
                 </button>
