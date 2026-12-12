@@ -631,7 +631,7 @@ export default function Chatbot({
             onClick={isLoading ? handleStop : () => handleSend()}
             disabled={!isLoading && !input.trim()}
             aria-label={isLoading ? "Hentikan respons" : "Kirim pesan"}
-            className="absolute right-2 min-h-11 min-w-11 flex items-center justify-center bg-navy-light text-white rounded-full hover:bg-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-1"
+            className="absolute right-2 min-h-11 min-w-11 flex items-center justify-center bg-navy-light text-white rounded-xl hover:bg-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-1"
           >
             {isLoading ? (
               <Square className="w-4 h-4 fill-current" />

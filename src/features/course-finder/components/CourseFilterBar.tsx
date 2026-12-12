@@ -198,13 +198,13 @@ export default function CourseFilterBar({
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-border/50 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-border bg-background p-0.5">
+            <div className="inline-flex h-11 items-stretch rounded-lg border border-border bg-background p-0.5">
               <button
                 type="button"
                 onClick={() => setSelectedType("all")}
                 aria-pressed={selectedType === "all"}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
+                  "flex items-center px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
 
                   selectedType === "all"
                     ? "brand-gradient text-white font-semibold"
@@ -218,7 +218,7 @@ export default function CourseFilterBar({
                 onClick={() => setSelectedType("Wajib")}
                 aria-pressed={selectedType === "Wajib"}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
+                  "flex items-center px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
 
                   selectedType === "Wajib"
                     ? "brand-gradient text-white font-semibold"
@@ -232,7 +232,7 @@ export default function CourseFilterBar({
                 onClick={() => setSelectedType("Pilihan")}
                 aria-pressed={selectedType === "Pilihan"}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
+                  "flex items-center px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
 
                   selectedType === "Pilihan"
                     ? "brand-gradient text-white font-bold shadow-xs"
@@ -243,13 +243,13 @@ export default function CourseFilterBar({
               </button>
             </div>
 
-            <div className="inline-flex rounded-lg border border-border bg-background p-0.5">
+            <div className="inline-flex h-11 items-stretch rounded-lg border border-border bg-background p-0.5">
               <button
                 type="button"
                 onClick={() => setSelectedParity("all")}
                 aria-pressed={selectedParity === "all"}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
+                  "flex items-center px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
 
                   selectedParity === "all"
                     ? "brand-gradient text-white"
@@ -263,7 +263,7 @@ export default function CourseFilterBar({
                 onClick={() => setSelectedParity("odd")}
                 aria-pressed={selectedParity === "odd"}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
+                  "flex items-center px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
 
                   selectedParity === "odd"
                     ? "brand-gradient text-white"
@@ -277,7 +277,7 @@ export default function CourseFilterBar({
                 onClick={() => setSelectedParity("even")}
                 aria-pressed={selectedParity === "even"}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
+                  "flex items-center px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
 
                   selectedParity === "even"
                     ? "brand-gradient text-white"
@@ -344,11 +344,11 @@ export default function CourseFilterBar({
               onClick={() => setFilterMostDemanded(!filterMostDemanded)}
               aria-pressed={filterMostDemanded}
               className={cn(
-                "min-h-11 min-w-11 px-2.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer",
+                "inline-flex h-11 items-center gap-1.5 rounded-lg border px-4 text-xs font-semibold transition-colors cursor-pointer",
 
                 filterMostDemanded
-                  ? "bg-orange text-white border-orange shadow-xs"
-                  : "bg-surface border-border text-muted hover:text-orange hover:border-orange/50",
+                  ? "brand-gradient text-white border-transparent shadow-xs"
+                  : "bg-background border-border text-foreground hover:border-cyan-500 hover:text-navy",
               )}
               title="Urutkan mata kuliah berdasarkan peminat terbanyak"
             >
@@ -360,7 +360,7 @@ export default function CourseFilterBar({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1 min-h-11 min-w-11 px-2.5 text-xs font-medium text-muted hover:text-navy hover:bg-navy/5 rounded-full border border-border/80 transition-colors cursor-pointer"
+                className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-border bg-background px-4 text-xs font-medium text-muted transition-colors hover:border-cyan-500 hover:text-navy cursor-pointer"
                 title="Reset seluruh filter"
               >
                 <RotateCcw className="w-3 h-3" />
