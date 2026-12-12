@@ -1,10 +1,5 @@
 import { useState, useRef, useEffect } from "react"
-import {
-  Send,
-  AlertCircle,
-  RotateCcw,
-  Square,
-} from "lucide-react"
+import { Send, AlertCircle, RotateCcw, Square } from "lucide-react"
 import { cn } from "@/shared/utils"
 import MarkdownRenderer from "@/features/chatbot/components/MarkdownRenderer"
 import {
