@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 import {
   AlertTriangle,
-  CalendarClock,
   Printer,
   ShoppingCart,
 } from "lucide-react"
@@ -173,20 +172,7 @@ export default function ScheduleBuilderPage() {
   return (
     <div className="h-full overflow-y-auto p-4 md:p-6">
       <div className="mx-auto w-full max-w-[1600px] space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="flex items-center gap-2.5 font-heading text-xl font-bold brand-gradient bg-clip-text text-transparent md:text-2xl">
-              <CalendarClock
-                className="h-6 w-6 shrink-0 text-navy"
-                aria-hidden="true"
-              />
-              Schedule Builder
-            </h2>
-            <p className="mt-1 max-w-xl text-sm text-muted">
-              Rancang jadwal perkuliahanmu dari katalog FTMM dan pastikan tidak
-              ada kelas yang bentrok sebelum KRS dibuka.
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center justify-end gap-3">
           <div className="flex flex-wrap items-center gap-3 print:hidden">
             <p className="font-mono text-xs text-muted">
               {activeItems.length} MK aktif • {totalCredits} SKS
