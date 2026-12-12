@@ -6,7 +6,6 @@ import NotificationDropdown from "@/app/components/NotificationDropdown"
 import type { AuthUser } from "@/features/auth/authService"
 import { pageUrlWithContext, type Page } from "@/app/routes"
 
-
 interface AppNavbarProps {
   navItems: readonly {
     id: string
