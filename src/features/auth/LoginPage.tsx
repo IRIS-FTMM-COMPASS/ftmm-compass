@@ -945,7 +945,7 @@ export default function Login({ onLogin }: LoginProps) {
               </p>
             )}
             <p className="text-xs text-muted">
-              © {CURRENT_YEAR} Fakultas Teknologi Maju dan Multidisiplin
+              © {CURRENT_YEAR} Innovative Research on Intelligent System
               <br />
               Universitas Airlangga
             </p>
