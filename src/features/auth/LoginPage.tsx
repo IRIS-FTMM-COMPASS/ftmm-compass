@@ -38,13 +38,16 @@ interface PendingSession {
   expiresInSeconds: number
 }
 
-const MODE_COPY: Record<Mode, {
-  title: string
+const MODE_COPY: Record<
+  Mode,
+  {
+    title: string
 
-  subtitle: string
+    subtitle: string
 
-  submit: string
-}> = {
+    submit: string
+  }
+> = {
   login: {
     title: "Selamat Datang",
 

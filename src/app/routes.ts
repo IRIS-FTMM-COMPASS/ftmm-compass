@@ -1,4 +1,16 @@
-export type Page = "dashboard" | "preferences" | "course-finder" | "pj-courses" | "degree-planner" | "schedule-builder" | "scheduling" | "teaching-team" | "class-assignment" | "chatbot" | "profile" | "admin-accounts"
+export type Page =
+  | "dashboard"
+  | "preferences"
+  | "course-finder"
+  | "pj-courses"
+  | "degree-planner"
+  | "schedule-builder"
+  | "scheduling"
+  | "teaching-team"
+  | "class-assignment"
+  | "chatbot"
+  | "profile"
+  | "admin-accounts"
 
 const PAGES: Page[] = [
   "dashboard",

@@ -91,13 +91,15 @@ export default function VotePriorityModal({
             Tingkat Prioritas Peminatan:
           </label>
           <div className="grid grid-cols-3 gap-2">
-            {([
-              { level: 1, label: "Prioritas 1", desc: "Paling Diinginkan" },
+            {(
+              [
+                { level: 1, label: "Prioritas 1", desc: "Paling Diinginkan" },
 
-              { level: 2, label: "Prioritas 2", desc: "Pilihan Cadangan" },
+                { level: 2, label: "Prioritas 2", desc: "Pilihan Cadangan" },
 
-              { level: 3, label: "Prioritas 3", desc: "Alternatif Ketiga" },
-            ] as const).map((item) => (
+                { level: 3, label: "Prioritas 3", desc: "Alternatif Ketiga" },
+              ] as const
+            ).map((item) => (
               <button
                 key={item.level}
                 type="button"

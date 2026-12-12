@@ -60,7 +60,6 @@ export default function ScheduleBuilderPage() {
     setCatalogError(null)
 
     fetchCatalog()
-
       .then((result) => {
         if (controller.signal.aborted) return
 

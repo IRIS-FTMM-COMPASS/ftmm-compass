@@ -186,31 +186,33 @@ export default function CoursePickerModal({
             aria-label="Filter tipe mata kuliah"
             className="flex items-center gap-1 bg-background p-1 rounded-lg border border-border"
           >
-            {([
-              {
-                key: "all",
+            {(
+              [
+                {
+                  key: "all",
 
-                label: "Semua Tipe",
+                  label: "Semua Tipe",
 
-                count: basePool.length,
-              },
+                  count: basePool.length,
+                },
 
-              {
-                key: "Pilihan",
+                {
+                  key: "Pilihan",
 
-                label: "Pilihan",
+                  label: "Pilihan",
 
-                count: pilihanCount,
-              },
+                  count: pilihanCount,
+                },
 
-              {
-                key: "Wajib",
+                {
+                  key: "Wajib",
 
-                label: `Wajib Sem ${pickerSem}`,
+                  label: `Wajib Sem ${pickerSem}`,
 
-                count: wajibCount,
-              },
-            ] as const).map((t) => (
+                  count: wajibCount,
+                },
+              ] as const
+            ).map((t) => (
               <button
                 key={t.key}
                 type="button"
@@ -264,9 +266,9 @@ export default function CoursePickerModal({
 
             const isReligionBlocked = Boolean(
               activeReligion &&
-                religion &&
-                religion !== "Umum" &&
-                religion !== activeReligion,
+              religion &&
+              religion !== "Umum" &&
+              religion !== activeReligion,
             )
 
             return (

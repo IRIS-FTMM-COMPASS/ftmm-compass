@@ -97,11 +97,14 @@ function selectionsFromPreview(
 
   initialCurriculumCourseId: string | null,
 ): ContextSelections {
-  const contextsByClass = new Map<string, Array<{
-    curriculum_course_id: string
+  const contextsByClass = new Map<
+    string,
+    Array<{
+      curriculum_course_id: string
 
-    can_edit: boolean
-  }>>()
+      can_edit: boolean
+    }>
+  >()
 
   for (const group of preview.data) {
     for (const item of group.classes) {
@@ -210,11 +213,13 @@ export default function AssignmentPanel({
 
   const [preview, setPreview] = useState<AssignmentPreviewResponse | null>(null)
 
-  const [decisions, setDecisions] =
-    useState<Record<string, AssignmentDecision>>({})
+  const [decisions, setDecisions] = useState<
+    Record<string, AssignmentDecision>
+  >({})
 
-  const [savedDecisions, setSavedDecisions] =
-    useState<Record<string, AssignmentDecision>>({})
+  const [savedDecisions, setSavedDecisions] = useState<
+    Record<string, AssignmentDecision>
+  >({})
 
   const [loading, setLoading] = useState(false)
 
@@ -432,7 +437,9 @@ export default function AssignmentPanel({
 
     item: AssignmentPreviewClass,
 
-    patch: Partial<Pick<AssignmentDecision, "user_id" | "source" | "is_pinned">>,
+    patch: Partial<
+      Pick<AssignmentDecision, "user_id" | "source" | "is_pinned">
+    >,
   ) => {
     if (
       !group.can_edit ||

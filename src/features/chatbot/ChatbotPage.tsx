@@ -99,7 +99,6 @@ export default function Chatbot({
 
       generator_model?: string
     }>(HEALTH_PATH, { signal: AbortSignal.timeout(4000) })
-
       .then((data) => {
         setBackendStatus({
           ...data,

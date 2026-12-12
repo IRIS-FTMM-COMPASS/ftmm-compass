@@ -9,7 +9,12 @@ import {
   type GenerateResponse,
 } from "../schedulingService"
 
-export type SchedulingBusyAction = "regenerate" | "full_reset" | "finalize" | "unlock" | "edit"
+export type SchedulingBusyAction =
+  | "regenerate"
+  | "full_reset"
+  | "finalize"
+  | "unlock"
+  | "edit"
 export type SchedulingConfirmAction = "reset" | "unlock" | null
 
 export interface ClassEditDraft {
@@ -57,8 +62,9 @@ export function useSchedulingActions({
   const [confirmAction, setConfirmAction] =
     useState<SchedulingConfirmAction>(null)
   const [editDraft, setEditDraft] = useState<ClassEditDraft | null>(null)
-  const generationKeysRef =
-    useRef<Partial<Record<"regenerate" | "full_reset", string>>>({})
+  const generationKeysRef = useRef<
+    Partial<Record<"regenerate" | "full_reset", string>>
+  >({})
 
   const editDirty =
     editDraft !== null &&

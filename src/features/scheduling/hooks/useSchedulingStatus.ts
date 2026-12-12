@@ -10,9 +10,7 @@ const FINAL_LABEL = "Jadwal final"
 const STATUS_CHANGED_EVENT = "scheduling-status-changed"
 const STATUS_POLL_INTERVAL_MS = 5_000
 
-function statusFromPrograms(
-  programs: BoardProgramStatus[],
-): {
+function statusFromPrograms(programs: BoardProgramStatus[]): {
   status: string
   isFinal: boolean
 } {

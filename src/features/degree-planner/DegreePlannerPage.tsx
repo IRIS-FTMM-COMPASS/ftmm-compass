@@ -190,8 +190,9 @@ export default function DegreePlanner({
 
   const [activeTab, setActiveTab] = useState<Tab>(initialTab || "roadmap")
 
-  const [pendingDeleteDraftId, setPendingDeleteDraftId] =
-    useState<string | null>(null)
+  const [pendingDeleteDraftId, setPendingDeleteDraftId] = useState<
+    string | null
+  >(null)
 
   const [activeRoadmapSem, setActiveRoadmapSem] = useState<number>(() =>
     Math.min(8, Math.max(1, user?.student_profile?.current_semester ?? 1)),
@@ -260,8 +261,9 @@ export default function DegreePlanner({
     setTimetableSemesterResolved(true)
   }, [isLoading, plan, activeTimetableSem, drafts.length, activeDraftId])
 
-  const [selectedSections, setSelectedSections] =
-    useState<Record<string, string>>({})
+  const [selectedSections, setSelectedSections] = useState<
+    Record<string, string>
+  >({})
 
   const [planValidation, setPlanValidation] =
     useState<PlanValidationResult | null>(null)
@@ -274,8 +276,9 @@ export default function DegreePlanner({
 
   const planValidationController = useRef<AbortController | null>(null)
 
-  const [timetableSaveStatus, setTimetableSaveStatus] =
-    useState<"idle" | "saving" | "saved" | "error">("idle")
+  const [timetableSaveStatus, setTimetableSaveStatus] = useState<
+    "idle" | "saving" | "saved" | "error"
+  >("idle")
 
   const timetableHydratedRef = useRef(false)
 
@@ -1113,11 +1116,13 @@ export default function DegreePlanner({
   return (
     <div className="h-full flex flex-col animate-in fade-in duration-500">
       <div className="flex gap-1 mb-4 bg-background p-1 rounded-xl border border-border w-fit flex-shrink-0">
-        {([
-          { key: "roadmap", label: "Roadmap Studi", icon: BookOpen },
+        {(
+          [
+            { key: "roadmap", label: "Roadmap Studi", icon: BookOpen },
 
-          { key: "timetable", label: "Jadwal Aktif", icon: Calendar },
-        ] as const).map((tab) => {
+            { key: "timetable", label: "Jadwal Aktif", icon: Calendar },
+          ] as const
+        ).map((tab) => {
           const Icon = tab.icon
 
           return (

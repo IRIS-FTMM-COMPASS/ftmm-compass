@@ -52,7 +52,16 @@ interface ClearErrorSaveEvent {
   type: "clear-error"
 }
 
-export type SaveEvent = LoadedSaveEvent | ClearedSaveEvent | EditSaveEvent | StartSaveEvent | SuccessSaveEvent | FailureSaveEvent | RetrySaveEvent | DiscardSaveEvent | ClearErrorSaveEvent
+export type SaveEvent =
+  | LoadedSaveEvent
+  | ClearedSaveEvent
+  | EditSaveEvent
+  | StartSaveEvent
+  | SuccessSaveEvent
+  | FailureSaveEvent
+  | RetrySaveEvent
+  | DiscardSaveEvent
+  | ClearErrorSaveEvent
 
 export interface PlanEntryRef {
   code?: string | null

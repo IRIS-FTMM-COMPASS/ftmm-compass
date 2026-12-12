@@ -353,9 +353,9 @@ export default function PreferencePanel() {
 
   const locked = Boolean(
     preference?.meta.locked ||
-      preference?.meta.is_read_only ||
-      preference?.meta.read_only ||
-      periodSettings?.finalized_at,
+    preference?.meta.is_read_only ||
+    preference?.meta.read_only ||
+    periodSettings?.finalized_at,
   )
 
   const deadline = formatDeadline(
@@ -690,11 +690,13 @@ export default function PreferencePanel() {
                   </div>
                 ) : (
                   <div className="mt-6 grid gap-6 lg:grid-cols-2">
-                    {([
-                      ["preferred", "Jam Preferensi"],
+                    {(
+                      [
+                        ["preferred", "Jam Preferensi"],
 
-                      ["unavailable", "Blok Tidak Tersedia"],
-                    ] as const).map(([kind, title]) => (
+                        ["unavailable", "Blok Tidak Tersedia"],
+                      ] as const
+                    ).map(([kind, title]) => (
                       <div key={kind}>
                         <h3 className="text-sm font-bold text-foreground">
                           {title}
@@ -820,11 +822,13 @@ export default function PreferencePanel() {
                 </p>
               )}
               <div className="mt-6 grid gap-6 lg:grid-cols-2">
-                {([
-                  ["preferred", "Jam Preferensi"],
+                {(
+                  [
+                    ["preferred", "Jam Preferensi"],
 
-                  ["unavailable", "Blok Tidak Tersedia"],
-                ] as const).map(([kind, title]) => (
+                    ["unavailable", "Blok Tidak Tersedia"],
+                  ] as const
+                ).map(([kind, title]) => (
                   <fieldset key={kind}>
                     <legend className="text-sm font-bold text-foreground">
                       {title}

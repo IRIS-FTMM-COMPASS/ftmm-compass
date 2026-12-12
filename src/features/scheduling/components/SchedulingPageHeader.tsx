@@ -10,7 +10,7 @@ export const SCHEDULING_TABS = [
   { id: "deadlines", label: "Deadline Preferensi" },
 ] as const
 
-export type SchedulingTabId = typeof SCHEDULING_TABS[number]["id"]
+export type SchedulingTabId = (typeof SCHEDULING_TABS)[number]["id"]
 
 interface SchedulingPageHeaderProps {
   periodLabel?: string

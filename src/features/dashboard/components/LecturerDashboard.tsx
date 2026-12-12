@@ -290,7 +290,7 @@ export default function LecturerDashboard({
 
   const stats =
     dashboardData?.stats.type === "lecturer"
-      ? dashboardData.stats as LecturerDashboardStats
+      ? (dashboardData.stats as LecturerDashboardStats)
       : null
 
   const todaySchedule = dashboardData?.today_schedule ?? []

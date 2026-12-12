@@ -86,7 +86,6 @@ function programsFor(item: BoardClassItem): BoardClassProgram[] {
 
 function programNamesFor(item: BoardClassItem): string {
   return programsFor(item)
-
     .map(
       (program) =>
         `${program.study_program_code} ${program.study_program_name}`,
@@ -308,9 +307,9 @@ export default function BoardGrid({
           </span>
           <span className="inline-flex flex-wrap items-center gap-1">
             <span>Jenis bentrok</span>
-            {(Object.keys(
-              CONFLICT_KIND_LABEL,
-            ) as BoardConflictItem["kind"][]).map((kind) => (
+            {(
+              Object.keys(CONFLICT_KIND_LABEL) as BoardConflictItem["kind"][]
+            ).map((kind) => (
               <span
                 key={kind}
                 className="rounded-sm border border-danger/40 bg-danger/10 px-1.5 py-0.5 text-[10px] font-semibold text-danger"

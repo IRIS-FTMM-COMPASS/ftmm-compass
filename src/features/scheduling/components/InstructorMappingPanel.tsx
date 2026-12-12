@@ -69,7 +69,11 @@ const EMPTY_FORM: ReferenceForm = {
   external: false,
 }
 
-type FormFieldName = "curriculum_course_id" | "instructor_name" | "user_id" | "instructor_role"
+type FormFieldName =
+  | "curriculum_course_id"
+  | "instructor_name"
+  | "user_id"
+  | "instructor_role"
 
 type FormFieldErrors = Record<FormFieldName | "formSummary", string | null>
 
@@ -152,7 +156,10 @@ function apiIssueMessage(
   return "Periksa kembali data yang diisi."
 }
 
-function mapApiFieldIssue(issue: ApiFieldIssue, form: ReferenceForm): {
+function mapApiFieldIssue(
+  issue: ApiFieldIssue,
+  form: ReferenceForm,
+): {
   field: FormFieldName | "formSummary"
 
   message: string

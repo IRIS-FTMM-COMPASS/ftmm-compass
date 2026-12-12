@@ -51,7 +51,11 @@ export interface InstructorReferenceResponse {
   academic_period_id: string
   position: number | null
   can_auto_assign: boolean
-  eligibility_reason: "eligible" | "external" | "inactive_account" | "not_lecturer"
+  eligibility_reason:
+    | "eligible"
+    | "external"
+    | "inactive_account"
+    | "not_lecturer"
   source_reference_id: string | null
 }
 
@@ -292,7 +296,11 @@ export interface InstructorOrderResponse {
   meta: { total: number }
 }
 
-export type InstructorReferenceRole = "pjmk" | "teaching_team" | "lecturer" | "other"
+export type InstructorReferenceRole =
+  | "pjmk"
+  | "teaching_team"
+  | "lecturer"
+  | "other"
 
 export interface InstructorReferenceListParams {
   role?: InstructorReferenceRole

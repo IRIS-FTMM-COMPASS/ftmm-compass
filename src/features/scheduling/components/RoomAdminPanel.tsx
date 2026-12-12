@@ -31,7 +31,9 @@ interface ProgramOption {
   label: string
 }
 
-type FieldErrors = Partial<Record<"room_code" | "building" | "capacity", string>>
+type FieldErrors = Partial<
+  Record<"room_code" | "building" | "capacity", string>
+>
 
 const EMPTY_FORM: RoomFormValues = {
   room_code: "",

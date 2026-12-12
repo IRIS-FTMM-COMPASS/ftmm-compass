@@ -25,7 +25,9 @@ test.describe("Sesi mahasiswa", () => {
 
   test("mahasiswa memuat dashboard lalu keluar", async ({ page }) => {
     await page.goto("/dashboard")
-    await expect(page.getByRole("heading", { name: "SKS Ditempuh" })).toBeVisible()
+    await expect(
+      page.getByRole("heading", { name: "SKS Ditempuh" }),
+    ).toBeVisible()
     await page.getByRole("button", { name: "Logout" }).click()
     await expect(
       page.getByRole("heading", { name: "Konfirmasi Keluar" }),

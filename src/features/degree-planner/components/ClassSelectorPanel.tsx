@@ -27,7 +27,10 @@ interface ClassSelectorPanelProps {
   onApplyAlternative: (alternative: SectionAlternative) => void
   onAutoResolveConflicts?: () => void
   periodLabel: string
-  sectionsState: Pick<ReloadableResource<unknown>, "status" | "error" | "reload">
+  sectionsState: Pick<
+    ReloadableResource<unknown>,
+    "status" | "error" | "reload"
+  >
 
   scheduleIsFinal?: boolean
 }

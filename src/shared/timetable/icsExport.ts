@@ -117,12 +117,18 @@ export function generateIcsCalendar(
   return lines.join("\r\n")
 }
 
-export type IcsExportFailure = "no-schedule" | "no-period" | "browser-unavailable" | "failed"
+export type IcsExportFailure =
+  | "no-schedule"
+  | "no-period"
+  | "browser-unavailable"
+  | "failed"
 
-export type IcsExportResult = { ok: true } | {
-  ok: false
-  reason: IcsExportFailure
-}
+export type IcsExportResult =
+  | { ok: true }
+  | {
+      ok: false
+      reason: IcsExportFailure
+    }
 
 export function exportTimetableToIcs(
   schedule: ScheduleItem[],

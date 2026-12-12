@@ -265,7 +265,10 @@ export default function PollingPanel({
               </span>
               <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent flex items-center gap-1.5 mt-0.5">
                 <GraduationCap className="w-4 h-4 text-teal-700" />
-                {items.reduce((acc, curr) => acc + curr.projected_classes, 0)}{" "}
+                {items.reduce(
+                  (acc, curr) => acc + curr.projected_classes,
+                  0,
+                )}{" "}
                 Kelas
               </span>
             </div>

@@ -23,11 +23,9 @@ import { parityOfSemester } from "@/shared/domain/academics"
 import { normalizeCourseType } from "@/shared/domain/course"
 import PlanConflictDialog from "@/features/degree-planner/components/PlanConflictDialog"
 
-interface PlannerContextValue
-  extends DegreeDraftsReturn,
-    CourseRecordsReturn {
-    /** Jadwal yang sedang ditampilkan planner; dashboard merender ini bila terisi. */
-    /** Menulis rencana AI ke draft aktif, menyimpan rencana sebelumnya untuk reset. */
+interface PlannerContextValue extends DegreeDraftsReturn, CourseRecordsReturn {
+  /** Jadwal yang sedang ditampilkan planner; dashboard merender ini bila terisi. */
+  /** Menulis rencana AI ke draft aktif, menyimpan rencana sebelumnya untuk reset. */
   pendingCourses: Course[]
   addPendingCourse: (course: Course) => void
   removePendingCourse: (courseId: string) => void
@@ -72,8 +70,9 @@ export function PlannerProvider({ children }: { children: ReactNode }) {
   const storage = useDegreeDrafts()
   const courseRecords = useCourseRecords()
   const [pendingCourses, setPendingCourses] = useState<Course[]>([])
-  const [appliedSummary, setAppliedSummary] =
-    useState<DegreePlanPayload["summary"] | null>(null)
+  const [appliedSummary, setAppliedSummary] = useState<
+    DegreePlanPayload["summary"] | null
+  >(null)
   const [schedule, setSchedule] = useState<ScheduleItem[]>([])
   const planRef = useRef(storage.plan)
   planRef.current = storage.plan

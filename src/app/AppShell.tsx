@@ -66,8 +66,9 @@ export default function AppShell() {
 
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false)
 
-  const [plannerInitialTab, setPlannerInitialTab] =
-    useState<"roadmap" | "timetable">("roadmap")
+  const [plannerInitialTab, setPlannerInitialTab] = useState<
+    "roadmap" | "timetable"
+  >("roadmap")
 
   const [finderInitialCourse, setFinderInitialCourse] = useState<Course | null>(
     null,

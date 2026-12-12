@@ -48,7 +48,6 @@ export default function NotificationDropdown({
         is_read: boolean
       }[]
     }>("/api/v1/notifications/me", { auth: true })
-
       .then((data) => {
         if (!mounted) return
 
