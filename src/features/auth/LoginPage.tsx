@@ -328,7 +328,7 @@ export default function Login({ onLogin }: LoginProps) {
             src={ftmmCompassLogo}
             alt=""
             aria-hidden="true"
-            className="h-8 w-8 shrink-0 object-contain"
+            className="h-10 w-auto shrink-0 object-contain"
           />
           <div>
             <div className="font-heading font-bold text-xl text-white tracking-wide">
