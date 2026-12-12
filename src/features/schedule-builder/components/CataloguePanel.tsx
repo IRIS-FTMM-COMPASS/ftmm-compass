@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState } from "react"
+
 import { Check, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react"
+
 import type { Course } from "@/shared/domain/models"
+
 import { cn } from "@/shared/utils"
+
 import { parityLabel } from "../builder"
 
 const PAGE_SIZE = 6
@@ -10,33 +14,47 @@ type ParityFilter = "all" | "odd" | "even"
 
 interface ParityOption {
   value: ParityFilter
+
   label: string
 }
 
 const PARITY_OPTIONS: ParityOption[] = [
   { value: "all", label: "Semua" },
+
   { value: "odd", label: "Ganjil" },
+
   { value: "even", label: "Genap" },
 ]
 
 interface CataloguePanelProps {
   courses: Course[]
+
   programs: string[]
+
   preferredProgram?: string
+
   inCartCodes: ReadonlySet<string>
+
   onAdd: (course: Course) => void
 }
 
 export default function CataloguePanel({
   courses,
+
   programs,
+
   preferredProgram,
+
   inCartCodes,
+
   onAdd,
 }: CataloguePanelProps) {
   const [query, setQuery] = useState("")
+
   const [parity, setParity] = useState<ParityFilter>("all")
+
   const [program, setProgram] = useState("all")
+
   const [page, setPage] = useState(1)
 
   useEffect(() => {
@@ -55,9 +73,12 @@ export default function CataloguePanel({
 
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase()
+
     return courses.filter((course) => {
       if (parity !== "all" && course.parity !== parity) return false
+
       if (program !== "all" && course.program !== program) return false
+
       if (
         keyword &&
         !course.name.toLowerCase().includes(keyword) &&
@@ -65,14 +86,18 @@ export default function CataloguePanel({
       ) {
         return false
       }
+
       return true
     })
   }, [courses, query, parity, program])
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+
   const safePage = Math.min(page, pageCount)
+
   const visible = filtered.slice(
     (safePage - 1) * PAGE_SIZE,
+
     safePage * PAGE_SIZE,
   )
 
@@ -115,6 +140,7 @@ export default function CataloguePanel({
             onClick={() => setParity(option.value)}
             className={cn(
               "min-h-9 cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors",
+
               parity === option.value
                 ? "brand-gradient text-white"
                 : "border border-border bg-surface text-foreground hover:bg-accent",
@@ -155,7 +181,9 @@ export default function CataloguePanel({
         ) : (
           visible.map((course) => {
             const code = course.code || course.id
+
             const added = inCartCodes.has(code)
+
             return (
               <article
                 key={course.id}
@@ -182,6 +210,7 @@ export default function CataloguePanel({
                   onClick={() => onAdd(course)}
                   className={cn(
                     "mt-3 inline-flex min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition",
+
                     added
                       ? "cursor-not-allowed border border-border bg-background text-muted"
                       : "brand-gradient text-white hover:brightness-105",

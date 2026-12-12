@@ -1,28 +1,44 @@
 import { useEffect, useState, type ComponentType, type MouseEvent } from "react"
+
 import { LogOut, Menu, User, X } from "lucide-react"
+
 import { cn } from "@/shared/utils"
+
 import BrandLogo from "@/shared/ui/BrandLogo"
+
 import NotificationDropdown from "@/app/components/NotificationDropdown"
+
 import type { AuthUser } from "@/features/auth/authService"
+
 import { pageUrlWithContext, type Page } from "@/app/routes"
 
 interface AppNavbarProps {
   navItems: readonly {
     id: string
+
     label: string
+
     icon: ComponentType<{ className?: string }>
   }[]
+
   visiblePage: Page
+
   user: AuthUser | null
+
   onNavigate: (event: MouseEvent<HTMLAnchorElement>, page: Page) => void
+
   onLogoutRequest: () => void
 }
 
 export default function AppNavbar({
   navItems,
+
   visiblePage,
+
   user,
+
   onNavigate,
+
   onLogoutRequest,
 }: AppNavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -51,6 +67,7 @@ export default function AppNavbar({
         >
           {navItems.map((item) => {
             const isActive = visiblePage === item.id
+
             return (
               <a
                 key={item.id}
@@ -59,6 +76,7 @@ export default function AppNavbar({
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-colors",
+
                   isActive
                     ? "bg-blue-50 text-blue-800"
                     : "text-foreground hover:bg-accent hover:text-navy",
@@ -80,6 +98,7 @@ export default function AppNavbar({
             title="Buka Halaman Profil Pengguna"
             className={cn(
               "flex min-h-9 items-center gap-2.5 rounded-full p-1 pr-1 transition-colors md:pr-3",
+
               isProfileActive
                 ? "bg-blue-50 text-navy"
                 : "text-muted hover:bg-accent hover:text-navy",
@@ -88,6 +107,7 @@ export default function AppNavbar({
             <span
               className={cn(
                 "flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-heading text-xs font-bold",
+
                 isProfileActive
                   ? "brand-gradient text-white"
                   : "bg-blue-100 text-navy",
@@ -95,11 +115,17 @@ export default function AppNavbar({
             >
               {user?.full_name ? (
                 user.full_name
+
                   .split(" ")
+
                   .filter(Boolean)
+
                   .slice(0, 2)
+
                   .map((n) => n[0])
+
                   .join("")
+
                   .toUpperCase()
               ) : (
                 <User className="h-4 w-4" aria-hidden="true" />
@@ -154,7 +180,9 @@ export default function AppNavbar({
           <div className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon
+
               const isActive = visiblePage === item.id
+
               return (
                 <a
                   key={item.id}
@@ -163,6 +191,7 @@ export default function AppNavbar({
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
                     "flex min-h-9 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors",
+
                     isActive
                       ? "bg-blue-50 text-blue-800"
                       : "text-foreground hover:bg-accent",

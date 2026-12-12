@@ -1,15 +1,24 @@
 import { useEffect, useMemo, useState } from "react"
+
 import { AlertTriangle, Printer, ShoppingCart } from "lucide-react"
+
 import { useSession } from "@/features/auth/session"
+
 import { fetchCatalog } from "@/features/catalog/courseData"
+
 import {
   classSectionService,
   mapClassSection,
 } from "@/features/degree-planner/services/classSectionService"
+
 import { ApiError } from "@/shared/api/client"
+
 import type { ClassSection, Course } from "@/shared/domain/models"
+
 import { formatTime, TIMETABLE_DAYS } from "@/shared/domain/models"
+
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
+
 import {
   buildBuilderSchedule,
   cartItemFromCourse,
@@ -19,51 +28,72 @@ import {
   saveBuilderCart,
   type BuilderCartItem,
 } from "./builder"
+
 import CartItemCard from "./components/CartItemCard"
+
 import CataloguePanel from "./components/CataloguePanel"
 
 const EMPTY_SECTIONS: Record<string, ClassSection[]> = {}
 
 export default function ScheduleBuilderPage() {
   const { user } = useSession()
+
   const userId = user?.user_id ?? "anon"
+
   const preferredProgram = user?.student_profile?.study_program
 
   const [cart, setCart] = useState<BuilderCartItem[]>(() =>
     loadBuilderCart(userId),
   )
+
   const [sectionsByCode, setSectionsByCode] =
     useState<Record<string, ClassSection[]>>(EMPTY_SECTIONS)
+
   const [sectionsLoading, setSectionsLoading] = useState(false)
+
   const [sectionsError, setSectionsError] = useState<string | null>(null)
 
   const [courses, setCourses] = useState<Course[]>([])
+
   const [programs, setPrograms] = useState<string[]>([])
+
   const [catalogLoading, setCatalogLoading] = useState(true)
+
   const [catalogError, setCatalogError] = useState<string | null>(null)
+
   const [catalogRetry, setCatalogRetry] = useState(0)
 
   useEffect(() => {
     const controller = new AbortController()
+
     setCatalogLoading(true)
+
     setCatalogError(null)
+
     fetchCatalog()
+
       .then((result) => {
         if (controller.signal.aborted) return
+
         setCourses(result.courses)
+
         setPrograms(result.programs)
       })
+
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
+
         setCatalogError(
           error instanceof Error
             ? error.message
             : "Katalog mata kuliah tidak dapat dimuat.",
         )
       })
+
       .finally(() => {
         if (!controller.signal.aborted) setCatalogLoading(false)
       })
+
     return () => controller.abort()
   }, [catalogRetry])
 
@@ -73,41 +103,55 @@ export default function ScheduleBuilderPage() {
 
   const codesKey = useMemo(
     () => [...new Set(cart.map((item) => item.code))].sort().join("|"),
+
     [cart],
   )
 
   useEffect(() => {
     const codes = codesKey ? codesKey.split("|") : []
+
     if (codes.length === 0) {
       setSectionsByCode(EMPTY_SECTIONS)
+
       return
     }
+
     const controller = new AbortController()
+
     setSectionsLoading(true)
+
     setSectionsError(null)
+
     Promise.all(
       codes.map(async (code) => {
         try {
           const dtos = await classSectionService.list(code, controller.signal)
+
           return [code, dtos.map(mapClassSection)] as const
         } catch (error) {
           if (controller.signal.aborted) throw error
+
           if (error instanceof ApiError && error.status === 404) {
             return [code, [] as ClassSection[]] as const
           }
+
           setSectionsError("Sebagian jadwal kelas tidak dapat dimuat.")
+
           return [code, [] as ClassSection[]] as const
         }
       }),
     )
+
       .then((entries) => {
         if (!controller.signal.aborted) {
           setSectionsByCode(Object.fromEntries(entries))
         }
       })
+
       .finally(() => {
         if (!controller.signal.aborted) setSectionsLoading(false)
       })
+
     return () => controller.abort()
   }, [codesKey])
 
@@ -115,8 +159,11 @@ export default function ScheduleBuilderPage() {
     setCart((prev) =>
       prev.map((item) => {
         const sections = sectionsByCode[item.code]
+
         if (!sections) return item
+
         const resolved = resolveSectionId(item, sections)
+
         return resolved === item.sectionId
           ? item
           : { ...item, sectionId: resolved }
@@ -126,22 +173,31 @@ export default function ScheduleBuilderPage() {
 
   const { schedule, conflicts } = useMemo(
     () => buildBuilderSchedule(cart, sectionsByCode),
+
     [cart, sectionsByCode],
   )
+
   const conflictedCodes = useMemo(
     () => conflictingCodes(conflicts),
+
     [conflicts],
   )
+
   const inCartCodes = useMemo(
     () => new Set(cart.map((item) => item.code)),
+
     [cart],
   )
+
   const activeItems = cart.filter((item) => item.enabled)
+
   const totalCredits = activeItems.reduce((sum, item) => sum + item.credits, 0)
 
   const handleAdd = (course: Course) => {
     const code = course.code || course.id
+
     if (inCartCodes.has(code)) return
+
     setCart((prev) => [...prev, cartItemFromCourse(course, prev.length % 6)])
   }
 

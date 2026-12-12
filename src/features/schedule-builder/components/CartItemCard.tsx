@@ -1,6 +1,9 @@
 import { AlertTriangle, X } from "lucide-react"
+
 import type { ClassSection } from "@/shared/domain/models"
+
 import { cn } from "@/shared/utils"
+
 import {
   BUILDER_COLOR_DOTS,
   BUILDER_COLOR_PALETTE,
@@ -11,34 +14,51 @@ import {
 
 interface CartItemCardProps {
   item: BuilderCartItem
+
   sections: ClassSection[] | undefined
+
   loading: boolean
+
   conflict: boolean
+
   onToggleEnabled: (enabled: boolean) => void
+
   onRemove: () => void
+
   onSectionChange: (sectionId: string) => void
 }
 
 export default function CartItemCard({
   item,
+
   sections,
+
   loading,
+
   conflict,
+
   onToggleEnabled,
+
   onRemove,
+
   onSectionChange,
 }: CartItemCardProps) {
   const palette =
     BUILDER_COLOR_PALETTE[item.colorIndex % BUILDER_COLOR_PALETTE.length]
+
   const dot = BUILDER_COLOR_DOTS[item.colorIndex % BUILDER_COLOR_DOTS.length]
+
   const selectId = `sb-section-${item.courseId}`
+
   const noSections = !loading && (sections?.length ?? 0) === 0
 
   return (
     <div
       className={cn(
         "rounded-xl border p-3.5 space-y-2.5",
+
         palette,
+
         !item.enabled && "opacity-60",
       )}
     >

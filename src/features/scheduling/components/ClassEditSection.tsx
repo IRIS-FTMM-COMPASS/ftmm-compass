@@ -1,15 +1,22 @@
 import type { FormEvent } from "react"
+
 import SearchableCombobox, {
   type ComboboxOption,
 } from "@/shared/ui/SearchableCombobox"
+
 import FormFieldError from "@/shared/ui/FormFieldError"
+
 import type { ClassEditDraft } from "../hooks/useSchedulingActions"
 
 const DAYS = [
   { day: 1, label: "Senin" },
+
   { day: 2, label: "Selasa" },
+
   { day: 3, label: "Rabu" },
+
   { day: 4, label: "Kamis" },
+
   { day: 5, label: "Jumat" },
 ] as const
 
@@ -21,23 +28,37 @@ function formatHour(hour: number): string {
 
 interface ClassEditSectionProps {
   draft: ClassEditDraft
+
   roomOptions: ComboboxOption[]
+
   busy: boolean
+
   roomError: string | null
+
   onChange: (draft: ClassEditDraft) => void
+
   onClearRoomError: () => void
+
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
+
   onRequestClose: () => void
 }
 
 export default function ClassEditSection({
   draft,
+
   roomOptions,
+
   busy,
+
   roomError,
+
   onChange,
+
   onClearRoomError,
+
   onSubmit,
+
   onRequestClose,
 }: ClassEditSectionProps) {
   return (
@@ -95,6 +116,7 @@ export default function ClassEditSection({
             value={draft.room_id}
             onChange={(roomId) => {
               onChange({ ...draft, room_id: roomId })
+
               onClearRoomError()
             }}
             placeholder="Pilih ruangan"

@@ -9,6 +9,7 @@ import {
   Search,
   Users,
 } from "lucide-react"
+
 import {
   useRef,
   useState,
@@ -17,33 +18,56 @@ import {
   useCallback,
   type MouseEvent,
 } from "react"
+
 import type { Course } from "@/shared/domain/models"
+
 import Dashboard from "@/features/dashboard/DashboardPage"
+
 import PjCoursesPage from "@/features/pj/PjCoursesPage"
+
 import CourseFinder from "@/features/course-finder/CourseFinderPage"
+
 import DegreePlanner from "@/features/degree-planner/DegreePlannerPage"
+
 import ScheduleBuilderPage from "@/features/schedule-builder/ScheduleBuilderPage"
+
 import SchedulingPage from "@/features/scheduling/SchedulingPage"
+
 import PreferencePanel from "@/features/scheduling/components/PreferencePanel"
+
 import InstructorMappingPanel from "@/features/scheduling/components/InstructorMappingPanel"
+
 import AssignmentPanel from "@/features/scheduling/components/AssignmentPanel"
+
 import Chatbot from "@/features/chatbot/ChatbotPage"
+
 import type { DegreePlanPayload } from "@/shared/domain/plan"
+
 import {
   INITIAL_CHAT_MESSAGES,
   INITIAL_STUDENT_PROFILE,
   type ChatMessage,
   type StudentProfileState,
 } from "@/features/chatbot/chatService"
+
 import Profile from "@/features/profile/ProfilePage"
+
 import Login from "@/features/auth/LoginPage"
+
 import AdminAccountsPage from "@/features/admin/AdminAccountsPage"
+
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
+
 import ErrorBoundary from "@/app/components/ErrorBoundary"
+
 import AppNavbar from "@/app/components/AppNavbar"
+
 import { useSession } from "@/features/auth/session"
+
 import { useCatalog } from "@/features/catalog/catalog"
+
 import { usePlanner } from "@/features/degree-planner/state/planner"
+
 import {
   isPage,
   pageFromLocation,
@@ -54,126 +78,183 @@ import {
 
 export default function AppShell() {
   const { user, isLoggedIn, login, logout, canAccess } = useSession()
+
   const { error: catalogError, reload: reloadCatalog } = useCatalog()
+
   useEffect(() => {
     if (user?.user_id) void reloadCatalog()
   }, [user?.user_id, reloadCatalog])
+
   const planner = usePlanner()
+
   const [activePage, setActivePage] = useState<Page>(pageFromLocation)
+
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false)
+
   const [plannerInitialTab, setPlannerInitialTab] =
     useState<"roadmap" | "timetable">("roadmap")
+
   const [finderInitialCourse, setFinderInitialCourse] = useState<Course | null>(
     null,
   )
+
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(
     INITIAL_CHAT_MESSAGES,
   )
+
   const [chatProfile, setChatProfile] = useState<StudentProfileState>(
     INITIAL_STUDENT_PROFILE,
   )
+
   const [chatAppliedPlanId, setChatAppliedPlanId] = useState<string | null>(
     null,
   )
 
   const [teachingTeamView, setTeachingTeamView] = useState({
     page: 1,
+
     courseFilter: "all",
   })
+
   const [classAssignmentView, setClassAssignmentView] = useState({
     page: 1,
+
     contextFilter: "",
   })
+
   const hasBeenLoggedIn = useRef(isLoggedIn)
 
   const navigate = useCallback((page: Page, replace = false) => {
     const url = pageUrlWithContext(page)
+
     if (replace) {
       window.history.replaceState(null, "", url)
     } else {
       window.history.pushState(null, "", url)
     }
+
     setActivePage(page)
   }, [])
+
   const openSchedulingPanel = useCallback(
     (
       target: "teaching-team" | "class-assignment",
+
       params: {
         period?: string | null
+
         course?: string | null
+
         reference?: string | null
       },
     ) => {
       const query = new URLSearchParams()
+
       if (params.period) query.set("period", params.period)
+
       if (params.course) query.set("course", params.course)
+
       if (params.reference) query.set("reference", params.reference)
+
       const search = query.toString()
+
       window.history.pushState(
         null,
+
         "",
+
         `/${target}${search ? `?${search}` : ""}`,
       )
+
       setTeachingTeamView((view) => ({ ...view, page: 1 }))
+
       setClassAssignmentView((view) => ({ ...view, page: 1 }))
+
       setActivePage(target)
     },
+
     [],
   )
 
   useEffect(() => {
     const syncFromLocation = () => {
       const pathname = pathSegment()
+
       const page = pageFromLocation()
+
       if (pathname !== "" && !isPage(pathname)) {
         window.history.replaceState(null, "", pageUrlWithContext("dashboard"))
       }
+
       setActivePage(page)
     }
+
     syncFromLocation()
+
     window.addEventListener("popstate", syncFromLocation)
+
     return () => window.removeEventListener("popstate", syncFromLocation)
   }, [])
+
   useEffect(() => {
     if (isLoggedIn && !canAccess(activePage)) navigate("dashboard", true)
   }, [activePage, canAccess, isLoggedIn, navigate])
+
   useEffect(() => {
     if (isLoggedIn) {
       hasBeenLoggedIn.current = true
+
       return
     }
+
     if (!hasBeenLoggedIn.current) return
+
     hasBeenLoggedIn.current = false
+
     setChatMessages(INITIAL_CHAT_MESSAGES)
+
     setChatProfile(INITIAL_STUDENT_PROFILE)
+
     setChatAppliedPlanId(null)
+
     setIsLogoutModalOpen(false)
+
     navigate("dashboard", true)
   }, [isLoggedIn, navigate])
+
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return
+
       if (isLogoutModalOpen) setIsLogoutModalOpen(false)
     }
+
     window.addEventListener("keydown", handleKeyDown)
+
     return () => window.removeEventListener("keydown", handleKeyDown)
   }, [isLogoutModalOpen])
 
   const handleNavigate = (
     page: string,
+
     options?: {
       tab?: "roadmap" | "timetable"
+
       course?: Course
     },
   ) => {
     const validPage = isPage(page) ? page : "dashboard"
+
     setPlannerInitialTab(options?.tab || "roadmap")
+
     setFinderInitialCourse(options?.course || null)
+
     navigate(validPage)
   }
 
   const handleAnchorNavigate = (
     event: MouseEvent<HTMLAnchorElement>,
+
     page: Page,
   ) => {
     if (
@@ -185,21 +266,27 @@ export default function AppShell() {
     ) {
       return
     }
+
     event.preventDefault()
+
     handleNavigate(page)
   }
 
   const canManageSchedule = canAccess("teaching-team")
+
   const panelParams = new URLSearchParams(window.location.search)
+
   const visiblePage = canAccess(activePage) ? activePage : "dashboard"
 
   const handleApplyPlanFromChatbot = (payload: DegreePlanPayload) => {
     planner.applyPlan(payload)
+
     handleNavigate("degree-planner")
   }
 
   const handleLogout = () => {
     logout()
+
     setIsLogoutModalOpen(false)
   }
 
@@ -209,18 +296,26 @@ export default function AppShell() {
 
   const navItems = useMemo(() => {
     const role = user?.role || "student"
+
     if (role === "lecturer") {
       return [
         { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+
         { id: "preferences", label: "Preferensi Jadwal", icon: CalendarDays },
+
         { id: "pj-courses", label: "Rekap & Kelola MK", icon: BookOpen },
+
         { id: "scheduling", label: "Jadwal Bersama", icon: CalendarDays },
+
         ...(canManageSchedule
           ? [
               { id: "teaching-team", label: "Tim Pengajar", icon: Users },
+
               {
                 id: "class-assignment",
+
                 label: "Penugasan Kelas",
+
                 icon: CalendarDays,
               },
             ]
@@ -231,32 +326,48 @@ export default function AppShell() {
     if (role === "admin") {
       return [
         { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+
         { id: "course-finder", label: "Course Management", icon: BookOpen },
+
         { id: "admin-accounts", label: "Manajemen Akun", icon: Users },
+
         { id: "scheduling", label: "Jadwal Bersama", icon: CalendarDays },
+
         { id: "teaching-team", label: "Tim Pengajar", icon: Users },
+
         {
           id: "class-assignment",
+
           label: "Penugasan Kelas",
+
           icon: CalendarDays,
         },
       ] as const
     }
+
     if (role !== "student") {
       return [
         { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+
         { id: "course-finder", label: "Course Finder", icon: Search },
       ] as const
     }
+
     return [
       { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+
       { id: "course-finder", label: "Course Finder", icon: Search },
+
       { id: "degree-planner", label: "Degree Planner", icon: Map },
+
       {
         id: "schedule-builder",
+
         label: "Schedule Builder",
+
         icon: CalendarClock,
       },
+
       { id: "chatbot", label: "Compass AI", icon: MessageSquare },
     ] as const
   }, [user?.role, user?.is_program_coordinator, canManageSchedule])
@@ -266,6 +377,7 @@ export default function AppShell() {
       <Login
         onLogin={(next, expiresInSeconds) => {
           login(next, expiresInSeconds)
+
           navigate("dashboard", true)
         }}
       />
@@ -329,16 +441,20 @@ export default function AppShell() {
                   onCourseFilterChange={(courseFilter) =>
                     setTeachingTeamView((view) => ({
                       ...view,
+
                       page: 1,
+
                       courseFilter,
                     }))
                   }
                   onContinueToAssignment={({
                     academicPeriodId,
+
                     curriculumCourseId,
                   }) =>
                     openSchedulingPanel("class-assignment", {
                       period: academicPeriodId,
+
                       course: curriculumCourseId,
                     })
                   }
@@ -352,6 +468,7 @@ export default function AppShell() {
                   onPageChange={(nextPage) =>
                     setClassAssignmentView((view) => ({
                       ...view,
+
                       page: nextPage,
                     }))
                   }
@@ -359,7 +476,9 @@ export default function AppShell() {
                   onContextFilterChange={(contextFilter) =>
                     setClassAssignmentView((view) => ({
                       ...view,
+
                       page: 1,
+
                       contextFilter,
                     }))
                   }
@@ -385,7 +504,9 @@ export default function AppShell() {
                   onAppliedPlanIdChange={setChatAppliedPlanId}
                   onResetChat={() => {
                     setChatMessages(INITIAL_CHAT_MESSAGES)
+
                     setChatProfile(INITIAL_STUDENT_PROFILE)
+
                     setChatAppliedPlanId(null)
                   }}
                   onApplyPlan={handleApplyPlanFromChatbot}
