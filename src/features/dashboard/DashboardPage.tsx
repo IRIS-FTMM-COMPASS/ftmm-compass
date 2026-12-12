@@ -1,19 +1,11 @@
 import { useAcademicPeriod } from "@/shared/academic-period/academic"
-
 import { useSession } from "@/features/auth/session"
-
 import DashboardMainPanel from "@/features/dashboard/components/DashboardMainPanel"
-
 import DashboardStats from "@/features/dashboard/components/DashboardStats"
-
 import LecturerDashboard from "@/features/dashboard/components/LecturerDashboard"
-
 import PollingPanel from "@/features/dashboard/components/PollingPanel"
-
 import { useDashboardData } from "@/features/dashboard/hooks/useDashboardData"
-
 import { useDemandAnalytics } from "@/features/dashboard/hooks/useDemandAnalytics"
-
 import { usePolling } from "@/features/polling/polling"
 
 interface DashboardProps {

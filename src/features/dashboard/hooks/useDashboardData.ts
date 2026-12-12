@@ -1,17 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
-
 import { apiErrorMessage } from "@/shared/api/client"
-
 import type { AuthUser } from "@/features/auth/authService"
-
 import {
   dashboardService,
   type DashboardMeResponse,
   type DashboardScheduleItem,
 } from "@/features/dashboard/dashboardService"
-
 import type { ScheduleItem } from "@/shared/domain/models"
-
 import { BUILDER_COLOR_PALETTE } from "@/features/schedule-builder/builder"
 
 const SCHEDULE_COLOR_CLASSES: Record<string, string> = {

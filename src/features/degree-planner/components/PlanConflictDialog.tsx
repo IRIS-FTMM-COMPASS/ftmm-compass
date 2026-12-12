@@ -1,12 +1,9 @@
 import ModalShell from "@/shared/ui/course/ModalShell"
-
 import type { PlanConflict } from "@/features/degree-planner/state/degreeDrafts"
 
 interface PlanConflictDialogProps {
   conflict: PlanConflict | null
-
   onConfirm: () => void
-
   onCancel: () => void
 }
 

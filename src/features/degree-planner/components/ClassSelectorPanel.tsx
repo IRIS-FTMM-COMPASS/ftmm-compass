@@ -6,42 +6,27 @@ import {
   MapPin,
   RotateCcw,
 } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import { CourseOffering, formatTime } from "@/shared/domain/models"
-
 import type {
   ScheduleConflictDetail,
   ScheduleValidationResult,
   SectionAlternative,
 } from "@/shared/domain/timetable"
-
 import { PlacedCourse } from "@/features/degree-planner/types"
-
 import type { ReloadableResource } from "@/features/degree-planner/state/useReloadableFetch"
 
 interface ClassSelectorPanelProps {
   activeSemester: number
-
   semesterCourses: PlacedCourse[]
-
   offerings: CourseOffering[]
-
   selectedSections: Record<string, string>
-
   onSelectSection: (courseId: string, sectionId: string) => void
-
   conflicts: ScheduleConflictDetail[]
-
   validationState: ReloadableResource<ScheduleValidationResult>
-
   onApplyAlternative: (alternative: SectionAlternative) => void
-
   onAutoResolveConflicts?: () => void
-
   periodLabel: string
-
   sectionsState: Pick<ReloadableResource<unknown>, "status" | "error" | "reload">
 
   scheduleIsFinal?: boolean

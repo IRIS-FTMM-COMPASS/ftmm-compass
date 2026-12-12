@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react"
-
 import {
   AlertCircle,
   CheckCircle2,
@@ -10,26 +9,18 @@ import {
   Trash2,
   Users,
 } from "lucide-react"
-
 import ModalShell from "@/shared/ui/course/ModalShell"
-
 import ProdiBadge from "@/shared/ui/ProdiBadge"
-
 import SearchableCombobox, {
   type ComboboxOption,
 } from "@/shared/ui/SearchableCombobox"
-
 import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
-
 import { ApiError, apiErrorMessage } from "@/shared/api/client"
-
 import { cn } from "@/shared/utils"
-
 import {
   pjService,
   type PjAvailabilityItem,
 } from "@/features/polling/pollingService"
-
 import {
   schedulingService,
   type InstructorCandidateItem,
@@ -38,19 +29,14 @@ import {
 
 interface PjCourseManageModalProps {
   item: PjAvailabilityItem
-
   academicPeriodId: string
-
   studyProgram: string | null
-
   onClose: () => void
-
   onSaved: (item: PjAvailabilityItem) => void
 }
 
 interface QuotaFieldErrors {
   classCount?: string
-
   capacity?: string
 }
 

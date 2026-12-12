@@ -5,18 +5,13 @@ import {
   Map,
   ArrowRight,
 } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import type { DegreePlanPayload } from "@/shared/domain/plan"
 
 export interface DegreePlanActionCardProps {
   messageId: string
-
   payload: DegreePlanPayload
-
   isApplied: boolean
-
   onApplyPlan: (messageId: string, payload: DegreePlanPayload) => void
 }
 

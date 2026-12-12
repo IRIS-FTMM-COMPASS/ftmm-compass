@@ -1,9 +1,6 @@
 import { AlertTriangle, X } from "lucide-react"
-
 import type { ClassSection } from "@/shared/domain/models"
-
 import { cn } from "@/shared/utils"
-
 import {
   BUILDER_COLOR_DOTS,
   BUILDER_COLOR_PALETTE,
@@ -14,17 +11,11 @@ import {
 
 interface CartItemCardProps {
   item: BuilderCartItem
-
   sections: ClassSection[] | undefined
-
   loading: boolean
-
   conflict: boolean
-
   onToggleEnabled: (enabled: boolean) => void
-
   onRemove: () => void
-
   onSectionChange: (sectionId: string) => void
 }
 

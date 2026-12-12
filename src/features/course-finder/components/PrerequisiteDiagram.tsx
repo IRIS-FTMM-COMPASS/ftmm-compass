@@ -1,7 +1,5 @@
 import { CheckCircle2, Clock, AlertCircle } from "lucide-react"
-
 import { Course } from "@/shared/domain/models"
-
 import {
   findCourseByNameOrCode,
   findUnlockedCourses,
@@ -9,19 +7,14 @@ import {
 
 export interface PrerequisiteDiagramProps {
   course: Course
-
   catalog: Course[]
-
   onSelectCourse?: (targetCourse: Course) => void
 }
 
 interface DiagramNodeItem {
   id: string
-
   code?: string
-
   name: string
-
   courseObj?: Course
 }
 

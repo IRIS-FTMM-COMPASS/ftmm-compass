@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react"
-
 import {
   ArrowLeft,
   CheckCircle2,
@@ -7,32 +6,20 @@ import {
   GraduationCap,
   BookOpen,
 } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import { Course } from "@/shared/domain/models"
-
 import { type AuthUser } from "@/features/auth/authService"
-
 import PrerequisiteDiagram from "@/features/course-finder/components/PrerequisiteDiagram"
-
 import CourseDescriptionView from "@/features/course-finder/components/CourseDescriptionView"
-
 import CourseBadges from "@/shared/ui/course/CourseBadges"
-
 import WorkloadGrid from "@/shared/ui/course/WorkloadGrid"
 
 export interface CourseDetailViewProps {
   course: Course
-
   catalog: Course[]
-
   onBack: () => void
-
   onAdd: (c: Course) => void
-
   addedCourseIds: Set<string>
-
   currentUser?: AuthUser | null
 }
 

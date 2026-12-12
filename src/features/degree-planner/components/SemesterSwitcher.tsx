@@ -1,14 +1,10 @@
 import { ChevronLeft, ChevronRight } from "lucide-react"
-
 import { SEMESTERS, isOddSemester } from "@/shared/domain/academics"
 
 interface SemesterSwitcherProps {
   id: string
-
   value: number
-
   counts: Record<number, number>
-
   onChange: (semester: number) => void
 }
 

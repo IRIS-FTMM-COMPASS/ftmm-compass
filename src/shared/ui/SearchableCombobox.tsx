@@ -5,46 +5,29 @@ import {
   type JSX,
   type KeyboardEvent,
 } from "react"
-
 import { ChevronDown } from "lucide-react"
-
 import { cn } from "@/shared/utils"
 
 export type ComboboxOption = {
   value: string
-
   label: string
-
   hint?: string
 }
 
 export type SearchableComboboxProps = {
   id: string
-
   label?: string
-
   options: ComboboxOption[]
-
   value: string
-
   onChange: (value: string) => void
-
   placeholder?: string
-
   searchPlaceholder?: string
-
   emptyLabel?: string
-
   disabled?: boolean
-
   className?: string
-
   describeBy?: string
-
   invalid?: boolean
-
   errorId?: string
-
   pageSize?: number
 }
 

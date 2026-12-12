@@ -1,5 +1,4 @@
 import { type AuthUser } from "@/features/auth/authService"
-
 import {
   Sparkles,
   RotateCcw,
@@ -12,56 +11,36 @@ import {
   Plus,
   Trash2,
 } from "lucide-react"
-
 import { PlacedCourse, isSemLocked } from "@/features/degree-planner/types"
-
 import type { DegreePlanDraft } from "@/shared/domain/plan"
 
 interface PlannerHeaderProps {
   appliedSummary?: {
     program_studi: string
-
     total_credits: number
-
     target_semester: number
-
     focus_tracks: string[]
-
     note?: string
   } | null
 
   onResetPlan?: () => void
-
   dragging: {
     course: PlacedCourse
-
     fromSem: number | "bank"
-
     fromIndex?: number
   } | null
 
   currentUser?: AuthUser | null
-
   drafts?: DegreePlanDraft[]
-
   activeDraftId?: string
-
   onSwitchDraft?: (draftId: string) => void
-
   onCreateDraft?: (name: string) => void
-
   onDuplicateDraft?: () => void
-
   onDeleteDraft?: (draftId: string) => void
-
   saveError?: string | null
-
   onRetrySave?: () => void
-
   onResetDraft?: () => void
-
   isSaving?: boolean
-
   lastSaved?: Date | null
 }
 

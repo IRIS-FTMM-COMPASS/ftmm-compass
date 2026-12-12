@@ -2,11 +2,8 @@ import type { UnassignedItem } from "../schedulingService"
 
 interface UnassignedClassListProps {
   items: UnassignedItem[]
-
   onMapping: (item: UnassignedItem) => void
-
   onAssignment: (item: UnassignedItem) => void
-
   onDiagnostic: (item: UnassignedItem) => void
 }
 

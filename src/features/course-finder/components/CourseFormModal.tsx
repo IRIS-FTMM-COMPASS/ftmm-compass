@@ -1,26 +1,16 @@
 import { useState, useEffect } from "react"
-
 import { X, BookPlus, Edit3, AlertCircle, Loader2 } from "lucide-react"
-
 import { Course } from "@/shared/domain/models"
-
 import { apiErrorMessage, apiFetch } from "@/shared/api/client"
-
 import { termOfSemester } from "@/shared/domain/academics"
-
 import { normalizeCourse } from "@/shared/domain/course"
-
 import ModalShell from "@/shared/ui/course/ModalShell"
 
 interface CourseFormModalProps {
   isOpen: boolean
-
   onClose: () => void
-
   onSuccess: (course: Course) => void
-
   initialCourse?: Course | null
-
   availablePrograms: string[]
 }
 

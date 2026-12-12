@@ -1,11 +1,8 @@
 import type { FormEvent } from "react"
-
 import SearchableCombobox, {
   type ComboboxOption,
 } from "@/shared/ui/SearchableCombobox"
-
 import FormFieldError from "@/shared/ui/FormFieldError"
-
 import type { ClassEditDraft } from "../hooks/useSchedulingActions"
 
 const DAYS = [
@@ -28,19 +25,12 @@ function formatHour(hour: number): string {
 
 interface ClassEditSectionProps {
   draft: ClassEditDraft
-
   roomOptions: ComboboxOption[]
-
   busy: boolean
-
   roomError: string | null
-
   onChange: (draft: ClassEditDraft) => void
-
   onClearRoomError: () => void
-
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
-
   onRequestClose: () => void
 }
 

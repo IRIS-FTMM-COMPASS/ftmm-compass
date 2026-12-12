@@ -1,30 +1,18 @@
 import { cn } from "@/shared/utils"
-
 import { LINTAS_PRODI_FILTER } from "./BoardGrid"
-
 import type { ClassScope, SchedulingModel } from "../boardModel"
-
 import type { SchedulingBusyAction } from "../hooks/useSchedulingActions"
 
 interface SchedulingControlsProps {
   model: SchedulingModel
-
   selectedProgramId: string
-
   classScope: ClassScope
-
   busyAction: SchedulingBusyAction | null
-
   onSelectProgram: (programId: string) => void
-
   onSelectClassScope: (scope: ClassScope) => void
-
   onRegenerate: () => void
-
   onFullReset: () => void
-
   onFinalize: () => void
-
   onUnlock: () => void
 }
 

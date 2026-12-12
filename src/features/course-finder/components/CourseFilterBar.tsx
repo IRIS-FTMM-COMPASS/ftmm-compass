@@ -1,5 +1,4 @@
 import { useState } from "react"
-
 import {
   Flame,
   Layers,
@@ -8,20 +7,14 @@ import {
   Search,
   SlidersHorizontal,
 } from "lucide-react"
-
 import type { AuthUser } from "@/features/auth/authService"
-
 import type { CourseFiltersReturn } from "@/features/course-finder/hooks/useCourseFilters"
-
 import { getProdiAbbreviation } from "@/shared/domain/course"
-
 import { cn } from "@/shared/utils"
 
 interface CourseFilterBarProps {
   filters: CourseFiltersReturn
-
   currentUser: AuthUser | null
-
   onCreateCourse: () => void
 }
 

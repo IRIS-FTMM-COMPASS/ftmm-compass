@@ -8,9 +8,7 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react"
-
 import type { AuthUser } from "@/features/auth/authService"
-
 import ModalShell from "@/shared/ui/course/ModalShell"
 
 const ACADEMIC_LOCK_NOTICE =
@@ -18,31 +16,18 @@ const ACADEMIC_LOCK_NOTICE =
 
 interface EditProfileModalProps {
   isOpen: boolean
-
   user: AuthUser | null
-
   academicId: string
-
   editPhone: string
-
   onPhoneChange: (value: string) => void
-
   editBio: string
-
   onBioChange: (value: string) => void
-
   editInterests: string
-
   onInterestsChange: (value: string) => void
-
   isSaving: boolean
-
   saveError: string | null
-
   saveSuccess: string | null
-
   onClose: () => void
-
   onSubmit: (event: React.FormEvent) => void
 }
 

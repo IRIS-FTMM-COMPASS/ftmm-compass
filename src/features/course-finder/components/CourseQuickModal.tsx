@@ -7,40 +7,24 @@ import {
   BookOpen,
   AlertTriangle,
 } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import { Course } from "@/shared/domain/models"
-
 import { type AuthUser } from "@/features/auth/authService"
-
 import { findCourseByNameOrCode } from "@/shared/domain/course"
-
 import CourseDescriptionView from "@/features/course-finder/components/CourseDescriptionView"
-
 import CourseBadges from "@/shared/ui/course/CourseBadges"
-
 import ModalShell from "@/shared/ui/course/ModalShell"
-
 import WorkloadGrid from "@/shared/ui/course/WorkloadGrid"
 
 export interface CourseQuickModalProps {
   course: Course | null
-
   catalog: Course[]
-
   addedCourseIds: Set<string>
-
   onClose: () => void
-
   onAddToPlanner: (course: Course) => void
-
   onOpenDetail: (course: Course) => void
-
   currentUser?: AuthUser | null
-
   demandStats?: Record<string, number>
-
   minQuorum?: number
 }
 

@@ -10,9 +10,7 @@ import {
   Sparkles,
   Users,
 } from "lucide-react"
-
 import type { AuthUser } from "@/features/auth/authService"
-
 import type {
   CourseDemandItem,
   DemandAnalyticsResponse,
@@ -22,23 +20,14 @@ import type {
 
 interface PollingPanelProps {
   user: AuthUser | null
-
   studentVotes: StudentVote[]
-
   pollingPeriod: PollingPeriod | null
-
   onNavigate: (page: string) => void
-
   selectedProdi: string
-
   setSelectedProdi: (value: string) => void
-
   items: CourseDemandItem[]
-
   demandAnalytics: DemandAnalyticsResponse | undefined
-
   isLoadingAnalytics: boolean
-
   handleExportCSV: () => void
 }
 

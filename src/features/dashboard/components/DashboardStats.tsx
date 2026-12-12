@@ -1,14 +1,10 @@
 import type { DashboardMeResponse } from "@/features/dashboard/dashboardService"
-
 import type { PollingPeriod } from "@/features/polling/pollingService"
-
 import type { AcademicPeriod } from "@/shared/academic-period/academicService"
 
 interface DashboardStatsProps {
   dashboardData: DashboardMeResponse | null
-
   pollingPeriod: PollingPeriod | null
-
   period: AcademicPeriod | null
 }
 

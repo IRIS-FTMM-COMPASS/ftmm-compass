@@ -1,24 +1,15 @@
 import { useState, useRef, useEffect } from "react"
-
 import { Bell, Check, Clock, AlertTriangle, BookOpen } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import { apiFetch, apiErrorMessage } from "@/shared/api/client"
-
 import { type AuthUser } from "@/features/auth/authService"
 
 export interface AcademicNotification {
   id: string
-
   title: string
-
   message: string
-
   type: "warning" | "deadline" | "info"
-
   timestamp: string
-
   isRead: boolean
 }
 

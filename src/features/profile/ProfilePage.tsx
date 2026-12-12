@@ -1,28 +1,19 @@
 import { useState, type FormEvent } from "react"
-
 import { AlertCircle, Check, Lock } from "lucide-react"
-
 import EditProfileModal from "@/features/profile/components/EditProfileModal"
-
 import ProfileBody from "@/features/profile/components/ProfileBody"
-
 import ProfileHeader from "@/features/profile/components/ProfileHeader"
-
 import { useProfileEditor } from "@/features/profile/hooks/useProfileEditor"
-
 import { useAcademicPeriod } from "@/shared/academic-period/academic"
-
 import {
   authService,
   authErrorMessage,
   fieldError,
 } from "@/features/auth/authService"
-
 import { cn } from "@/shared/utils"
 
 interface ProfileProps {
   onNavigate: (page: string) => void
-
   onRequestLogout: () => void
 }
 

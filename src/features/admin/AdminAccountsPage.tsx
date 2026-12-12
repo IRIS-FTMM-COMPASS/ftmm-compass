@@ -10,7 +10,6 @@ import {
   Search,
   ShieldCheck,
 } from "lucide-react"
-
 import {
   Fragment,
   useCallback,
@@ -19,9 +18,7 @@ import {
   useState,
   type FormEvent,
 } from "react"
-
 import { cn } from "@/shared/utils"
-
 import {
   authService,
   authErrorMessage,
@@ -32,7 +29,6 @@ import {
   type AdminAcademicIdentityUpdate,
   type AdminAuthorityTrace,
 } from "@/features/auth/authService"
-
 import ConfirmDialog, {
   type ConfirmDialogValues,
 } from "@/shared/ui/ConfirmDialog"
@@ -55,21 +51,17 @@ const TRACE_PAGE_SIZE = 10
 
 interface StatusAction {
   kind: "status"
-
   account: AdminAccount
-
   nextActive: boolean
 }
 
 interface ResetAction {
   kind: "reset"
-
   account: AdminAccount
 }
 
 interface AnonymizeAction {
   kind: "anonymize"
-
   account: AdminAccount
 }
 
@@ -77,21 +69,13 @@ type AccountAction = StatusAction | ResetAction | AnonymizeAction
 
 const TRACE_ACTION_LABELS: Record<string, string> = {
   status_change: "Perubahan status",
-
   password_reset: "Reset kata sandi",
-
   profile_correction: "Koreksi identitas akademik",
-
   anonymize: "Anonimisasi akun",
-
   instructor_reference_create: "Tambah pengajar",
-
   instructor_reference_order: "Ubah urutan pengajar",
-
   course_quota_change: "Ubah kuota mata kuliah",
-
   course_availability_change: "Ubah ketersediaan mata kuliah",
-
   class_instructor_assignment_solver_fallback: "Fallback penugasan dosen",
 }
 

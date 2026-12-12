@@ -8,24 +8,16 @@ import {
   Sparkles,
   User,
 } from "lucide-react"
-
 import type { AuthUser } from "@/features/auth/authService"
 
 interface ProfileHeaderProps {
   user: AuthUser | null
-
   roleLabel: string
-
   academicId: string
-
   isRefreshing: boolean
-
   refreshSuccess: boolean
-
   refreshError: string | null
-
   onOpenEditModal: () => void
-
   onRefreshProfile: () => void
 }
 

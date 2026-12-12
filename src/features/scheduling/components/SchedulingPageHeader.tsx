@@ -1,7 +1,5 @@
 import { useRef, type KeyboardEvent as ReactKeyboardEvent } from "react"
-
 import { RefreshCw } from "lucide-react"
-
 import { cn } from "@/shared/utils"
 
 export const SCHEDULING_TABS = [
@@ -16,23 +14,14 @@ export type SchedulingTabId = typeof SCHEDULING_TABS[number]["id"]
 
 interface SchedulingPageHeaderProps {
   periodLabel?: string
-
   scopeLabel: string
-
   canOperateSchedule: boolean
-
   statusLabel: string
-
   isCurrentScopeFinal: boolean
-
   isAdmin: boolean
-
   isPjProdi: boolean
-
   activeTab: SchedulingTabId
-
   onSelectTab: (tab: SchedulingTabId) => void
-
   onReload: () => void
 }
 

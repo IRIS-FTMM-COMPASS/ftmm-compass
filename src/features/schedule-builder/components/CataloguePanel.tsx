@@ -1,11 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
-
 import { Check, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react"
-
 import type { Course } from "@/shared/domain/models"
-
 import { cn } from "@/shared/utils"
-
 import { parityLabel } from "../builder"
 
 const PAGE_SIZE = 6
@@ -14,7 +10,6 @@ type ParityFilter = "all" | "odd" | "even"
 
 interface ParityOption {
   value: ParityFilter
-
   label: string
 }
 
@@ -28,13 +23,9 @@ const PARITY_OPTIONS: ParityOption[] = [
 
 interface CataloguePanelProps {
   courses: Course[]
-
   programs: string[]
-
   preferredProgram?: string
-
   inCartCodes: ReadonlySet<string>
-
   onAdd: (course: Course) => void
 }
 

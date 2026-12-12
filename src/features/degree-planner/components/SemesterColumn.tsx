@@ -1,5 +1,4 @@
 import React from "react"
-
 import {
   GripVertical,
   CheckCircle2,
@@ -10,13 +9,9 @@ import {
   AlertTriangle,
   BookOpen,
 } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import { Course } from "@/shared/domain/models"
-
 import { isOddSemester } from "@/shared/domain/academics"
-
 import {
   PlacedCourse,
   SemesterState,
@@ -26,31 +21,20 @@ import {
 
 interface PlannerCourseCardProps {
   course: PlacedCourse
-
   sem: number
-
   idx: number
-
   isDropTargetTop: boolean
-
   onDragStart: (
     e: React.DragEvent,
-
     course: PlacedCourse,
-
     sem: number,
-
     idx: number,
   ) => void
 
   onDragOver: (e: React.DragEvent, sem: number, idx: number) => void
-
   onDrop: (e: React.DragEvent, sem: number, idx: number) => void
-
   onDragEnd: () => void
-
   onDelete: (courseId: string, sem: number) => void
-
   onSelect: (course: PlacedCourse) => void
 }
 
@@ -221,53 +205,35 @@ export function PlannerCourseCard({
 
 interface SemesterColumnProps {
   sem: number
-
   courses: PlacedCourse[]
-
   completedCourses?: PlacedCourse[]
-
   state: SemesterState
-
   dragging: {
     course: PlacedCourse
-
     fromSem: number | "bank"
-
     fromIndex?: number
   } | null
 
   dropTarget: {
     sem: number
-
     index: number
   } | null
 
   onDragOverColumn: (e: React.DragEvent, sem: number) => void
-
   onDropColumn: (e: React.DragEvent, sem: number) => void
-
   onDragLeaveColumn: (e: React.DragEvent) => void
-
   onCardDragStart: (
     e: React.DragEvent,
-
     course: PlacedCourse,
-
     sem: number,
-
     idx: number,
   ) => void
 
   onCardDragOver: (e: React.DragEvent, sem: number, idx: number) => void
-
   onCardDrop: (e: React.DragEvent, sem: number, idx: number) => void
-
   onDragEnd: () => void
-
   onDeleteCourse: (courseId: string, sem: number) => void
-
   onOpenManualPicker: (sem: number) => void
-
   onSelectCourse: (course: PlacedCourse) => void
 }
 
@@ -447,11 +413,8 @@ export function SemesterColumn({
 
 interface ElectiveCourseBankProps {
   pendingCourses: Course[]
-
   onDragStartBank: (e: React.DragEvent, course: PlacedCourse) => void
-
   onDragEnd: () => void
-
   onSelectCourse?: (course: PlacedCourse) => void
 }
 

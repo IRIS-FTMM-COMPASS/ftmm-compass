@@ -1,5 +1,4 @@
 import { cn } from "@/shared/utils"
-
 import type {
   BoardClassItem,
   BoardProgramStatus,
@@ -9,17 +8,11 @@ import type {
 
 interface SchedulingLifecycleStatusProps {
   staleCount: number
-
   inputRevision: number | null
-
   stalePrograms: BoardProgramStatus[]
-
   staleClasses: BoardClassItem[]
-
   generationResult: GenerateResponse | null
-
   finalizeResult: FinalizeResponse | null
-
   generationScopeLabel: string | null
 }
 

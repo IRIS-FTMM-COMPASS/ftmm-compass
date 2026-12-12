@@ -1,24 +1,15 @@
 import { useEffect, useMemo, useState } from "react"
-
 import { AlertTriangle, Download, ShoppingCart } from "lucide-react"
-
 import { useSession } from "@/features/auth/session"
-
 import { fetchCatalog } from "@/features/catalog/courseData"
-
 import {
   classSectionService,
   mapClassSection,
 } from "@/features/degree-planner/services/classSectionService"
-
 import { ApiError } from "@/shared/api/client"
-
 import type { ClassSection, Course } from "@/shared/domain/models"
-
 import { formatTime, TIMETABLE_DAYS } from "@/shared/domain/models"
-
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
-
 import {
   buildBuilderSchedule,
   cartItemFromCourse,
@@ -28,9 +19,7 @@ import {
   saveBuilderCart,
   type BuilderCartItem,
 } from "./builder"
-
 import CartItemCard from "./components/CartItemCard"
-
 import CataloguePanel from "./components/CataloguePanel"
 
 const EMPTY_SECTIONS: Record<string, ClassSection[]> = {}

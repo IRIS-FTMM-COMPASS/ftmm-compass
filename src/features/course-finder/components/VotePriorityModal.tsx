@@ -1,34 +1,20 @@
 import { AlertCircle, X } from "lucide-react"
-
 import type { PollingPeriod } from "@/features/polling/pollingService"
-
 import type { Course } from "@/shared/domain/models"
-
 import { cn } from "@/shared/utils"
 
 interface VotePriorityModalProps {
   course: Course | null
-
   priority: 1 | 2 | 3
-
   onPriorityChange: (priority: 1 | 2 | 3) => void
-
   isVoted: boolean
-
   remainingSlots: number
-
   maxVotes: number
-
   pollingPeriod: PollingPeriod | null
-
   isSubmitting: boolean
-
   error: string | null
-
   onSave: () => void
-
   onRemove: (courseId: string) => void
-
   onClose: () => void
 }
 

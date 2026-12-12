@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-
 import { canAccessPage, canManageSchedule } from "@/features/auth/access"
 import type { AuthUser } from "@/features/auth/authService"
 

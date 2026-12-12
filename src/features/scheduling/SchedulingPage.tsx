@@ -1,56 +1,34 @@
 import { useEffect, useMemo, useState } from "react"
-
 import { AlertCircle } from "lucide-react"
-
 import { useSession } from "@/features/auth/session"
-
 import ConfirmDialog, {
   type ConfirmDialogValues,
 } from "@/shared/ui/ConfirmDialog"
-
 import type { ComboboxOption } from "@/shared/ui/SearchableCombobox"
-
 import BoardGrid from "./components/BoardGrid"
-
 import ClassEditSection from "./components/ClassEditSection"
-
 import SchedulingConflictSection from "./components/SchedulingConflictSection"
-
 import SchedulingControls from "./components/SchedulingControls"
-
 import SchedulingDiagnosticsSection from "./components/SchedulingDiagnosticsSection"
-
 import SchedulingLifecycleStatus from "./components/SchedulingLifecycleStatus"
-
 import SchedulingPageHeader, {
   type SchedulingTabId,
 } from "./components/SchedulingPageHeader"
-
 import RoomAdminPanel from "./components/RoomAdminPanel"
-
 import PreferenceDeadlinePanel from "./components/PreferenceDeadlinePanel"
-
 import UnassignedDiagnosticDialog from "./components/UnassignedDiagnosticDialog"
-
 import { useSchedulingStatus } from "./hooks/useSchedulingStatus"
-
 import { useSchedulingBoard } from "./hooks/useSchedulingBoard"
-
 import { useSchedulingActions } from "./hooks/useSchedulingActions"
-
 import { buildSchedulingModel, type ClassScope } from "./boardModel"
-
 import type { UnassignedItem } from "./schedulingService"
 
 interface SchedulingPageProps {
   onOpenPanel?: (
     target: "teaching-team" | "class-assignment",
-
     params: {
       period?: string | null
-
       course?: string | null
-
       reference?: string | null
     },
   ) => void

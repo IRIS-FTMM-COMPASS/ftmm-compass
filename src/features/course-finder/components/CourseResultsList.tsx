@@ -7,20 +7,14 @@ import {
   Lock,
   Star,
 } from "lucide-react"
-
 import type { AuthUser } from "@/features/auth/authService"
-
 import type {
   PollingPeriod,
   StudentVote,
 } from "@/features/polling/pollingService"
-
 import type { Course } from "@/shared/domain/models"
-
 import CourseIdentityBadges from "@/shared/ui/course/CourseIdentityBadges"
-
 import { cn } from "@/shared/utils"
-
 import { isCourseLocked, type CourseLockStatus } from "@/shared/domain/course"
 
 function getLockReason(
@@ -43,25 +37,15 @@ function getLockReason(
 
 interface CourseResultsListProps {
   filtered: Course[]
-
   catalogLoading: boolean
-
   onSelectCourse: (course: Course) => void
-
   currentUser: AuthUser | null
-
   onEditCourse: (course: Course) => void
-
   votesFor: (course: Course) => number
-
   pollingPeriod: PollingPeriod | null
-
   rankedCourseCodes: Record<string, number>
-
   voteFor: (course: Course) => StudentVote | undefined
-
   onOpenPriorityModal: (course: Course) => void
-
   addedCourseIds: Set<string>
 }
 

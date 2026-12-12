@@ -1,7 +1,5 @@
 import { RefreshCw } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import type {
   DashboardAssignedClass,
   DashboardMeResponse,
@@ -11,13 +9,9 @@ import type {
 
 interface LecturerDashboardProps {
   dashboardData: DashboardMeResponse | null
-
   isLoading: boolean
-
   error: string | null
-
   retry: () => void
-
   onNavigate: (page: string) => void
 }
 

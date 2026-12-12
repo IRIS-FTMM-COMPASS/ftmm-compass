@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react"
-
 import {
   AlertCircle,
   Copy,
@@ -8,19 +7,12 @@ import {
   RefreshCw,
   Trash2,
 } from "lucide-react"
-
 import { apiErrorMessage } from "@/shared/api/client"
-
 import { useSession } from "@/features/auth/session"
-
 import { canManageSchedule } from "@/features/auth/access"
-
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
-
 import { cn } from "@/shared/utils"
-
 import SearchableCombobox from "@/shared/ui/SearchableCombobox"
-
 import {
   schedulingService,
   type PreferencePeriod,

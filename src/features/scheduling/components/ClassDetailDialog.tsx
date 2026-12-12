@@ -1,9 +1,6 @@
 import { useEffect, useRef } from "react"
-
 import { Pencil, X } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import type { BoardClassItem, BoardConflictItem } from "../schedulingService"
 
 const DAYS = [
@@ -34,13 +31,9 @@ function clockLabel(hour: number): string {
 
 interface ClassDetailDialogProps {
   item: BoardClassItem
-
   conflicts: BoardConflictItem[]
-
   canEdit: boolean
-
   onEdit?: (item: BoardClassItem) => void
-
   onClose: () => void
 }
 

@@ -8,33 +8,22 @@ import {
   Database,
   Server,
 } from "lucide-react"
-
 import type { AuthUser } from "@/features/auth/authService"
-
 import type {
   AdminDashboardStats,
   DashboardMeResponse,
 } from "@/features/dashboard/dashboardService"
-
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
-
 import { TIMETABLE_DAYS, type ScheduleItem } from "@/shared/domain/models"
-
 import type { AcademicPeriod } from "@/shared/academic-period/academicService"
 
 interface DashboardMainPanelProps {
   user: AuthUser | null
-
   dashboardData: DashboardMeResponse | null
-
   adminStats: AdminDashboardStats | null
-
   period: AcademicPeriod | null
-
   displayedSchedule: ScheduleItem[]
-
   hasConflict: boolean
-
   onNavigate: (page: string) => void
 }
 

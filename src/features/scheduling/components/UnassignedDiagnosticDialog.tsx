@@ -1,12 +1,9 @@
 import { useEffect, useRef } from "react"
-
 import { X } from "lucide-react"
-
 import type { UnassignedItem } from "../schedulingService"
 
 interface DiagnosticCopy {
   title: string
-
   guidance: string
 }
 
@@ -58,7 +55,6 @@ function diagnosticCopy(item: UnassignedItem): DiagnosticCopy {
 
 interface UnassignedDiagnosticDialogProps {
   item: UnassignedItem
-
   onClose: () => void
 }
 

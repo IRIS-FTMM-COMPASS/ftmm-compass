@@ -1,5 +1,4 @@
 import { useState } from "react"
-
 import {
   X,
   BookOpen,
@@ -11,40 +10,24 @@ import {
   GraduationCap,
   Layers,
 } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import { isOddSemester } from "@/shared/domain/academics"
-
 import { PlacedCourse, isCompleted } from "@/features/degree-planner/types"
-
 import { evaluatePrerequisites } from "@/shared/domain/prerequisites"
-
 import ModalShell from "@/shared/ui/course/ModalShell"
-
 import CourseBadges from "@/shared/ui/course/CourseBadges"
-
 import WorkloadGrid from "@/shared/ui/course/WorkloadGrid"
 
 interface CourseInspectModalProps {
   course: PlacedCourse | null
-
   currentSem: number
-
   allPlan: Record<number, PlacedCourse[]>
-
   onClose: () => void
-
   onDeleteCourse?: (courseId: string, sem: number) => void
-
   onOpenInCourseFinder?: (course: PlacedCourse) => void
-
   onMarkPassed?: (course: PlacedCourse, grade: string) => Promise<boolean>
-
   onUnmarkPassed?: (recordId: string) => Promise<boolean>
-
   isMutatingRecord?: boolean
-
   completedGrade?: string | null
 }
 

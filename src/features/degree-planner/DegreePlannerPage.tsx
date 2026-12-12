@@ -1,9 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react"
-
 import { BookOpen, Calendar } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import {
   Course,
   type CourseOffering,
@@ -13,15 +10,10 @@ import {
   ScheduleItem,
   TIMETABLE_DAYS,
 } from "@/shared/domain/models"
-
 import { SEMESTERS } from "@/shared/domain/academics"
-
 import { courseReligion } from "@/shared/domain/course"
-
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
-
 import DailyScheduleAccordion from "@/shared/timetable/DailyScheduleAccordion"
-
 import {
   PlacedCourse,
   SemesterState,
@@ -30,24 +22,16 @@ import {
   canDrop,
   courseKey,
 } from "@/features/degree-planner/types"
-
 import PlannerHeader from "@/features/degree-planner/components/PlannerHeader"
-
 import SemesterSwitcher from "@/features/degree-planner/components/SemesterSwitcher"
-
 import {
   SemesterColumn,
   ElectiveCourseBank,
 } from "@/features/degree-planner/components/SemesterColumn"
-
 import CoursePickerModal from "@/features/degree-planner/components/CoursePickerModal"
-
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
-
 import CourseInspectModal from "@/features/degree-planner/components/CourseInspectModal"
-
 import ClassSelectorPanel from "@/features/degree-planner/components/ClassSelectorPanel"
-
 import {
   markConflicts,
   type ScheduleConflictDetail,
@@ -55,33 +39,24 @@ import {
   type SectionAlternative,
   type TimetableConflict,
 } from "@/shared/domain/timetable"
-
 import { usePlanner } from "@/features/degree-planner/state/planner"
-
 import { useSession } from "@/features/auth/session"
-
 import { useAcademicPeriod } from "@/shared/academic-period/academic"
-
 import { ApiError, apiErrorMessage } from "@/shared/api/client"
-
 import {
   classSectionService,
   mapClassSection,
   type SectionSelectionInput,
 } from "@/features/degree-planner/services/classSectionService"
-
 import {
   planValidationService,
   type PlanValidationResult,
 } from "@/features/degree-planner/services/planValidationService"
-
 import { useReloadableFetch } from "@/features/degree-planner/state/useReloadableFetch"
-
 import {
   timetableService,
   type TimetableSelectionInput,
 } from "@/features/degree-planner/services/timetableService"
-
 import { useSchedulingStatus } from "@/features/scheduling/hooks/useSchedulingStatus"
 
 const EMPTY_SECTIONS: Record<string, ClassSection[]> = {}

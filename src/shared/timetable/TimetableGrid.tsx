@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react"
-
 import {
   AlertTriangle,
   Share2,
@@ -8,21 +7,16 @@ import {
   Printer,
   Sparkles,
 } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import type { ScheduleItem } from "@/shared/domain/models"
-
 import {
   copyTimetableShareUrl,
   getSharedTimetableFromLocation,
 } from "@/shared/timetable/timetableShare"
-
 import {
   exportTimetableToIcs,
   type IcsExportFailure,
 } from "@/shared/timetable/icsExport"
-
 import { useAcademicPeriod } from "@/shared/academic-period/academic"
 
 const HOURS = Array.from({ length: 10 }, (_, i) => i + 7)
@@ -42,27 +36,19 @@ const EXPORT_ERROR_MESSAGES: Record<IcsExportFailure, string> = {
 
 interface TimetableGridProps {
   schedule: ScheduleItem[]
-
   days: readonly string[]
-
   compact?: boolean
-
   semester?: number
-
   onNavigate?: (
     page: string,
-
     options?: {
       tab?: "roadmap" | "timetable"
-
       course?: unknown
     },
   ) => void
 
   onItemClick?: (item: ScheduleItem) => void
-
   onLoadSharedSchedule?: (items: ScheduleItem[], semester?: number) => void
-
   showActions?: boolean
 }
 

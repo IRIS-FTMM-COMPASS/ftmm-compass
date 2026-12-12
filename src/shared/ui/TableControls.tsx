@@ -1,5 +1,4 @@
 import type { ReactNode } from "react"
-
 import {
   ChevronDown,
   ChevronLeft,
@@ -9,9 +8,7 @@ import {
   Search,
   X,
 } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import type { SortState } from "@/shared/hooks/useTableControls"
 
 const PAGE_SIZE_OPTIONS = [10, 20, 50] as const
@@ -20,9 +17,7 @@ type Align = "left" | "center" | "right"
 
 const ALIGN_TH: Record<Align, string> = {
   left: "text-left",
-
   center: "text-center",
-
   right: "text-right",
 }
 
@@ -36,17 +31,11 @@ const ALIGN_BUTTON: Record<Align, string> = {
 
 export interface SortableThProps {
   label: ReactNode
-
   sortKey: string
-
   sort: SortState
-
   onSort: (key: string) => void
-
   align?: Align
-
   className?: string
-
   srLabel?: string
 }
 
@@ -123,21 +112,13 @@ export function SortableTh({
 
 export interface TablePagerProps {
   page: number
-
   pageCount: number
-
   pageSize: number
-
   total: number
-
   from: number
-
   to: number
-
   onPage: (page: number) => void
-
   onPageSize?: (pageSize: number) => void
-
   idPrefix: string
 }
 
@@ -228,13 +209,9 @@ export function TablePager({
 
 export interface TableSearchInputProps {
   value: string
-
   onChange: (value: string) => void
-
   label: string
-
   placeholder?: string
-
   id: string
 }
 

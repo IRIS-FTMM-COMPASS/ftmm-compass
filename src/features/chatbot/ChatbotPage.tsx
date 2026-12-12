@@ -1,11 +1,7 @@
 import { useState, useRef, useEffect } from "react"
-
 import { Send, RotateCcw, Square, Info } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import MarkdownRenderer from "@/features/chatbot/components/MarkdownRenderer"
-
 import {
   type StudentProfileState,
   type ChatMessage,
@@ -16,34 +12,23 @@ import {
   sanitizeErrorMessage,
   QUICK_PROMPTS,
 } from "@/features/chatbot/chatService"
-
 import { API_BASE, ApiError, apiFetch, authHeaders } from "@/shared/api/client"
-
 import type { DegreePlanPayload } from "@/shared/domain/plan"
-
 import DegreePlanActionCard from "@/features/chatbot/components/DegreePlanActionCard"
 
 interface ApiChatErrorDetail {
   code?: string
-
   message?: string
 }
 
 interface ChatbotProps {
   onApplyPlan: (payload: DegreePlanPayload) => void
-
   messages: ChatMessage[]
-
   onMessagesChange: React.Dispatch<React.SetStateAction<ChatMessage[]>>
-
   profile: StudentProfileState
-
   onProfileChange: React.Dispatch<React.SetStateAction<StudentProfileState>>
-
   appliedPlanId: string | null
-
   onAppliedPlanIdChange: (id: string | null) => void
-
   onResetChat: () => void
 }
 

@@ -1,13 +1,8 @@
 import { useState } from "react"
-
 import { cn } from "@/shared/utils"
-
 import ProdiBadge from "@/shared/ui/ProdiBadge"
-
 import { PRODI_CODES, prodiTone } from "@/shared/domain/prodi"
-
 import ClassDetailDialog from "./ClassDetailDialog"
-
 import type {
   BoardClassItem,
   BoardClassProgram,
@@ -127,15 +122,10 @@ function ProdiScopeBadge({ item }: { item: BoardClassItem }) {
 
 interface BoardClassCardProps {
   item: BoardClassItem
-
   positionClass: string
-
   conflicts: BoardConflictItem[]
-
   isConflict: boolean
-
   canEdit: boolean
-
   onEdit?: (item: BoardClassItem) => void
 }
 
@@ -223,19 +213,12 @@ function BoardClassCard({
 
 export interface BoardGridProps {
   classes: BoardClassItem[]
-
   conflicts?: BoardConflictItem[]
-
   selectedProgramId?: string | null
-
   mineOnly?: boolean
-
   assignedLecturerId?: string | null
-
   canEditClass?: (item: BoardClassItem) => boolean
-
   onEditClass?: (item: BoardClassItem) => void
-
   className?: string
 }
 

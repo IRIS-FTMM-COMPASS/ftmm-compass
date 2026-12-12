@@ -12,28 +12,19 @@ import {
   Phone,
   ShieldCheck,
 } from "lucide-react"
-
 import type { AuthUser, StudentProfile } from "@/features/auth/authService"
-
 import type { AcademicPeriod } from "@/shared/academic-period/academicService"
-
 import { isOddSemester, SKS_CAP_BY_IPS } from "@/shared/domain/academics"
 
 type ProfileUser = AuthUser & { needs_revalidation?: boolean }
 
 interface ProfileBodyProps {
   user: ProfileUser | null
-
   studentProfile: StudentProfile | undefined
-
   academicId: string
-
   period: AcademicPeriod | null
-
   onNavigate: (page: string) => void
-
   onRequestLogout: () => void
-
   onEditPreferences: () => void
 }
 

@@ -1,16 +1,13 @@
 import { Component, ErrorInfo, ReactNode } from "react"
-
 import { AlertTriangle, RotateCcw } from "lucide-react"
 
 interface ErrorBoundaryProps {
   children: ReactNode
-
   fallbackTitle?: string
 }
 
 interface ErrorBoundaryState {
   hasError: boolean
-
   error: Error | null
 }
 

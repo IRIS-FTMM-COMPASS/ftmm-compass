@@ -6,19 +6,12 @@ import {
   useState,
   type FormEvent,
 } from "react"
-
 import { RefreshCw, Save } from "lucide-react"
-
 import { apiErrorMessage } from "@/shared/api/client"
-
 import { useSession } from "@/features/auth/session"
-
 import { canManageSchedule } from "@/features/auth/access"
-
 import { cn } from "@/shared/utils"
-
 import SearchableCombobox from "@/shared/ui/SearchableCombobox"
-
 import {
   schedulingService,
   type BoardProgramStatus,

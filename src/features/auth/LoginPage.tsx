@@ -1,5 +1,4 @@
 import { useState, type FormEvent } from "react"
-
 import {
   AlertCircle,
   ArrowRight,
@@ -14,7 +13,6 @@ import {
   Mail,
   User,
 } from "lucide-react"
-
 import {
   AuthApiError,
   authService,
@@ -24,13 +22,9 @@ import {
   fieldError,
   type AuthUser,
 } from "@/features/auth/authService"
-
 import DevAccountPicker from "@/features/auth/components/DevAccountPicker"
-
 import { cn } from "@/shared/utils"
-
 import BrandLogo from "@/shared/ui/BrandLogo"
-
 import ftmmCompassLogo from "@/assets/branding/logo-ftmm-compass.png"
 
 interface LoginProps {
@@ -41,7 +35,6 @@ type Mode = "login" | "register" | "recover"
 
 interface PendingSession {
   user: AuthUser
-
   expiresInSeconds: number
 }
 
@@ -90,7 +83,6 @@ function isInactiveAccountError(error: unknown): boolean {
 
 interface FieldMessageProps {
   message: string | null
-
   id?: string
 }
 
@@ -146,13 +138,9 @@ function PasswordVisibilityToggle({
 
 interface RecoveryCodePanelProps {
   code: string
-
   title: string
-
   description: string
-
   actionLabel: string
-
   onAction: () => void
 }
 

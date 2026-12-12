@@ -1,32 +1,21 @@
 import { useEffect, useState, type ComponentType, type MouseEvent } from "react"
-
 import { LogOut, Menu, User, X } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import BrandLogo from "@/shared/ui/BrandLogo"
-
 import NotificationDropdown from "@/app/components/NotificationDropdown"
-
 import type { AuthUser } from "@/features/auth/authService"
-
 import { pageUrlWithContext, type Page } from "@/app/routes"
 
 interface AppNavbarProps {
   navItems: readonly {
     id: string
-
     label: string
-
     icon: ComponentType<{ className?: string }>
   }[]
 
   visiblePage: Page
-
   user: AuthUser | null
-
   onNavigate: (event: MouseEvent<HTMLAnchorElement>, page: Page) => void
-
   onLogoutRequest: () => void
 }
 

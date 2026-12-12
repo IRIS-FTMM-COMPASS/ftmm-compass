@@ -1,9 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
-
 import { AlertCircle } from "lucide-react"
-
 import ModalShell from "@/shared/ui/course/ModalShell"
-
 import { cn } from "@/shared/utils"
 
 export interface ConfirmDialogValues {
@@ -12,49 +9,31 @@ export interface ConfirmDialogValues {
 
 interface ConfirmReasonField {
   required?: boolean
-
   label?: string
-
   placeholder?: string
 }
 
 interface ConfirmManualField {
   expected: string
-
   label: string
-
   placeholder?: string
 }
 
 interface ConfirmDialogProps {
   title: string
-
   body: ReactNode
-
   confirmLabel: string
-
   cancelLabel?: string
-
   reasonField?: ConfirmReasonField
-
   manualField?: ConfirmManualField
-
   busy?: boolean
-
   errorMessage?: string | null
-
   onConfirm: (values: ConfirmDialogValues) => void | Promise<void>
-
   onCancel: () => void
-
   labelledBy?: string
-
   icon?: ReactNode
-
   tone?: "navy" | "orange"
-
   panelClassName?: string
-
   overlayClassName?: string
 }
 

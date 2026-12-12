@@ -6,7 +6,6 @@ import {
   useState,
   type FormEvent,
 } from "react"
-
 import {
   ArrowDown,
   ArrowUp,
@@ -17,30 +16,21 @@ import {
   Trash2,
   X,
 } from "lucide-react"
-
 import { useSession } from "@/features/auth/session"
-
 import { canManageSchedule } from "@/features/auth/access"
-
 import {
   apiErrorMessage,
   apiFieldErrors,
   ApiError,
   type ApiFieldIssue,
 } from "@/shared/api/client"
-
 import SearchableCombobox, {
   type ComboboxOption,
 } from "@/shared/ui/SearchableCombobox"
-
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
-
 import FormFieldError from "@/shared/ui/FormFieldError"
-
 import { TablePager } from "@/shared/ui/TableControls"
-
 import { cn } from "@/shared/utils"
-
 import {
   schedulingService,
   type CurriculumCourseOption,
@@ -61,13 +51,9 @@ const CARD_PAGE_SIZE = 10
 
 interface ReferenceForm {
   curriculum_course_id: string
-
   instructor_name: string
-
   user_id: string
-
   instructor_role: InstructorReferenceRole
-
   external: boolean
 }
 
@@ -278,27 +264,18 @@ function referencePool(
 
 export interface InstructorMappingPanelProps {
   initialAcademicPeriodId?: string | null
-
   initialCurriculumCourseId?: string | null
-
   initialReferenceId?: string | null
-
   initialRole?: InstructorReferenceRole
-
   bootstrapKey?: number
-
   onContinueToAssignment?: (payload: {
     academicPeriodId: string
-
     curriculumCourseId: string
   }) => void
 
   page: number
-
   onPageChange: (page: number) => void
-
   courseFilter: string
-
   onCourseFilterChange: (value: string) => void
 }
 

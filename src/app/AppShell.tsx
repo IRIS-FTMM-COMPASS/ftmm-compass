@@ -8,7 +8,6 @@ import {
   Search,
   Users,
 } from "lucide-react"
-
 import {
   useRef,
   useState,
@@ -17,56 +16,33 @@ import {
   useCallback,
   type MouseEvent,
 } from "react"
-
 import type { Course } from "@/shared/domain/models"
-
 import Dashboard from "@/features/dashboard/DashboardPage"
-
 import PjCoursesPage from "@/features/pj/PjCoursesPage"
-
 import CourseFinder from "@/features/course-finder/CourseFinderPage"
-
 import DegreePlanner from "@/features/degree-planner/DegreePlannerPage"
-
 import ScheduleBuilderPage from "@/features/schedule-builder/ScheduleBuilderPage"
-
 import SchedulingPage from "@/features/scheduling/SchedulingPage"
-
 import PreferencePanel from "@/features/scheduling/components/PreferencePanel"
-
 import InstructorMappingPanel from "@/features/scheduling/components/InstructorMappingPanel"
-
 import AssignmentPanel from "@/features/scheduling/components/AssignmentPanel"
-
 import Chatbot from "@/features/chatbot/ChatbotPage"
-
 import type { DegreePlanPayload } from "@/shared/domain/plan"
-
 import {
   INITIAL_CHAT_MESSAGES,
   INITIAL_STUDENT_PROFILE,
   type ChatMessage,
   type StudentProfileState,
 } from "@/features/chatbot/chatService"
-
 import Profile from "@/features/profile/ProfilePage"
-
 import Login from "@/features/auth/LoginPage"
-
 import AdminAccountsPage from "@/features/admin/AdminAccountsPage"
-
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
-
 import ErrorBoundary from "@/app/components/ErrorBoundary"
-
 import AppNavbar from "@/app/components/AppNavbar"
-
 import { useSession } from "@/features/auth/session"
-
 import { useCatalog } from "@/features/catalog/catalog"
-
 import { usePlanner } from "@/features/degree-planner/state/planner"
-
 import {
   isPage,
   pageFromLocation,

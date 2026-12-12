@@ -1,21 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-
 import { AlertCircle, Pin, RefreshCw, Save, Trash2 } from "lucide-react"
-
 import { apiErrorMessage } from "@/shared/api/client"
-
 import { useSession } from "@/features/auth/session"
-
 import { canManageSchedule } from "@/features/auth/access"
-
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
-
 import SearchableCombobox from "@/shared/ui/SearchableCombobox"
-
 import { TablePager } from "@/shared/ui/TableControls"
-
 import { cn } from "@/shared/utils"
-
 import {
   schedulingService,
   type AssignmentDecision,
@@ -37,7 +28,6 @@ const CARD_PAGE_SIZE = 10
 
 interface DeleteTarget {
   group: AssignmentPreviewGroup
-
   item: AssignmentPreviewClass
 }
 
@@ -45,13 +35,9 @@ type ContextSelections = Record<string, string>
 
 interface AssignmentContextOption {
   curriculum_course_id: string
-
   course_code: string
-
   course_name: string
-
   study_program_code?: string | null
-
   programs: SchedulingProgramIdentity[]
 }
 
@@ -61,9 +47,7 @@ interface AssignmentClassContext extends AssignmentContextOption {
 
 interface AmbiguousAssignmentClass {
   class_section_id: string
-
   section_code: string
-
   contexts: AssignmentClassContext[]
 }
 
@@ -178,19 +162,12 @@ function lecturerName(
 
 export interface AssignmentPanelProps {
   initialAcademicPeriodId?: string | null
-
   initialCurriculumCourseId?: string | null
-
   curriculumContexts?: EligibleCurriculumContext[]
-
   bootstrapKey?: number
-
   page: number
-
   onPageChange: (page: number) => void
-
   contextFilter: string
-
   onContextFilterChange: (value: string) => void
 }
 

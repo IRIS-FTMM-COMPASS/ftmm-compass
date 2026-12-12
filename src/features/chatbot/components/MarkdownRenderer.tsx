@@ -1,14 +1,10 @@
 import ReactMarkdown from "react-markdown"
-
 import remarkGfm from "remark-gfm"
-
 import { cn } from "@/shared/utils"
 
 interface MarkdownRendererProps {
   content: string
-
   role?: "user" | "assistant"
-
   className?: string
 }
 

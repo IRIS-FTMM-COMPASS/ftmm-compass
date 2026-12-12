@@ -1,44 +1,25 @@
 import { Search, X, BookOpen, Check, Plus } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import { Course } from "@/shared/domain/models"
-
 import { isOddSemester, MAX_SKS_PER_SEMESTER } from "@/shared/domain/academics"
-
 import { courseReligion } from "@/shared/domain/course"
-
 import { PlacedCourse, courseKey } from "@/features/degree-planner/types"
-
 import ModalShell from "@/shared/ui/course/ModalShell"
-
 import CourseBadges from "@/shared/ui/course/CourseBadges"
 
 interface CoursePickerModalProps {
   pickerSem: number | null
-
   pickerSearch: string
-
   setPickerSearch: (q: string) => void
-
   currentProgram: string | null
-
   pickerType: "all" | "Pilihan" | "Wajib"
-
   setPickerType: (t: "all" | "Pilihan" | "Wajib") => void
-
   catalog: Course[]
-
   placedMap: Map<string, number>
-
   completedKeys?: Set<string>
-
   onClose: () => void
-
   onAddCourse: (course: Course) => void
-
   currentSemesterCourses?: PlacedCourse[]
-
   activeReligion?: string | null
 }
 

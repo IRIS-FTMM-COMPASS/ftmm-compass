@@ -1,7 +1,5 @@
 import type { ClassSection, Course, ScheduleItem } from "@/shared/domain/models"
-
 import { formatTime } from "@/shared/domain/models"
-
 import {
   markConflicts,
   type TimetableConflict,
@@ -9,25 +7,15 @@ import {
 
 export interface BuilderCartItem {
   courseId: string
-
   code: string
-
   name: string
-
   credits: number
-
   semester: number
-
   parity: "odd" | "even"
-
   program?: string
-
   prodiAbbr?: string
-
   colorIndex: number
-
   enabled: boolean
-
   sectionId: string | null
 }
 
@@ -137,7 +125,6 @@ export function resolveSectionId(
 
 export interface BuilderScheduleResult {
   schedule: ScheduleItem[]
-
   conflicts: TimetableConflict[]
 }
 

@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-
 import { pageTitle } from "@/app/routes"
 
 describe("pageTitle", () => {

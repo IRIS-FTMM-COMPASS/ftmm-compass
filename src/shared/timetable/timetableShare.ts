@@ -1,44 +1,31 @@
 import type { ScheduleItem } from "@/shared/domain/models"
-
 import { markConflicts } from "@/shared/domain/timetable"
 
 export interface CompactScheduleEntry {
   c: string // code
-
   n: string // course name
-
   d: string // day
-
   s: number // start hour
-
   l: number // duration (length)
-
   r?: string // room
-
   k?: string // sectionCode
-
   t?: string // lecturer
-
   clr?: string // color class
 }
 
 export interface TimetableSharePayload {
   v: 1
-
   sem?: number
-
   items: CompactScheduleEntry[]
 }
 
 export interface DeserializedTimetableResult {
   schedule: ScheduleItem[]
-
   semester?: number
 }
 
 export interface CopyShareUrlResult {
   success: boolean
-
   url: string
 }
 

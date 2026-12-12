@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react"
-
 import {
   AlertCircle,
   CheckCircle2,
@@ -7,35 +6,24 @@ import {
   RefreshCw,
   Settings2,
 } from "lucide-react"
-
 import { useSession } from "@/features/auth/session"
-
 import { usePolling } from "@/features/polling/polling"
-
 import {
   pjService,
   type PjAvailabilityItem,
   type PjAvailabilityMeta,
 } from "@/features/polling/pollingService"
-
 import { schedulingService } from "@/features/scheduling/schedulingService"
-
 import { useDemandAnalytics } from "@/features/dashboard/hooks/useDemandAnalytics"
-
 import PollingPanel from "@/features/dashboard/components/PollingPanel"
-
 import PjCourseManageModal from "@/features/pj/components/PjCourseManageModal"
-
 import {
   SortableTh,
   TablePager,
   TableSearchInput,
 } from "@/shared/ui/TableControls"
-
 import { useTableControls } from "@/shared/hooks/useTableControls"
-
 import { apiErrorMessage } from "@/shared/api/client"
-
 import { cn } from "@/shared/utils"
 
 interface PjCoursesPageProps {

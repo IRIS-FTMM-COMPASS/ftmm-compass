@@ -1,16 +1,11 @@
 import { useState } from "react"
-
 import { AlertTriangle, ChevronDown, Clock, MapPin } from "lucide-react"
-
 import { cn } from "@/shared/utils"
-
 import { formatTime, type ScheduleItem } from "@/shared/domain/models"
 
 interface DailyScheduleAccordionProps {
   schedule: ScheduleItem[]
-
   days: readonly string[]
-
   onItemClick?: (item: ScheduleItem) => void
 }
 

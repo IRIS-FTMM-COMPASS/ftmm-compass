@@ -1,18 +1,12 @@
 import type { Course } from "@/shared/domain/models"
-
 import { cn } from "@/shared/utils"
-
 import CourseIdentityBadges from "@/shared/ui/course/CourseIdentityBadges"
 
 interface CourseBadgesProps {
   course: Course
-
   variant?: "overlay" | "inline"
-
   showParity?: boolean
-
   showLecturer?: boolean
-
   children?: React.ReactNode
 }
 
