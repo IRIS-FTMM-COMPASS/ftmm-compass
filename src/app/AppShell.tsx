@@ -41,8 +41,7 @@ import Login from "@/features/auth/LoginPage"
 import AdminAccountsPage from "@/features/admin/AdminAccountsPage"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import ErrorBoundary from "@/app/components/ErrorBoundary"
-import AppSidebar from "@/app/components/AppSidebar"
-import AppHeader from "@/app/components/AppHeader"
+import AppNavbar from "@/app/components/AppNavbar"
 import { useSession } from "@/features/auth/session"
 import { useCatalog } from "@/features/catalog/catalog"
 import { usePlanner } from "@/features/degree-planner/state/planner"
@@ -51,7 +50,6 @@ import {
   isPage,
   pageFromLocation,
   pageUrlWithContext,
-  pageTitle,
   pathSegment,
   type Page,
 } from "@/app/routes"
@@ -65,25 +63,6 @@ export default function AppShell() {
   }, [user?.user_id, reloadCatalog])
   const planner = usePlanner()
   const [activePage, setActivePage] = useState<Page>(pageFromLocation)
-  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(() => {
-    if (typeof window === "undefined") return true
-    if (window.innerWidth < 1024) return false
-    try {
-      const stored = window.localStorage.getItem("ftmm:sidebar-open")
-      if (stored === "true" || stored === "false") return stored === "true"
-    } catch {
-      // localStorage dapat tidak tersedia; gunakan lebar layar sebagai cadangan
-    }
-    return true
-  })
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.innerWidth < 1024) return
-    try {
-      window.localStorage.setItem("ftmm:sidebar-open", String(isSidebarOpen))
-    } catch {
-      // localStorage dapat tidak tersedia; abaikan kegagalan penyimpanan
-    }
-  }, [isSidebarOpen])
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false)
   const [plannerInitialTab, setPlannerInitialTab] =
     useState<"roadmap" | "timetable">("roadmap")
@@ -178,11 +157,10 @@ export default function AppShell() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return
       if (isLogoutModalOpen) setIsLogoutModalOpen(false)
-      else if (isSidebarOpen) setIsSidebarOpen(false)
     }
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [isLogoutModalOpen, isSidebarOpen])
+  }, [isLogoutModalOpen])
 
   const handleNavigate = (
     page: string,
@@ -212,7 +190,6 @@ export default function AppShell() {
     }
     event.preventDefault()
     handleNavigate(page)
-    if (window.innerWidth < 1024) setIsSidebarOpen(false)
   }
 
   const canManageSchedule = canAccess("teaching-team")
@@ -299,32 +276,17 @@ export default function AppShell() {
   }
 
   return (
-    <div className="flex h-screen w-full bg-background overflow-hidden font-sans text-foreground">
-      <AppSidebar
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
+    <div className="flex h-screen w-full flex-col bg-background overflow-hidden font-sans text-foreground">
+      <AppNavbar
         navItems={navItems}
         visiblePage={visiblePage}
         user={user}
+        period={period}
         onNavigate={handleAnchorNavigate}
         onLogoutRequest={() => setIsLogoutModalOpen(true)}
       />
 
-      <main className="flex-1 flex flex-col h-full overflow-hidden relative">
-        {isSidebarOpen && (
-          <div
-            className="absolute inset-0 bg-black/50 z-10 lg:hidden backdrop-blur-sm"
-            onClick={() => setIsSidebarOpen(false)}
-          />
-        )}
-
-        <AppHeader
-          isOpen={isSidebarOpen}
-          onToggle={() => setIsSidebarOpen(!isSidebarOpen)}
-          title={pageTitle(visiblePage, user?.role)}
-          user={user}
-          period={period}
-        />
+      <main className="flex flex-1 flex-col overflow-hidden relative">
 
         <div
           className={cn(

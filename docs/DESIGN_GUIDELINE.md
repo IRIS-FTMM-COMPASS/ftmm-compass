@@ -73,7 +73,7 @@ grain texture halus pada momen brand, tipografi Plus Jakarta Sans yang bersahaba
 | Accent Golden Yellow | Yellow 500 `#F2C94C` | `--color-gold`, `--color-yellow-500` | Highlight langka: badge, penanda, aksen brand |
 | | Yellow 600 `#E9B92E` | `--color-gold-hover`, `--color-yellow-600` | Varian kuning lebih dalam |
 | | Yellow 100 `#FFF4C7` | `--color-yellow-100` | Background warning lembut |
-| Netral | White `#FFFFFF` | `--color-surface`, `--color-card` | Kartu, modal, input, sidebar |
+| Netral | White `#FFFFFF` | `--color-surface`, `--color-card` | Kartu, modal, input, navbar atas |
 | | Gray 50 `#F6FAFC` | `--color-background`, `--color-warm-bg`, `--color-gray-50` | Background utama aplikasi |
 | | Gray 100 `#EDF4F8` | `--color-gray-100`, `--color-accent` | Hover, header tabel, surface subtil |
 | | Gray 200 `#DFE8EF` | `--color-border`, `--color-input`, `--color-gray-200` | Border dan divider |
@@ -92,7 +92,7 @@ Komposisi warna keseluruhan aplikasi mengikuti proporsi ini (dari Color Guidelin
 
 | Warna | Proporsi | Pemakaian |
 | --- | --- | --- |
-| White | 45% | Kartu, modal, form, sidebar, area konten |
+| White | 45% | Kartu, modal, form, navbar atas, area konten |
 | Cool Gray | 25% | Background utama, border, teks sekunder |
 | Primary Blue | 15% | Tombol primer, link, active state, heading aksen |
 | Bright Cyan | 10% | Gradient brand, highlight visual, grafik |
@@ -136,8 +136,8 @@ Aturan: status selalu pasangan background lembut + teks gelapnya. Kuning brand
 | Komponen | Background | Teks/Ikon | Border |
 | --- | --- | --- | --- |
 | Background utama | `#F6FAFC` | `#263746` | — |
-| Sidebar | `#FFFFFF` | `#526779` | `#DFE8EF` (kanan) |
-| Active navigation | `#DDF1F9` | `#245A91` | — |
+| Navbar atas | `#FFFFFF` | `#526779` | `#DFE8EF` (bawah) |
+| Active navigation | `#EFF6FF` | `#245A91` | — |
 | Tombol primer (aplikasi) | `#286CB0` | `#FFFFFF` | — |
 | Tombol primer hover | `#245A91` | `#FFFFFF` | — |
 | Tombol sekunder | `#DDF1F9` | `#245A91` | `#DDF1F9` |
@@ -242,12 +242,14 @@ yang memang tabular/kode — bukan untuk label dekoratif baru.
 - **Frame:** margin luar simetris di semua lebar; konten tidak menempel ke tepi layar.
   Panel login memakai padding `p-12` (48px); halaman aplikasi memakai gutter konsisten
   per halaman (24–64px desktop).
-- **Sidebar:** lebar 256px (`w-64`), putih, border kanan Gray 200, konten atas–bawah
-  (brand di atas, navigasi tengah, profil & logout di bawah). Pitch item navigasi rapat
-  dan konsisten; grup dipisah ruang, bukan garis dekoratif berlebih.
+ - **Navbar atas:** bar permanen di atas halaman (tinggi 64px `h-16`), putih, border bawah
+  Gray 200 — brand kiri (lockup FTMM COMPASS yang dapat diklik ke dashboard), menu navigasi
+  tengah berupa pil, dan kanan berisi periode akademik, lonceng notifikasi, akun pengguna
+  (klik ke profil), dan tombol keluar. Di layar kecil menu runtuh menjadi panel dropdown
+  di bawah bar. Tidak ada sidebar atau show/hide.
 - **R-grid:** radius token `--radius: 0.5rem` — `sm` (−4px), `md` (−2px), `lg` (basis),
   `xl` (+4px). Pola pemakaian: **tombol berbentuk pil penuh (`rounded-full`, radius 100%)**,
-  input `rounded-xl`, kartu `rounded-xl`, item navigasi `rounded-lg`, badge/chip `rounded`
+  input `rounded-xl`, kartu `rounded-xl`, item navigasi pil penuh, badge/chip `rounded`
   kecil, avatar & titik status lingkaran penuh.
 - **Elevasi:** permukaan dibedakan oleh *tone step* (putih di atas Gray 50, Gray 100 untuk
   hover), bukan bayangan. Bayangan hanya untuk elemen yang benar-benar melayang
@@ -314,16 +316,17 @@ keadaan `disabled:opacity-70` dan `cursor-not-allowed`
   hijau sukses lembut — jangan keduanya hijau lembut yang mirip.
 - Warna prodi hanya untuk chip identitas prodi (§2.9).
 
-### 5.6 Navigasi sidebar
+### 5.6 Navbar atas
 
 | State | Style |
 | --- | --- |
-| Default | Teks muted `#647789`, ikon Blue 500; hover bg Gray 100 + teks Blue 800 |
-| Aktif | bg Cyan 100 `#DDF1F9`, teks & ikon Blue 800 `#245A91` |
+| Default | Teks foreground semibold; hover bg Gray 100 + teks Blue 800 |
+| Aktif | Pil penuh bg Blue 50, teks Blue 800 (`aria-current="page"`) |
 | Profil aktif | sama dengan aktif; avatar inisial boleh aksen gold dengan teks Gray 900 |
 
-Ikon navigasi: Lucide outline 20px, stroke konsisten. Item tidak aktif tidak memakai
-background berwarna — warna hanya untuk state aktif dan hover.
+Item menu desktop berupa teks pil tanpa ikon; panel mobile memakai ikon Lucide outline
+20px. Item tidak aktif tidak memakai background berwarna — warna hanya untuk state aktif
+dan hover.
 
 ### 5.7 Tabel
 
@@ -348,11 +351,11 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
 - Aset: `src/assets/branding/logo-ftmm-compass.png` (PNG putih transparan, 184×256) —
   logo kompas resmi FTMM Compass, dipakai di semua lockup wordmark "FTMM COMPASS".
 - Konteks gelap/gradient: dipakai langsung sebagai `<img>` (PUTIH) — lockup hero login.
-- Konteks terang (sidebar): warnai ulang persis token dengan CSS mask
+ - Konteks terang (navbar): warnai ulang persis token dengan CSS mask
   (background gradasi brand yang sama dengan wordmark, kelas `brand-gradient` + `mask-image` aset yang sama) tanpa lingkaran
-  atau background tambahan — glyph langsung di atas permukaan sidebar (putih), bukan filter warna.
+  atau background tambahan — glyph langsung di atas permukaan navbar (putih), bukan filter warna.
  - Ukuran lockup hero: ikon tinggi 32px (`h-8 w-auto`, mengikuti aspek asli glyph 184:256
-  agar tidak ada ruang mati di dalam box), jarak ke teks 12px (`gap-3`); glyph sidebar
+  agar tidak ada ruang mati di dalam box), jarak ke teks 12px (`gap-3`); glyph navbar
   mask setinggi 28px (`h-7`) dengan aspect-ratio aset yang sama.
 - Lockup teks hero: "FTMM COMPASS" Plus Jakarta Sans Bold 20px di atas "ACADEMIC ADVISOR"
   12px uppercase mono — subtitle selalu tepat di bawah judul, rata kiri sejajar.
@@ -362,8 +365,8 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
 - Aset: `src/assets/branding/logo-unair-ftmm-hero.png` (1000×265).
 - Hero login: tanpa bingkai/background apa pun, tinggi 48px (`h-12`), di kanan atas sejajar
   baris brand. Wordmark putihnya mengandalkan zona biru yang cukup gelap pada gradient.
- - Sidebar tidak menampilkan logo UNAIR/FTMM — hanya lockup FTMM COMPASS (glyph mask +
-  wordmark); wordmark sidebar memakai teks gradasi brand (`brand-gradient` + `bg-clip-text`
+ - Navbar tidak menampilkan logo UNAIR/FTMM — hanya lockup FTMM COMPASS (glyph mask +
+  wordmark); wordmark navbar memakai teks gradasi brand (`brand-gradient` + `bg-clip-text`
   + `text-transparent`), sama seperti judul form login. Logo UNAIR–FTMM hanya di hero login.
 - Jangan menimpa palet logo dengan filter warna; logo resmi selalu ditampilkan apa adanya.
 
@@ -400,7 +403,7 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
 
 **Hindari**
 
-- Mengembalikan sidebar atau panel konten ke biru/navy gelap pekat.
+ - Mengembalikan navbar atas atau panel konten ke biru/navy gelap pekat.
 - Menulis hex warna langsung di JSX/TSX (di luar definisi token/utilitas di `index.css`).
 - Teks putih di atas Cyan 400/500 atau Yellow 500; teks cyan terang untuk teks kecil.
 - Bayangan pada kartu/tombol diam, gradient pada input/tabel, grain pada area kerja.
@@ -414,7 +417,7 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
 | Utility gradient brand & grain | `src/index.css` — `@layer utilities` (`.hero-gradient`, `.brand-gradient`, `.gradient-grain-overlay`) |
 | Hero login & form | `src/features/auth/LoginPage.tsx` |
 | Logo & lockup brand | `src/shared/ui/BrandLogo.tsx`, aset di `src/assets/branding/` |
-| Sidebar & navigasi | `src/app/components/AppSidebar.tsx` |
+ | Navbar & navigasi | `src/app/components/AppNavbar.tsx` |
 | Komponen UI primitif | `src/shared/ui/` |
 | Utility kelas `cn()` | `src/shared/utils.ts` |
 
@@ -436,6 +439,6 @@ palette baru — jangan menambah makna baru pada slot lama.
 
 ---
 
-*Terakhir diselaraskan dengan implementasi di `src/index.css`, `LoginPage.tsx`,
-`AppSidebar.tsx`, dan `BrandLogo.tsx`. Perubahan guideline berikutnya wajib disertai
-penyesuaian token/komponen pada commit yang sama.*
+ *Terakhir diselaraskan dengan implementasi di `src/index.css`, `LoginPage.tsx`,
+ `AppNavbar.tsx`, dan `BrandLogo.tsx`. Perubahan guideline berikutnya wajib disertai
+ penyesuaian token/komponen pada commit yang sama.*

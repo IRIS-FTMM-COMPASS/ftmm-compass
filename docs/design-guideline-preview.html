@@ -53,15 +53,13 @@
   .btn-brand { color:#fff; }
   .btn-brand:hover { filter:brightness(1.08); }
   /* App frame mock */
-  .appframe { display:grid; grid-template-columns:230px 1fr; border:1px solid var(--gray200); border-radius:20px; overflow:hidden; background:var(--gray50); }
-  .sidebar { background:#fff; border-right:1px solid var(--gray200); padding:18px 14px; }
-  .sidebar .sname { font-weight:700; font-size:15px; color:var(--gray900); padding:2px 10px 2px; }
-  .sidebar .side-glyph { width:15px; height:28px; background:linear-gradient(90deg,#3365D4,#3972E4 45%,#2B54C8); -webkit-mask-image:url(../src/assets/branding/logo-ftmm-compass.png); mask-image:url(../src/assets/branding/logo-ftmm-compass.png); -webkit-mask-size:contain; mask-size:contain; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center; flex-shrink:0; }
-  .sidebar .ssub { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.12em; color:var(--gray500); padding:0 10px 14px; text-transform:uppercase; }
-  .navitem { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; font-size:14px; font-weight:500; color:var(--gray500); margin-bottom:4px; }
-  .navitem.active { background:var(--cyan100); color:var(--blue800); font-weight:700; }
-  .navitem .dot { width:8px; height:8px; border-radius:99px; background:currentColor; opacity:.55; flex:none; }
-  .navitem.active .dot { background:var(--yellow500); opacity:1; border:1px solid var(--yellow600); }
+  .appframe { border:1px solid var(--gray200); border-radius:20px; overflow:hidden; background:var(--gray50); }
+  .topbar { display:flex; align-items:center; gap:14px; background:#fff; border-bottom:1px solid var(--gray200); padding:10px 18px; }
+  .topbar .sname { font-weight:700; font-size:15px; color:var(--gray900); }
+  .topbar .side-glyph { width:15px; height:28px; background:linear-gradient(90deg,#3365D4,#3972E4 45%,#2B54C8); -webkit-mask-image:url(../src/assets/branding/logo-ftmm-compass.png); mask-image:url(../src/assets/branding/logo-ftmm-compass.png); -webkit-mask-size:contain; mask-size:contain; -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat; -webkit-mask-position:center; mask-position:center; flex-shrink:0; }
+  .topbar .ssub { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.12em; color:var(--gray500); text-transform:uppercase; }
+  .navitem { padding:8px 14px; border-radius:999px; font-size:13px; font-weight:600; color:var(--gray900); white-space:nowrap; }
+  .navitem.active { background:#EFF6FF; color:var(--blue800); font-weight:700; }
   .content { padding:22px; }
   .course-card { background:#fff; border:1px solid var(--gray200); border-radius:16px; padding:20px; max-width:520px; }
   .course-card .ttl { font-size:17px; font-weight:700; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
@@ -139,20 +137,24 @@
   </div>
 
   <h2 class="sec">3. Kombinasi dalam satu layar aplikasi</h2>
-  <p class="sec-note">Primary Blue untuk aksi, Cyan 100 untuk state aktif, turquoise untuk badge terpilih, kuning hanya sebagai titik aksen kecil.</p>
+  <p class="sec-note">Primary Blue untuk aksi, Blue 50 untuk state aktif navbar, turquoise untuk badge terpilih, kuning hanya sebagai titik aksen kecil.</p>
   <div class="appframe">
-    <div class="sidebar">
-      <div style="display:flex;align-items:center;gap:10px;padding:2px 10px 12px;">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
         <span class="side-glyph"></span>
         <div>
-          <div class="sname" style="padding:0;background:linear-gradient(90deg,#3365D4,#3972E4 50%,#2B54C8);-webkit-background-clip:text;background-clip:text;color:transparent;">FTMM COMPASS</div>
-          <div class="ssub" style="padding:0;">Academic Advisor</div>
+          <div class="sname" style="background:linear-gradient(90deg,#3365D4,#3972E4 50%,#2B54C8);-webkit-background-clip:text;background-clip:text;color:transparent;">FTMM COMPASS</div>
+          <div class="ssub">Academic Advisor</div>
         </div>
       </div>
-      <div class="navitem active"><span class="dot"></span>Dashboard</div>
-      <div class="navitem"><span class="dot"></span>Course Finder</div>
-      <div class="navitem"><span class="dot"></span>Degree Planner</div>
-      <div class="navitem"><span class="dot"></span>Compass AI</div>
+      <div style="display:flex;gap:4px;margin:0 auto;">
+        <span class="navitem active">Dashboard</span>
+        <span class="navitem">Course Finder</span>
+        <span class="navitem">Degree Planner</span>
+        <span class="navitem">Schedule Builder</span>
+        <span class="navitem">Compass AI</span>
+      </div>
+      <span class="avatar">T</span>
     </div>
     <div class="content">
       <div class="course-card">
