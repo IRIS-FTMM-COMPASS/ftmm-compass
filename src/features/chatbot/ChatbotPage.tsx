@@ -437,26 +437,26 @@ export default function Chatbot({
           aria-hidden="true"
           className="gradient-grain-overlay pointer-events-none absolute inset-0 z-[1]"
         />
-        <div className="relative z-10 flex min-w-0 items-center gap-1">
-          <div className="min-w-0">
+        <div className="relative z-10 min-w-0">
+          <div className="flex items-center gap-1">
             <h3 className="font-heading font-bold text-sm sm:text-base flex items-center gap-2 whitespace-nowrap">
               <span className="hidden sm:inline">FTMM Compass AI</span>
               <span className="sm:hidden">Compass AI</span>
             </h3>
-            <p className="hidden sm:block text-xs text-teal-light font-mono truncate">
-              Academic Advisor & Study Planner Engine
-            </p>
+            <button
+              type="button"
+              onClick={() => setShowInfo((prev) => !prev)}
+              aria-expanded={showInfo}
+              aria-label="Informasi Compass AI"
+              title="Informasi Compass AI"
+              className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            >
+              <Info className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setShowInfo((prev) => !prev)}
-            aria-expanded={showInfo}
-            aria-label="Informasi Compass AI"
-            title="Informasi Compass AI"
-            className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
-          >
-            <Info className="h-4 w-4" aria-hidden="true" />
-          </button>
+          <p className="hidden sm:block text-xs text-teal-light font-mono truncate">
+            Academic Advisor & Study Planner Engine
+          </p>
         </div>
         <div className="flex items-center gap-2.5 relative z-10">
           <div className="flex items-center gap-2 flex-shrink-0">
@@ -509,7 +509,11 @@ export default function Chatbot({
       )}
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-background/30">
-        {messages.map((msg) => (
+        {messages.map((msg) => {
+          if (isLoading && msg.role === "assistant" && !msg.content.trim()) {
+            return null
+          }
+          return (
           <div
             key={msg.id}
             className={cn(
@@ -572,7 +576,8 @@ export default function Chatbot({
               )}
             </div>
           </div>
-        ))}
+          )
+        })}
 
         {isLoading && (
           <div className="flex gap-3 max-w-[85%] md:max-w-[75%] animate-in fade-in duration-300">
