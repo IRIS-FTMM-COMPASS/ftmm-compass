@@ -24,7 +24,7 @@ import DevAccountPicker from "@/features/auth/components/DevAccountPicker"
 import { cn } from "@/shared/utils"
 
 import BrandLogo from "@/shared/ui/BrandLogo"
-import compassIcon from "@/assets/branding/compass-icon.png"
+import ftmmCompassLogo from "@/assets/branding/logo-ftmm-compass.png"
 
 interface LoginProps {
   onLogin: (user: AuthUser, expiresInSeconds?: number) => void
@@ -325,7 +325,7 @@ export default function Login({ onLogin }: LoginProps) {
       <div className="absolute inset-x-12 top-12 z-10 flex items-center justify-between gap-6">
         <div className="flex items-center gap-3">
           <img
-            src={compassIcon}
+            src={ftmmCompassLogo}
             alt=""
             aria-hidden="true"
             className="h-8 w-8 shrink-0 object-contain"

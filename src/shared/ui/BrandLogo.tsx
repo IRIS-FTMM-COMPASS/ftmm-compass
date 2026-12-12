@@ -1,9 +1,9 @@
 import { useState } from "react"
-import { Compass } from "lucide-react"
 import { cn } from "@/shared/utils"
 import logoFtmm from "@/assets/branding/logo-ftmm.webp"
 import logoUnair from "@/assets/branding/logo-unair.webp"
 import logoUnairFtmmHero from "@/assets/branding/logo-unair-ftmm-hero.png"
+import ftmmCompassLogo from "@/assets/branding/logo-ftmm-compass.png"
 
 interface BrandLogoProps {
   variant?: "sidebar" | "login-hero" | "login-form" | "header"
@@ -53,9 +53,21 @@ export default function BrandLogo({
         </div>
 
         <div className="flex items-center gap-3 px-1 pt-1">
-          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center text-navy relative overflow-hidden group flex-shrink-0">
-            <Compass className="w-6 h-6 transition-transform duration-700 group-hover:rotate-180" />
-            <div className="absolute w-[2px] h-4 bg-navy-light top-1 left-1/2 -translate-x-1/2 rounded-full" />
+          <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 group">
+            <div
+              aria-hidden="true"
+              className="h-6 w-6 bg-navy transition-transform duration-700 group-hover:rotate-180"
+              style={{
+                WebkitMaskImage: `url(${ftmmCompassLogo})`,
+                maskImage: `url(${ftmmCompassLogo})`,
+                WebkitMaskSize: "contain",
+                maskSize: "contain",
+                WebkitMaskRepeat: "no-repeat",
+                maskRepeat: "no-repeat",
+                WebkitMaskPosition: "center",
+                maskPosition: "center",
+              }}
+            />
           </div>
           <div className="min-w-0">
             <div className="font-heading font-bold text-lg tracking-wide text-foreground whitespace-nowrap">

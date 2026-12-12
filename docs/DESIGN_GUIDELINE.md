@@ -341,10 +341,12 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
 
 ### 6.2 Ikon kompas (logo site)
 
-- Aset: `src/assets/branding/compass-icon.png` (PNG putih transparan, 184×256).
-- Konteks gelap/gradient: dipakai langsung sebagai `<img>` (PUTIH) — contoh lockup hero login.
-- Konteks terang: warnai ulang persis token dengan CSS mask
-  (`background: var(--color-blue-800)` + `mask-image` aset yang sama), bukan filter warna.
+- Aset: `src/assets/branding/logo-ftmm-compass.png` (PNG putih transparan, 93×256) —
+  logo kompas resmi FTMM Compass, dipakai di semua lockup wordmark "FTMM COMPASS".
+- Konteks gelap/gradient: dipakai langsung sebagai `<img>` (PUTIH) — lockup hero login.
+- Konteks terang (sidebar): warnai ulang persis token dengan CSS mask
+  (`background: var(--color-blue-800)` + `mask-image` aset yang sama) di dalam lingkaran
+  Cyan 100, bukan filter warna.
 - Ukuran lockup hero: ikon 32px (`h-8 w-8`), jarak ke teks 12px (`gap-3`).
 - Lockup teks hero: "FTMM COMPASS" Plus Jakarta Sans Bold 20px di atas "ACADEMIC ADVISOR"
   12px uppercase mono — subtitle selalu tepat di bawah judul, rata kiri sejajar.
