@@ -8,6 +8,30 @@ Login, Dashboard, Course Finder, Degree Planner, Compass AI, dan halaman admin.
 - Dokumen ini ditranskripsikan dari implementasi aktual per Juli 2026. Bila ada perbedaan
   antara dokumen dan kode, kode yang berlaku — perbarui dokumen ini pada commit yang sama.
 
+### Kewajiban memakai skill desain
+
+Setiap pekerjaan yang menyentuh UI — halaman baru, komponen baru, restyle, maupun
+perbaikan visual — **wajib memakai skill `design-taste-frontend`** (taste skill) dan
+mematuhi alur serta house rules di dalamnya:
+
+- Halaman/konsep baru: deal arah visual dengan `draw.mjs` (dengan `--keep palette,type`
+  karena palette dan tipe di dokumen ini sudah ditetapkan), lalu bangun mengikuti sheet.
+- Layar aplikasi: ikuti `references/app-screens.md` dari skill (draw mode `--app`,
+  `inspect.mjs --app`) — chrome tenang, border tipis seperlunya, tanpa gradient/glow
+  dekoratif di area kerja.
+- Setiap hasil wajib melewati gate skill: `lint.mjs` dan `inspect.mjs` pada build
+  produksi, screenshot di tiga lebar (1440/768/390), kritik visual, dan perbaikan
+  (maksimal tiga putaran). Temuan yang memang merupakan ciri brand (gradient hero login,
+  headline hero tiga baris, label lockup) dicatat sebagai pengecualian §11 dan di-waive
+  lewat `--allow <rule>` pada inspector — bukan diabaikan diam-diam.
+- Token di `src/index.css` tetap sumber kebenaran warna/font; skill mengatur keputusan
+  komposisi dan kualitas, guideline ini mengatur nilai pastinya. Bila keduanya bertabrakan,
+  brand guideline ini yang menang untuk nilai warna/font, dan skill yang menang untuk
+  struktur, hierarki, dan kualitas eksekusi.
+- Hasil setiap pekerjaan UI yang memakai skill wajib dilaporkan singkat: direction yang
+  dipakai (beserta redraw dan alasannya), skor/temuan inspect terakhir, dan pengecualian
+  yang masih tersisa.
+
 ---
 
 ## 1. Prinsip desain

@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FTMM Compass — Pratinjau Design Guideline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --blue800:#245A91; --blue700:#286CB0; --blue500:#3B8FC8; --sky450:#438FCA;
+    --cyan100:#DDF1F9; --cyan400:#70C8E9; --cyan500:#55C3ED;
+    --teal100:#DDF7F2; --teal500:#22B8A7; --teal700:#0F766E;
+    --yellow500:#F2C94C; --yellow600:#E9B92E; --yellow100:#FFF4C7;
+    --gray50:#F6FAFC; --gray100:#EDF4F8; --gray200:#DFE8EF; --gray500:#647789; --gray600:#526779; --gray900:#263746;
+    --success:#166534; --success-bg:#DCFCE7; --warning:#854D0E; --warning-bg:#FEF3C7;
+    --error:#B91C1C; --error-bg:#FEE2E2; --info:#245A91; --info-bg:#DDF1F9; --neutral-bg:#EDF4F8;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:'Plus Jakarta Sans',sans-serif; background:var(--gray50); color:var(--gray900); }
+  .wrap { max-width:1120px; margin:0 auto; padding:48px 32px 72px; }
+  h1.page { font-size:34px; font-weight:700; color:var(--blue800); margin:0 0 8px; }
+  .lede { color:var(--gray500); font-size:16px; margin:0 0 8px; max-width:720px; line-height:1.6; }
+  h2.sec { font-size:20px; font-weight:700; margin:48px 0 6px; }
+  .sec-note { color:var(--gray500); font-size:14px; margin:0 0 20px; line-height:1.6; max-width:760px; }
+  .grid { display:grid; gap:12px; }
+  .swatches { grid-template-columns:repeat(auto-fill,minmax(158px,1fr)); }
+  .sw { border:1px solid var(--gray200); border-radius:12px; overflow:hidden; background:#fff; }
+  .sw .chip { height:56px; }
+  .sw .meta { padding:10px 12px; }
+  .sw .name { font-weight:700; font-size:13px; }
+  .sw .hex { font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--gray600); }
+  .sw .token { font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--gray500); }
+  .card { background:#fff; border:1px solid var(--gray200); border-radius:16px; padding:24px; }
+  /* Hero mock */
+  .hero-mock { position:relative; overflow:hidden; border-radius:20px; padding:28px 32px 30px; color:#fff;
+    background-image: radial-gradient(circle at 0% 0%, #16CABB 0%, #38D5D5 20%, #74E3F5 36%, #419DEE 54%, #3972E4 70%, #2B54C8 82%, #2143B0 92%, #1B3796 100%); }
+  .grain { position:absolute; inset:0; pointer-events:none; opacity:.6;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:180px 180px; }
+  .hero-mock .brand { position:relative; display:flex; justify-content:space-between; align-items:flex-start; }
+  .lockup { display:flex; align-items:center; gap:12px; }
+  .lockup .name { font-weight:700; font-size:17px; letter-spacing:.02em; }
+  .lockup .sub { font-family:'JetBrains Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:.12em; opacity:.85; margin-top:2px; }
+  .hero-mock h3 { position:relative; font-size:34px; line-height:1.18; font-weight:700; margin:56px 0 10px; max-width:520px; }
+  .hero-mock p { position:relative; margin:0; font-size:15px; line-height:1.6; max-width:480px; opacity:.95; }
+  .brand-gradient { background-image: linear-gradient(to right,#3365D4 0%,#3972E4 45%,#2B54C8 100%); }
+  .grad-text { background-image: linear-gradient(to right,#3365D4 0%,#3972E4 45%,#2B54C8 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .btn { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 20px; border-radius:12px; font-weight:600; font-size:14px; border:0; cursor:pointer; font-family:inherit; }
+  .btn-primary { background:var(--blue700); color:#fff; }
+  .btn-primary:hover { background:var(--blue800); }
+  .btn-secondary { background:var(--cyan100); color:var(--blue800); }
+  .btn-brand { color:#fff; }
+  .btn-brand:hover { filter:brightness(1.08); }
+  /* App frame mock */
+  .appframe { display:grid; grid-template-columns:230px 1fr; border:1px solid var(--gray200); border-radius:20px; overflow:hidden; background:var(--gray50); }
+  .sidebar { background:#fff; border-right:1px solid var(--gray200); padding:18px 14px; }
+  .sidebar .sname { font-weight:700; font-size:15px; color:var(--gray900); padding:2px 10px 2px; }
+  .sidebar .ssub { font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.12em; color:var(--gray500); padding:0 10px 14px; text-transform:uppercase; }
+  .navitem { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; font-size:14px; font-weight:500; color:var(--gray500); margin-bottom:4px; }
+  .navitem.active { background:var(--cyan100); color:var(--blue800); font-weight:700; }
+  .navitem .dot { width:8px; height:8px; border-radius:99px; background:currentColor; opacity:.55; flex:none; }
+  .navitem.active .dot { background:var(--yellow500); opacity:1; border:1px solid var(--yellow600); }
+  .content { padding:22px; }
+  .course-card { background:#fff; border:1px solid var(--gray200); border-radius:16px; padding:20px; max-width:520px; }
+  .course-card .ttl { font-size:17px; font-weight:700; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  .course-card .meta { color:var(--gray500); font-size:13px; margin:4px 0 14px; }
+  .badge { display:inline-flex; align-items:center; gap:6px; padding:3px 10px; border-radius:999px; font-size:11px; font-weight:700; }
+  .badge-teal { background:var(--teal100); color:var(--teal700); border:1px solid rgba(34,184,167,.4); }
+  .badge-gold { background:var(--yellow500); color:var(--gray900); }
+  .badge-success { background:var(--success-bg); color:var(--success); border:1px solid rgba(22,101,52,.3); }
+  .badge-warning { background:var(--warning-bg); color:var(--warning); border:1px solid rgba(133,77,14,.3); }
+  .badge-error { background:var(--error-bg); color:var(--error); border:1px solid rgba(185,28,28,.3); }
+  .badge-info { background:var(--info-bg); color:var(--info); }
+  .badge-neutral { background:var(--neutral-bg); color:var(--gray600); }
+  .goldbar { width:44px; height:4px; border-radius:99px; background:var(--yellow500); margin:10px 0 0; }
+  .avatar { width:34px; height:34px; border-radius:99px; background:var(--yellow500); color:var(--gray900); display:inline-flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .field label { display:block; font-size:14px; font-weight:500; margin:0 0 8px; }
+  .input { width:320px; min-height:44px; border-radius:12px; border:1px solid var(--gray200); background:#fff; padding:0 14px; font-family:inherit; font-size:14px; color:var(--gray900); }
+  .input.focused { border-color:var(--blue700); box-shadow:0 0 0 3px rgba(40,108,176,.35); outline:none; }
+  .dont { background:var(--yellow500); color:#fff; border-radius:16px; padding:22px; font-weight:700; font-size:18px; }
+  .dont small { display:block; font-weight:400; font-size:13px; margin-top:6px; }
+  .tag-do, .tag-dont { font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-bottom:10px; }
+  .tag-do { color:var(--teal700); } .tag-dont { color:var(--error); }
+  table.mini { width:100%; border-collapse:collapse; font-size:14px; background:#fff; }
+  table.mini th { background:var(--gray100); text-align:left; padding:10px 14px; font-weight:700; }
+  table.mini td { padding:10px 14px; border-top:1px solid var(--gray200); }
+  table.mini tr:hover td { background:var(--gray50); }
+  .type-row { padding:10px 0; border-bottom:1px solid var(--gray200); }
+  .mono { font-family:'JetBrains Mono',monospace; }
+  .kicker { font-size:12px; color:var(--gray500); font-family:'JetBrains Mono',monospace; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="page">FTMM Compass — Pratinjau Design Guideline</h1>
+  <p class="lede">Dokumen visual pendamping <span class="mono">docs/DESIGN_GUIDELINE.md</span>. Semua warna, gradasi, dan contoh komponen di bawah memakai token yang sama persis dengan implementasi website.</p>
+
+  <h2 class="sec">1. Palette inti</h2>
+  <p class="sec-note">Biru adalah identitas utama, cyan untuk surface terang dan momen brand, turquoise aksen segar, kuning emas hanya aksen kecil (±5%).</p>
+  <div class="grid swatches">
+    <div class="sw"><div class="chip" style="background:#245A91"></div><div class="meta"><div class="name">Blue 800</div><div class="hex">#245A91</div><div class="token">--color-navy</div></div></div>
+    <div class="sw"><div class="chip" style="background:#286CB0"></div><div class="meta"><div class="name">Blue 700</div><div class="hex">#286CB0</div><div class="token">--color-primary</div></div></div>
+    <div class="sw"><div class="chip" style="background:#3B8FC8"></div><div class="meta"><div class="name">Blue 500</div><div class="hex">#3B8FC8</div><div class="token">--color-blue-500</div></div></div>
+    <div class="sw"><div class="chip" style="background:#438FCA"></div><div class="meta"><div class="name">Sky 450</div><div class="hex">#438FCA</div><div class="token">--color-sky-450</div></div></div>
+    <div class="sw"><div class="chip" style="background:#DDF1F9"></div><div class="meta"><div class="name">Cyan 100</div><div class="hex">#DDF1F9</div><div class="token">--color-cyan-100</div></div></div>
+    <div class="sw"><div class="chip" style="background:#70C8E9"></div><div class="meta"><div class="name">Cyan 400</div><div class="hex">#70C8E9</div><div class="token">--color-cyan-400</div></div></div>
+    <div class="sw"><div class="chip" style="background:#55C3ED"></div><div class="meta"><div class="name">Cyan 500</div><div class="hex">#55C3ED</div><div class="token">--color-cyan-500</div></div></div>
+    <div class="sw"><div class="chip" style="background:#DDF7F2"></div><div class="meta"><div class="name">Teal 100</div><div class="hex">#DDF7F2</div><div class="token">--color-teal-100</div></div></div>
+    <div class="sw"><div class="chip" style="background:#22B8A7"></div><div class="meta"><div class="name">Teal 500</div><div class="hex">#22B8A7</div><div class="token">--color-teal-500</div></div></div>
+    <div class="sw"><div class="chip" style="background:#0F766E"></div><div class="meta"><div class="name">Teal 700</div><div class="hex">#0F766E</div><div class="token">--color-teal-700</div></div></div>
+    <div class="sw"><div class="chip" style="background:#F2C94C"></div><div class="meta"><div class="name">Yellow 500</div><div class="hex">#F2C94C</div><div class="token">--color-gold</div></div></div>
+    <div class="sw"><div class="chip" style="background:#E9B92E"></div><div class="meta"><div class="name">Yellow 600</div><div class="hex">#E9B92E</div><div class="token">--color-yellow-600</div></div></div>
+    <div class="sw"><div class="chip" style="background:#F6FAFC"></div><div class="meta"><div class="name">Gray 50</div><div class="hex">#F6FAFC</div><div class="token">--color-background</div></div></div>
+    <div class="sw"><div class="chip" style="background:#EDF4F8"></div><div class="meta"><div class="name">Gray 100</div><div class="hex">#EDF4F8</div><div class="token">--color-accent</div></div></div>
+    <div class="sw"><div class="chip" style="background:#DFE8EF"></div><div class="meta"><div class="name">Gray 200</div><div class="hex">#DFE8EF</div><div class="token">--color-border</div></div></div>
+    <div class="sw"><div class="chip" style="background:#647789"></div><div class="meta"><div class="name">Gray 500</div><div class="hex">#647789</div><div class="token">--color-muted</div></div></div>
+    <div class="sw"><div class="chip" style="background:#263746"></div><div class="meta"><div class="name">Gray 900</div><div class="hex">#263746</div><div class="token">--color-foreground</div></div></div>
+    <div class="sw"><div class="chip" style="background:#FFFFFF"></div><div class="meta"><div class="name">White</div><div class="hex">#FFFFFF</div><div class="token">--color-surface</div></div></div>
+  </div>
+
+  <h2 class="sec">2. Gradient brand + grain (hero)</h2>
+  <p class="sec-note">Signature radial dari teal pojok kiri atas menuju biru tua kanan bawah, dilapisi grain halus — hanya untuk area hero/banner.</p>
+  <div class="hero-mock">
+    <div class="grain"></div>
+    <div class="brand">
+      <div class="lockup"><div><div class="name">FTMM COMPASS</div><div class="sub">Academic Advisor</div></div></div>
+      <div style="font-weight:700;font-size:15px;">ftmm<span style="color:#F2C94C;">unair</span></div>
+    </div>
+    <h3>Navigasi Perjalanan Akademikmu Bersama FTMM</h3>
+    <p>Platform penasihat akademik terpadu untuk mahasiswa Fakultas Teknologi Maju dan Multidisiplin Universitas Airlangga.</p>
+  </div>
+  <div class="row" style="margin-top:16px;">
+    <button class="btn btn-brand brand-gradient">Masuk ke Dashboard →</button>
+    <button class="btn btn-primary">Simpan Perubahan</button>
+    <button class="btn btn-secondary">Detail</button>
+    <span class="grad-text" style="font-weight:700;font-size:18px;">Teks gradasi brand</span>
+  </div>
+
+  <h2 class="sec">3. Kombinasi dalam satu layar aplikasi</h2>
+  <p class="sec-note">Primary Blue untuk aksi, Cyan 100 untuk state aktif, turquoise untuk badge terpilih, kuning hanya sebagai titik aksen kecil.</p>
+  <div class="appframe">
+    <div class="sidebar">
+      <div class="sname">FTMM COMPASS</div>
+      <div class="ssub">Academic Advisor</div>
+      <div class="navitem active"><span class="dot"></span>Dashboard</div>
+      <div class="navitem"><span class="dot"></span>Course Finder</div>
+      <div class="navitem"><span class="dot"></span>Degree Planner</div>
+      <div class="navitem"><span class="dot"></span>Compass AI</div>
+    </div>
+    <div class="content">
+      <div class="course-card">
+        <div class="ttl">IF4012 — Machine Learning <span class="badge badge-teal">● Terpilih</span></div>
+        <div class="goldbar"></div>
+        <div class="meta">TSD · Semester 7 · 3 SKS · Prasyarat: IF3011</div>
+        <div class="row">
+          <button class="btn btn-primary">Tambah ke Rencana</button>
+          <button class="btn btn-secondary">Lihat Detail</button>
+          <span class="avatar">B</span>
+        </div>
+      </div>
+      <div class="row" style="margin-top:18px;">
+        <span class="badge badge-success">✓ Berhasil disimpan</span>
+        <span class="badge badge-warning">Perlu perhatian</span>
+        <span class="badge badge-error">Gagal menyimpan</span>
+        <span class="badge badge-info">Informasi</span>
+        <span class="badge badge-neutral">Netral</span>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="sec">4. Aksen kuning: dipakai seperti ini</h2>
+  <p class="sec-note">Kuning emas hanya ornamen kecil (±5%): titik penanda, garis bawah judul, avatar, atau badge mungil — selalu dengan teks gelap #263746 di atasnya (kontras ±7,7:1). Tidak pernah menjadi latar besar atau teks.</p>
+  <div class="grid" style="grid-template-columns:1fr 1fr;">
+    <div class="card">
+      <div class="tag-do">✓ Benar — aksen kecil</div>
+      <div class="row">
+        <span class="badge badge-gold">Baru</span>
+        <span class="avatar">TS</span>
+        <span style="font-weight:700;">Judul kartu <span style="border-bottom:4px solid #F2C94C; padding-bottom:2px;">dengan garis emas</span></span>
+      </div>
+      <p style="color:var(--gray500);font-size:14px;line-height:1.6;margin:14px 0 0;">Badge mungil, avatar inisial, dan garis bawah judul. Kecil, langka, dan selalu bertuliskan gelap.</p>
+    </div>
+    <div>
+      <div class="tag-dont">✗ Hindari — latar besar</div>
+      <div class="dont">Latar kuning besar<small>Teks putih di atas kuning nyaris tak terbaca, dan kuning mendominasi layar.</small></div>
+    </div>
+  </div>
+
+  <h2 class="sec">5. Tipografi &amp; form</h2>
+  <div class="card">
+    <div class="type-row"><span class="kicker">DISPLAY HERO · 56px/700</span><div style="font-size:34px;font-weight:700;margin-top:4px;">Navigasi Perjalanan Akademikmu</div></div>
+    <div class="type-row"><span class="kicker">JUDUL HALAMAN · 30px/700</span><div style="font-size:24px;font-weight:700;margin-top:4px;">Selamat Datang</div></div>
+    <div class="type-row"><span class="kicker">BODY · 16px/400</span><div style="font-size:16px;margin-top:4px;">Platform penasihat akademik terpadu untuk mahasiswa FTMM Universitas Airlangga.</div></div>
+    <div class="type-row"><span class="kicker">DATA MONO · NIM</span><div class="mono" style="font-size:14px;margin-top:4px;">164231062 · IF4012 · 3 SKS</div></div>
+    <div class="field" style="margin-top:18px;">
+      <label for="demo">NIM / Email</label>
+      <input id="demo" class="input focused" placeholder="Masukkan NIM atau Email" />
+      <span style="display:block;margin-top:8px;font-size:13px;color:var(--gray500);">Keadaan fokus: border Blue 700 + ring biru lembut.</span>
+    </div>
+  </div>
+
+  <h2 class="sec">6. Tabel &amp; header</h2>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table class="mini">
+      <tr><th>Mata Kuliah</th><th>Prodi</th><th style="text-align:right;">SKS</th><th>Status</th></tr>
+      <tr><td>IF4012 Machine Learning</td><td>TSD</td><td style="text-align:right;">3</td><td><span class="badge badge-teal">Terpilih</span></td></tr>
+      <tr><td>IF4021 Kecerdasan Buatan</td><td>TI</td><td style="text-align:right;">3</td><td><span class="badge badge-neutral">Netral</span></td></tr>
+      <tr><td>TE4032 Sistem Kendali</td><td>TE</td><td style="text-align:right;">4</td><td><span class="badge badge-success">Tersedia</span></td></tr>
+    </table>
+  </div>
+  <p class="sec-note" style="margin-top:20px;">Dokumen ini adalah pratinjau visual statis. Sumber kebenaran nilai warna dan font tetap <span class="mono">src/index.css</span>; aturan penggunaan ada di <span class="mono">docs/DESIGN_GUIDELINE.md</span>.</p>
+</div>
+</body>
+</html>
