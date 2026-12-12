@@ -116,7 +116,7 @@ export default function CataloguePanel({
             className={cn(
               "min-h-11 cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors",
               parity === option.value
-                ? "bg-navy text-white"
+                ? "brand-gradient text-white"
                 : "border border-border bg-surface text-foreground hover:bg-accent",
             )}
           >

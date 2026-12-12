@@ -318,7 +318,7 @@ export default function Chatbot({
 
   return (
     <div className="h-full flex flex-col bg-surface border border-border rounded-xl overflow-hidden animate-in fade-in duration-500">
-      <div className="p-4 border-b border-border bg-navy text-white flex justify-between items-center gap-2 relative overflow-hidden flex-shrink-0">
+      <div className="p-4 border-b border-border hero-gradient text-white flex justify-between items-center gap-2 relative overflow-hidden flex-shrink-0">
         <div className="absolute -right-10 -top-10 w-40 h-40 bg-gold/20 rounded-full blur-3xl" />
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 relative z-10">
           <div className="w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold border border-gold/40">
@@ -384,7 +384,7 @@ export default function Chatbot({
                 "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-sm font-bold text-xs",
                 msg.role === "user"
                   ? "bg-teal text-navy-dark"
-                  : "bg-navy text-gold border border-gold/30",
+                  : "brand-gradient text-white",
               )}
             >
               {msg.role === "user" ? "ME" : "AI"}
@@ -435,7 +435,7 @@ export default function Chatbot({
 
         {isLoading && (
           <div className="flex gap-3 max-w-[85%] md:max-w-[75%] animate-in fade-in duration-300">
-            <div className="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center flex-shrink-0 mt-1 shadow-sm text-xs font-bold">
+            <div className="w-8 h-8 rounded-full brand-gradient text-white flex items-center justify-center flex-shrink-0 mt-1 shadow-sm text-xs font-bold">
               AI
             </div>
             <div className="p-4 rounded-2xl bg-surface border border-border text-foreground rounded-tl-none flex items-center gap-2 min-w-0">

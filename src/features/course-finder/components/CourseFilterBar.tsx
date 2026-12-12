@@ -148,7 +148,7 @@ export default function CourseFilterBar({
                   className={cn(
                     "min-h-11 min-w-11 px-4 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0",
                     isActive
-                      ? "bg-navy text-white shadow-xs font-bold"
+                      ? "brand-gradient text-white shadow-xs font-bold"
                       : "bg-surface border border-border text-muted hover:text-navy hover:bg-navy/5",
                   )}
                 >
@@ -172,7 +172,7 @@ export default function CourseFilterBar({
                 className={cn(
                   "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
                   selectedType === "all"
-                    ? "bg-navy text-white font-semibold"
+                    ? "brand-gradient text-white font-semibold"
                     : "text-muted hover:text-navy",
                 )}
               >
@@ -185,7 +185,7 @@ export default function CourseFilterBar({
                 className={cn(
                   "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
                   selectedType === "Wajib"
-                    ? "bg-navy text-white font-semibold"
+                    ? "brand-gradient text-white font-semibold"
                     : "text-muted hover:text-navy",
                 )}
               >
@@ -214,7 +214,7 @@ export default function CourseFilterBar({
                 className={cn(
                   "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
                   selectedParity === "all"
-                    ? "bg-navy text-white"
+                    ? "brand-gradient text-white"
                     : "text-muted hover:text-navy",
                 )}
               >
@@ -227,7 +227,7 @@ export default function CourseFilterBar({
                 className={cn(
                   "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
                   selectedParity === "odd"
-                    ? "bg-navy text-white"
+                    ? "brand-gradient text-white"
                     : "text-muted hover:text-navy",
                 )}
               >
@@ -240,7 +240,7 @@ export default function CourseFilterBar({
                 className={cn(
                   "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
                   selectedParity === "even"
-                    ? "bg-navy text-white"
+                    ? "brand-gradient text-white"
                     : "text-muted hover:text-navy",
                 )}
               >

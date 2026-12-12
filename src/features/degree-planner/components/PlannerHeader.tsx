@@ -87,13 +87,13 @@ export default function PlannerHeader({
       {appliedSummary && (
         <div className="mb-4 p-4 bg-teal/15 border border-teal/40 rounded-xl flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between animate-in fade-in duration-300">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-navy text-gold rounded-lg shadow-sm">
-              <Sparkles className="w-5 h-5 text-gold" />
+            <div className="p-2 brand-gradient text-white rounded-lg shadow-sm">
+              <Sparkles className="w-5 h-5 text-white" />
             </div>
             <div>
               <h4 className="font-heading font-bold text-sm brand-gradient bg-clip-text text-transparent flex items-center gap-2">
                 Rencana Studi Personalisasi Compass AI
-                <span className="text-[10px] font-mono px-2 py-0.5 bg-navy text-white rounded-full">
+                <span className="text-[10px] font-mono px-2 py-0.5 brand-gradient text-white rounded-full">
                   {appliedSummary.program_studi}
                 </span>
               </h4>
@@ -273,7 +273,7 @@ export default function PlannerHeader({
                 }}
                 title="Buat skenario rencana studi baru"
                 aria-label="Buat skenario rencana studi baru"
-                className="min-h-11 min-w-11 px-2.5 text-xs font-semibold text-white bg-navy-light hover:bg-navy rounded-full flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                className="min-h-11 min-w-11 px-2.5 text-xs font-semibold text-white brand-gradient hover:brightness-105 rounded-full flex items-center justify-center gap-1 cursor-pointer transition shadow-2xs"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Skenario Baru</span>

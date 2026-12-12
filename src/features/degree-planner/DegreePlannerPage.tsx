@@ -827,7 +827,7 @@ export default function DegreePlanner({
               className={cn(
                 "flex items-center gap-2 px-4 min-h-11 rounded-full text-sm font-medium transition-all cursor-pointer",
                 activeTab === tab.key
-                  ? "bg-navy text-white shadow-sm"
+                  ? "brand-gradient text-white shadow-sm"
                   : "text-muted hover:text-navy",
               )}
             >
@@ -869,7 +869,7 @@ export default function DegreePlanner({
               type="button"
               onClick={() => void handleValidatePlan()}
               disabled={planValidationPending}
-              className="min-h-11 px-4 rounded-full bg-navy-light text-white text-xs font-semibold cursor-pointer hover:bg-navy focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2 disabled:opacity-60"
+              className="min-h-11 px-4 rounded-full brand-gradient text-white text-xs font-semibold cursor-pointer hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:opacity-60"
             >
               {planValidationPending
                 ? "Memvalidasi rencana..."
