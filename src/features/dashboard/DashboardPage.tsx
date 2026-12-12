@@ -14,31 +14,48 @@ interface DashboardProps {
 
 export default function Dashboard({ onNavigate }: DashboardProps) {
   const { user } = useSession()
+
   const { period } = useAcademicPeriod()
+
   const {
     period: pollingPeriod,
+
     myVotes: studentVotes,
+
     error: pollingError,
   } = usePolling()
+
   const {
     dashboardData,
+
     isLoading,
+
     displayedSchedule,
+
     hasConflict,
+
     error,
+
     retry,
   } = useDashboardData(user)
+
   const {
     selectedProdi,
+
     setSelectedProdi,
+
     demandAnalytics,
+
     items,
+
     isLoadingAnalytics,
+
     handleExportCSV,
   } = useDemandAnalytics(user)
 
   const adminStats =
     dashboardData?.stats.type === "admin" ? dashboardData.stats : null
+
   const canViewPollingAnalytics =
     user?.role === "admin" ||
     (user?.role === "lecturer" && user.is_program_coordinator === true)
@@ -74,7 +91,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
   if (isLoading && !dashboardData) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-3 text-muted">
-        <div className="w-8 h-8 border-2 border-gold/30 border-t-gold rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-teal-500/40 border-t-teal-500 rounded-full animate-spin" />
         <p className="text-xs font-mono">Memuat data dashboard akademik...</p>
       </div>
     )
@@ -91,7 +108,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
           <button
             type="button"
             onClick={retry}
-            className="min-h-11 px-4 rounded-lg bg-navy text-white font-medium hover:bg-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            className="min-h-9 px-4 rounded-full bg-navy-light text-white font-medium hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
             Coba lagi
           </button>

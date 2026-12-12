@@ -11,9 +11,13 @@ interface ErrorBoundaryState {
   error: Error | null
 }
 
-export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+export class ErrorBoundary extends Component<
+  ErrorBoundaryProps,
+  ErrorBoundaryState
+> {
   constructor(props: ErrorBoundaryProps) {
     super(props)
+
     this.state = { hasError: false, error: null }
   }
 
@@ -24,7 +28,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error(
       "[FTMM Compass] Uncaught UI Component Error:",
+
       error,
+
       errorInfo,
     )
   }
@@ -36,7 +42,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-6 rounded-2xl bg-surface border border-danger/30 shadow-sm flex flex-col items-center justify-center text-center my-6 space-y-4 max-w-lg mx-auto">
+        <div className="p-6 rounded-2xl bg-surface border border-danger/30 flex flex-col items-center justify-center text-center my-6 space-y-4 max-w-lg mx-auto">
           <div className="w-12 h-12 rounded-full bg-danger/10 flex items-center justify-center text-danger">
             <AlertTriangle className="w-6 h-6" />
           </div>
@@ -57,9 +63,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           <button
             type="button"
             onClick={this.handleReset}
-            className="px-4 py-2 text-xs font-semibold rounded-lg bg-navy text-white hover:bg-navy-light transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            className="px-4 py-2 text-xs font-semibold rounded-lg bg-navy-light text-white hover:bg-navy transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-gold" />
+            <RotateCcw className="w-3.5 h-3.5 text-teal-700" />
             Coba Muat Ulang Komponen
           </button>
         </div>

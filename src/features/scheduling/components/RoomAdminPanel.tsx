@@ -31,7 +31,9 @@ interface ProgramOption {
   label: string
 }
 
-type FieldErrors = Partial<Record<"room_code" | "building" | "capacity", string>>
+type FieldErrors = Partial<
+  Record<"room_code" | "building" | "capacity", string>
+>
 
 const EMPTY_FORM: RoomFormValues = {
   room_code: "",
@@ -45,7 +47,7 @@ const EMPTY_FORM: RoomFormValues = {
 const inputClass =
   "min-h-11 w-full rounded-lg border border-input bg-surface px-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 const buttonClass =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
 
 function validate(values: RoomFormValues): FieldErrors {
   const errors: FieldErrors = {}
@@ -96,7 +98,7 @@ function RoleNotice() {
     >
       <h2
         id="room-admin-title"
-        className="font-heading text-lg font-bold text-navy"
+        className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
       >
         Kelola Ruangan
       </h2>
@@ -348,7 +350,7 @@ export default function RoomAdminPanel() {
         <div>
           <h2
             id="room-admin-title"
-            className="font-heading text-lg font-bold text-navy md:text-xl"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
           >
             Kelola Ruangan
           </h2>
@@ -370,7 +372,7 @@ export default function RoomAdminPanel() {
             onClick={openCreate}
             className={cn(
               buttonClass,
-              "border border-navy bg-navy text-white hover:bg-navy-light",
+              "border border-navy bg-navy-light text-white hover:bg-navy",
             )}
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -397,7 +399,7 @@ export default function RoomAdminPanel() {
         >
           <h3
             id="room-form-title"
-            className="font-heading text-base font-bold text-navy"
+            className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
           >
             {editingId ? "Ubah ruangan" : "Tambah ruangan"}
           </h3>
@@ -625,7 +627,7 @@ export default function RoomAdminPanel() {
             <div className="sm:col-span-2">
               <label
                 htmlFor="room-active"
-                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-3 text-sm text-foreground"
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-4 text-sm text-foreground"
               >
                 <input
                   id="room-active"
@@ -663,7 +665,7 @@ export default function RoomAdminPanel() {
               disabled={isSaving}
               className={cn(
                 buttonClass,
-                "border border-navy bg-navy text-white hover:bg-navy-light disabled:cursor-not-allowed disabled:opacity-60",
+                "border border-navy bg-navy-light text-white hover:bg-navy disabled:cursor-not-allowed disabled:opacity-60",
               )}
             >
               {isSaving ? "Menyimpan..." : "Simpan ruangan"}

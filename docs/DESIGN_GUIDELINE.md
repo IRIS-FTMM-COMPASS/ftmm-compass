@@ -1,0 +1,473 @@
+# FTMM Compass — Design Guideline
+
+Panduan visual resmi untuk seluruh website FTMM Compass. Dokumen ini adalah acuan tunggal
+(*single source of truth*) untuk menyempurnakan dan menjaga konsistensi UI di semua halaman:
+Login, Dashboard, Course Finder, Degree Planner, Compass AI, dan halaman admin.
+
+- Implementasi token berada di `src/index.css` (`@theme` Tailwind v4 + `@layer utilities`).
+- Dokumen ini ditranskripsikan dari implementasi aktual per Juli 2026. Bila ada perbedaan
+  antara dokumen dan kode, kode yang berlaku — perbarui dokumen ini pada commit yang sama.
+
+### Kewajiban memakai skill desain
+
+Setiap pekerjaan yang menyentuh UI — halaman baru, komponen baru, restyle, maupun
+perbaikan visual — **wajib memakai skill `design-taste-frontend`** (taste skill) dan
+mematuhi alur serta house rules di dalamnya:
+
+- Halaman/konsep baru: deal arah visual dengan `draw.mjs` (dengan `--keep palette,type`
+  karena palette dan tipe di dokumen ini sudah ditetapkan), lalu bangun mengikuti sheet.
+- Layar aplikasi: ikuti `references/app-screens.md` dari skill (draw mode `--app`,
+  `inspect.mjs --app`) — chrome tenang, border tipis seperlunya, tanpa gradient/glow
+  dekoratif di area kerja.
+- Setiap hasil wajib melewati gate skill: `lint.mjs` dan `inspect.mjs` pada build
+  produksi, screenshot di tiga lebar (1440/768/390), kritik visual, dan perbaikan
+  (maksimal tiga putaran). Temuan yang memang merupakan ciri brand (gradient hero login,
+  headline hero tiga baris, label lockup) dicatat sebagai pengecualian §11 dan di-waive
+  lewat `--allow <rule>` pada inspector — bukan diabaikan diam-diam.
+- Token di `src/index.css` tetap sumber kebenaran warna/font; skill mengatur keputusan
+  komposisi dan kualitas, guideline ini mengatur nilai pastinya. Bila keduanya bertabrakan,
+  brand guideline ini yang menang untuk nilai warna/font, dan skill yang menang untuk
+  struktur, hierarki, dan kualitas eksekusi.
+- Hasil setiap pekerjaan UI yang memakai skill wajib dilaporkan singkat: direction yang
+  dipakai (beserta redraw dan alasannya), skor/temuan inspect terakhir, dan pengecualian
+  yang masih tersisa.
+
+---
+
+## 1. Prinsip desain
+
+Karakter visual yang ingin dicapai, berurutan dari yang paling menentukan:
+
+1. **Fresh dan modern** — terang, lapang, dan ringan. Bukan tampilan formal-kaku khas
+   aplikasi akademik lama.
+2. **Cerah tetapi profesional** — corak cerah (cyan, biru terang, turquoise) selalu dipasangkan
+   dengan struktur rapi: teks gelap terbaca, hierarki jelas, ruang lega.
+3. **Bersih dan nyaman untuk penggunaan jangka panjang** — permukaan dominan putih dan abu
+   sangat muda; warna kuat hanya untuk identitas, aksi utama, status, dan momen brand.
+4. **Kontras baik** — setiap pasangan teks/latar memenuhi WCAG 2.2 AA (4,5:1 teks normal,
+   3:1 teks besar/grafis). Teks putih hanya di atas biru yang cukup dalam; teks kecil tidak
+   pernah diletakkan di atas cyan/teal terang.
+5. **Konsisten** — komponen yang sama selalu terlihat sama. Warna baru hanya boleh masuk
+   lewat token di `src/index.css`; tidak ada hex yang ditulis langsung di JSX/TSX.
+
+Kata kunci visual: *bright blue-cyan, bright cyan & turquoise accents,
+grain texture halus pada momen brand, tipografi Plus Jakarta Sans yang bersahabat.*
+
+## 2. Warna
+
+### 2.1 Palette inti
+
+| Keluarga | Warna | Token utama | Peran |
+| --- | --- | --- | --- |
+| Primary Blue | Blue 800 `#245A91` | `--color-navy`, `--color-blue-800` | Teks di atas cyan muda, state aktif, teks display pendukung |
+| | Blue 700 `#286CB0` | `--color-navy-light`, `--color-blue-700`, `--color-primary` | Link, focus ring, ikon interaktif, teks hover |
+| | Blue 500 `#3B8FC8` | `--color-blue-500`, slot `--color-teal` | Aksen terang, ikon, indikator progres |
+| | Sky 450 `#438FCA` | `--color-sky-450` | Stop tengah gradient brand |
+| Accent Bright Cyan | Cyan 100 `#DDF1F9` | `--color-cyan-100`, `--color-blue-100`, `--color-teal-light` | Aksen terang: surface lembut, active navigation, badge informasi |
+| | Cyan 200 `#A9E5EB` | `--color-cyan-200` | Stop lembut gradient soft |
+| | Cyan 400 `#70C8E9` | `--color-cyan-400` | Dekorasi terang (tanpa teks kecil di atasnya) |
+| | Cyan 500 `#55C3ED` | `--color-cyan-500` | Warna vivid untuk gradient & ilustrasi |
+| Accent Teal & Turquoise | Teal 100 `#DDF7F2` | `--color-teal-100` | Background accent badge |
+| | Teal 500 `#22B8A7` | `--color-teal-500` | Aksen turquoise vivid (ujung gradient) |
+| | Teal 700 `#0F766E` | `--color-teal-700` | Teks accent badge di atas Teal 100 |
+| Netral | White `#FFFFFF` | `--color-surface`, `--color-card` | Kartu, modal, input, navbar atas |
+| | Gray 50 `#F6FAFC` | `--color-background`, `--color-warm-bg`, `--color-gray-50` | Background utama aplikasi |
+| | Gray 100 `#EDF4F8` | `--color-gray-100`, `--color-accent` | Hover, header tabel, surface subtil |
+| | Gray 200 `#DFE8EF` | `--color-border`, `--color-input`, `--color-gray-200` | Border dan divider |
+| | Gray 500 `#647789` | `--color-muted`, `--color-gray-500` | Teks sekunder (4,62:1 di atas putih) |
+| | Gray 600 `#526779` | `--color-gray-600` | Teks netral/semantik |
+| | Gray 900 `#263746` | `--color-foreground`, `--color-navy-dark`, `--color-gray-900` | Teks utama dan heading |
+
+Token historis tetap dipakai di banyak komponen dan nilainya sudah dipetakan ulang ke
+palette ini: slot `--color-navy*` = keluarga Biru 700/800/Gray 900; slot `--color-gold*`
+adalah alias historis yang tidak lagi ditetapkan sebagai warna aksen — jangan dipakai untuk aksen baru; slot `--color-teal*` = rentang Blue 500 → Cyan 100 → Blue 800,
+`--color-orange` = teks warning `#854D0E`. Jangan memberi nilai di luar pemetaan ini.
+
+### 2.2 Hierarki proporsi
+
+Komposisi warna keseluruhan aplikasi mengikuti proporsi ini (dari Color Guideline):
+
+| Warna | Proporsi | Pemakaian |
+| --- | --- | --- |
+| White | 45% | Kartu, modal, form, navbar atas, area konten |
+| Cool Gray | 25% | Background utama, border, teks sekunder |
+| Primary Blue | 15% | Tombol primer, link, active state, heading aksen |
+| Bright Cyan | 10% | Aksen terang: gradient brand, highlight visual, grafik |
+| Turquoise | 5% | Badge terpilih, aksen teal kecil, sentuhan akhir gradient |
+
+Cyan tidak dipakai berlebihan dalam satu komponen yang sama.
+
+### 2.3 Semantic tokens (shadcn/ui)
+
+| Token | Nilai | Peran |
+| --- | --- | --- |
+| `--color-primary` | `#286CB0` | Tombol/aksi primer |
+| `--color-primary-foreground` | `#FFFFFF` | Teks di atas primary |
+| `--color-secondary` | `#DDF1F9` | Tombol sekunder / surface cyan muda |
+| `--color-secondary-foreground` | `#245A91` | Teks di atas secondary |
+| `--color-accent` | `#EDF4F8` | Hover state netral |
+| `--color-accent-foreground` | `#245A91` | Teks hover aksen |
+| `--color-card`, `--color-popover` | `#FFFFFF` | Permukaan kartu & popover |
+| `--color-card-foreground`, `--color-popover-foreground` | `#263746` | Teks di kartu/popover |
+| `--color-border`, `--color-input` | `#DFE8EF` | Border umum & input |
+| `--color-ring` | `#286CB0` | Outline focus-visible global |
+| `--color-muted-foreground` | `#647789` | Teks muted |
+| `--color-destructive` | `#B91C1C` | Aksi destruktif |
+
+### 2.4 Warna status
+
+| Status | Background | Teks |
+| --- | --- | --- |
+| Success | `#DCFCE7` (`--color-success-bg`) | `#166534` (`--color-success`) |
+| Warning | `#FEF3C7` (`--color-warning-bg`) | `#854D0E` (`--color-warning`) |
+| Error | `#FEE2E2` (`--color-danger-bg`) | `#B91C1C` (`--color-danger`) |
+| Information | `#DDF1F9` (`--color-info-bg`) | `#245A91` |
+| Neutral | `#EDF4F8` (`--color-neutral-bg`) | `#526779` |
+
+Aturan: status selalu pasangan background lembut + teks gelapnya. Warna solid status hanya untuk ikon/angka besar.
+
+### 2.5 Pemetaan komponen
+
+| Komponen | Background | Teks/Ikon | Border |
+| --- | --- | --- | --- |
+| Background utama | `#F6FAFC` | `#263746` | — |
+| Navbar atas | `#FFFFFF` | `#526779` | `#DFE8EF` (bawah) |
+| Active navigation | `#EFF6FF` | `#245A91` | — |
+| Tombol primer (aplikasi) | `.brand-gradient` (royal blue) | Putih | — |
+| Tombol primer hover | brightness-105 pada gradasi yang sama | Putih | — |
+| Tombol sekunder | `#DDF1F9` | `#245A91` | `#DDF1F9` |
+| Accent badge (Terpilih) | `#0F766E` | Putih | — |
+| Kartu | `#FFFFFF` | `#263746` | `#DFE8EF` |
+| Input | `#FFFFFF` | `#263746` | `#DFE8EF` |
+| Input fokus | `#FFFFFF` | `#263746` | `#286CB0` + ring biru |
+| Header tabel | `#EDF4F8` | `#263746` | `#DFE8EF` |
+| Baris tabel hover | `#F6FAFC` | `#263746` | — |
+| Bubble pengguna Compass AI | `.brand-gradient` | Putih | — |
+| Header Compass AI | `.brand-gradient` + grain | Putih | — |
+| Kartu keranjang Schedule Builder | Pastel per item (`BUILDER_COLOR_PALETTE`) | Navy | Border pastel senada |
+| Toggle/tab/filter aktif | `.brand-gradient` | Putih | Transparan |
+
+### 2.6 Sistem gradient
+
+Gradient dipakai untuk area brand/hero, teks display, pil/tab/filter aktif, tombol
+primer aplikasi, badge identitas, dan banner header halaman — **tidak** untuk tabel, form, atau input.
+
+| Nama | Definisi | Pemakaian |
+| --- | --- | --- |
+| Signature Gradient (hero login) | `radial-gradient(circle at 0% 0%, #16CABB 0%, #38D5D5 20%, #74E3F5 36%, #419DEE 54%, #3972E4 70%, #2B54C8 82%, #2143B0 92%, #1B3796 100%)` | Panel hero login (`.hero-gradient`) |
+| Brand Gradient (aksi & display) | `linear-gradient(to right, #3365D4 0%, #3972E4 45%, #2B54C8 100%)` | Teks display, pil/tab/filter aktif, tombol primer aplikasi, badge identitas, tombol submit login (`.brand-gradient`) |
+| Primary Gradient (konsep) | `#286CB0 → #438FCA → #55C3ED` | Banner/header halaman bila diperlukan |
+| Soft Gradient (konsep) | `#DDF1F9 → #A9E5EB → #DDF7F2` | Kartu informasi terang, permukaan dekoratif tanpa teks kecil |
+
+Catatan distribusi: stop warna terang (teal/cyan) sengaja menyempit di pojok kiri atas
+karena radial `circle at 0% 0%` menyebar ke diagonal; ujung biru tua menahan keterbacaan
+teks putih di kanan bawah dan di belakang wordmark logo kanan atas.
+Stop-stop di atas adalah **nilai terkunci**: zona teal/cyan terang harus tetap menempati
+sekitar separuh tepi atas dan kiri panel hero. Mempersempit stop terang (atau menimpanya
+dengan blob dekoratif yang terlalu pekat) mengubah identitas hero dan tidak boleh
+dilakukan tanpa persetujuan produk.
+
+### 2.7 Grain texture
+
+Tekstur grain halus di atas gradient brand menambahkan kedalaman tanpa mengorbankan
+keterbacaan. Spesifikasi implementasi (`.gradient-grain-overlay` di `src/index.css`):
+
+- Sumber: SVG `feTurbulence` fractalNoise sebagai data URI, dibuat monochrome dengan
+  `feColorMatrix type="saturate" values="0"`, baseFrequency `0.55`, numOctaves `3`.
+- Tile 180×180px, blend `normal`, opacity **0,6** khusus hero (keputusan produk saat ini
+  agar grain terbaca jelas pada zoom 100%; rentang awal guideline 12–18% untuk soft-light).
+- Penempatan: overlay `absolute inset-0 z-[1] pointer-events-none` **di atas** gradient,
+  **di bawah** konten teks. Hanya pada momen brand: panel hero login dan banner header
+  Compass AI.
+- Larangan: jangan pasang grain pada kartu biasa, tabel, form, atau input (target 0%).
+
+### 2.8 Kontras yang disyaratkan
+
+Pasangan acuan (dari Color Guideline §9, diukur terhadap putih/latar):
+
+| Pasangan | Rasio | Syarat |
+| --- | --- | --- |
+| Putih di atas Blue 700 `#286CB0` | 5,42:1 | AA — teks normal |
+| Putih di atas Blue 800 `#245A91` | 7,13:1 | AAA |
+| `#263746` di atas Teal 500 `#22B8A7` | 4,94:1 | AA |
+| Putih di atas Teal 700 `#0F766E` | 5,47:1 | AA |
+| Blue 800 di atas Cyan 100 `#DDF1F9` | 6,12:1 | AA |
+| `#526779` di atas putih | 5,87:1 | AA |
+| `#647789` di atas putih | 4,62:1 | AA (batas bawah teks kecil) |
+
+Aturan turunannya: teks putih hanya di atas Blue 700/800 atau Teal 700; jangan pernah teks
+putih di atas Cyan 400/500.
+Teks cyan terang tidak dipakai untuk teks kecil, terutama di atas putih.
+
+### 2.9 Warna kategori prodi (pengecualian terdokumentasi)
+
+Lima warna identitas prodi dipertahankan apa adanya demi pembeda kategori, di luar palette
+utama: TSD `#a16207`, RN `#be123c`, TI `#2563eb`, TRKB `#7c3aed`, TE `#0f766e`
+(token `--color-prodi-*`). Warna ini hanya untuk penanda prodi (badge, aksen kartu),
+tidak untuk navigasi, tombol, atau teks umum.
+
+## 3. Tipografi
+
+### 3.1 Famili dan bobot
+
+| Peran | Famili | Token | Bobot terpakai |
+| --- | --- | --- | --- |
+| Heading & display | Plus Jakarta Sans | `--font-heading` (`font-heading`) | Bold 700 untuk judul; Semibold 600 untuk sub-judul/angka |
+| Body & UI | Plus Jakarta Sans | `--font-sans` (`font-sans`, default `body`) | Regular 400; Medium 500 label; Semibold 600 penekanan |
+| Data/kode | JetBrains Mono | `--font-mono` (`font-mono`) | Regular/Medium hanya untuk NIM, kode MK, timestamp, nominal |
+
+Satu famili (Plus Jakarta Sans) mengerjakan hampir semua teks. Mono hanya untuk data
+yang memang tabular/kode — bukan untuk label dekoratif baru.
+
+### 3.2 Skala ukuran
+
+| Peran | Ukuran | Bobot | Catatan |
+| --- | --- | --- | --- |
+| Display hero | 56px (`xl:text-[3.5rem]`), 36px di bawah `xl` | Bold 700 | `leading-tight`, `text-balance` |
+| Judul halaman (h1) | 30px desktop, 24px mobile | Bold 700 | Satu h1 per layar |
+| Judul seksi (h2) | 20–24px | Bold 700 | — |
+| Sub-judul kartu (h3) | 18px | Bold 700 | Angka statistik besar memakai ukuran ini ke atas |
+| Body utama | 16px | Regular 400 | Leading longgar untuk paragraf panjang |
+| Body UI | 14px | Regular/Medium | Tinggi tombol klik 36px (`min-h-9`/`h-9`) |
+| Input & select | 14px | Regular/Medium | Tinggi minimum 44px (`min-h-11`) — field form tetap 44px |
+| Caption/meta | 12px | Regular | Warna muted; jangan lebih kecil untuk teks bermakna |
+| Micro-label data | 10–11px mono | Medium | Hanya NIM/kode/timestamp |
+
+### 3.3 Aturan tipografi
+
+- Heading maksimal dua baris pada lebar normal. Pengecualian yang disetujui: headline hero
+  login (tiga baris seimbang dengan `text-balance`, ukuran 56px) atas permintaan produk.
+- Judul memakai `tracking` normal; hindari letter-spacing lebar pada teks kecil.
+- Teks isi memakai tinta penuh (`#263746`); abu hanya untuk meta/keterangan sekunder.
+- Teks UI berbahasa Indonesia yang lugas; pemisah item memakai koma, bukan simbol `·`.
+- Semua elemen `h1–h6` otomatis memakai Plus Jakarta Sans melalui base layer.
+
+## 4. Layout, spacing, dan radius
+
+ - **Frame:** margin konten aplikasi seragam dari shell mengikuti margin efektif halaman
+  Schedule Builder — `p-8` mobile (32px), `md:px-12 md:py-10` desktop (48px sisi, 40px
+  vertikal) — untuk semua halaman; halaman tidak menambah padding luar sendiri. Panel
+  login memakai padding `p-12` (48px) sebagai pengecualian momen brand.
+ - **Navbar atas:** bar permanen di atas halaman (tinggi 64px `h-16`), putih, border bawah
+  Gray 200 — brand kiri (lockup FTMM COMPASS yang dapat diklik ke dashboard), menu navigasi
+  tengah berupa pil, dan kanan berisi lonceng notifikasi, akun pengguna (klik ke profil),
+  dan tombol keluar. Label periode akademik hanya tampil di halaman dashboard. Di layar
+  kecil menu runtuh menjadi panel dropdown di bawah bar. Tidak ada sidebar atau show/hide.
+- **R-grid:** radius token `--radius: 0.5rem` — `sm` (−4px), `md` (−2px), `lg` (basis),
+  `xl` (+4px). Pola pemakaian aktual:
+  - Tombol aksi primer (CTA): pil penuh (`rounded-full`), tinggi 36px.
+  - Toggle/tab/segmented: radius dalam mengikuti kotak luar dikurangi padding wadah —
+    tombol dalam wadah `rounded-xl` berpadding 4px memakai `rounded-lg`; tombol dalam
+    wadah `rounded-lg` berpadding 2px memakai `rounded-md`. Bukan pil penuh.
+  - Tombol pilihan section pada kartu: `rounded-lg`.
+  - Tombol send Compass AI: `rounded-xl`, mengikuti radius kolom input chat.
+  - Input, kartu, select: `rounded-xl`/`rounded-lg` sesuai konteks; badge/chip kecil
+    `rounded-full`; avatar & titik status lingkaran penuh.
+- **Elevasi:** permukaan dibedakan oleh *tone step* (putih di atas Gray 50, Gray 100 untuk
+  hover), bukan bayangan. Bayangan hanya untuk elemen yang benar-benar melayang
+  (modal, dropdown, popover). Hindari shadow pada kartu/tombol dalam keadaan diam.
+- **Densitas:** aplikasi perkuliahan adalah alat kerja jangka panjang — padat tapi lega:
+  tombol klik setinggi 36px (`min-h-9`/`h-9`, sama dengan tombol toggle) dengan lebar
+  mengikuti konten; field form (input, select, textarea) tetap minimum 44px (`min-h-11`).
+  Jarak antar grup lebih besar dari jarak dalam grup.
+
+## 5. Komponen
+
+### 5.1 Tombol
+
+| Jenis | Background | Teks | Hover | Radius |
+| --- | --- | --- | --- | --- |
+| Primer aplikasi & login | `.brand-gradient` (royal blue) | Putih | `brightness-105` | `rounded-full` (pil) |
+| Sekunder | `#DDF1F9` (`bg-secondary`) | `#245A91` | sedikit lebih pekat | `rounded-full` (pil) |
+| Ghost/ikon | transparan | tinta terkini | `bg-accent` (Gray 100) | `rounded-full` (pil) |
+| Toggle/tab/segmented aktif | `.brand-gradient` (royal blue) | Putih | `brightness-105` | Mengikuti kotak luar (§4) |
+
+Semua tombol klik: tinggi 36px (`min-h-9`, atau `h-9` pada kontainer toggle), padding
+horizontal ±16px (`px-4`) agar ukuran tombol ringkas — teks tidak berjarak jauh dari tepi.
+Satu baris kontrol (toggle, dropdown, tombol aksi) selalu diseragamkan ke tinggi yang sama.
+Field form bukan tombol: input/select/textarea tetap minimum 44px (§5.3).
+Transisi bernama (bukan `transition-all` murni bila dapat dihindari), focus-visible ring 2px
+biru dengan offset, keadaan `disabled:opacity-60/70` dan `cursor-not-allowed`
+(lihat `ACTION_CLASS` pada `LoginPage.tsx`).
+
+### 5.2 Tautan dan teks aksi
+
+ - Di halaman aplikasi: teks Blue 700/800, hover tidak berubah warna menjadi aksen lain.
+  Focus-visible ring biru.
+- Di area login dan display halaman aplikasi: tautan, judul, dan angka statistik besar
+  memakai gradasi brand sebagai teks (`.brand-gradient` + `bg-clip-text text-transparent`)
+  agar menyatu dengan hero; hover `brightness-110`. Teks gradasi dipakai untuk judul
+  halaman (`AppHeader`), judul kartu/panel/modal, judul seksi Schedule Builder, dan angka
+  statistik besar — sedangkan nama mata kuliah, label, dan isi tetap foreground, caption
+  tetap muted (hierarki teks halaman login). Teks di atas permukaan berwarna (header
+  Compass AI, badge, banner) tetap memakai warna kontrasnya (putih) dan tidak digradasi.
+- Teks aksi yang bisa diklik selalu berupa `<button>` atau `<a>` asli — bukan `<span>` klik.
+
+### 5.3 Form dan input
+
+- Input: putih, border `#DFE8EF`, radius `rounded-xl`, tinggi minimum 44px, placeholder
+  warna muted. Label selalu terlihat di atas field (bukan placeholder sebagai label).
+- Fokus: border Blue 700 + ring biru lembut (`focus:ring-blue-700/40`), outline global
+  `focus-visible` 2px pada token `--color-ring`.
+- Pesan error memakai teks warning/error per status (§2.4) dengan peran `role="alert"`;
+  jangan menyampaikan error lewat warna saja — sertakan teks.
+- Panel demo/dev di halaman login adalah area pengembangan dan mengikuti style kartu yang sama.
+
+### 5.4 Kartu dan panel
+
+- Latar putih di atas background Gray 50, border Gray 200, radius `rounded-xl`.
+- Judul kartu 18px bold tinta Gray 900; isi 14px; meta 12px muted.
+- Kartu status sukses memakai pasangan success-bg/success; penekanan terpilih memakai
+  accent badge turquoise solid (Teal 700, teks putih) — bukan hijau emerald Tailwind mentah.
+ - Tanpa garis aksen dekoratif di bawah judul kartu; aksen hanya untuk badge status dan
+   penanda kecil. Hindari kartu bertumpuk berbingkai ganda.
+- Dua varian kartu mata kuliah yang dipakai aktual:
+  - **Kartu katalog & pilihan kelas (putih):** katalog Schedule Builder dan panel Pilihan
+    Kelas Degree Planner — permukaan putih, kode mata kuliah bold, pill tipe/paritas di
+    kanan atas, nama `muted`, meta mono 11px di bawahnya.
+  - **Kartu keranjang Schedule Builder (pastel):** tiap item berwarna pastel bergilir dari
+    `BUILDER_COLOR_PALETTE`/`BUILDER_COLOR_DOTS` (`src/features/schedule-builder/builder.ts`)
+    lengkap dengan dot warna; blok mata kuliah pada grid jadwal mingguan memakai warna
+    pastel yang sama per mata kuliah agar mudah dilacak antar panel.
+
+### 5.5 Badge dan chip
+
+- Bentuk: pil kecil radius penuh/rounded, teks 10–12px bold.
+- Pemetaan: Terpilih/Qualified → **solid Teal 700 dengan teks putih** (state pilihan pengguna,
+  paling menonjol di antara label status); Tersedia → success lembut (success-bg/success);
+  Peringatan/Borderline → warning; Informasi → info-bg/Blue 800; Netral → neutral-bg.
+  Terpilih dan Tersedia wajib dibedakan tegas: yang pertama pejal teal gelap, yang kedua
+  hijau sukses lembut — jangan keduanya hijau lembut yang mirip.
+- Warna prodi hanya untuk chip identitas prodi (§2.9).
+
+### 5.6 Navbar atas
+
+| State | Style |
+| --- | --- |
+| Default | Teks foreground semibold; hover bg Gray 100 + teks Blue 800 |
+| Aktif | Pil penuh bg Blue 50, teks Blue 800 (`aria-current="page"`) |
+| Profil aktif | sama dengan aktif; avatar inisial memakai gradasi brand dengan teks putih |
+
+Item menu desktop berupa teks pil tanpa ikon; panel mobile memakai ikon Lucide outline
+20px. Item tidak aktif tidak memakai background berwarna — warna hanya untuk state aktif
+dan hover.
+
+### 5.7 Tabel
+
+Header Gray 100 teks Gray 900, border Gray 200, baris hover Gray 50. Angka rata kanan
+dengan tabular figures bila tersedia. Warna status sel memakai pasangan §2.4.
+
+### 5.8 Modal, dropdown, popover
+
+Permukaan putih di atas scrim; shadow hanya di sini (elemen melayang). Radius mengikuti
+token; tombol tutup mengikuti standar tombol 36px (§5.1) dengan `aria-label`.
+
+## 6. Ikon dan logo
+
+### 6.1 Ikon UI
+
+Lucide outline sebagai set ikon tunggal, ukuran 16–20px, tanpa ikon isi (filled) kecuali
+status yang memang memakai glyph filled kecil. Warna ikon mengikuti teks di sekitarnya;
+ikon interaktif memakai Blue 700/800 pada state aktif.
+
+### 6.2 Ikon kompas (logo site)
+
+- Aset: `src/assets/branding/logo-ftmm-compass.png` (PNG putih transparan, 184×256) —
+  logo kompas resmi FTMM Compass, dipakai di semua lockup wordmark "FTMM COMPASS".
+- Konteks gelap/gradient: dipakai langsung sebagai `<img>` (PUTIH) — lockup hero login.
+ - Konteks terang (navbar): warnai ulang persis token dengan CSS mask
+  (background gradasi brand yang sama dengan wordmark, kelas `brand-gradient` + `mask-image` aset yang sama) tanpa lingkaran
+  atau background tambahan — glyph langsung di atas permukaan navbar (putih), bukan filter warna.
+ - Ukuran lockup hero: ikon tinggi 32px (`h-8 w-auto`, mengikuti aspek asli glyph 184:256
+  agar tidak ada ruang mati di dalam box), jarak ke teks 12px (`gap-3`); glyph navbar
+  mask setinggi 28px (`h-7`) dengan aspect-ratio aset yang sama.
+- Lockup teks hero: "FTMM COMPASS" Plus Jakarta Sans Bold 20px di atas "ACADEMIC ADVISOR"
+  12px uppercase mono — subtitle selalu tepat di bawah judul, rata kiri sejajar.
+
+### 6.3 Logo gabungan UNAIR–FTMM
+
+- Aset: `src/assets/branding/logo-unair-ftmm-hero.png` (1000×265).
+- Hero login: tanpa bingkai/background apa pun, tinggi 48px (`h-12`), di kanan atas sejajar
+  baris brand. Wordmark putihnya mengandalkan zona biru yang cukup gelap pada gradient.
+ - Navbar tidak menampilkan logo UNAIR/FTMM — hanya lockup FTMM COMPASS (glyph mask +
+  wordmark); wordmark navbar memakai teks gradasi brand (`brand-gradient` + `bg-clip-text`
+  + `text-transparent`), sama seperti judul form login. Logo UNAIR–FTMM hanya di hero login.
+- Jangan menimpa palet logo dengan filter warna; logo resmi selalu ditampilkan apa adanya.
+
+## 7. Dekorasi dan imagery
+
+ - Dekorasi hero login yang diizinkan: gradient brand + grain (§2.7), blob blur berwarna
+  lembut di sudut, dan pola titik radial opacity ±4% — semuanya hanya di panel hero.
+- Konten visual lain memakai tangkapan nyata produk (screenshot UI asli) atau ikon Lucide;
+  jangan membuat dashboard palsu dari bar abu-abu, jangan memakai emoji sebagai ikon UI.
+- Tidak ada glassmorphism (backdrop-blur panel kaca), glow, atau blob gradasi dekoratif
+  di luar hero.
+
+## 8. Interaksi dan aksesibilitas
+
+- Tinggi tombol klik 36px (`min-h-9`/`h-9`); lebar mengikuti konten. Field form (input,
+  select, textarea) minimal 44px. Kontrol ikon-saja tetap diberi `aria-label` dan area
+  klik yang masuk akal.
+- Focus terlihat jelas: outline 2px token `--color-ring` pada `:focus-visible` untuk semua
+  elemen interaktif; jangan mematikan outline tanpa pengganti setara.
+- Kontras teks mengikuti §2.8; teks di atas gradient dinilai pada stop warnanya masing-masing.
+- Transisi memakai properti bernama (warna/opacity/transform) dengan durasi singkat;
+  hormati `prefers-reduced-motion` dengan menghilangkan perpindahan, bukan konten.
+- Semua kontrol ikon-saja mempunyai `aria-label`; perubahan state tidak hanya disampaikan
+  lewat warna.
+
+## 9. Do & Don't
+
+**Lakukan**
+
+- Mulai dari token: ubah warna di `@theme`/`@layer utilities`, bukan di file komponen.
+ - Pertahankan proporsi 45/25/15/10/5: putih & abu mendominasi, biru untuk aksi,
+  teal & cyan terang sebagai aksen kecil dan momen brand.
+ - Pakai gradient untuk hero/banner, teks display, pil/tab/filter aktif, dan tombol
+  primer; selalu solid untuk tabel dan form.
+- Uji setiap perubahan warna pada teks kecil terhadap kontras AA sebelum dipakai.
+
+**Hindari**
+
+ - Mengembalikan navbar atas atau panel konten ke biru/navy gelap pekat.
+- Menulis hex warna langsung di JSX/TSX (di luar definisi token/utilitas di `index.css`).
+ - Teks putih di atas Cyan 400/500; teks cyan terang untuk teks kecil.
+- Bayangan pada kartu/tombol diam, gradient pada input/tabel, grain pada area kerja.
+- Warna kategori prodi untuk keperluan selain identitas prodi.
+
+## 10. Peta implementasi
+
+| Kebutuhan | Lokasi |
+| --- | --- |
+| Token warna & font | `src/index.css` — blok `@theme` |
+| Utility gradient brand & grain | `src/index.css` — `@layer utilities` (`.hero-gradient`, `.brand-gradient`, `.gradient-grain-overlay`) |
+| Hero login & form | `src/features/auth/LoginPage.tsx` |
+| Logo & lockup brand | `src/shared/ui/BrandLogo.tsx`, aset di `src/assets/branding/` |
+ | Navbar & navigasi | `src/app/components/AppNavbar.tsx` |
+| Komponen UI primitif | `src/shared/ui/` |
+| Utility kelas `cn()` | `src/shared/utils.ts` |
+
+Alur menambah warna baru: tambahkan sebagai token di `@theme` dengan nama skala/semantik
+yang jelas, pakai token tersebut di komponen, lalu dokumentasikan di file ini pada commit
+yang sama. Nama slot historis (`navy`, `gold`, `teal`) dipertahankan sebagai alias nilai
+palette baru — jangan menambah makna baru pada slot lama.
+
+## 11. Pengecualian yang disetujui
+
+- Headline hero login tiga baris (56px, `text-balance`) — atas permintaan produk; headline
+  lain tetap maksimal dua baris.
+ - Gradient pada teks display, pil/tab/filter aktif, tombol primer aplikasi, dan header
+  Compass AI (`.brand-gradient`/`.hero-gradient`) adalah pola aktif saat ini.
+- Grain hero pada opacity 0,6 blend normal — melebihi rentang awal guideline
+  (12–18% soft-light) atas keputusan produk agar tekstur terbaca pada zoom 100%.
+- Label mono uppercase kecil hanya pada lockup brand hero dan data tabular (NIM/kode).
+- Warna kategori prodi (§2.9) dipertahankan sebagai pengecualian identitas.
+- Tinggi tombol klik 36px (di bawah standar sentuh 44px) adalah keputusan produk saat ini
+  untuk densitas desktop; field form tetap 44px.
+
+---
+
+ *Terakhir diselaraskan dengan implementasi di `src/index.css`, `LoginPage.tsx`,
+ `AppNavbar.tsx`, `BrandLogo.tsx`, `ScheduleBuilderPage.tsx`, `ClassSelectorPanel.tsx`,
+ dan `ChatbotPage.tsx`. Perubahan guideline berikutnya wajib disertai penyesuaian
+ token/komponen pada commit yang sama.*

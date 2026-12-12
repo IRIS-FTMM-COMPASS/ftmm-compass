@@ -18,10 +18,11 @@ interface ProfileProps {
 }
 
 const INPUT_CLASS =
-  "w-full min-h-11 rounded-xl border border-border bg-surface px-4 text-foreground placeholder:text-muted focus:border-gold focus:ring-1 focus:ring-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 transition-all disabled:opacity-70"
+  "w-full min-h-11 rounded-xl border border-border bg-surface px-4 text-foreground placeholder:text-muted focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-all disabled:opacity-70"
 
 function FieldMessage({ message }: { message: string | null }) {
   if (!message) return null
+
   return (
     <p className="mt-1 text-xs text-orange" role="alert">
       {message}
@@ -31,30 +32,45 @@ function FieldMessage({ message }: { message: string | null }) {
 
 function ChangePasswordForm() {
   const [currentPassword, setCurrentPassword] = useState("")
+
   const [newPassword, setNewPassword] = useState("")
+
   const [confirmPassword, setConfirmPassword] = useState("")
+
   const [isSaving, setIsSaving] = useState(false)
+
   const [error, setError] = useState<unknown>(null)
+
   const [success, setSuccess] = useState(false)
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
+
     setError(null)
+
     setSuccess(false)
+
     if (newPassword !== confirmPassword) {
       setError(new Error("Konfirmasi kata sandi baru tidak sama."))
+
       return
     }
 
     setIsSaving(true)
+
     try {
       await authService.changePassword({
         current_password: currentPassword,
+
         new_password: newPassword,
       })
+
       setCurrentPassword("")
+
       setNewPassword("")
+
       setConfirmPassword("")
+
       setSuccess(true)
     } catch (err: unknown) {
       setError(err)
@@ -73,16 +89,16 @@ function ChangePasswordForm() {
   return (
     <section
       aria-labelledby="change-password-title"
-      className="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-xs"
+      className="rounded-2xl border border-border bg-surface p-5 md:p-6"
     >
       <div className="flex items-start gap-3 mb-5">
-        <div className="w-10 h-10 rounded-xl bg-gold/10 text-gold flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center flex-shrink-0">
           <Lock className="w-5 h-5" />
         </div>
         <div>
           <h3
             id="change-password-title"
-            className="font-heading font-bold text-lg text-navy"
+            className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
           >
             Ganti Kata Sandi
           </h3>
@@ -104,7 +120,7 @@ function ChangePasswordForm() {
       )}
       {success && (
         <div
-          className="mb-4 flex items-start gap-2 rounded-xl border border-gold/30 bg-gold/10 p-3 text-sm text-navy"
+          className="mb-4 flex items-start gap-2 rounded-xl border border-teal-500/40 bg-teal-100 p-3 text-sm text-navy"
           role="status"
         >
           <Check className="w-4 h-4 flex-shrink-0 mt-0.5" />
@@ -187,8 +203,10 @@ function ChangePasswordForm() {
             type="submit"
             disabled={isSaving}
             className={cn(
-              "min-h-11 px-5 rounded-xl bg-navy text-white font-medium transition-all",
+              "min-h-9 px-4 rounded-full bg-navy text-white font-medium transition-all",
+
               "hover:bg-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2",
+
               "disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer",
             )}
           >
@@ -202,14 +220,18 @@ function ChangePasswordForm() {
 
 export default function Profile({ onNavigate, onRequestLogout }: ProfileProps) {
   const { period } = useAcademicPeriod()
+
   const editor = useProfileEditor()
 
   return (
     <div
       className={cn(
         "space-y-6 w-full animate-in fade-in duration-300 pb-12",
-        "[&_button:not(.group)]:min-h-11 [&_button:not(.group)]:min-w-11",
+
+        "[&_button:not(.group)]:min-h-9 [&_button:not(.group)]:min-w-11",
+
         "[&_button:not(.group)]:inline-flex [&_button:not(.group)]:items-center [&_button:not(.group)]:justify-center",
+
         "[&_input]:min-h-11 [&_select]:min-h-11 [&_textarea]:min-h-11",
       )}
     >

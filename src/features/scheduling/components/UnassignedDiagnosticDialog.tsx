@@ -15,10 +15,12 @@ function diagnosticCopy(item: UnassignedItem): DiagnosticCopy {
   ) {
     return {
       title: "Detail kendala ruangan",
+
       guidance:
         "Kelas belum mendapatkan ruangan yang memenuhi aturan kapasitas atau kepemilikan program studi. Tinjau data ruangan bersama admin melalui kanal resmi.",
     }
   }
+
   if (
     item.action === "open_course_detail" ||
     item.reason_code === "course_locked" ||
@@ -26,21 +28,26 @@ function diagnosticCopy(item: UnassignedItem): DiagnosticCopy {
   ) {
     return {
       title: "Detail kendala mata kuliah",
+
       guidance:
         item.reason_code === "course_locked"
           ? "Mata kuliah terkunci sehingga belum dapat dijadwalkan. PJ Prodi perlu meninjau penguncian melalui kanal resmi."
           : "Paritas kelas belum sesuai dengan aturan program studi. Hubungi PJ Prodi melalui kanal resmi untuk meninjau kelas ini.",
     }
   }
+
   if (item.reason_code === "curriculum_context_required") {
     return {
       title: "Detail konteks kurikulum",
+
       guidance:
         "Konteks kurikulum kelas perlu ditentukan oleh admin atau PJ Prodi penanggung jawab sebelum Assignment Pengajar dapat diubah.",
     }
   }
+
   return {
     title: "Detail kelas belum terjadwal",
+
     guidance:
       "Hubungi PJ Prodi melalui kanal resmi untuk meninjau kendala penjadwalan kelas ini.",
   }
@@ -53,12 +60,17 @@ interface UnassignedDiagnosticDialogProps {
 
 export default function UnassignedDiagnosticDialog({
   item,
+
   onClose,
 }: UnassignedDiagnosticDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+
   const closeRef = useRef<HTMLButtonElement>(null)
+
   const onCloseRef = useRef(onClose)
+
   onCloseRef.current = onClose
+
   const copy = diagnosticCopy(item)
 
   useEffect(() => {
@@ -66,12 +78,18 @@ export default function UnassignedDiagnosticDialog({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null
+
     const dialog = dialogRef.current
+
     if (!dialog) return
+
     dialog.showModal()
+
     closeRef.current?.focus()
+
     return () => {
       dialog.close()
+
       opener?.focus()
     }
   }, [])
@@ -83,6 +101,7 @@ export default function UnassignedDiagnosticDialog({
       aria-describedby="unassigned-diagnostic-description"
       onCancel={(event) => {
         event.preventDefault()
+
         onCloseRef.current()
       }}
       className="m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-xl overflow-y-auto rounded-xl border border-border bg-surface p-0 text-navy shadow-xl backdrop:bg-black/50"
@@ -91,7 +110,7 @@ export default function UnassignedDiagnosticDialog({
         <div>
           <h2
             id="unassigned-diagnostic-title"
-            className="font-heading text-lg font-bold text-navy"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
           >
             {copy.title}
           </h2>
@@ -107,7 +126,7 @@ export default function UnassignedDiagnosticDialog({
           type="button"
           onClick={() => onCloseRef.current()}
           aria-label="Tutup detail kendala"
-          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-navy hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer"
+          className="inline-flex min-h-9 min-w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-navy hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -120,7 +139,7 @@ export default function UnassignedDiagnosticDialog({
         >
           <h3
             id="unassigned-reason-title"
-            className="font-heading text-base font-bold text-navy"
+            className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
           >
             Alasan penjadwalan
           </h3>
@@ -136,7 +155,7 @@ export default function UnassignedDiagnosticDialog({
         >
           <h3
             id="unassigned-program-title"
-            className="font-heading text-base font-bold text-navy"
+            className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
           >
             Program studi terkait
           </h3>
@@ -168,7 +187,7 @@ export default function UnassignedDiagnosticDialog({
           >
             <h3
               id="unassigned-context-title"
-              className="font-heading text-base font-bold text-navy"
+              className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
             >
               Konteks kurikulum
             </h3>
@@ -202,7 +221,7 @@ export default function UnassignedDiagnosticDialog({
         <button
           type="button"
           onClick={() => onCloseRef.current()}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-navy bg-navy px-4 text-sm font-semibold text-white hover:bg-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer sm:w-auto"
+          className="inline-flex min-h-9 w-full items-center justify-center rounded-full border border-navy bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer sm:w-auto"
         >
           Tutup
         </button>

@@ -43,8 +43,9 @@ import {
 
 const inputClass =
   "min-h-11 w-full rounded-lg border border-input bg-surface px-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+
 const buttonClass =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 const CARD_PAGE_SIZE = 10
 
@@ -58,34 +59,51 @@ interface ReferenceForm {
 
 const EMPTY_FORM: ReferenceForm = {
   curriculum_course_id: "",
+
   instructor_name: "",
+
   user_id: "",
+
   instructor_role: "pjmk",
+
   external: false,
 }
 
-type FormFieldName = "curriculum_course_id" | "instructor_name" | "user_id" | "instructor_role"
+type FormFieldName =
+  | "curriculum_course_id"
+  | "instructor_name"
+  | "user_id"
+  | "instructor_role"
 
 type FormFieldErrors = Record<FormFieldName | "formSummary", string | null>
 
 const FORM_FIELD_NAMES: FormFieldName[] = [
   "curriculum_course_id",
+
   "instructor_name",
+
   "user_id",
+
   "instructor_role",
 ]
 
 const EMPTY_FIELD_ERRORS: FormFieldErrors = {
   curriculum_course_id: null,
+
   instructor_name: null,
+
   user_id: null,
+
   instructor_role: null,
+
   formSummary: null,
 }
 
 const PJMK_ACCOUNT_MESSAGE = "Pilih akun dosen aktif untuk PJ MK."
+
 const PJMK_EXISTS_MESSAGE =
   "Mata kuliah ini sudah memiliki PJ MK. Ubah PJ MK yang ada."
+
 const TEAM_MEMBER_MESSAGE =
   "Pengajar ini sudah terdaftar dalam Tim Pengajar mata kuliah tersebut."
 
@@ -95,79 +113,119 @@ function teamMemberErrorField(form: ReferenceForm): FormFieldName {
 
 function apiIssueMessage(
   field: FormFieldName | undefined,
+
   code: string | undefined,
 ): string {
   if (code === "invalid_position") return "Posisi pengajar tidak valid."
+
   if (code === "required" || code === "missing") {
     if (field === "curriculum_course_id")
       return "Pilih mata kuliah terlebih dahulu."
+
     if (field === "instructor_name") return "Nama pengajar wajib diisi."
+
     if (field === "user_id") return "Pilih akun dosen."
+
     if (field === "instructor_role") return "Pilih jenis referensi."
+
     return "Lengkapi data yang wajib diisi."
   }
+
   if (code === "invalid_name") return "Nama pengajar tidak boleh kosong."
+
   if (code === "literal_error") {
     if (field === "curriculum_course_id") return "Mata kuliah tidak valid."
+
     if (field === "instructor_name") return "Nama pengajar tidak valid."
+
     if (field === "user_id") return "Akun dosen tidak valid."
+
     if (field === "instructor_role") return "Jenis referensi tidak valid."
+
     return "Periksa kembali data yang diisi."
   }
+
   if (field === "curriculum_course_id") return "Pilih mata kuliah yang valid."
+
   if (field === "instructor_name") return "Periksa nama pengajar."
+
   if (field === "user_id") return "Periksa akun dosen yang dipilih."
+
   if (field === "instructor_role") return "Pilih jenis referensi yang valid."
+
   return "Periksa kembali data yang diisi."
 }
 
-function mapApiFieldIssue(issue: ApiFieldIssue, form: ReferenceForm): {
+function mapApiFieldIssue(
+  issue: ApiFieldIssue,
+  form: ReferenceForm,
+): {
   field: FormFieldName | "formSummary"
+
   message: string
 } | null {
   const field = FORM_FIELD_NAMES.find((name) => issue.field.endsWith(name))
+
   const code = issue.code
+
   if (code === "pjmk_requires_account")
     return { field: "user_id", message: PJMK_ACCOUNT_MESSAGE }
+
   if (code === "pjmk_exists")
     return { field: "curriculum_course_id", message: PJMK_EXISTS_MESSAGE }
+
   if (code === "team_member_exists")
     return { field: teamMemberErrorField(form), message: TEAM_MEMBER_MESSAGE }
+
   if (code === "invalid_position")
     return { field: "formSummary", message: apiIssueMessage(field, code) }
+
   if (code === "invalid_name")
     return { field: "instructor_name", message: apiIssueMessage(field, code) }
+
   if (field) return { field, message: apiIssueMessage(field, code) }
+
   return null
 }
 
 function formErrorsFromApi(
   cause: unknown,
+
   form: ReferenceForm,
 ): FormFieldErrors {
   const errors: FormFieldErrors = { ...EMPTY_FIELD_ERRORS }
+
   const topCode = cause instanceof ApiError ? cause.code : undefined
+
   if (topCode === "pjmk_requires_account") errors.user_id = PJMK_ACCOUNT_MESSAGE
+
   if (topCode === "pjmk_exists")
     errors.curriculum_course_id = PJMK_EXISTS_MESSAGE
+
   if (topCode === "team_member_exists")
     errors[teamMemberErrorField(form)] = TEAM_MEMBER_MESSAGE
+
   const issues = apiFieldErrors(cause)
+
   for (const issue of issues) {
     const mapped = mapApiFieldIssue(issue, form)
+
     if (!mapped) continue
+
     if (mapped.field === "formSummary") {
       errors.formSummary = mapped.message
     } else if (!errors[mapped.field]) {
       errors[mapped.field] = mapped.message
     }
   }
+
   if (!FORM_FIELD_NAMES.some((field) => errors[field]) && !errors.formSummary) {
     errors.formSummary =
       issues.length > 0 || topCode === "validation_error"
         ? "Periksa kembali data yang diisi."
         : apiErrorMessage(cause, "Referensi pengajar gagal disimpan.")
   }
+
   return errors
 }
 
@@ -178,17 +236,22 @@ function periodLabel(period: InstructorPeriod): string {
       : period.term === "genap"
         ? "Genap"
         : `Semester ${period.semester_number}`
+
   return `${period.academic_year_start}/${period.academic_year_start + 1} ${term}`
 }
 
 function eligibilityLabel(reference: InstructorReferenceResponse): string {
   if (reference.instructor_role === "pjmk") return "PJ MK berakun"
+
   if (reference.eligibility_reason === "external")
     return "Dosen eksternal, belum dapat auto-assign"
+
   if (reference.eligibility_reason === "inactive_account")
     return "Akun nonaktif, belum dapat auto-assign"
+
   if (reference.eligibility_reason === "not_lecturer")
     return "Bukan akun dosen, belum dapat auto-assign"
+
   return reference.can_auto_assign === false
     ? "Belum dapat auto-assign"
     : "Dapat auto-assign"
@@ -199,7 +262,9 @@ function referencePool(
 ): InstructorReferenceResponse[] {
   return [...references].sort((a, b) => {
     if (a.instructor_role === "pjmk" && b.instructor_role !== "pjmk") return -1
+
     if (b.instructor_role === "pjmk" && a.instructor_role !== "pjmk") return 1
+
     return (a.position ?? 0) - (b.position ?? 0)
   })
 }
@@ -214,6 +279,7 @@ export interface InstructorMappingPanelProps {
     academicPeriodId: string
     curriculumCourseId: string
   }) => void
+
   page: number
   onPageChange: (page: number) => void
   courseFilter: string
@@ -222,76 +288,130 @@ export interface InstructorMappingPanelProps {
 
 export default function InstructorMappingPanel({
   initialAcademicPeriodId = null,
+
   initialCurriculumCourseId = null,
+
   initialReferenceId = null,
+
   initialRole = "pjmk",
+
   bootstrapKey = 0,
+
   onContinueToAssignment,
+
   page,
+
   onPageChange,
+
   courseFilter,
+
   onCourseFilterChange,
 }: InstructorMappingPanelProps) {
   const { user } = useSession()
+
   const canManage = canManageSchedule(user)
+
   const consumedBootstrapKey = useRef(0)
+
   const formRef = useRef<HTMLFormElement>(null)
+
   const panelRef = useRef<HTMLElement>(null)
+
   const formOpenerRef = useRef<HTMLElement | null>(null)
+
   const [periods, setPeriods] = useState<InstructorPeriod[]>([])
+
   const [periodId, setPeriodId] = useState("")
+
   const [periodsLoading, setPeriodsLoading] = useState(true)
+
   const [periodsError, setPeriodsError] = useState<string | null>(null)
+
   const [periodReloadKey, setPeriodReloadKey] = useState(0)
+
   const [references, setReferences] = useState<InstructorReferenceResponse[]>(
     [],
   )
+
   const [loading, setLoading] = useState(false)
+
   const [loadError, setLoadError] = useState<string | null>(null)
+
   const [reloadKey, setReloadKey] = useState(0)
+
   const [candidates, setCandidates] = useState<InstructorCandidateItem[]>([])
+
   const [candidatesLoading, setCandidatesLoading] = useState(false)
+
   const [candidateError, setCandidateError] = useState<string | null>(null)
+
   const [candidateReloadKey, setCandidateReloadKey] = useState(0)
+
   const [courses, setCourses] = useState<CurriculumCourseOption[]>([])
+
   const [coursesLoading, setCoursesLoading] = useState(false)
+
   const [coursesError, setCoursesError] = useState<string | null>(null)
+
   const [courseReloadKey, setCourseReloadKey] = useState(0)
+
   const [formOpen, setFormOpen] = useState(false)
+
   const [editingId, setEditingId] = useState<string | null>(null)
+
   const [form, setForm] = useState<ReferenceForm>(EMPTY_FORM)
+
   const [fieldErrors, setFieldErrors] =
     useState<FormFieldErrors>(EMPTY_FIELD_ERRORS)
+
   const [savingForm, setSavingForm] = useState(false)
+
   const [busyId, setBusyId] = useState<string | null>(null)
+
   const [actionError, setActionError] = useState<string | null>(null)
+
   const [notice, setNotice] = useState<string | null>(null)
+
   const [lastSavedCourseId, setLastSavedCourseId] = useState<string | null>(
     null,
   )
+
   const [deleteTarget, setDeleteTarget] =
     useState<InstructorReferenceResponse | null>(null)
+
   const [deleteError, setDeleteError] = useState<string | null>(null)
+
   const [copyOpen, setCopyOpen] = useState(false)
+
   const [copying, setCopying] = useState(false)
+
   const [copyError, setCopyError] = useState<string | null>(null)
 
   useEffect(() => {
     if (!canManage) return
+
     let active = true
+
     setPeriodsLoading(true)
+
     setPeriodsError(null)
+
     schedulingService
+
       .listInstructorPeriods()
+
       .then((response) => {
         if (!active) return
+
         setPeriods(response.data)
+
         setPeriodId((current) => {
           const requestedPeriod = response.data.some(
             (period) => period.academic_period_id === initialAcademicPeriodId,
           )
             ? initialAcademicPeriodId
             : null
+
           return (
             requestedPeriod ||
             current ||
@@ -302,18 +422,22 @@ export default function InstructorMappingPanel({
           )
         })
       })
+
       .catch((cause) => {
         if (active)
           setPeriodsError(
             apiErrorMessage(
               cause,
+
               "Daftar periode akademik tidak dapat dimuat.",
             ),
           )
       })
+
       .finally(() => {
         if (active) setPeriodsLoading(false)
       })
+
     return () => {
       active = false
     }
@@ -321,14 +445,23 @@ export default function InstructorMappingPanel({
 
   useEffect(() => {
     if (!canManage || !periodId) return
+
     let active = true
+
     setLoading(true)
+
     setLoadError(null)
+
     setNotice(null)
+
     setFormOpen(false)
+
     setEditingId(null)
+
     schedulingService
+
       .listInstructorReferences({ academic_period_id: periodId })
+
       .then((items) => {
         if (active)
           setReferences(
@@ -339,17 +472,21 @@ export default function InstructorMappingPanel({
             ),
           )
       })
+
       .catch((cause) => {
         if (active) {
           setReferences([])
+
           setLoadError(
             apiErrorMessage(cause, "Pemetaan pengajar tidak dapat dimuat."),
           )
         }
       })
+
       .finally(() => {
         if (active) setLoading(false)
       })
+
     return () => {
       active = false
     }
@@ -357,29 +494,41 @@ export default function InstructorMappingPanel({
 
   useEffect(() => {
     if (!canManage || !periodId) return
+
     let active = true
+
     setCandidatesLoading(true)
+
     setCandidateError(null)
+
     schedulingService
+
       .listInstructorCandidates({
         academic_period_id: periodId,
+
         page: 1,
+
         page_size: 100,
       })
+
       .then((items) => {
         if (active) setCandidates(items)
       })
+
       .catch((cause) => {
         if (active) {
           setCandidates([])
+
           setCandidateError(
             apiErrorMessage(cause, "Daftar akun dosen tidak dapat dimuat."),
           )
         }
       })
+
       .finally(() => {
         if (active) setCandidatesLoading(false)
       })
+
     return () => {
       active = false
     }
@@ -387,23 +536,32 @@ export default function InstructorMappingPanel({
 
   useEffect(() => {
     if (!canManage) return
+
     let active = true
+
     setCoursesLoading(true)
+
     setCoursesError(null)
+
     schedulingService
+
       .listCurriculumCourses()
+
       .then((items) => {
         if (active) setCourses(items)
       })
+
       .catch((cause) => {
         if (active)
           setCoursesError(
             apiErrorMessage(cause, "Daftar mata kuliah tidak dapat dimuat."),
           )
       })
+
       .finally(() => {
         if (active) setCoursesLoading(false)
       })
+
     return () => {
       active = false
     }
@@ -411,66 +569,90 @@ export default function InstructorMappingPanel({
 
   const activeCandidates = useMemo(
     () => candidates.filter((candidate) => candidate.is_active),
+
     [candidates],
   )
+
   const candidateOptions = useMemo<ComboboxOption[]>(() => {
     const options = activeCandidates.map((candidate) => ({
       value: candidate.user_id,
+
       label: candidate.full_name,
+
       hint: candidate.study_program_code ?? "FTMM",
     }))
+
     const current = candidates.find(
       (candidate) => candidate.user_id === form.user_id,
     )
+
     if (
       current &&
       !options.some((option) => option.value === current.user_id)
     ) {
       options.unshift({
         value: current.user_id,
+
         label: `${current.full_name} (akun nonaktif)`,
+
         hint: current.study_program_code ?? "FTMM",
       })
     }
+
     return options
   }, [activeCandidates, candidates, form.user_id])
 
   const programNames = useMemo(() => {
     const names = new Map<string, string>()
+
     for (const item of references) {
       if (item.study_program_id && item.study_program_name)
         names.set(item.study_program_id, item.study_program_name)
     }
+
     return names
   }, [references])
+
   const courseOptions = useMemo<ComboboxOption[]>(
     () =>
       courses.map((course) => ({
         value: course.curriculum_course_id,
+
         label: `${course.course_code} ${course.course_name}`,
+
         hint: programNames.get(course.study_program_id),
       })),
+
     [courses, programNames],
   )
 
   const groups = useMemo(() => {
     const byCourse = new Map<string, InstructorReferenceResponse[]>()
+
     for (const reference of references) {
       if (!reference.curriculum_course_id) continue
+
       const group = byCourse.get(reference.curriculum_course_id) ?? []
+
       group.push(reference)
+
       byCourse.set(reference.curriculum_course_id, group)
     }
+
     return [...byCourse.entries()]
+
       .map(([courseId, items]) => {
         const course = courses.find(
           (item) => item.curriculum_course_id === courseId,
         )
+
         return { courseId, course, references: referencePool(items) }
       })
+
       .filter(
         (group) => courseFilter === "all" || group.courseId === courseFilter,
       )
+
       .sort((a, b) =>
         (a.course?.course_code ?? "").localeCompare(
           b.course?.course_code ?? "",
@@ -479,74 +661,104 @@ export default function InstructorMappingPanel({
   }, [references, courses, courseFilter])
 
   const pageCount = Math.max(1, Math.ceil(groups.length / CARD_PAGE_SIZE))
+
   const safePage = Math.min(page, pageCount)
+
   const pageGroups = groups.slice(
     (safePage - 1) * CARD_PAGE_SIZE,
+
     safePage * CARD_PAGE_SIZE,
   )
+
   const from = groups.length ? (safePage - 1) * CARD_PAGE_SIZE + 1 : 0
+
   const to = Math.min(safePage * CARD_PAGE_SIZE, groups.length)
 
   const selectedCourse = courses.find(
     (course) => course.curriculum_course_id === form.curriculum_course_id,
   )
+
   const selectedCourseReferences = references.filter(
     (reference) => reference.curriculum_course_id === form.curriculum_course_id,
   )
+
   const selectedCourseHasPjmk = selectedCourseReferences.some(
     (reference) =>
       reference.instructor_role === "pjmk" &&
       reference.reference_id !== editingId,
   )
+
   const previousPeriod = useMemo(() => {
     const index = periods.findIndex(
       (period) => period.academic_period_id === periodId,
     )
+
     return index > 0 ? periods[index - 1] : null
   }, [periods, periodId])
 
   const openCreate = (
     role: InstructorReferenceRole = "pjmk",
+
     courseId = "",
   ) => {
     const opener = document.activeElement
+
     formOpenerRef.current =
       opener instanceof HTMLElement && panelRef.current?.contains(opener)
         ? opener
         : null
+
     setEditingId(null)
+
     setForm({
       ...EMPTY_FORM,
+
       instructor_role: role,
+
       curriculum_course_id: courseId,
     })
+
     setFieldErrors(EMPTY_FIELD_ERRORS)
+
     setActionError(null)
+
     setFormOpen(true)
   }
 
   const openEdit = (reference: InstructorReferenceResponse) => {
     const opener = document.activeElement
+
     formOpenerRef.current =
       opener instanceof HTMLElement && panelRef.current?.contains(opener)
         ? opener
         : null
+
     setEditingId(reference.reference_id)
+
     setForm({
       curriculum_course_id: reference.curriculum_course_id ?? "",
+
       instructor_name: reference.instructor_name,
+
       user_id: reference.user_id ?? "",
+
       instructor_role: reference.instructor_role as InstructorReferenceRole,
+
       external: !reference.user_id,
     })
+
     setFieldErrors(EMPTY_FIELD_ERRORS)
+
     setActionError(null)
+
     setFormOpen(true)
   }
 
   const restoreFormOpener = useCallback(() => {
     const opener = formOpenerRef.current
+
     formOpenerRef.current = null
+
     window.requestAnimationFrame(() => opener?.focus())
   }, [])
 
@@ -555,21 +767,28 @@ export default function InstructorMappingPanel({
       const invalid = formRef.current?.querySelector<HTMLElement>(
         '[aria-invalid="true"]',
       )
+
       if (!invalid) return
+
       invalid.focus({ preventScroll: true })
+
       invalid.scrollIntoView({ block: "center" })
     })
   }, [])
 
   const updateForm = (update: (current: ReferenceForm) => ReferenceForm) => {
     setForm(update)
+
     setFieldErrors(EMPTY_FIELD_ERRORS)
   }
 
   const closeForm = useCallback(() => {
     if (savingForm) return
+
     setFormOpen(false)
+
     setEditingId(null)
+
     restoreFormOpener()
   }, [restoreFormOpener, savingForm])
 
@@ -585,63 +804,92 @@ export default function InstructorMappingPanel({
     ) {
       return
     }
+
     if (initialReferenceId) {
       const reference = references.find(
         (item) => item.reference_id === initialReferenceId,
       )
+
       if (!reference) {
         consumedBootstrapKey.current = bootstrapKey
+
         setActionError(
           "PJ MK terkait tidak ditemukan pada cakupan atau periode ini.",
         )
+
         return
       }
+
       consumedBootstrapKey.current = bootstrapKey
+
       openEdit(reference)
+
       return
     }
+
     if (initialCurriculumCourseId) {
       consumedBootstrapKey.current = bootstrapKey
+
       openCreate(initialRole, initialCurriculumCourseId)
     }
   }, [
     bootstrapKey,
+
     canManage,
+
     initialAcademicPeriodId,
+
     initialReferenceId,
+
     initialRole,
+
     loadError,
+
     loading,
+
     periodId,
+
     references,
   ])
 
   useEffect(() => {
     if (!formOpen) return
+
     formRef.current?.focus({ preventScroll: true })
+
     formRef.current?.scrollIntoView({ block: "start" })
   }, [formOpen])
+
   useEffect(() => {
     if (!formOpen) return
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape" || event.defaultPrevented || savingForm) return
+
       event.preventDefault()
+
       closeForm()
     }
+
     document.addEventListener("keydown", handleKeyDown)
+
     return () => document.removeEventListener("keydown", handleKeyDown)
   }, [closeForm, formOpen, savingForm])
 
   const submitForm = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+
     const nextErrors: FormFieldErrors = { ...EMPTY_FIELD_ERRORS }
+
     if (!form.curriculum_course_id) {
       nextErrors.curriculum_course_id = "Pilih mata kuliah terlebih dahulu."
     }
+
     if (!form.instructor_name.trim() && (form.external || !form.user_id)) {
       nextErrors[form.external ? "instructor_name" : "user_id"] =
         "Pilih akun dosen atau tulis nama dosen eksternal."
     }
+
     if (form.instructor_role === "pjmk" && (!form.user_id || form.external)) {
       nextErrors.user_id = "PJ MK wajib memilih akun dosen aktif."
     } else if (
@@ -650,6 +898,7 @@ export default function InstructorMappingPanel({
     ) {
       nextErrors.user_id = PJMK_ACCOUNT_MESSAGE
     }
+
     if (
       !editingId &&
       form.instructor_role === "pjmk" &&
@@ -657,63 +906,89 @@ export default function InstructorMappingPanel({
     ) {
       nextErrors.curriculum_course_id = PJMK_EXISTS_MESSAGE
     }
+
     if (FORM_FIELD_NAMES.some((field) => nextErrors[field])) {
       setFieldErrors(nextErrors)
+
       focusFirstInvalid()
+
       return
     }
+
     const selectedCandidate = candidates.find(
       (candidate) => candidate.user_id === form.user_id,
     )
+
     const instructorName =
       form.user_id && !form.external
         ? (selectedCandidate?.full_name ?? form.instructor_name.trim())
         : form.instructor_name.trim()
+
     setSavingForm(true)
+
     setFieldErrors(EMPTY_FIELD_ERRORS)
+
     try {
       if (editingId) {
         const updated = await schedulingService.updateInstructorReference(
           editingId,
+
           {
             instructor_name: instructorName,
+
             user_id: form.external ? null : form.user_id || null,
+
             academic_period_id: periodId,
           },
         )
+
         setReferences((current) =>
           current.map((item) =>
             item.reference_id === updated.reference_id ? updated : item,
           ),
         )
+
         setNotice("Referensi pengajar diperbarui.")
       } else {
         const payload: InstructorReferenceCreateRequest = {
           curriculum_course_id: form.curriculum_course_id,
+
           instructor_name: instructorName,
+
           instructor_role: form.instructor_role,
+
           user_id: form.external ? null : form.user_id || null,
+
           academic_period_id: periodId,
+
           position:
             form.instructor_role === "pjmk"
               ? 1
               : selectedCourseReferences.length + 1,
         }
+
         const created =
           await schedulingService.createInstructorReference(payload)
+
         setReferences((current) => [...current, created])
+
         setNotice(
           form.instructor_role === "pjmk"
             ? "PJ MK ditambahkan ke posisi pertama Tim Pengajar."
             : "Anggota Tim Pengajar ditambahkan.",
         )
       }
+
       setLastSavedCourseId(form.curriculum_course_id)
+
       setFormOpen(false)
+
       setEditingId(null)
+
       restoreFormOpener()
     } catch (cause) {
       setFieldErrors(formErrorsFromApi(cause, form))
+
       focusFirstInvalid()
     } finally {
       setSavingForm(false)
@@ -722,19 +997,28 @@ export default function InstructorMappingPanel({
 
   const saveOrder = async (courseId: string, orderedIds: string[]) => {
     setBusyId(courseId)
+
     setActionError(null)
+
     setNotice(null)
+
     try {
       const response = await schedulingService.orderInstructorReferences({
         curriculum_course_id: courseId,
+
         academic_period_id: periodId,
+
         ordered_reference_ids: orderedIds,
       })
+
       setReferences((current) => [
         ...current.filter((item) => item.curriculum_course_id !== courseId),
+
         ...response.data,
       ])
+
       setNotice("Urutan Tim Pengajar disimpan.")
+
       setLastSavedCourseId(courseId)
     } catch (cause) {
       setActionError(
@@ -747,47 +1031,68 @@ export default function InstructorMappingPanel({
 
   const moveReference = (
     courseId: string,
+
     index: number,
+
     direction: -1 | 1,
   ) => {
     const group = groups.find((item) => item.courseId === courseId)
+
     if (!group) return
+
     const ids = group.references.map((item) => item.reference_id)
+
     const target = index + direction
+
     if (target < 0 || target >= ids.length) return
+
     if (group.references[index].instructor_role === "pjmk" && direction === -1)
       return
+
     if (group.references[target].instructor_role === "pjmk" && direction === 1)
       return
+
     const firstId = ids[index]
+
     ids[index] = ids[target]
+
     ids[target] = firstId
+
     setReferences((current) =>
       current.map((reference) => {
         const position = ids.indexOf(reference.reference_id)
+
         return position >= 0
           ? { ...reference, position: position + 1 }
           : reference
       }),
     )
+
     void saveOrder(courseId, ids)
   }
 
   const deleteReference = async () => {
     if (!deleteTarget) return
+
     setBusyId(deleteTarget.reference_id)
+
     setDeleteError(null)
+
     try {
       await schedulingService.deleteInstructorReference(
         deleteTarget.reference_id,
+
         periodId,
       )
+
       setReferences((current) =>
         current.filter(
           (item) => item.reference_id !== deleteTarget.reference_id,
         ),
       )
+
       setDeleteTarget(null)
+
       setNotice("Referensi pengajar dihapus.")
     } catch (cause) {
       setDeleteError(
@@ -800,25 +1105,34 @@ export default function InstructorMappingPanel({
 
   const copyForward = async () => {
     if (!previousPeriod) return
+
     setCopying(true)
+
     setCopyError(null)
+
     try {
       const response = await schedulingService.copyInstructorReferences({
         from_academic_period_id: previousPeriod.academic_period_id,
+
         academic_period_id: periodId,
       })
+
       setReferences((current) => {
         const copiedIds = new Set(
           response.data.map((item) => item.reference_id),
         )
+
         return [
           ...current.filter((item) => !copiedIds.has(item.reference_id)),
+
           ...response.data,
         ]
       })
+
       setNotice(
         `${response.meta.copied} referensi disalin, ${response.meta.skipped} dilewati.`,
       )
+
       setCopyOpen(false)
     } catch (cause) {
       setCopyError(
@@ -832,7 +1146,7 @@ export default function InstructorMappingPanel({
   if (!canManage) {
     return (
       <section className="rounded-xl border border-border bg-surface p-6">
-        <h2 className="font-heading text-lg font-bold text-navy">
+        <h2 className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent">
           PJ MK dan Tim Pengajar
         </h2>
         <p className="mt-2 text-sm text-muted">
@@ -852,7 +1166,7 @@ export default function InstructorMappingPanel({
         <div>
           <h2
             id="mapping-title"
-            className="font-heading text-xl font-bold text-navy"
+            className="font-heading text-xl font-bold brand-gradient bg-clip-text text-transparent"
           >
             PJ MK dan Tim Pengajar
           </h2>
@@ -890,7 +1204,9 @@ export default function InstructorMappingPanel({
               label="Periode akademik"
               options={periods.map((period) => ({
                 value: period.academic_period_id,
+
                 label: periodLabel(period),
+
                 hint: period.is_active ? "Aktif" : undefined,
               }))}
               value={periodId}
@@ -913,12 +1229,14 @@ export default function InstructorMappingPanel({
           onClick={() =>
             onContinueToAssignment?.({
               academicPeriodId: periodId,
+
               curriculumCourseId: courseFilter,
             })
           }
           className={cn(
             buttonClass,
-            "mt-3 border border-navy bg-navy text-white hover:bg-navy-light disabled:cursor-not-allowed disabled:opacity-50",
+
+            "mt-3 border border-navy bg-navy-light text-white hover:bg-navy disabled:cursor-not-allowed disabled:opacity-50",
           )}
         >
           Lanjut ke Penugasan Kelas
@@ -933,7 +1251,8 @@ export default function InstructorMappingPanel({
             disabled={coursesLoading || courses.length === 0}
             className={cn(
               buttonClass,
-              "border border-navy bg-navy text-white hover:bg-navy-light",
+
+              "border border-navy bg-navy-light text-white hover:bg-navy",
             )}
           >
             <Plus className="h-4 w-4" aria-hidden="true" /> Tambah PJ MK
@@ -942,11 +1261,13 @@ export default function InstructorMappingPanel({
             type="button"
             onClick={() => {
               setCopyError(null)
+
               setCopyOpen(true)
             }}
             disabled={!previousPeriod}
             className={cn(
               buttonClass,
+
               "border border-border bg-surface text-navy hover:bg-accent",
             )}
           >
@@ -958,6 +1279,7 @@ export default function InstructorMappingPanel({
             onClick={() => setReloadKey((key) => key + 1)}
             className={cn(
               buttonClass,
+
               "border border-border bg-surface text-navy hover:bg-accent",
             )}
           >
@@ -978,12 +1300,14 @@ export default function InstructorMappingPanel({
               onClick={() =>
                 onContinueToAssignment({
                   academicPeriodId: periodId,
+
                   curriculumCourseId: lastSavedCourseId,
                 })
               }
               className={cn(
                 buttonClass,
-                "border border-navy bg-navy text-white hover:bg-navy-light",
+
+                "border border-navy bg-navy-light text-white hover:bg-navy",
               )}
             >
               Lanjut atur penugasan kelas
@@ -1012,7 +1336,7 @@ export default function InstructorMappingPanel({
           <div className="flex items-start justify-between gap-4">
             <h3
               id="mapping-form-title"
-              className="font-heading text-lg font-bold text-navy"
+              className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
             >
               {editingId
                 ? "Ubah referensi pengajar"
@@ -1022,7 +1346,7 @@ export default function InstructorMappingPanel({
               type="button"
               aria-label="Tutup formulir"
               onClick={closeForm}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border text-navy hover:bg-accent"
+              className="inline-flex min-h-9 min-w-11 items-center justify-center rounded-full border border-border text-navy hover:bg-accent"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -1046,9 +1370,12 @@ export default function InstructorMappingPanel({
                 onChange={(event) =>
                   updateForm((current) => ({
                     ...current,
+
                     instructor_role: event.target
                       .value as InstructorReferenceRole,
+
                     external: false,
+
                     user_id: "",
                   }))
                 }
@@ -1085,6 +1412,7 @@ export default function InstructorMappingPanel({
                     onClick={() => setCourseReloadKey((key) => key + 1)}
                     className={cn(
                       buttonClass,
+
                       "border border-orange text-orange",
                     )}
                   >
@@ -1099,6 +1427,7 @@ export default function InstructorMappingPanel({
                   onChange={(value) =>
                     updateForm((current) => ({
                       ...current,
+
                       curriculum_course_id: value,
                     }))
                   }
@@ -1128,8 +1457,11 @@ export default function InstructorMappingPanel({
                   onChange={(event) =>
                     updateForm((current) => ({
                       ...current,
+
                       external: event.target.checked,
+
                       user_id: event.target.checked ? "" : current.user_id,
+
                       instructor_name: event.target.checked
                         ? current.instructor_name
                         : "",
@@ -1159,6 +1491,7 @@ export default function InstructorMappingPanel({
                       onClick={() => setCandidateReloadKey((key) => key + 1)}
                       className={cn(
                         buttonClass,
+
                         "border border-orange text-orange",
                       )}
                     >
@@ -1177,9 +1510,12 @@ export default function InstructorMappingPanel({
                       const candidate = activeCandidates.find(
                         (item) => item.user_id === value,
                       )
+
                       updateForm((current) => ({
                         ...current,
+
                         user_id: value,
+
                         instructor_name:
                           candidate?.full_name ?? current.instructor_name,
                       }))
@@ -1209,6 +1545,7 @@ export default function InstructorMappingPanel({
                   onChange={(event) =>
                     updateForm((current) => ({
                       ...current,
+
                       instructor_name: event.target.value,
                     }))
                   }
@@ -1246,7 +1583,8 @@ export default function InstructorMappingPanel({
               disabled={savingForm || coursesLoading || candidatesLoading}
               className={cn(
                 buttonClass,
-                "border border-navy bg-navy text-white hover:bg-navy-light",
+
+                "border border-navy bg-navy-light text-white hover:bg-navy",
               )}
               aria-busy={savingForm}
             >
@@ -1296,6 +1634,7 @@ export default function InstructorMappingPanel({
               id="mapping-course-filter"
               options={[
                 { value: "all", label: "Semua mata kuliah" },
+
                 ...courseOptions,
               ]}
               value={courseFilter}
@@ -1306,7 +1645,7 @@ export default function InstructorMappingPanel({
           </div>
           {groups.length === 0 ? (
             <div className="rounded-xl border border-border bg-surface p-8 text-center">
-              <h3 className="font-heading text-lg font-bold text-navy">
+              <h3 className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent">
                 Belum ada pemetaan pada periode ini
               </h3>
               <p className="mx-auto mt-2 max-w-lg text-sm text-muted">
@@ -1321,6 +1660,7 @@ export default function InstructorMappingPanel({
                   const pjmk = group.references.find(
                     (item) => item.instructor_role === "pjmk",
                   )
+
                   return (
                     <article
                       key={group.courseId}
@@ -1328,7 +1668,7 @@ export default function InstructorMappingPanel({
                     >
                       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                         <div>
-                          <h3 className="font-heading text-lg font-bold text-navy">
+                          <h3 className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent">
                             {group.course?.course_code ?? "Mata kuliah"}{" "}
                             {group.course?.course_name ?? ""}
                           </h3>
@@ -1345,6 +1685,7 @@ export default function InstructorMappingPanel({
                               onClick={() => openCreate("pjmk", group.courseId)}
                               className={cn(
                                 buttonClass,
+
                                 "border border-navy text-navy",
                               )}
                             >
@@ -1359,6 +1700,7 @@ export default function InstructorMappingPanel({
                             }
                             className={cn(
                               buttonClass,
+
                               "border border-border text-navy",
                             )}
                           >
@@ -1404,6 +1746,7 @@ export default function InstructorMappingPanel({
                                 }
                                 className={cn(
                                   buttonClass,
+
                                   "min-w-11 border border-border text-navy",
                                 )}
                               >
@@ -1425,6 +1768,7 @@ export default function InstructorMappingPanel({
                                 }
                                 className={cn(
                                   buttonClass,
+
                                   "min-w-11 border border-border text-navy",
                                 )}
                               >
@@ -1438,6 +1782,7 @@ export default function InstructorMappingPanel({
                                 onClick={() => openEdit(reference)}
                                 className={cn(
                                   buttonClass,
+
                                   "border border-border text-navy",
                                 )}
                               >
@@ -1451,10 +1796,12 @@ export default function InstructorMappingPanel({
                                 type="button"
                                 onClick={() => {
                                   setDeleteError(null)
+
                                   setDeleteTarget(reference)
                                 }}
                                 className={cn(
                                   buttonClass,
+
                                   "border border-orange/40 text-orange",
                                 )}
                               >

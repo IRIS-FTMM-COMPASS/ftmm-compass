@@ -69,7 +69,7 @@ function backendApiProxyPlugin(): Plugin {
           }
           if (req.method !== "GET" && req.method !== "HEAD") {
             // Node IncomingMessage is accepted as fetch body stream at runtime
-            init.body = (req as unknown as BodyInit)
+            init.body = req as unknown as BodyInit
           }
           const response = await fetch(targetUrl, init)
           res.statusCode = response.status

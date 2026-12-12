@@ -49,7 +49,7 @@ export const TIMETABLE_DAYS = [
   "Jumat",
 ] as const
 export interface ClassScheduleSlot {
-  day: typeof TIMETABLE_DAYS[number]
+  day: (typeof TIMETABLE_DAYS)[number]
   dayOfWeek: number
   start: number
   end: number

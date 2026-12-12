@@ -23,7 +23,9 @@ const ALIGN_TH: Record<Align, string> = {
 
 const ALIGN_BUTTON: Record<Align, string> = {
   left: "justify-start text-left",
+
   center: "justify-center text-center",
+
   right: "justify-end text-right",
 }
 
@@ -42,21 +44,30 @@ export interface SortableThProps {
  * pengguna keyboard mendapat target fokus yang jelas dan pembaca layar
  * menerima status aria-sort.
  */
+
 export function SortableTh({
   label,
+
   sortKey,
+
   sort,
+
   onSort,
+
   align = "left",
+
   className,
+
   srLabel,
 }: SortableThProps) {
   const active = sort.key === sortKey
+
   const ariaSort = active
     ? sort.order === "asc"
       ? "ascending"
       : "descending"
     : "none"
+
   const Indicator = !active
     ? ChevronsUpDown
     : sort.order === "asc"
@@ -69,7 +80,9 @@ export function SortableTh({
       aria-sort={ariaSort}
       className={cn(
         "px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted",
+
         ALIGN_TH[align],
+
         className,
       )}
     >
@@ -78,7 +91,8 @@ export function SortableTh({
         onClick={() => onSort(sortKey)}
         aria-label={srLabel}
         className={cn(
-          "inline-flex min-h-11 w-full items-center gap-1.5 rounded-lg px-1 text-xs font-semibold uppercase tracking-wide text-muted transition-colors hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 focus-visible:ring-offset-2 cursor-pointer",
+          "inline-flex min-h-9 w-full items-center gap-1.5 rounded-full px-1 text-xs font-semibold uppercase tracking-wide text-muted transition-colors hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer",
+
           ALIGN_BUTTON[align],
         )}
       >
@@ -87,6 +101,7 @@ export function SortableTh({
           aria-hidden
           className={cn(
             "h-3.5 w-3.5 shrink-0",
+
             active ? "text-navy" : "text-muted/70",
           )}
         />
@@ -108,19 +123,30 @@ export interface TablePagerProps {
 }
 
 /** Kontrol paginasi: rentang baris, ukuran halaman, dan navigasi halaman. */
+
 export function TablePager({
   page,
+
   pageCount,
+
   pageSize,
+
   total,
+
   from,
+
   to,
+
   onPage,
+
   onPageSize,
+
   idPrefix,
 }: TablePagerProps) {
   const canPrev = page > 1
+
   const canNext = page < pageCount
+
   const selectId = `${idPrefix}-page-size`
 
   return (
@@ -142,7 +168,7 @@ export function TablePager({
               id={selectId}
               value={pageSize}
               onChange={(event) => onPageSize(Number(event.target.value))}
-              className="h-11 rounded-lg border border-border bg-surface px-2 text-sm text-foreground focus:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 cursor-pointer"
+              className="h-11 rounded-lg border border-border bg-surface px-2 text-sm text-foreground focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
             >
               {PAGE_SIZE_OPTIONS.map((size) => (
                 <option key={size} value={size}>
@@ -159,7 +185,7 @@ export function TablePager({
             onClick={() => onPage(page - 1)}
             disabled={!canPrev}
             aria-label="Halaman sebelumnya"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="inline-flex h-9 w-11 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             <ChevronLeft aria-hidden className="h-4 w-4" />
           </button>
@@ -171,7 +197,7 @@ export function TablePager({
             onClick={() => onPage(page + 1)}
             disabled={!canNext}
             aria-label="Halaman berikutnya"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            className="inline-flex h-9 w-11 items-center justify-center rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
             <ChevronRight aria-hidden className="h-4 w-4" />
           </button>
@@ -190,11 +216,16 @@ export interface TableSearchInputProps {
 }
 
 /** Input pencarian tabel dengan label terlihat dan tombol hapus. */
+
 export function TableSearchInput({
   value,
+
   onChange,
+
   label,
+
   placeholder,
+
   id,
 }: TableSearchInputProps) {
   return (
@@ -216,14 +247,14 @@ export function TableSearchInput({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
-          className="h-11 w-full rounded-lg border border-border bg-surface pl-9 pr-10 text-sm text-foreground placeholder:text-muted focus:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 [&::-webkit-search-cancel-button]:hidden"
+          className="h-11 w-full rounded-lg border border-border bg-surface pl-9 pr-10 text-sm text-foreground placeholder:text-muted focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 [&::-webkit-search-cancel-button]:hidden"
         />
         {value !== "" && (
           <button
             type="button"
             onClick={() => onChange("")}
             aria-label="Hapus pencarian"
-            className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 cursor-pointer"
+            className="absolute right-1 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-md text-muted transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
           >
             <X aria-hidden className="h-4 w-4" />
           </button>

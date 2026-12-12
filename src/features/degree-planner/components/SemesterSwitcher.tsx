@@ -10,8 +10,11 @@ interface SemesterSwitcherProps {
 
 export default function SemesterSwitcher({
   id,
+
   value,
+
   counts,
+
   onChange,
 }: SemesterSwitcherProps) {
   return (
@@ -21,7 +24,7 @@ export default function SemesterSwitcher({
         aria-label="Semester sebelumnya"
         disabled={value <= SEMESTERS[0]}
         onClick={() => onChange(value - 1)}
-        className="min-h-11 min-w-11 flex items-center justify-center rounded-lg border border-border bg-surface text-navy hover:bg-navy/5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+        className="min-h-9 min-w-11 flex items-center justify-center rounded-full border border-border bg-surface text-navy hover:bg-navy/5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
       >
         <ChevronLeft className="w-5 h-5" />
       </button>
@@ -32,7 +35,7 @@ export default function SemesterSwitcher({
         id={id}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="min-h-11 min-w-0 flex-1 px-3 rounded-lg border border-border bg-surface text-xs font-semibold text-navy cursor-pointer"
+        className="min-h-11 min-w-0 flex-1 px-4 rounded-full border border-border bg-surface text-xs font-semibold text-navy cursor-pointer"
       >
         {SEMESTERS.map((sem) => (
           <option key={sem} value={sem}>
@@ -46,7 +49,7 @@ export default function SemesterSwitcher({
         aria-label="Semester berikutnya"
         disabled={value >= SEMESTERS[SEMESTERS.length - 1]}
         onClick={() => onChange(value + 1)}
-        className="min-h-11 min-w-11 flex items-center justify-center rounded-lg border border-border bg-surface text-navy hover:bg-navy/5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+        className="min-h-9 min-w-11 flex items-center justify-center rounded-full border border-border bg-surface text-navy hover:bg-navy/5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
       >
         <ChevronRight className="w-5 h-5" />
       </button>

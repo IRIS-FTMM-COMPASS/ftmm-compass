@@ -27,46 +27,68 @@ interface ClassSelectorPanelProps {
   onApplyAlternative: (alternative: SectionAlternative) => void
   onAutoResolveConflicts?: () => void
   periodLabel: string
-  sectionsState: Pick<ReloadableResource<unknown>, "status" | "error" | "reload">
+  sectionsState: Pick<
+    ReloadableResource<unknown>,
+    "status" | "error" | "reload"
+  >
+
   scheduleIsFinal?: boolean
 }
 
 export default function ClassSelectorPanel({
   activeSemester,
+
   semesterCourses,
+
   offerings,
+
   selectedSections,
+
   onSelectSection,
+
   conflicts,
+
   validationState,
+
   onApplyAlternative,
+
   onAutoResolveConflicts,
+
   periodLabel,
+
   sectionsState,
+
   scheduleIsFinal = true,
 }: ClassSelectorPanelProps) {
   const alternatives = validationState.data?.alternatives ?? []
+
   const validationError = validationState.error
+
   const sectionsStatus = sectionsState.status
+
   const sectionsError = sectionsState.error
+
   const conflictingCourseIds = new Set<string>()
+
   conflicts.forEach((conflict) => {
     conflictingCourseIds.add(conflict.courseACode)
+
     conflictingCourseIds.add(conflict.courseBCode)
   })
 
   const totalCredits = semesterCourses.reduce((sum, c) => sum + c.credits, 0)
+
   const selectedCount = semesterCourses.filter((c) =>
     Boolean(selectedSections[c.id]),
   ).length
 
   return (
-    <div className="bg-surface rounded-2xl border border-border shadow-xs p-4 sm:p-5 flex flex-col h-full">
+    <div className="bg-surface rounded-2xl border border-border p-4 sm:p-5 flex flex-col h-full">
       <div className="pb-4 border-b border-border/70 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
             <Calendar className="w-5 h-5 text-navy" />
-            <h3 className="font-heading font-bold text-base text-navy">
+            <h3 className="font-heading font-bold text-base brand-gradient bg-clip-text text-transparent">
               Pilihan Kelas Semester {activeSemester}
             </h3>
             <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-full bg-navy/8 text-navy border border-navy/15">
@@ -91,10 +113,10 @@ export default function ClassSelectorPanel({
                   type="button"
                   onClick={onAutoResolveConflicts}
                   disabled={!scheduleIsFinal}
-                  className="min-h-11 min-w-11 px-2.5 text-xs font-semibold rounded-lg bg-navy text-white hover:bg-navy-light transition-colors flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-navy"
+                  className="min-h-9 min-w-11 px-2.5 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy transition-colors flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-navy-light"
                   title="Pilih kombinasi kelas yang tidak bentrok secara otomatis"
                 >
-                  <RotateCcw className="w-3 h-3 text-gold" />
+                  <RotateCcw className="w-3 h-3 text-teal-700" />
                   Auto-Resolve
                 </button>
               )}
@@ -155,7 +177,7 @@ export default function ClassSelectorPanel({
           <button
             type="button"
             onClick={validationState.reload}
-            className="mt-2 min-h-11 px-3 rounded-lg bg-navy text-white text-xs font-semibold cursor-pointer hover:bg-navy-light focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
+            className="mt-2 min-h-9 px-4 rounded-full bg-navy-light text-white text-xs font-semibold cursor-pointer hover:bg-navy focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
           >
             Coba validasi ulang
           </button>
@@ -200,7 +222,7 @@ export default function ClassSelectorPanel({
                     type="button"
                     onClick={() => onApplyAlternative(alternative)}
                     disabled={!scheduleIsFinal}
-                    className="min-h-11 px-3 rounded-lg bg-teal text-white text-xs font-semibold cursor-pointer hover:bg-navy focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-teal"
+                    className="min-h-9 px-4 rounded-full bg-teal text-white text-xs font-semibold cursor-pointer hover:bg-navy focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-teal"
                   >
                     Terapkan Solusi
                   </button>
@@ -260,7 +282,7 @@ export default function ClassSelectorPanel({
             <button
               type="button"
               onClick={sectionsState.reload}
-              className="mt-3 min-h-11 px-3 text-xs font-semibold rounded-lg bg-navy text-white hover:bg-navy-light transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
+              className="mt-3 min-h-9 px-4 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
             >
               Coba muat ulang
             </button>
@@ -271,49 +293,48 @@ export default function ClassSelectorPanel({
               (c) =>
                 c.id === offering.courseId || c.code === offering.courseCode,
             )
+
             const currentSectionId =
               selectedSections[offering.courseId] ||
               offering.sections[0]?.sectionId ||
               ""
+
             const hasConflict = conflictingCourseIds.has(offering.courseCode)
 
             return (
               <div
                 key={offering.courseId}
                 className={cn(
-                  "p-3.5 rounded-xl border transition-all",
+                  "p-3.5 rounded-xl border space-y-2.5 transition-all",
+
                   hasConflict
                     ? "bg-danger/4 border-danger/40 ring-1 ring-danger/20"
-                    : "bg-background border-border/80 hover:border-gold/50",
+                    : "bg-surface border-border",
                 )}
               >
-                <div className="flex items-start justify-between gap-2 mb-2">
+                <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2 mb-0.5">
-                      <span className="font-mono text-xs font-bold text-navy bg-navy/8 px-1.5 py-0.5 rounded">
-                        {offering.courseCode}
-                      </span>
-                      <span className="text-[11px] font-mono text-muted">
-                        {offering.credits} SKS
-                      </span>
-                      {placedCourse?.type && (
-                        <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-surface border border-border text-navy">
-                          {placedCourse.type}
-                        </span>
-                      )}
-                    </div>
-                    <h4 className="font-medium text-sm text-foreground break-words">
+                    <p className="font-heading text-sm font-bold text-foreground">
+                      {offering.courseCode}
+                    </p>
+                    <p className="mt-0.5 text-sm text-muted line-clamp-2">
                       {offering.courseName}
-                    </h4>
+                    </p>
                   </div>
-
-                  {hasConflict && (
+                  {hasConflict ? (
                     <span className="flex-shrink-0 flex items-center gap-1 text-[11px] font-semibold text-danger bg-danger/10 px-2 py-0.5 rounded-md">
                       <AlertTriangle className="w-3 h-3" />
                       Bentrok
                     </span>
-                  )}
+                  ) : placedCourse?.type ? (
+                    <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-navy">
+                      {placedCourse.type}
+                    </span>
+                  ) : null}
                 </div>
+                <p className="font-mono text-[11px] text-muted">
+                  Semester {activeSemester} • {offering.credits} SKS
+                </p>
 
                 {offering.sections.length === 0 ? (
                   <div className="p-3 rounded-lg border border-dashed border-border bg-surface">
@@ -340,9 +361,10 @@ export default function ClassSelectorPanel({
                             onSelectSection(offering.courseId, sec.sectionId)
                           }
                           className={cn(
-                            "min-h-11 p-2.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border",
+                            "min-h-9 p-2.5 rounded-lg border text-left transition-all cursor-pointer flex flex-col justify-between gap-1 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border",
+
                             isSelected
-                              ? "bg-navy text-white border-navy shadow-2xs font-medium"
+                              ? "brand-gradient text-white border-transparent shadow-2xs font-medium"
                               : "bg-surface border-border hover:border-navy/30 text-foreground",
                           )}
                         >
@@ -350,7 +372,8 @@ export default function ClassSelectorPanel({
                             <span
                               className={cn(
                                 "font-bold text-xs",
-                                isSelected ? "text-gold" : "text-navy",
+
+                                isSelected ? "text-white" : "text-navy",
                               )}
                             >
                               {sec.sectionCode}
@@ -359,6 +382,7 @@ export default function ClassSelectorPanel({
                               <span
                                 className={cn(
                                   "text-[10px] font-mono",
+
                                   isSelected ? "text-white/80" : "text-muted",
                                 )}
                               >
@@ -371,6 +395,7 @@ export default function ClassSelectorPanel({
                             <p
                               className={cn(
                                 "text-xs",
+
                                 isSelected ? "text-white" : "text-foreground",
                               )}
                             >
@@ -386,6 +411,7 @@ export default function ClassSelectorPanel({
                                   <div
                                     className={cn(
                                       "flex items-center gap-1 text-xs",
+
                                       isSelected
                                         ? "text-white"
                                         : "text-foreground",
@@ -394,7 +420,10 @@ export default function ClassSelectorPanel({
                                     <Clock
                                       className={cn(
                                         "w-3 h-3 flex-shrink-0",
-                                        isSelected ? "text-gold" : "text-muted",
+
+                                        isSelected
+                                          ? "text-white/80"
+                                          : "text-muted",
                                       )}
                                     />
                                     <span className="font-medium">
@@ -405,6 +434,7 @@ export default function ClassSelectorPanel({
                                   <div
                                     className={cn(
                                       "flex items-center gap-1 text-[11px] pt-0.5",
+
                                       isSelected
                                         ? "text-white/80"
                                         : "text-muted",

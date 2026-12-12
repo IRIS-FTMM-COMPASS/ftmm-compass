@@ -1,0 +1,134 @@
+import { AlertTriangle, X } from "lucide-react"
+import type { ClassSection } from "@/shared/domain/models"
+import { cn } from "@/shared/utils"
+import {
+  BUILDER_COLOR_DOTS,
+  BUILDER_COLOR_PALETTE,
+  parityLabel,
+  sectionOptionLabel,
+  type BuilderCartItem,
+} from "../builder"
+
+interface CartItemCardProps {
+  item: BuilderCartItem
+  sections: ClassSection[] | undefined
+  loading: boolean
+  conflict: boolean
+  onToggleEnabled: (enabled: boolean) => void
+  onRemove: () => void
+  onSectionChange: (sectionId: string) => void
+}
+
+export default function CartItemCard({
+  item,
+
+  sections,
+
+  loading,
+
+  conflict,
+
+  onToggleEnabled,
+
+  onRemove,
+
+  onSectionChange,
+}: CartItemCardProps) {
+  const palette =
+    BUILDER_COLOR_PALETTE[item.colorIndex % BUILDER_COLOR_PALETTE.length]
+
+  const dot = BUILDER_COLOR_DOTS[item.colorIndex % BUILDER_COLOR_DOTS.length]
+
+  const selectId = `sb-section-${item.courseId}`
+
+  const noSections = !loading && (sections?.length ?? 0) === 0
+
+  return (
+    <div
+      className={cn(
+        "rounded-xl border p-3.5 space-y-2.5",
+
+        palette,
+
+        !item.enabled && "opacity-60",
+      )}
+    >
+      <div className="flex items-start gap-2.5">
+        <input
+          type="checkbox"
+          checked={item.enabled}
+          onChange={(event) => onToggleEnabled(event.target.checked)}
+          aria-label={`Aktifkan ${item.code} di jadwal`}
+          className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-blue-700"
+        />
+        <span
+          aria-hidden="true"
+          className={cn("mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full", dot)}
+        />
+        <div className="min-w-0 flex-1">
+          <p className="font-heading text-sm font-bold leading-tight">
+            {item.code}
+          </p>
+          <p className="mt-0.5 text-sm leading-snug line-clamp-2">
+            {item.name}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Hapus ${item.code} dari keranjang`}
+          title="Hapus dari keranjang"
+          className="-my-2 -mr-2 flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/60 hover:text-danger"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      <p className="font-mono text-[11px] opacity-80">
+        {item.credits} SKS • Semester {item.semester} •{" "}
+        {parityLabel(item.parity)}
+        {item.prodiAbbr ? ` • ${item.prodiAbbr}` : ""}
+      </p>
+
+      <div className="space-y-1">
+        <label
+          htmlFor={selectId}
+          className="text-[10px] font-bold uppercase tracking-wider opacity-70"
+        >
+          Pilih Kelas
+        </label>
+        <select
+          id={selectId}
+          value={item.sectionId ?? ""}
+          disabled={loading || noSections || !item.enabled}
+          onChange={(event) => onSectionChange(event.target.value)}
+          className="min-h-11 w-full cursor-pointer rounded-xl border border-input bg-surface px-3 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? (
+            <option value="">Memuat kelas…</option>
+          ) : noSections ? (
+            <option value="">— Belum ada kelas —</option>
+          ) : (
+            (sections ?? []).map((section) => (
+              <option key={section.sectionId} value={section.sectionId}>
+                {sectionOptionLabel(section)}
+              </option>
+            ))
+          )}
+        </select>
+      </div>
+
+      {conflict && item.enabled && (
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-danger/10 px-2.5 py-1 text-[11px] font-semibold text-danger">
+          <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+          Bentrok dengan mata kuliah lain
+        </p>
+      )}
+      {noSections && (
+        <p className="text-[11px] leading-relaxed opacity-70">
+          Belum ada kelas terjadwal pada periode aktif.
+        </p>
+      )}
+    </div>
+  )
+}

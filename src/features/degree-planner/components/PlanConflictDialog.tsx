@@ -9,7 +9,9 @@ interface PlanConflictDialogProps {
 
 export default function PlanConflictDialog({
   conflict,
+
   onConfirm,
+
   onCancel,
 }: PlanConflictDialogProps) {
   if (!conflict) return null
@@ -23,7 +25,7 @@ export default function PlanConflictDialog({
     >
       <h2
         id="plan-conflict-title"
-        className="font-heading text-lg font-bold text-navy"
+        className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
       >
         {conflict.title}
       </h2>
@@ -34,14 +36,14 @@ export default function PlanConflictDialog({
         <button
           type="button"
           onClick={onCancel}
-          className="min-h-11 rounded-lg border border-border px-5 text-sm font-semibold text-navy hover:bg-navy/5 cursor-pointer"
+          className="min-h-9 rounded-full border border-border px-4 text-sm font-semibold text-navy hover:bg-navy/5 cursor-pointer"
         >
           Batalkan
         </button>
         <button
           type="button"
           onClick={onConfirm}
-          className="min-h-11 rounded-lg bg-navy px-5 text-sm font-semibold text-white hover:bg-navy-light cursor-pointer"
+          className="min-h-9 rounded-full bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy cursor-pointer"
         >
           {conflict.confirmLabel}
         </button>

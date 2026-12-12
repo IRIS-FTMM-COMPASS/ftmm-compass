@@ -7,9 +7,13 @@ import type { ClassEditDraft } from "../hooks/useSchedulingActions"
 
 const DAYS = [
   { day: 1, label: "Senin" },
+
   { day: 2, label: "Selasa" },
+
   { day: 3, label: "Rabu" },
+
   { day: 4, label: "Kamis" },
+
   { day: 5, label: "Jumat" },
 ] as const
 
@@ -32,12 +36,19 @@ interface ClassEditSectionProps {
 
 export default function ClassEditSection({
   draft,
+
   roomOptions,
+
   busy,
+
   roomError,
+
   onChange,
+
   onClearRoomError,
+
   onSubmit,
+
   onRequestClose,
 }: ClassEditSectionProps) {
   return (
@@ -47,7 +58,7 @@ export default function ClassEditSection({
     >
       <h3
         id="class-edit-title"
-        className="font-heading text-base font-bold text-navy"
+        className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
       >
         Ubah jadwal {draft.item.course_code}, {draft.item.section_code}
       </h3>
@@ -62,7 +73,7 @@ export default function ClassEditSection({
             onChange={(event) =>
               onChange({ ...draft, day_of_week: Number(event.target.value) })
             }
-            className="min-h-11 rounded-lg border border-input bg-surface px-2 text-xs font-normal"
+            className="min-h-11 rounded-full border border-input bg-surface px-2 text-xs font-normal"
           >
             {DAYS.map((day) => (
               <option key={day.day} value={day.day}>
@@ -78,7 +89,7 @@ export default function ClassEditSection({
             onChange={(event) =>
               onChange({ ...draft, start_hour: Number(event.target.value) })
             }
-            className="min-h-11 rounded-lg border border-input bg-surface px-2 text-xs font-normal"
+            className="min-h-11 rounded-full border border-input bg-surface px-2 text-xs font-normal"
           >
             {START_HOURS.map((hour) => (
               <option key={hour} value={hour}>
@@ -95,6 +106,7 @@ export default function ClassEditSection({
             value={draft.room_id}
             onChange={(roomId) => {
               onChange({ ...draft, room_id: roomId })
+
               onClearRoomError()
             }}
             placeholder="Pilih ruangan"
@@ -116,21 +128,21 @@ export default function ClassEditSection({
               onChange({ ...draft, reason: event.target.value })
             }
             placeholder="Contoh: menyesuaikan Preferensi Jadwal"
-            className="min-h-11 rounded-lg border border-input bg-surface px-3 text-xs font-normal"
+            className="min-h-11 rounded-full border border-input bg-surface px-4 text-xs font-normal"
           />
         </label>
         <div className="flex items-end gap-2 md:col-span-4">
           <button
             type="submit"
             disabled={busy || draft.reason.trim().length === 0}
-            className="min-h-11 rounded-lg bg-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-navy-light disabled:opacity-60 cursor-pointer"
+            className="min-h-9 rounded-full bg-navy-light px-4 text-xs font-semibold text-white transition-colors hover:bg-navy disabled:opacity-60 cursor-pointer"
           >
             Simpan perubahan
           </button>
           <button
             type="button"
             onClick={onRequestClose}
-            className="min-h-11 rounded-lg border border-border px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent cursor-pointer"
+            className="min-h-9 rounded-full border border-border px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent cursor-pointer"
           >
             Batal
           </button>

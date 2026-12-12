@@ -18,35 +18,62 @@ interface SchedulingControlsProps {
 
 export default function SchedulingControls({
   model,
+
   selectedProgramId,
+
   classScope,
+
   busyAction,
+
   onSelectProgram,
+
   onSelectClassScope,
+
   onRegenerate,
+
   onFullReset,
+
   onFinalize,
+
   onUnlock,
 }: SchedulingControlsProps) {
   const {
     canOperateSchedule,
+
     isAdmin,
+
     isPjProdi,
+
     isOrdinaryLecturer,
+
     programs,
+
     programLabels,
+
     actorStudyProgramId,
+
     viewScopeLabel,
+
     actionScopeLabel,
+
     blockingConflictCount,
+
     scopedUnassigned,
+
     finalizeBlockers,
+
     isCurrentScopeFinal,
+
     isPeriodFinal,
+
     hasFinalProgram,
+
     periodId,
+
     unmappedRoomCount,
+
     unmappedLecturerCount,
+
     emptySectionCount,
   } = model
 
@@ -59,7 +86,7 @@ export default function SchedulingControls({
         <div className="space-y-1">
           <h2
             id="scheduling-controls-title"
-            className="font-heading text-base font-bold text-navy"
+            className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
           >
             {canOperateSchedule ? "Kontrol Penjadwalan" : "Tampilan jadwal"}
           </h2>
@@ -70,20 +97,23 @@ export default function SchedulingControls({
             <select
               value={selectedProgramId}
               onChange={(event) => onSelectProgram(event.target.value)}
-              className="min-h-11 rounded-lg border border-input bg-surface px-3 text-xs font-normal text-navy disabled:cursor-not-allowed disabled:bg-background"
+              className="min-h-11 rounded-full border border-input bg-surface px-4 text-xs font-normal text-navy disabled:cursor-not-allowed disabled:bg-background"
             >
               <>
                 <option value="">Semua program studi</option>
                 <option value={LINTAS_PRODI_FILTER}>Lintas prodi</option>
                 {programs.map((program) => {
                   const label = programLabels.get(program.study_program_id)
+
                   return (
                     <option
                       key={program.study_program_id}
                       value={program.study_program_id}
                     >
                       {[label?.code ?? program.study_program_code, label?.name]
+
                         .filter(Boolean)
+
                         .join(" ") || "Program studi"}
                     </option>
                   )
@@ -99,7 +129,7 @@ export default function SchedulingControls({
                 onChange={(event) =>
                   onSelectClassScope(event.target.value as ClassScope)
                 }
-                className="min-h-11 rounded-lg border border-input bg-surface px-3 text-xs font-normal text-navy"
+                className="min-h-11 rounded-full border border-input bg-surface px-4 text-xs font-normal text-navy"
               >
                 <option value="all">Semua kelas</option>
                 <option value="mine">Kelas Saya</option>
@@ -126,20 +156,24 @@ export default function SchedulingControls({
             className="flex flex-wrap gap-2"
           >
             {programs
+
               .filter(
                 (program) =>
                   !isPjProdi ||
                   program.study_program_id === actorStudyProgramId,
               )
+
               .map((program) => {
                 const isActorProgram =
                   actorStudyProgramId !== null &&
                   program.study_program_id === actorStudyProgramId
+
                 return (
                   <li
                     key={program.study_program_id}
                     className={cn(
                       "inline-flex flex-wrap items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px]",
+
                       isActorProgram
                         ? "border-navy/30 bg-navy/10 text-navy"
                         : "border-border text-muted",
@@ -148,9 +182,12 @@ export default function SchedulingControls({
                     <span className="font-mono font-semibold">
                       {[
                         program.study_program_code,
+
                         programLabels.get(program.study_program_id)?.name,
                       ]
+
                         .filter(Boolean)
+
                         .join(" ") || "Program studi"}
                     </span>
                     <span>{program.label || program.state}</span>
@@ -178,7 +215,7 @@ export default function SchedulingControls({
                 type="button"
                 onClick={onRegenerate}
                 disabled={busyAction !== null || !periodId}
-                className="inline-flex min-h-11 items-center rounded-lg bg-navy px-4 text-xs font-semibold text-white transition-colors hover:bg-navy-light disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex min-h-9 items-center rounded-full bg-navy-light px-4 text-xs font-semibold text-white transition-colors hover:bg-navy disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
               >
                 Buat ulang jadwal
               </button>
@@ -188,7 +225,7 @@ export default function SchedulingControls({
                 type="button"
                 onClick={onFullReset}
                 disabled={busyAction !== null || !periodId}
-                className="inline-flex min-h-11 items-center rounded-lg border border-orange/40 px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/10 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex min-h-9 items-center rounded-full border border-orange/40 px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/10 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
               >
                 Reset &amp; generate ulang
               </button>
@@ -203,7 +240,7 @@ export default function SchedulingControls({
                     !periodId ||
                     finalizeBlockers.length > 0
                   }
-                  className="inline-flex min-h-11 items-center rounded-lg bg-gold px-4 text-xs font-semibold text-navy-dark transition-colors hover:bg-gold-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer disabled:cursor-not-allowed"
+                  className="inline-flex min-h-9 items-center rounded-full bg-teal-500 px-4 text-xs font-semibold text-navy-dark transition-colors hover:bg-cyan-600 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
                 >
                   Finalisasi jadwal
                 </button>
@@ -222,7 +259,7 @@ export default function SchedulingControls({
                 type="button"
                 onClick={onUnlock}
                 disabled={busyAction !== null || !periodId}
-                className="inline-flex min-h-11 items-center rounded-lg border border-navy/30 px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex min-h-9 items-center rounded-full border border-navy/30 px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
               >
                 Buka kunci jadwal
               </button>

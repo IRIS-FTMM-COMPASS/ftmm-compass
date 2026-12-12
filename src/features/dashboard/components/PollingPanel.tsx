@@ -33,33 +33,43 @@ interface PollingPanelProps {
 
 export default function PollingPanel({
   user,
+
   studentVotes,
+
   pollingPeriod,
+
   onNavigate,
+
   selectedProdi,
+
   setSelectedProdi,
+
   items,
+
   demandAnalytics,
+
   isLoadingAnalytics,
+
   handleExportCSV,
 }: PollingPanelProps) {
   const isProgramCoordinator =
     user?.role === "lecturer" && Boolean(user?.is_program_coordinator)
+
   return (
     <>
       {user?.role === "student" ? (
-        <div className="bg-surface rounded-xl border border-border shadow-sm overflow-hidden space-y-4 p-5">
+        <div className="bg-surface rounded-xl border border-border overflow-hidden space-y-4 p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-border/70 pb-4">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-gold/15 text-navy flex-shrink-0">
-                <Sparkles className="w-5 h-5 text-gold" />
+              <div className="p-2.5 rounded-xl bg-teal-100 text-navy flex-shrink-0">
+                <Sparkles className="w-5 h-5 text-teal-700" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-heading font-bold text-lg text-navy">
+                  <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
                     Status Partisipasi Polling Pre-KRS Saya
                   </h3>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gold/15 text-navy border border-gold/30">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-teal-100 text-navy border border-teal-500/40">
                     {pollingPeriod
                       ? `Semester ${
                           pollingPeriod.term === "genap" ? "Genap" : "Ganjil"
@@ -78,7 +88,7 @@ export default function PollingPanel({
             <button
               type="button"
               onClick={() => onNavigate("course-finder")}
-              className="min-h-11 min-w-11 px-4 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs self-start md:self-center"
+              className="min-h-9 min-w-11 px-4 rounded-full bg-navy-light hover:bg-navy text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs self-start md:self-center"
             >
               <span>Pilih MK di Course Finder</span>
               <ChevronRight className="w-4 h-4" />
@@ -87,7 +97,7 @@ export default function PollingPanel({
 
           {studentVotes.length === 0 ? (
             <div className="p-6 rounded-xl bg-background border border-dashed border-border text-center space-y-2">
-              <p className="text-sm font-semibold text-navy">
+              <p className="text-sm font-semibold text-foreground">
                 Anda belum memilih mata kuliah pilihan pada periode ini.
               </p>
               <p className="text-xs text-muted max-w-md mx-auto">
@@ -98,7 +108,7 @@ export default function PollingPanel({
               <button
                 type="button"
                 onClick={() => onNavigate("course-finder")}
-                className="mt-2 inline-flex items-center gap-1.5 min-h-11 min-w-11 px-4 rounded-lg bg-gold/15 hover:bg-gold/25 text-navy border border-gold/40 text-xs font-semibold transition-colors cursor-pointer"
+                className="mt-2 inline-flex items-center gap-1.5 min-h-9 min-w-11 px-4 rounded-full bg-teal-100 hover:bg-teal-100 text-navy border border-teal-500/40 text-xs font-semibold transition-colors cursor-pointer"
               >
                 Mulai Memilih MK Pilihan
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -123,7 +133,7 @@ export default function PollingPanel({
                     className="p-4 rounded-xl bg-background border border-border space-y-2"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gold/15 text-navy border border-gold/30">
+                      <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-teal-100 text-navy border border-teal-500/40">
                         Prioritas {v.priority}
                       </span>
                       <span className="font-mono text-xs font-bold text-navy">
@@ -137,7 +147,9 @@ export default function PollingPanel({
                       Waktu Vote:{" "}
                       {new Date(v.created_at).toLocaleDateString("id-ID", {
                         day: "numeric",
+
                         month: "short",
+
                         year: "numeric",
                       })}
                     </p>
@@ -148,7 +160,7 @@ export default function PollingPanel({
           )}
         </div>
       ) : (
-        <div className="bg-surface rounded-xl border border-border shadow-sm overflow-hidden space-y-4 p-5">
+        <div className="bg-surface rounded-xl border border-border overflow-hidden space-y-4 p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-border/70 pb-4">
             <div className="flex items-start gap-3">
               <div className="p-2.5 rounded-xl bg-navy/10 text-navy flex-shrink-0">
@@ -156,10 +168,10 @@ export default function PollingPanel({
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-heading font-bold text-lg text-navy">
+                  <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
                     Rekap Analitik Peminatan MK Pilihan (Pre-KRS)
                   </h3>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-gold/15 text-navy border border-gold/30">
+                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-teal-100 text-navy border border-teal-500/40">
                     {pollingPeriod
                       ? `Semester ${
                           pollingPeriod.term === "genap" ? "Genap" : "Ganjil"
@@ -185,7 +197,7 @@ export default function PollingPanel({
                   <select
                     value={selectedProdi}
                     onChange={(e) => setSelectedProdi(e.target.value)}
-                    className="h-11 pl-8 pr-8 rounded-lg border border-border bg-background text-xs font-semibold text-foreground hover:border-gold focus:border-gold focus:ring-1 focus:ring-gold outline-hidden cursor-pointer appearance-none transition-colors"
+                    className="h-11 pl-8 pr-8 rounded-lg border border-border bg-background text-xs font-semibold text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
                     aria-label="Filter Program Studi Analitik"
                   >
                     <option value="all">Semua Prodi FTMM</option>
@@ -211,7 +223,7 @@ export default function PollingPanel({
                 type="button"
                 onClick={handleExportCSV}
                 disabled={!items.length || isLoadingAnalytics}
-                className="min-h-11 min-w-11 px-3.5 rounded-lg bg-navy hover:bg-navy-light text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                className="min-h-9 min-w-11 px-4.5 rounded-full bg-navy-light hover:bg-navy text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export CSV</span>
@@ -224,7 +236,7 @@ export default function PollingPanel({
               <span className="text-muted block text-[11px]">
                 Total Mahasiswa Partisipan
               </span>
-              <span className="text-xl font-heading font-bold text-navy flex items-center gap-1.5 mt-0.5">
+              <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent flex items-center gap-1.5 mt-0.5">
                 <Users className="w-4 h-4 text-teal" />
                 {demandAnalytics?.total_students_voted || 0}
               </span>
@@ -233,8 +245,8 @@ export default function PollingPanel({
               <span className="text-muted block text-[11px]">
                 Mata Kuliah Qualified (&ge; 15)
               </span>
-              <span className="text-xl font-heading font-bold text-emerald-700 flex items-center gap-1.5 mt-0.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <span className="text-xl font-heading font-bold text-success flex items-center gap-1.5 mt-0.5">
+                <CheckCircle2 className="w-4 h-4 text-success" />
                 {items.filter((i) => i.status === "QUALIFIED").length}
               </span>
             </div>
@@ -242,8 +254,8 @@ export default function PollingPanel({
               <span className="text-muted block text-[11px]">
                 Mata Kuliah Borderline (10–14)
               </span>
-              <span className="text-xl font-heading font-bold text-amber-700 flex items-center gap-1.5 mt-0.5">
-                <AlertTriangle className="w-4 h-4 text-amber-600" />
+              <span className="text-xl font-heading font-bold text-warning flex items-center gap-1.5 mt-0.5">
+                <AlertTriangle className="w-4 h-4 text-warning" />
                 {items.filter((i) => i.status === "BORDERLINE").length}
               </span>
             </div>
@@ -251,9 +263,12 @@ export default function PollingPanel({
               <span className="text-muted block text-[11px]">
                 Total Proyeksi Kelas
               </span>
-              <span className="text-xl font-heading font-bold text-navy flex items-center gap-1.5 mt-0.5">
-                <GraduationCap className="w-4 h-4 text-gold" />
-                {items.reduce((acc, curr) => acc + curr.projected_classes, 0)}{" "}
+              <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent flex items-center gap-1.5 mt-0.5">
+                <GraduationCap className="w-4 h-4 text-teal-700" />
+                {items.reduce(
+                  (acc, curr) => acc + curr.projected_classes,
+                  0,
+                )}{" "}
                 Kelas
               </span>
             </div>
@@ -322,12 +337,12 @@ export default function PollingPanel({
                       </td>
                       <td className="px-3.5 py-3 text-center">
                         {row.status === "QUALIFIED" && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-100 text-emerald-800 border border-emerald-200">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-teal-100 text-teal-700 border border-teal-500/40">
                             QUALIFIED
                           </span>
                         )}
                         {row.status === "BORDERLINE" && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-warning-bg text-warning border border-warning/30">
                             BORDERLINE
                           </span>
                         )}

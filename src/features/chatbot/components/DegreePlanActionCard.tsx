@@ -17,19 +17,22 @@ export interface DegreePlanActionCardProps {
 
 export default function DegreePlanActionCard({
   messageId,
+
   payload,
+
   isApplied,
+
   onApplyPlan,
 }: DegreePlanActionCardProps) {
   return (
-    <div className="bg-surface border-2 border-gold/40 rounded-2xl p-5 shadow-md flex flex-col gap-4 animate-in zoom-in-95 duration-300">
+    <div className="bg-surface border-2 border-teal-500/40 rounded-2xl p-5 shadow-md flex flex-col gap-4 animate-in zoom-in-95 duration-300">
       <div className="flex items-center justify-between border-b border-border/70 pb-3">
         <div className="flex items-center gap-2">
-          <div className="p-2 bg-gold/20 text-navy rounded-lg">
-            <GraduationCap className="w-5 h-5 text-gold-dark" />
+          <div className="p-2 bg-teal-100 text-navy rounded-lg">
+            <GraduationCap className="w-5 h-5 text-navy" />
           </div>
           <div>
-            <h4 className="font-heading font-bold text-sm text-navy">
+            <h4 className="font-heading font-bold text-sm brand-gradient bg-clip-text text-transparent">
               {payload.summary.program_studi}
             </h4>
             <p className="text-xs text-muted">
@@ -73,9 +76,10 @@ export default function DegreePlanActionCard({
         disabled={isApplied}
         className={cn(
           "w-full py-3 px-4 rounded-xl font-medium text-sm flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer",
+
           isApplied
             ? "bg-teal/20 text-navy border border-teal/40 cursor-default"
-            : "bg-navy text-white hover:bg-navy-light active:scale-[0.99]",
+            : "bg-navy-light text-white hover:bg-navy active:scale-[0.99]",
         )}
       >
         {isApplied ? (
@@ -85,7 +89,7 @@ export default function DegreePlanActionCard({
           </>
         ) : (
           <>
-            <Map className="w-4 h-4 text-gold" />
+            <Map className="w-4 h-4 text-teal-700" />
             Terapkan Rencana Ini ke Degree Planner
             <ArrowRight className="w-4 h-4 ml-auto" />
           </>

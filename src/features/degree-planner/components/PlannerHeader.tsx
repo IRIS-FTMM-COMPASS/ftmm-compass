@@ -22,12 +22,14 @@ interface PlannerHeaderProps {
     focus_tracks: string[]
     note?: string
   } | null
+
   onResetPlan?: () => void
   dragging: {
     course: PlacedCourse
     fromSem: number | "bank"
     fromIndex?: number
   } | null
+
   currentUser?: AuthUser | null
   drafts?: DegreePlanDraft[]
   activeDraftId?: string
@@ -45,39 +47,64 @@ interface PlannerHeaderProps {
 const LEGEND_ITEMS = [
   {
     icon: <CheckCircle2 className="w-3.5 h-3.5 text-teal" />,
+
     label: "Selesai",
+
     badge: "Lulus (Terkunci)",
+
     badgeStyle: "bg-teal/10 text-navy border-teal/30",
   },
+
   {
     icon: <Lock className="w-3.5 h-3.5 text-muted/70" />,
+
     label: "Wajib",
+
     badge: "Urutan Atas/Bawah (Tetap di Sem)",
+
     badgeStyle: "bg-navy/8 text-navy border-navy/20",
   },
+
   {
-    icon: <Clock className="w-3.5 h-3.5 text-gold" />,
+    icon: <Clock className="w-3.5 h-3.5 text-teal-700" />,
+
     label: "Direncanakan",
+
     badge: "Geser Sem & Atas/Bawah ⋮⋮",
-    badgeStyle: "bg-gold/15 text-navy border-gold/40",
+
+    badgeStyle: "bg-teal-100 text-navy border-teal-500/40",
   },
 ] as const
 
 export default function PlannerHeader({
   appliedSummary,
+
   onResetPlan,
+
   dragging,
+
   currentUser,
+
   drafts,
+
   activeDraftId,
+
   onSwitchDraft,
+
   onCreateDraft,
+
   onDuplicateDraft,
+
   onDeleteDraft,
+
   onResetDraft,
+
   isSaving,
+
   lastSaved,
+
   saveError,
+
   onRetrySave,
 }: PlannerHeaderProps) {
   const activeDraft = drafts?.find((d) => d.id === activeDraftId)
@@ -87,13 +114,13 @@ export default function PlannerHeader({
       {appliedSummary && (
         <div className="mb-4 p-4 bg-teal/15 border border-teal/40 rounded-xl flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between animate-in fade-in duration-300">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-navy text-gold rounded-lg shadow-sm">
-              <Sparkles className="w-5 h-5 text-gold" />
+            <div className="p-2 brand-gradient text-white rounded-lg shadow-sm">
+              <Sparkles className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h4 className="font-heading font-bold text-sm text-navy flex items-center gap-2">
+              <h4 className="font-heading font-bold text-sm brand-gradient bg-clip-text text-transparent flex items-center gap-2">
                 Rencana Studi Personalisasi Compass AI
-                <span className="text-[10px] font-mono px-2 py-0.5 bg-navy text-white rounded-full">
+                <span className="text-[10px] font-mono px-2 py-0.5 brand-gradient text-white rounded-full">
                   {appliedSummary.program_studi}
                 </span>
               </h4>
@@ -109,7 +136,7 @@ export default function PlannerHeader({
           {onResetPlan && (
             <button
               onClick={onResetPlan}
-              className="min-h-11 min-w-11 self-start px-3 text-xs font-medium text-navy hover:bg-navy/10 rounded-lg transition-colors flex items-center justify-center gap-1.5 border border-navy/20 cursor-pointer sm:self-auto"
+              className="min-h-9 min-w-11 self-start px-4 text-xs font-medium text-navy hover:bg-navy/10 rounded-full transition-colors flex items-center justify-center gap-1.5 border border-navy/20 cursor-pointer sm:self-auto"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Default
@@ -119,9 +146,9 @@ export default function PlannerHeader({
       )}
 
       {currentUser?.role === "admin" && (
-        <div className="mb-3 px-3.5 py-2 rounded-xl bg-gold/15 border border-gold/40 text-navy text-xs flex items-center justify-between">
+        <div className="mb-3 px-3.5 py-2 rounded-xl bg-teal-100 border border-teal-500/40 text-navy text-xs flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-gold flex-shrink-0" />
+            <Sparkles className="w-4 h-4 text-teal-700 flex-shrink-0" />
             <span>
               <strong>Mode Administrator FTMM:</strong> Anda memiliki kewenangan
               inspeksi master kurikulum &amp; simulasi alur prasyarat 8 semester
@@ -176,7 +203,7 @@ export default function PlannerHeader({
                 id="draft-selector"
                 value={activeDraftId}
                 onChange={(e) => onSwitchDraft?.(e.target.value)}
-                className="min-h-11 text-xs font-medium px-3 rounded-lg bg-background border border-border text-navy cursor-pointer"
+                className="min-h-11 text-xs font-medium px-4 rounded-full bg-background border border-border text-navy cursor-pointer"
               >
                 {drafts.map((d) => (
                   <option key={d.id} value={d.id}>
@@ -221,7 +248,7 @@ export default function PlannerHeader({
                 onClick={onResetDraft}
                 title="Muat ulang skenario ini dari server"
                 aria-label="Muat ulang skenario dari server"
-                className="min-h-11 min-w-11 px-2.5 text-xs font-medium text-navy hover:bg-navy/5 rounded-lg border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                className="min-h-9 min-w-11 px-2.5 text-xs font-medium text-navy hover:bg-navy/5 rounded-full border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors"
               >
                 <RotateCcw className="w-3 h-3 text-muted" />
                 <span className="hidden sm:inline">Reset</span>
@@ -239,7 +266,7 @@ export default function PlannerHeader({
                     : "Hapus skenario aktif"
                 }
                 aria-label="Hapus skenario aktif"
-                className="min-h-11 min-w-11 px-2.5 text-xs font-medium text-orange hover:bg-orange/10 rounded-lg border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="min-h-9 min-w-11 px-2.5 text-xs font-medium text-orange hover:bg-orange/10 rounded-full border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 <Trash2 className="w-3 h-3" />
                 <span className="hidden sm:inline">Hapus</span>
@@ -252,7 +279,7 @@ export default function PlannerHeader({
                 onClick={onDuplicateDraft}
                 title="Salin skenario aktif sebagai draft baru"
                 aria-label="Salin skenario aktif sebagai draft baru"
-                className="min-h-11 min-w-11 px-2.5 text-xs font-medium text-navy hover:bg-navy/5 rounded-lg border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                className="min-h-9 min-w-11 px-2.5 text-xs font-medium text-navy hover:bg-navy/5 rounded-full border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors"
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Salin Skenario</span>
@@ -265,15 +292,17 @@ export default function PlannerHeader({
                 onClick={() => {
                   const name = window.prompt(
                     "Nama skenario / draft baru:",
+
                     `Draft ${(drafts?.length || 0) + 1}`,
                   )
+
                   if (name && name.trim()) {
                     onCreateDraft(name.trim())
                   }
                 }}
                 title="Buat skenario rencana studi baru"
                 aria-label="Buat skenario rencana studi baru"
-                className="min-h-11 min-w-11 px-2.5 text-xs font-semibold text-white bg-navy hover:bg-navy-light rounded-lg flex items-center justify-center gap-1 cursor-pointer transition-colors shadow-2xs"
+                className="min-h-9 min-w-11 px-2.5 text-xs font-semibold text-white brand-gradient hover:brightness-105 rounded-full flex items-center justify-center gap-1 cursor-pointer transition shadow-2xs"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Skenario Baru</span>
@@ -294,7 +323,7 @@ export default function PlannerHeader({
               type="button"
               onClick={onRetrySave}
               disabled={isSaving}
-              className="self-start sm:self-auto min-h-11 px-4 text-xs font-semibold text-navy bg-surface border border-border rounded-lg hover:bg-navy/5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
+              className="self-start sm:self-auto min-h-9 px-4 text-xs font-semibold text-navy bg-surface border border-border rounded-full hover:bg-navy/5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
             >
               Coba lagi
             </button>
@@ -304,7 +333,7 @@ export default function PlannerHeader({
 
       <div className="mb-4 flex flex-col md:flex-row md:items-end justify-between gap-3 flex-shrink-0">
         <div>
-          <h3 className="font-heading font-bold text-lg text-navy mb-1">
+          <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent mb-1">
             Rencana Studi (Roadmap)
           </h3>
           <p className="hidden text-sm text-muted sm:block">

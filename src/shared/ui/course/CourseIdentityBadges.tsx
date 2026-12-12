@@ -20,7 +20,7 @@ export default function CourseIdentityBadges({
           className={cn(
             "rounded font-mono font-bold tracking-wide",
             size,
-            overlay ? "bg-white/20 text-white" : "bg-navy text-white",
+            overlay ? "bg-white/20 text-white" : "brand-gradient text-white",
           )}
           title={`Program Studi: ${course.program}`}
         >

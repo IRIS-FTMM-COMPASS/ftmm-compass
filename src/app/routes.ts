@@ -1,4 +1,16 @@
-export type Page = "dashboard" | "preferences" | "course-finder" | "pj-courses" | "degree-planner" | "scheduling" | "teaching-team" | "class-assignment" | "chatbot" | "profile" | "admin-accounts"
+export type Page =
+  | "dashboard"
+  | "preferences"
+  | "course-finder"
+  | "pj-courses"
+  | "degree-planner"
+  | "schedule-builder"
+  | "scheduling"
+  | "teaching-team"
+  | "class-assignment"
+  | "chatbot"
+  | "profile"
+  | "admin-accounts"
 
 const PAGES: Page[] = [
   "dashboard",
@@ -6,6 +18,7 @@ const PAGES: Page[] = [
   "course-finder",
   "pj-courses",
   "degree-planner",
+  "schedule-builder",
   "scheduling",
   "teaching-team",
   "class-assignment",
@@ -40,6 +53,7 @@ const PAGE_TITLES: Record<Page, string> = {
   "course-finder": "Course Finder",
   "pj-courses": "Rekap & Kelola MK",
   "degree-planner": "Degree Planner",
+  "schedule-builder": "Schedule Builder",
   scheduling: "Jadwal Bersama",
   "teaching-team": "Tim Pengajar",
   "class-assignment": "Penugasan Kelas",

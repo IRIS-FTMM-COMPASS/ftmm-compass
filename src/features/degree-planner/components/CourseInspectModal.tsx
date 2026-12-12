@@ -35,17 +35,27 @@ const PASSING_GRADES = ["A", "AB", "B", "BC", "C", "D"]
 
 export default function CourseInspectModal({
   course,
+
   currentSem,
+
   allPlan,
+
   onClose,
+
   onDeleteCourse,
+
   onOpenInCourseFinder,
+
   onMarkPassed,
+
   onUnmarkPassed,
+
   isMutatingRecord,
+
   completedGrade,
 }: CourseInspectModalProps) {
   const [grade, setGrade] = useState("A")
+
   const [actionError, setActionError] = useState<string | null>(null)
 
   if (!course) return null
@@ -53,6 +63,7 @@ export default function CourseInspectModal({
   const completed = isCompleted(course)
 
   const evaluatedPrereqs = evaluatePrerequisites(course, allPlan, currentSem)
+
   const hasPrereqIssues = evaluatedPrereqs.some(
     (item) => item.status === "missing" || item.status === "warning",
   )
@@ -92,7 +103,7 @@ export default function CourseInspectModal({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-11 min-w-11 flex items-center justify-center rounded-lg text-muted hover:text-navy hover:bg-navy/5 transition-colors cursor-pointer flex-shrink-0"
+          className="min-h-9 min-w-11 flex items-center justify-center rounded-full text-muted hover:text-navy hover:bg-navy/5 transition-colors cursor-pointer flex-shrink-0"
           aria-label="Tutup jendela informasi mata kuliah"
         >
           <X className="w-5 h-5" />
@@ -105,8 +116,8 @@ export default function CourseInspectModal({
             <span className="text-[10px] font-medium text-muted block mb-1">
               Bobot SKS
             </span>
-            <span className="font-heading font-bold text-base text-navy flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-gold" />
+            <span className="font-heading font-bold text-base brand-gradient bg-clip-text text-transparent flex items-center gap-1.5">
+              <Clock className="w-4 h-4 text-teal-700" />
               {course.credits} SKS
             </span>
           </div>
@@ -115,7 +126,7 @@ export default function CourseInspectModal({
             <span className="text-[10px] font-medium text-muted block mb-1">
               Term Kurikulum
             </span>
-            <span className="font-heading font-bold text-base text-navy flex items-center gap-1.5">
+            <span className="font-heading font-bold text-base brand-gradient bg-clip-text text-transparent flex items-center gap-1.5">
               <Layers className="w-4 h-4 text-teal" />
               Sem {course.semester} (
               {course.parity === "odd" ? "Ganjil" : "Genap"})
@@ -129,9 +140,10 @@ export default function CourseInspectModal({
             <span
               className={cn(
                 "font-heading font-bold text-xs uppercase px-2 py-1 rounded inline-flex items-center gap-1",
+
                 course.status === "completed"
                   ? "bg-teal/15 text-navy"
-                  : "bg-gold/15 text-navy",
+                  : "bg-teal-100 text-navy",
               )}
             >
               {course.status === "completed" ? "Lulus" : "Direncanakan"}
@@ -159,14 +171,16 @@ export default function CourseInspectModal({
                     disabled={isMutatingRecord}
                     onClick={async () => {
                       setActionError(null)
+
                       const ok = await onUnmarkPassed(course.id)
+
                       if (!ok) {
                         setActionError(
                           "Gagal membatalkan status lulus mata kuliah.",
                         )
                       }
                     }}
-                    className="min-h-11 px-3 text-xs font-medium rounded-lg text-orange hover:bg-orange/10 border border-border transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="min-h-9 px-4 text-xs font-medium rounded-full text-orange hover:bg-orange/10 border border-border transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Batalkan status lulus
                   </button>
@@ -186,7 +200,7 @@ export default function CourseInspectModal({
                     value={grade}
                     onChange={(e) => setGrade(e.target.value)}
                     disabled={isMutatingRecord}
-                    className="min-h-11 text-xs font-mono font-semibold px-2 rounded-lg bg-surface border border-border text-navy cursor-pointer"
+                    className="min-h-11 text-xs font-mono font-semibold px-2 rounded-full bg-surface border border-border text-navy cursor-pointer"
                   >
                     {PASSING_GRADES.map((option) => (
                       <option key={option} value={option}>
@@ -199,14 +213,16 @@ export default function CourseInspectModal({
                     disabled={isMutatingRecord}
                     onClick={async () => {
                       setActionError(null)
+
                       const ok = await onMarkPassed(course, grade)
+
                       if (!ok) {
                         setActionError(
                           "Gagal menandai mata kuliah selesai. Pastikan backend aktif lalu coba lagi.",
                         )
                       }
                     }}
-                    className="min-h-11 px-3 text-xs font-semibold rounded-lg bg-navy text-white hover:bg-navy-light transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="min-h-9 px-4 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isMutatingRecord ? "Menyimpan..." : "Tandai Selesai"}
                   </button>
@@ -270,12 +286,16 @@ export default function CourseInspectModal({
                   key={`${item.node.id}-${idx}`}
                   className={cn(
                     "p-3 rounded-xl border text-xs flex items-start justify-between gap-3 transition-colors",
+
                     item.status === "satisfied" &&
                       "bg-teal/5 border-teal/30 text-navy",
+
                     item.status === "warning" &&
                       "bg-warning/10 border-warning/30 text-navy",
+
                     item.status === "missing" &&
                       "bg-danger/5 border-danger/30 text-danger",
+
                     item.status === "administrative" &&
                       "bg-navy/5 border-navy/20 text-navy",
                   )}
@@ -329,9 +349,10 @@ export default function CourseInspectModal({
               type="button"
               onClick={() => {
                 onDeleteCourse(course.id, currentSem)
+
                 onClose()
               }}
-              className="min-h-11 px-3 text-xs font-medium rounded-lg text-danger hover:bg-danger/10 border border-transparent hover:border-danger/20 transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="min-h-9 px-4 text-xs font-medium rounded-full text-danger hover:bg-danger/10 border border-transparent hover:border-danger/20 transition-colors flex items-center gap-1.5 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Hapus
@@ -345,19 +366,20 @@ export default function CourseInspectModal({
               type="button"
               onClick={() => {
                 onOpenInCourseFinder(course)
+
                 onClose()
               }}
-              className="min-h-11 px-3 text-xs font-semibold rounded-lg bg-navy text-white hover:bg-navy-light shadow-2xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              className="min-h-9 px-4 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy shadow-2xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <span>Buka di Course Finder</span>
-              <ExternalLink className="w-3.5 h-3.5 text-gold" />
+              <ExternalLink className="w-3.5 h-3.5 text-teal-700" />
             </button>
           )}
 
           <button
             type="button"
             onClick={onClose}
-            className="min-h-11 px-3 text-xs font-medium rounded-lg text-muted hover:text-navy hover:bg-navy/5 transition-colors cursor-pointer"
+            className="min-h-9 px-4 text-xs font-medium rounded-full text-muted hover:text-navy hover:bg-navy/5 transition-colors cursor-pointer"
           >
             Tutup
           </button>

@@ -11,7 +11,9 @@ interface DailyScheduleAccordionProps {
 
 export default function DailyScheduleAccordion({
   schedule,
+
   days,
+
   onItemClick,
 }: DailyScheduleAccordionProps) {
   const [openDay, setOpenDay] = useState<string | null>(days[0] ?? null)
@@ -24,9 +26,13 @@ export default function DailyScheduleAccordion({
       <div className="space-y-2">
         {days.map((day) => {
           const items = schedule
+
             .filter((item) => item.day === day)
+
             .sort((a, b) => a.start - b.start)
+
           const isOpen = openDay === day
+
           const dayId = `jadwal-hari-${day.toLowerCase()}`
 
           return (
@@ -40,7 +46,7 @@ export default function DailyScheduleAccordion({
                   aria-expanded={isOpen}
                   aria-controls={dayId}
                   onClick={() => setOpenDay(isOpen ? null : day)}
-                  className="min-h-11 w-full flex items-center justify-between gap-3 px-3 py-2 text-left cursor-pointer hover:bg-navy/5"
+                  className="min-h-9 w-full flex items-center justify-between gap-3 px-4 py-2 text-left cursor-pointer hover:bg-navy/5"
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <span className="font-heading font-bold text-sm text-navy">
@@ -63,6 +69,7 @@ export default function DailyScheduleAccordion({
                     <ChevronDown
                       className={cn(
                         "w-4 h-4 text-navy transition-transform",
+
                         isOpen && "rotate-180",
                       )}
                     />
@@ -73,6 +80,7 @@ export default function DailyScheduleAccordion({
                 id={dayId}
                 className={cn(
                   "border-t border-border px-3 py-3 space-y-2",
+
                   !isOpen && "hidden",
                 )}
               >
@@ -119,11 +127,14 @@ export default function DailyScheduleAccordion({
                         </span>
                       </span>
                     )
+
                     const classes = cn(
-                      "min-h-11 w-full rounded-lg border p-3 text-left",
+                      "min-h-9 w-full rounded-full border p-3 text-left",
+
                       item.conflict
                         ? "border-danger/40 bg-danger/5"
                         : "border-border/80 bg-background",
+
                       onItemClick && "cursor-pointer hover:border-navy/30",
                     )
 

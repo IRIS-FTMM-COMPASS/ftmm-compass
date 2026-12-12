@@ -30,25 +30,37 @@ interface PlannerCourseCardProps {
     sem: number,
     idx: number,
   ) => void
+
   onDragOver: (e: React.DragEvent, sem: number, idx: number) => void
   onDrop: (e: React.DragEvent, sem: number, idx: number) => void
   onDragEnd: () => void
   onDelete: (courseId: string, sem: number) => void
   onSelect: (course: PlacedCourse) => void
 }
+
 export function PlannerCourseCard({
   course,
+
   sem,
+
   idx,
+
   isDropTargetTop,
+
   onDragStart,
+
   onDragOver,
+
   onDrop,
+
   onDragEnd,
+
   onDelete,
+
   onSelect,
 }: PlannerCourseCardProps) {
   const completed = isCompleted(course)
+
   const semLocked = isSemLocked(course)
 
   return (
@@ -60,19 +72,25 @@ export function PlannerCourseCard({
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault()
+
           onSelect(course)
         }
       }}
       onDragOver={(e) => onDragOver(e, sem, idx)}
       onDrop={(e) => onDrop(e, sem, idx)}
       className={cn(
-        "p-3 rounded-lg border bg-surface flex flex-col group transition-all select-none relative focus:outline-hidden focus-visible:ring-2 focus-visible:ring-gold/60",
+        "p-3 rounded-lg border bg-surface flex flex-col group transition-all select-none relative focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-700/60",
+
         completed
           ? "cursor-pointer opacity-85 hover:shadow-md"
           : "cursor-pointer hover:shadow-md",
+
         course.status === "completed" && "border-teal-light/50",
-        course.status === "planned" && !semLocked && "border-gold/50",
+
+        course.status === "planned" && !semLocked && "border-teal-500/40",
+
         course.status === "planned" && semLocked && "border-navy/20",
+
         isDropTargetTop && "border-t-2 border-t-teal shadow-md",
       )}
     >
@@ -84,17 +102,20 @@ export function PlannerCourseCard({
               !completed
                 ? (e) => {
                     e.stopPropagation()
+
                     onDragStart(e, course, sem, idx)
                   }
                 : undefined
             }
             onDragEnd={(e) => {
               e.stopPropagation()
+
               onDragEnd()
             }}
             onClick={(e) => e.stopPropagation()}
             className={cn(
               "flex-shrink-0 min-h-11 min-w-11 -ml-2 rounded flex items-center justify-center transition-all",
+
               completed
                 ? "cursor-default text-teal"
                 : "cursor-grab active:cursor-grabbing hover:bg-navy/10 text-muted/60 hover:text-navy",
@@ -119,6 +140,7 @@ export function PlannerCourseCard({
         <div
           className={cn(
             "flex items-center gap-1.5 flex-shrink-0 transition-opacity duration-150",
+
             !completed &&
               "mr-11 md:mr-0 md:group-hover:opacity-0 md:pointer-events-none",
           )}
@@ -126,9 +148,10 @@ export function PlannerCourseCard({
           <span
             className={cn(
               "text-[8px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded leading-none flex items-center gap-1",
+
               course.type === "Wajib"
                 ? "bg-navy/8 text-navy"
-                : "bg-gold/15 text-navy",
+                : "bg-teal-100 text-navy",
             )}
           >
             {course.type === "Wajib" && (
@@ -143,7 +166,7 @@ export function PlannerCourseCard({
             </span>
           )}
           {course.status === "planned" && !completed && (
-            <Clock className="w-3.5 h-3.5 text-gold flex-shrink-0" />
+            <Clock className="w-3.5 h-3.5 text-teal-700 flex-shrink-0" />
           )}
         </div>
       </div>
@@ -167,10 +190,11 @@ export function PlannerCourseCard({
           type="button"
           onClick={(e) => {
             e.stopPropagation()
+
             onDelete(course.id, sem)
           }}
           title="Hapus dari rencana semester"
-          className="absolute top-2 right-2 min-h-11 min-w-11 flex items-center justify-center rounded-full bg-background border border-border text-muted hover:bg-danger/10 hover:text-danger hover:border-danger/30 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all z-10 cursor-pointer shadow-2xs"
+          className="absolute top-2 right-2 min-h-9 min-w-11 flex items-center justify-center rounded-full bg-background border border-border text-muted hover:bg-danger/10 hover:text-danger hover:border-danger/30 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all z-10 cursor-pointer shadow-2xs"
         >
           <X className="w-3 h-3" />
         </button>
@@ -189,10 +213,12 @@ interface SemesterColumnProps {
     fromSem: number | "bank"
     fromIndex?: number
   } | null
+
   dropTarget: {
     sem: number
     index: number
   } | null
+
   onDragOverColumn: (e: React.DragEvent, sem: number) => void
   onDropColumn: (e: React.DragEvent, sem: number) => void
   onDragLeaveColumn: (e: React.DragEvent) => void
@@ -202,6 +228,7 @@ interface SemesterColumnProps {
     sem: number,
     idx: number,
   ) => void
+
   onCardDragOver: (e: React.DragEvent, sem: number, idx: number) => void
   onCardDrop: (e: React.DragEvent, sem: number, idx: number) => void
   onDragEnd: () => void
@@ -212,35 +239,57 @@ interface SemesterColumnProps {
 
 export function SemesterColumn({
   sem,
+
   courses,
+
   completedCourses = [],
+
   state,
+
   dragging,
+
   dropTarget,
+
   onDragOverColumn,
+
   onDropColumn,
+
   onDragLeaveColumn,
+
   onCardDragStart,
+
   onCardDragOver,
+
   onCardDrop,
+
   onDragEnd,
+
   onDeleteCourse,
+
   onOpenManualPicker,
+
   onSelectCourse,
 }: SemesterColumnProps) {
   const totalSKS = [...completedCourses, ...courses].reduce(
     (acc, c) => acc + c.credits,
+
     0,
   )
+
   const odd = isOddSemester(sem)
+
   return (
     <div
       className={cn(
         "w-full min-w-0 md:w-[224px] lg:w-[256px] rounded-xl flex flex-col flex-shrink-0 border transition-all duration-150",
+
         state === "idle" && "bg-background border-border",
+
         state === "valid-hover" &&
           "bg-teal/5 border-teal ring-2 ring-teal/25 shadow-lg",
+
         state === "invalid" && "bg-foreground/3 border-border/70 opacity-55",
+
         state === "invalid-hover" && "bg-danger/5 border-danger/40",
       )}
       onDragOver={(e) => onDragOverColumn(e, sem)}
@@ -250,19 +299,21 @@ export function SemesterColumn({
       <div
         className={cn(
           "p-3 border-b rounded-t-xl flex justify-between items-center transition-colors",
+
           state === "valid-hover"
             ? "bg-teal/10 border-teal/30"
             : "bg-surface border-border",
         )}
       >
         <div className="flex items-center gap-2">
-          <h4 className="font-heading font-bold text-navy text-sm">
+          <h4 className="font-heading font-bold brand-gradient bg-clip-text text-transparent text-sm">
             Semester {sem}
           </h4>
           <span
             className={cn(
               "text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full",
-              odd ? "bg-teal/10 text-navy" : "bg-gold/10 text-navy",
+
+              odd ? "bg-teal/10 text-navy" : "bg-teal-100 text-navy",
             )}
           >
             {odd ? "Ganjil" : "Genap"}
@@ -277,6 +328,7 @@ export function SemesterColumn({
         <div
           className={cn(
             "mx-2 mt-2 p-2 rounded-lg flex items-center gap-1.5 text-[11px] font-medium",
+
             state === "invalid-hover"
               ? "bg-danger/10 text-danger border border-danger/25"
               : "bg-muted/8 text-muted",
@@ -330,6 +382,7 @@ export function SemesterColumn({
           <div
             className={cn(
               "sm:col-span-2 md:col-span-1 h-[160px] flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-3 text-center transition-colors",
+
               state === "valid-hover"
                 ? "border-teal/50 bg-teal/5 text-navy"
                 : "border-border text-muted",
@@ -348,7 +401,7 @@ export function SemesterColumn({
         <button
           type="button"
           onClick={() => onOpenManualPicker(sem)}
-          className="w-full min-h-11 text-xs font-semibold text-navy bg-navy/5 hover:bg-navy/10 rounded-lg border border-dashed border-navy/20 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+          className="w-full min-h-9 text-xs font-semibold text-navy bg-navy/5 hover:bg-navy/10 rounded-full border border-dashed border-navy/20 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           Tambah Manual
@@ -367,18 +420,22 @@ interface ElectiveCourseBankProps {
 
 export function ElectiveCourseBank({
   pendingCourses,
+
   onDragStartBank,
+
   onDragEnd,
+
   onSelectCourse,
 }: ElectiveCourseBankProps) {
   const pilihanPending = pendingCourses.filter((c) => c.type === "Pilihan")
+
   if (pilihanPending.length === 0) return null
 
   return (
     <div className="border-t border-border pt-4 mt-3 flex-shrink-0">
       <div className="flex items-center gap-3 mb-3">
         <BookOpen className="w-4 h-4 text-navy" />
-        <h4 className="font-heading font-bold text-sm text-navy">
+        <h4 className="font-heading font-bold text-sm brand-gradient bg-clip-text text-transparent">
           Bank Matkul Pilihan
         </h4>
         <span className="text-xs font-mono text-muted bg-background border border-border px-2 py-0.5 rounded">
@@ -396,8 +453,10 @@ export function ElectiveCourseBank({
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault()
+
                 onSelectCourse?.({
                   ...course,
+
                   status: "planned",
                 } as PlacedCourse)
               }
@@ -405,10 +464,11 @@ export function ElectiveCourseBank({
             onClick={() =>
               onSelectCourse?.({
                 ...course,
+
                 status: "planned",
               } as PlacedCourse)
             }
-            className="bg-surface rounded-xl border border-gold/40 p-3 cursor-pointer w-full sm:w-[196px] sm:flex-shrink-0 group hover:shadow-md hover:border-gold transition-all select-none focus-visible:ring-2 focus-visible:ring-gold"
+            className="bg-surface rounded-xl border border-teal-500/40 p-3 cursor-pointer w-full sm:w-[196px] sm:flex-shrink-0 group hover:shadow-md hover:border-cyan-500 transition-all select-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
             <div className="flex items-start justify-between mb-1">
               <span className="font-mono text-[10px] font-bold text-teal">
@@ -418,13 +478,16 @@ export function ElectiveCourseBank({
                 draggable
                 onDragStart={(e) => {
                   e.stopPropagation()
+
                   onDragStartBank(e, {
                     ...course,
+
                     status: "planned",
                   } as PlacedCourse)
                 }}
                 onDragEnd={(e) => {
                   e.stopPropagation()
+
                   onDragEnd()
                 }}
                 onClick={(e) => e.stopPropagation()}
@@ -444,9 +507,10 @@ export function ElectiveCourseBank({
               <span
                 className={cn(
                   "text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full ml-auto",
+
                   course.parity === "odd"
                     ? "bg-teal/10 text-navy"
-                    : "bg-gold/10 text-navy",
+                    : "bg-teal-100 text-navy",
                 )}
               >
                 {course.parity === "odd" ? "Ganjil" : "Genap"}

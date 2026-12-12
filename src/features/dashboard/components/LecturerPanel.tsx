@@ -7,13 +7,13 @@ interface LecturerPanelProps {
 
 export default function LecturerPanel({ dashboardData }: LecturerPanelProps) {
   return (
-    <div className="bg-surface rounded-xl border border-border shadow-sm p-5">
+    <div className="bg-surface rounded-xl border border-border p-5">
       <div className="flex items-center gap-2.5 border-b border-border/80 pb-3">
         <div className="p-2 rounded-lg bg-navy/10 text-navy">
           <BookOpen className="w-4 h-4" />
         </div>
         <div>
-          <h3 className="font-heading font-bold text-base text-navy">
+          <h3 className="font-heading font-bold text-base brand-gradient bg-clip-text text-transparent">
             Kelas Ampuan & Perwalian
           </h3>
           <p className="text-xs text-muted">

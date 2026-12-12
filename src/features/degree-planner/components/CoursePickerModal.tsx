@@ -25,43 +25,67 @@ interface CoursePickerModalProps {
 
 export default function CoursePickerModal({
   pickerSem,
+
   pickerSearch,
+
   setPickerSearch,
+
   currentProgram,
+
   pickerType,
+
   setPickerType,
+
   catalog,
+
   placedMap,
+
   completedKeys,
+
   onClose,
+
   onAddCourse,
+
   currentSemesterCourses,
+
   activeReligion,
 }: CoursePickerModalProps) {
   if (pickerSem === null) return null
 
   const q = pickerSearch.toLowerCase().trim()
+
   const plannedSKS = (currentSemesterCourses || [])
+
     .filter((c) => c.status === "planned" || c.status === "completed")
+
     .reduce((sum, c) => sum + c.credits, 0)
 
   const basePool = catalog.filter((c) => {
     if (c.semester !== pickerSem) return false
+
     if (currentProgram && c.program !== currentProgram) return false
+
     if (q) {
       const matchName = c.name.toLowerCase().includes(q)
+
       const matchId = c.id.toLowerCase().includes(q)
+
       const matchCode = c.code ? c.code.toLowerCase().includes(q) : false
+
       if (!matchName && !matchId && !matchCode) return false
     }
+
     return true
   })
 
   const pilihanCount = basePool.filter((c) => c.type === "Pilihan").length
+
   const wajibCount = basePool.filter((c) => c.type === "Wajib").length
 
   const filtered = basePool
+
     .filter((c) => (pickerType === "all" ? true : c.type === pickerType))
+
     .sort((a, b) => a.name.localeCompare(b.name))
 
   return (
@@ -76,16 +100,17 @@ export default function CoursePickerModal({
           <div className="flex items-center gap-2">
             <h3
               id="course-picker-title"
-              className="font-heading font-bold text-lg text-navy"
+              className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
             >
               Tambah Matkul ke Semester {pickerSem}
             </h3>
             <span
               className={cn(
                 "text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full",
+
                 isOddSemester(pickerSem)
                   ? "bg-teal/15 text-navy border border-teal/30"
-                  : "bg-gold/15 text-navy border border-gold/40",
+                  : "bg-teal-100 text-navy border border-teal-500/40",
               )}
             >
               {isOddSemester(pickerSem) ? "Semester Ganjil" : "Semester Genap"}
@@ -103,10 +128,11 @@ export default function CoursePickerModal({
             <span
               className={cn(
                 "font-mono font-bold text-xs px-2 py-0.5 rounded-md",
+
                 plannedSKS > MAX_SKS_PER_SEMESTER
                   ? "bg-danger/15 text-danger border border-danger/30"
                   : plannedSKS >= 20
-                    ? "bg-gold/15 text-navy border border-gold/30"
+                    ? "bg-teal-100 text-navy border border-teal-500/40"
                     : "bg-teal/15 text-navy border border-teal/30",
               )}
             >
@@ -122,7 +148,7 @@ export default function CoursePickerModal({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-11 min-w-11 flex items-center justify-center rounded-lg text-muted hover:text-navy hover:bg-navy/5 transition-colors cursor-pointer"
+          className="min-h-9 min-w-11 flex items-center justify-center rounded-full text-muted hover:text-navy hover:bg-navy/5 transition-colors cursor-pointer"
           aria-label="Tutup modal"
         >
           <X className="w-5 h-5" />
@@ -145,7 +171,7 @@ export default function CoursePickerModal({
               <button
                 type="button"
                 onClick={() => setPickerSearch("")}
-                className="absolute right-1 top-1/2 -translate-y-1/2 min-h-11 min-w-11 flex items-center justify-center text-muted hover:text-navy cursor-pointer"
+                className="absolute right-1 top-1/2 -translate-y-1/2 min-h-9 min-w-11 flex items-center justify-center text-muted hover:text-navy cursor-pointer"
                 aria-label="Hapus pencarian"
               >
                 <X className="w-3.5 h-3.5" />
@@ -160,29 +186,40 @@ export default function CoursePickerModal({
             aria-label="Filter tipe mata kuliah"
             className="flex items-center gap-1 bg-background p-1 rounded-lg border border-border"
           >
-            {([
-              {
-                key: "all",
-                label: "Semua Tipe",
-                count: basePool.length,
-              },
-              {
-                key: "Pilihan",
-                label: "Pilihan",
-                count: pilihanCount,
-              },
-              {
-                key: "Wajib",
-                label: `Wajib Sem ${pickerSem}`,
-                count: wajibCount,
-              },
-            ] as const).map((t) => (
+            {(
+              [
+                {
+                  key: "all",
+
+                  label: "Semua Tipe",
+
+                  count: basePool.length,
+                },
+
+                {
+                  key: "Pilihan",
+
+                  label: "Pilihan",
+
+                  count: pilihanCount,
+                },
+
+                {
+                  key: "Wajib",
+
+                  label: `Wajib Sem ${pickerSem}`,
+
+                  count: wajibCount,
+                },
+              ] as const
+            ).map((t) => (
               <button
                 key={t.key}
                 type="button"
                 onClick={() => setPickerType(t.key)}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-md text-[11px] font-medium transition-all flex items-center justify-center gap-1.5 cursor-pointer",
+                  "min-h-9 min-w-11 px-2.5 rounded-full text-[11px] font-medium transition-all flex items-center justify-center gap-1.5 cursor-pointer",
+
                   pickerType === t.key
                     ? "bg-navy text-white shadow-2xs font-semibold"
                     : "text-muted hover:text-navy",
@@ -192,6 +229,7 @@ export default function CoursePickerModal({
                 <span
                   className={cn(
                     "text-[9px] font-mono px-1.5 py-0.2 rounded-full",
+
                     pickerType === t.key
                       ? "bg-white/20 text-white"
                       : "bg-surface text-muted border border-border",
@@ -219,25 +257,31 @@ export default function CoursePickerModal({
         ) : (
           filtered.map((course) => {
             const placedInSem = placedMap.get(courseKey(course))
+
             const isCompleted = completedKeys?.has(courseKey(course)) ?? false
+
             const isAlreadyPlaced = placedInSem !== undefined
+
             const religion = courseReligion(course)
+
             const isReligionBlocked = Boolean(
               activeReligion &&
-                religion &&
-                religion !== "Umum" &&
-                religion !== activeReligion,
+              religion &&
+              religion !== "Umum" &&
+              religion !== activeReligion,
             )
+
             return (
               <div
                 key={course.id}
                 className={cn(
                   "p-3 rounded-xl border flex items-center justify-between gap-3 transition-all",
+
                   isAlreadyPlaced
                     ? "bg-background/40 border-border/60 opacity-60"
                     : isReligionBlocked
                       ? "bg-background/40 border-border/60 opacity-55"
-                      : "bg-surface border-border hover:border-gold/60 hover:shadow-2xs",
+                      : "bg-surface border-border hover:border-cyan-500/60 hover:shadow-2xs",
                 )}
               >
                 <div className="min-w-0 flex-1">
@@ -249,7 +293,7 @@ export default function CoursePickerModal({
                         </span>
                       )}
                       {isReligionBlocked && (
-                        <span className="text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded">
+                        <span className="text-[9px] font-bold bg-warning-bg text-warning border border-warning/30 px-1.5 py-0.5 rounded">
                           Terkunci: Agama {activeReligion}
                         </span>
                       )}
@@ -277,7 +321,7 @@ export default function CoursePickerModal({
                     <button
                       type="button"
                       onClick={() => onAddCourse(course)}
-                      className="min-h-11 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer bg-navy text-white hover:bg-navy-light"
+                      className="min-h-9 px-4 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer bg-navy-light text-white hover:bg-navy"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Tambah
@@ -297,7 +341,7 @@ export default function CoursePickerModal({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-11 px-3 rounded-lg border border-border hover:bg-surface font-medium text-navy transition-colors cursor-pointer"
+          className="min-h-9 px-4 rounded-full border border-border hover:bg-surface font-medium text-navy transition-colors cursor-pointer"
         >
           Selesai
         </button>

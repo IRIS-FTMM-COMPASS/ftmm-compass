@@ -19,7 +19,7 @@ export default function SchedulingDiagnosticsSection({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           id="diagnostics-title"
-          className="font-heading text-base font-bold text-navy"
+          className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
         >
           Kelas Belum Terjadwal
         </h2>

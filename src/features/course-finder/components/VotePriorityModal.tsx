@@ -20,16 +20,27 @@ interface VotePriorityModalProps {
 
 export default function VotePriorityModal({
   course,
+
   priority,
+
   onPriorityChange,
+
   isVoted,
+
   remainingSlots,
+
   maxVotes,
+
   pollingPeriod,
+
   isSubmitting,
+
   error,
+
   onSave,
+
   onRemove,
+
   onClose,
 }: VotePriorityModalProps) {
   if (!course) return null
@@ -48,7 +59,7 @@ export default function VotePriorityModal({
             <span className="text-[10px] font-bold uppercase tracking-wider text-muted font-mono">
               Pre-KRS Elective Wishlist
             </span>
-            <h3 className="font-heading font-bold text-lg text-navy line-clamp-1">
+            <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent line-clamp-1">
               {course.name}
             </h3>
             <p className="text-xs text-muted font-mono">
@@ -80,20 +91,25 @@ export default function VotePriorityModal({
             Tingkat Prioritas Peminatan:
           </label>
           <div className="grid grid-cols-3 gap-2">
-            {([
-              { level: 1, label: "Prioritas 1", desc: "Paling Diinginkan" },
-              { level: 2, label: "Prioritas 2", desc: "Pilihan Cadangan" },
-              { level: 3, label: "Prioritas 3", desc: "Alternatif Ketiga" },
-            ] as const).map((item) => (
+            {(
+              [
+                { level: 1, label: "Prioritas 1", desc: "Paling Diinginkan" },
+
+                { level: 2, label: "Prioritas 2", desc: "Pilihan Cadangan" },
+
+                { level: 3, label: "Prioritas 3", desc: "Alternatif Ketiga" },
+              ] as const
+            ).map((item) => (
               <button
                 key={item.level}
                 type="button"
                 onClick={() => onPriorityChange(item.level)}
                 className={cn(
                   "p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1",
+
                   priority === item.level
-                    ? "bg-navy text-white border-navy ring-2 ring-gold/50 shadow-xs"
-                    : "bg-surface border-border text-foreground hover:border-gold",
+                    ? "bg-navy text-white border-navy ring-2 ring-blue-700/50 shadow-xs"
+                    : "bg-surface border-border text-foreground hover:border-cyan-500",
                 )}
               >
                 <span className="font-bold text-sm">P{item.level}</span>
@@ -105,8 +121,8 @@ export default function VotePriorityModal({
           </div>
         </div>
 
-        <div className="text-[11px] text-muted flex items-start gap-2 bg-gold/10 text-navy p-3 rounded-xl border border-gold/30">
-          <AlertCircle className="w-4 h-4 text-gold flex-shrink-0 mt-0.5" />
+        <div className="text-[11px] text-muted flex items-start gap-2 bg-teal-100 text-navy p-3 rounded-xl border border-teal-500/40">
+          <AlertCircle className="w-4 h-4 text-teal-700 flex-shrink-0 mt-0.5" />
           <p>
             {pollingPeriod
               ? `Mata kuliah pilihan memerlukan minimal ${pollingPeriod.min_quorum} peminat agar diusulkan buka pada semester depan.`
@@ -148,7 +164,7 @@ export default function VotePriorityModal({
               type="button"
               disabled={isSubmitting || (!isVoted && remainingSlots <= 0)}
               onClick={onSave}
-              className="px-4 py-2 rounded-xl bg-gold text-navy text-xs font-bold hover:bg-gold/90 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
+              className="px-4 py-2 rounded-xl brand-gradient text-white text-xs font-bold hover:bg-teal-100 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
             >
               {isSubmitting ? "Menyimpan..." : "Simpan Wishlist"}
             </button>

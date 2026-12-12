@@ -276,7 +276,7 @@ async function request<T>(
 
 function asRecord(value: unknown): Record<string, unknown> {
   return value && typeof value === "object"
-    ? value as Record<string, unknown>
+    ? (value as Record<string, unknown>)
     : {}
 }
 function nullableString(value: unknown): string | null {

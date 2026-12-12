@@ -28,7 +28,10 @@ export interface AdminDashboardStats {
   system_status: string
 }
 
-export type DashboardStats = StudentDashboardStats | LecturerDashboardStats | AdminDashboardStats
+export type DashboardStats =
+  | StudentDashboardStats
+  | LecturerDashboardStats
+  | AdminDashboardStats
 
 export interface DashboardScheduleItem {
   id: string

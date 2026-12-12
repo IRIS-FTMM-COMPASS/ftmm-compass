@@ -1,66 +1,131 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
-@import 'tailwindcss';
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap");
+@import "tailwindcss";
 
 @theme {
-  /* New Palette */
-  --color-navy: #0f3e32;
-  --color-navy-light: #165a49;
-  --color-navy-dark: #08221b;
-  
-  --color-gold: #d7b03d;
-  --color-gold-hover: #c09d35;
-  
-  --color-teal: #93f08e;
-  --color-teal-light: #b3f5b0;
-  --color-teal-dark: #6bd465;
+  /* FTMM Bright Blue-Cyan palette: fresh, bright, professional academic */
+  --color-navy: #245a91;
+  --color-navy-light: #286cb0;
+  --color-navy-dark: #263746;
 
-  --color-orange: #ad5712;
+  --color-gold: #f2c94c;
+  --color-gold-hover: #e9b92e;
+
+  /* Legacy accent slots remapped into the palette */
+  --color-teal: #3b8fc8;
+  --color-teal-light: #ddf1f9;
+  --color-teal-dark: #245a91;
+
+  --color-orange: #854d0e;
+
+  /* Concept scales */
+  --color-blue-50: #eef5fa;
+  --color-blue-100: #ddf1f9;
+  --color-blue-500: #3b8fc8;
+  --color-blue-700: #286cb0;
+  --color-blue-800: #245a91;
+  --color-blue-900: #1e4a75;
+  --color-cyan-100: #ddf1f9;
+  --color-cyan-400: #70c8e9;
+  --color-cyan-500: #55c3ed;
+  --color-cyan-600: #2a7fb0;
+  --color-sky-450: #438fca;
+  --color-cyan-200: #a9e5eb;
+  --color-teal-100: #ddf7f2;
+  --color-teal-500: #22b8a7;
+  --color-teal-700: #0f766e;
+  --color-yellow-100: #fff4c7;
+  --color-yellow-400: #f6d67c;
+  --color-yellow-500: #f2c94c;
+  --color-yellow-600: #e9b92e;
 
   /* Neutrals */
-  --color-background: #faf9f7;
-  --color-warm-bg: #faf9f7;
+  --color-gray-50: #f6fafc;
+  --color-gray-100: #edf4f8;
+  --color-gray-200: #dfe8ef;
+  --color-gray-400: #9db4c6;
+  --color-gray-500: #647789;
+  --color-gray-600: #526779;
+  --color-gray-900: #263746;
+  --color-background: #f6fafc;
+  --color-warm-bg: #f6fafc;
   --color-surface: #ffffff;
-  --color-foreground: #2d333a;
-  --color-muted: #6b7280;
-  --color-border: #e5e7eb;
-  --color-input: #e5e7eb;
-  --color-ring: #0f3e32;
-  
-  /* shadcn/ui semantic tokens mapped to FTMM canonical palette */
-  --color-primary: #0f3e32;
+  --color-foreground: #263746;
+  --color-muted: #647789;
+  --color-border: #dfe8ef;
+  --color-input: #dfe8ef;
+  --color-ring: #286cb0;
+
+  /* shadcn/ui semantic tokens mapped to the palette */
+  --color-primary: #286cb0;
   --color-primary-foreground: #ffffff;
-  --color-secondary: #f4f6f4;
-  --color-secondary-foreground: #0f3e32;
-  --color-destructive: #ad5712;
+  --color-secondary: #ddf1f9;
+  --color-secondary-foreground: #245a91;
+  --color-destructive: #b91c1c;
   --color-destructive-foreground: #ffffff;
   --color-card: #ffffff;
-  --color-card-foreground: #2d333a;
+  --color-card-foreground: #263746;
   --color-popover: #ffffff;
-  --color-popover-foreground: #2d333a;
-  --color-accent: #f0f7f4;
-  --color-accent-foreground: #0f3e32;
-  --color-muted-foreground: #6b7280;
-  
+  --color-popover-foreground: #263746;
+  --color-accent: #edf4f8;
+  --color-accent-foreground: #245a91;
+  --color-muted-foreground: #647789;
+
   /* Radius scale */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
-  
+
   /* Program studi accents */
   --color-prodi-tsd: #a16207;
   --color-prodi-rn: #be123c;
   --color-prodi-ti: #2563eb;
-  --color-prodi-trkb: #7c3aed;
+  --color-prodi-trkb: #7c3aed; /* taste-skill-ignore: warna kategori prodi TRKB */
   --color-prodi-te: #0f766e;
 
   /* Status */
-  --color-warning: #d7b03d;
-  --color-danger: #ad5712;
-  /* Heading font — Poppins, matching Cybercampus UNAIR style */
-  --font-heading: 'Poppins', sans-serif;
-  --font-sans: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --color-success: #166534;
+  --color-warning: #854d0e;
+  --color-danger: #b91c1c;
+  --color-success-bg: #dcfce7;
+  --color-warning-bg: #fef3c7;
+  --color-danger-bg: #fee2e2;
+  --color-info-bg: #ddf1f9;
+  --color-neutral-bg: #edf4f8;
+  /* Heading font — Plus Jakarta Sans Bold (700) */
+  --font-heading: "Plus Jakarta Sans", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer utilities {
+  .hero-gradient {
+    background-image: radial-gradient(
+      circle at 0% 0%,
+      #16cabb 0%,
+      #38d5d5 20%,
+      #74e3f5 36%,
+      #419dee 54%,
+      #3972e4 70%,
+      #2b54c8 82%,
+      #2143b0 92%,
+      #1b3796 100%
+    );
+  }
+  .brand-gradient {
+    background-image: linear-gradient(
+      to right,
+      #3365d4 0%,
+      #3972e4 45%,
+      #2b54c8 100%
+    );
+  }
+  .gradient-grain-overlay {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    opacity: 0.6;
+    mix-blend-mode: normal;
+  }
 }
 
 @layer base {
@@ -74,7 +139,12 @@
     font-family: var(--font-sans);
   }
 
-  h1, h2, h3, h4, h5, h6 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
     font-family: var(--font-heading);
   }
 
@@ -97,7 +167,7 @@
   html,
   body {
     background-color: #ffffff !important;
-    color: #0f3e32 !important;
+    color: #263746 !important;
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;

@@ -53,7 +53,7 @@ function normalize(code?: string | null): ProdiCode | null {
   if (!code) return null
   const normalized = code.trim().toUpperCase()
   return PRODI_CODES.includes(normalized as ProdiCode)
-    ? normalized as ProdiCode
+    ? (normalized as ProdiCode)
     : null
 }
 

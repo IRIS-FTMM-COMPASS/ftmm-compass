@@ -159,9 +159,9 @@ export interface DegreeDraftsReturn {
   confirmPlanConflict: () => Promise<void>
   cancelPlanConflict: () => void
   setPlan: (
-    updater: Record<number, PlanCourse[]> | ((
-      prev: Record<number, PlanCourse[]>,
-    ) => Record<number, PlanCourse[]>),
+    updater:
+      | Record<number, PlanCourse[]>
+      | ((prev: Record<number, PlanCourse[]>) => Record<number, PlanCourse[]>),
   ) => void
   switchDraft: (draftId: string) => Promise<void>
   createDraft: (name: string) => Promise<void>
@@ -411,9 +411,11 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
 
   const setPlan = useCallback(
     (
-      updater: Record<number, PlanCourse[]> | ((
-        prev: Record<number, PlanCourse[]>,
-      ) => Record<number, PlanCourse[]>),
+      updater:
+        | Record<number, PlanCourse[]>
+        | ((
+            prev: Record<number, PlanCourse[]>,
+          ) => Record<number, PlanCourse[]>),
     ) => {
       const draftId = activeIdRef.current
       if (!draftId) return

@@ -1,0 +1,248 @@
+import type { ClassSection, Course, ScheduleItem } from "@/shared/domain/models"
+import { formatTime } from "@/shared/domain/models"
+import {
+  markConflicts,
+  type TimetableConflict,
+} from "@/shared/domain/timetable"
+
+export interface BuilderCartItem {
+  courseId: string
+  code: string
+  name: string
+  credits: number
+  semester: number
+  parity: "odd" | "even"
+  program?: string
+  prodiAbbr?: string
+  colorIndex: number
+  enabled: boolean
+  sectionId: string | null
+}
+
+export const BUILDER_COLOR_PALETTE = [
+  "bg-teal/20 text-navy border-teal/50",
+
+  "bg-sky-100 text-navy border-sky-400/40",
+
+  "bg-navy/10 text-navy border-navy/30",
+
+  "bg-teal-100 text-teal-700 border-teal-500/40",
+
+  "bg-cyan-100 text-navy border-cyan-400/50",
+
+  "bg-success-bg text-success border-success/30",
+]
+
+export const BUILDER_COLOR_DOTS = [
+  "bg-teal-600",
+
+  "bg-teal-500",
+
+  "bg-navy",
+
+  "bg-teal-700",
+
+  "bg-cyan-600",
+
+  "bg-success",
+]
+
+const DAY_SHORT: Record<string, string> = {
+  Senin: "Sen",
+
+  Selasa: "Sel",
+
+  Rabu: "Rab",
+
+  Kamis: "Kam",
+
+  Jumat: "Jum",
+}
+
+export function parityLabel(parity: "odd" | "even"): string {
+  return parity === "odd" ? "Ganjil" : "Genap"
+}
+
+export function cartItemFromCourse(
+  course: Course,
+
+  colorIndex: number,
+): BuilderCartItem {
+  return {
+    courseId: course.id,
+
+    code: course.code || course.id,
+
+    name: course.name,
+
+    credits: course.credits,
+
+    semester: course.semester,
+
+    parity: course.parity,
+
+    program: course.program,
+
+    prodiAbbr: course.prodiAbbr,
+
+    colorIndex,
+
+    enabled: true,
+
+    sectionId: null,
+  }
+}
+
+export function sectionOptionLabel(section: ClassSection): string {
+  if (section.schedules.length === 0) return section.sectionCode
+
+  const slots = section.schedules
+
+    .map(
+      (slot) =>
+        `${DAY_SHORT[slot.day] ?? slot.day} ${formatTime(slot.start)}–${formatTime(slot.end)} • ${slot.room}`,
+    )
+
+    .join(" · ")
+
+  return `${section.sectionCode} • ${slots}`
+}
+
+export function resolveSectionId(
+  item: BuilderCartItem,
+
+  sections: ClassSection[],
+): string | null {
+  if (
+    item.sectionId &&
+    sections.some((section) => section.sectionId === item.sectionId)
+  ) {
+    return item.sectionId
+  }
+
+  return sections[0]?.sectionId ?? null
+}
+
+export interface BuilderScheduleResult {
+  schedule: ScheduleItem[]
+  conflicts: TimetableConflict[]
+}
+
+export function buildBuilderSchedule(
+  items: BuilderCartItem[],
+
+  sectionsByCode: Record<string, ClassSection[]>,
+): BuilderScheduleResult {
+  const schedule: ScheduleItem[] = []
+
+  items
+
+    .filter((item) => item.enabled)
+
+    .forEach((item) => {
+      const sections = sectionsByCode[item.code] ?? []
+
+      const sectionId = resolveSectionId(item, sections)
+
+      const section = sections.find(
+        (candidate) => candidate.sectionId === sectionId,
+      )
+
+      if (!section) return
+
+      section.schedules.forEach((slot) => {
+        schedule.push({
+          id: `${item.courseId}-${section.sectionId}-${slot.dayOfWeek}-${slot.start}`,
+
+          course: item.name,
+
+          code: item.code,
+
+          sectionCode: section.sectionCode,
+
+          day: slot.day,
+
+          start: slot.start,
+
+          duration: slot.end - slot.start,
+
+          color:
+            BUILDER_COLOR_PALETTE[
+              item.colorIndex % BUILDER_COLOR_PALETTE.length
+            ],
+
+          room: slot.room,
+
+          lecturer: section.lecturer,
+        })
+      })
+    })
+
+  const conflicts = markConflicts(schedule)
+
+  return { schedule, conflicts }
+}
+
+export function conflictingCodes(conflicts: TimetableConflict[]): Set<string> {
+  const codes = new Set<string>()
+
+  conflicts.forEach((conflict) => {
+    codes.add(conflict.codeA)
+
+    codes.add(conflict.codeB)
+  })
+
+  return codes
+}
+
+const STORAGE_PREFIX = "ftmm.scheduleBuilder.v1:"
+
+function storageKey(userId: string): string {
+  return `${STORAGE_PREFIX}${userId}`
+}
+
+function isCartItem(value: unknown): value is BuilderCartItem {
+  if (!value || typeof value !== "object") return false
+
+  const item = value as Record<string, unknown>
+
+  return (
+    typeof item.courseId === "string" &&
+    typeof item.code === "string" &&
+    typeof item.name === "string" &&
+    typeof item.credits === "number" &&
+    typeof item.semester === "number" &&
+    (item.parity === "odd" || item.parity === "even") &&
+    typeof item.colorIndex === "number" &&
+    typeof item.enabled === "boolean" &&
+    (item.sectionId === null || typeof item.sectionId === "string")
+  )
+}
+
+export function loadBuilderCart(userId: string): BuilderCartItem[] {
+  try {
+    const raw = window.localStorage.getItem(storageKey(userId))
+
+    if (!raw) return []
+
+    const parsed: unknown = JSON.parse(raw)
+
+    if (!Array.isArray(parsed)) return []
+
+    return parsed.filter(isCartItem)
+  } catch {
+    return []
+  }
+}
+
+export function saveBuilderCart(
+  userId: string,
+
+  items: BuilderCartItem[],
+): void {
+  try {
+    window.localStorage.setItem(storageKey(userId), JSON.stringify(items))
+  } catch {
+    // Penyimpanan lokal penuh/dinonaktifkan: cart tetap hidup di sesi ini.
+  }
+}

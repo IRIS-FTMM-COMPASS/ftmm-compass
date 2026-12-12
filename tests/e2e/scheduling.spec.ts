@@ -157,7 +157,7 @@ test.describe("Penjadwalan mobile", () => {
       page.getByRole("heading", { name: "Penjadwalan", exact: true }),
     ).toBeVisible()
 
-    await page.getByRole("button", { name: "Buka bilah navigasi" }).click()
+    await page.getByRole("button", { name: "Buka menu" }).click()
     await expect(page.getByRole("button", { name: "Tutup menu" })).toBeVisible()
     await page
       .getByRole("link", { name: "Jadwal Bersama", exact: true })

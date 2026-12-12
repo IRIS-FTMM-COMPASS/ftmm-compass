@@ -22,24 +22,33 @@ import {
 } from "../schedulingService"
 
 const inputClass =
-  "min-h-11 w-full rounded-lg border border-input bg-surface px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "min-h-11 w-full rounded-full border border-input bg-surface px-4 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+
 const buttonClass =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 function toDateTimeLocal(value: string | null): string {
   if (!value) return ""
+
   const date = new Date(value)
+
   if (Number.isNaN(date.getTime())) return ""
+
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000)
+
   return local.toISOString().slice(0, 16)
 }
 
 function formatDeadline(value: string | null): string {
   if (!value) return "Belum ditetapkan"
+
   const date = new Date(value)
+
   if (Number.isNaN(date.getTime())) return "Belum ditetapkan"
+
   return new Intl.DateTimeFormat("id-ID", {
     dateStyle: "long",
+
     timeStyle: "short",
   }).format(date)
 }
@@ -88,6 +97,7 @@ function SummaryRows({ items }: { items: PreferenceSummaryItem[] }) {
           <tbody className="divide-y divide-border">
             {items.map((item) => {
               const deadline = formatDeadline(item.deadline)
+
               return (
                 <tr key={item.user_id}>
                   <th scope="row" className="px-3 py-3 font-medium text-navy">
@@ -104,9 +114,10 @@ function SummaryRows({ items }: { items: PreferenceSummaryItem[] }) {
                     <span
                       className={cn(
                         "rounded border px-2 py-1 text-xs font-semibold",
+
                         item.status === "filled"
                           ? "border-teal/40 bg-teal/15 text-navy"
-                          : "border-gold/40 bg-gold/15 text-navy",
+                          : "border-teal-500/40 bg-teal-100 text-navy",
                       )}
                     >
                       {item.status === "filled"
@@ -139,9 +150,10 @@ function SummaryRows({ items }: { items: PreferenceSummaryItem[] }) {
               <span
                 className={cn(
                   "rounded border px-2 py-1 text-xs font-semibold",
+
                   item.status === "filled"
                     ? "border-teal/40 bg-teal/15 text-navy"
-                    : "border-gold/40 bg-gold/15 text-navy",
+                    : "border-teal-500/40 bg-teal-100 text-navy",
                 )}
               >
                 {item.status === "filled" ? "Sudah mengisi" : "Belum mengisi"}
@@ -182,42 +194,75 @@ function SummaryRows({ items }: { items: PreferenceSummaryItem[] }) {
 
 export default function PreferenceDeadlinePanel() {
   const { user } = useSession()
+
   const isAdmin = user?.role === "admin"
+
   const canManage = canManageSchedule(user)
+
   const [periods, setPeriods] = useState<PreferencePeriod[]>([])
+
   const [periodId, setPeriodId] = useState("")
+
   const [scopeId, setScopeId] = useState("")
+
   const [programs, setPrograms] = useState<BoardProgramStatus[]>([])
+
   const [periodsLoading, setPeriodsLoading] = useState(true)
+
   const [periodsError, setPeriodsError] = useState<string | null>(null)
+
   const [programsLoading, setProgramsLoading] = useState(false)
+
   const [programsError, setProgramsError] = useState<string | null>(null)
+
   const [periodReloadKey, setPeriodReloadKey] = useState(0)
+
   const [programReloadKey, setProgramReloadKey] = useState(0)
+
   const [settings, setSettings] = useState<SchedulePeriodSettings | null>(null)
+
   const [settingsLoading, setSettingsLoading] = useState(false)
+
   const [settingsError, setSettingsError] = useState<string | null>(null)
+
   const [settingsReloadKey, setSettingsReloadKey] = useState(0)
+
   const [deadlineDraft, setDeadlineDraft] = useState("")
+
   const [saving, setSaving] = useState(false)
+
   const [saveError, setSaveError] = useState<string | null>(null)
+
   const [notice, setNotice] = useState<string | null>(null)
+
   const [summary, setSummary] = useState<PreferenceSummaryResponse | null>(null)
+
   const [summaryLoading, setSummaryLoading] = useState(false)
+
   const [summaryError, setSummaryError] = useState<string | null>(null)
+
   const settingsSequence = useRef(0)
+
   const summarySequence = useRef(0)
 
   useEffect(() => {
     if (!canManage) return
+
     let active = true
+
     setPeriodsLoading(true)
+
     setPeriodsError(null)
+
     schedulingService
+
       .listPreferencePeriods()
+
       .then((response) => {
         if (!active) return
+
         setPeriods(response.data)
+
         setPeriodId(
           (current) =>
             current ||
@@ -226,18 +271,22 @@ export default function PreferenceDeadlinePanel() {
             "",
         )
       })
+
       .catch((cause) => {
         if (active)
           setPeriodsError(
             apiErrorMessage(
               cause,
+
               "Daftar periode akademik tidak dapat dimuat.",
             ),
           )
       })
+
       .finally(() => {
         if (active) setPeriodsLoading(false)
       })
+
     return () => {
       active = false
     }
@@ -245,23 +294,32 @@ export default function PreferenceDeadlinePanel() {
 
   useEffect(() => {
     if (!canManage || !isAdmin) return
+
     let active = true
+
     setProgramsLoading(true)
+
     setProgramsError(null)
+
     schedulingService
+
       .getBoard()
+
       .then((response) => {
         if (active) setPrograms(response.data.programs)
       })
+
       .catch((cause) => {
         if (active)
           setProgramsError(
             apiErrorMessage(cause, "Daftar program studi tidak dapat dimuat."),
           )
       })
+
       .finally(() => {
         if (active) setProgramsLoading(false)
       })
+
     return () => {
       active = false
     }
@@ -269,32 +327,49 @@ export default function PreferenceDeadlinePanel() {
 
   useEffect(() => {
     if (!canManage || !periodId) return
+
     const sequence = ++settingsSequence.current
+
     setSettingsLoading(true)
+
     setSettingsError(null)
+
     setSaveError(null)
+
     setNotice(null)
+
     schedulingService
+
       .getPeriodSettings({
         academic_period_id: periodId,
+
         ...(scopeId ? { study_program_id: scopeId } : {}),
       })
+
       .then((response) => {
         if (sequence !== settingsSequence.current) return
+
         setSettings(response)
+
         setDeadlineDraft(toDateTimeLocal(response.preference_deadline))
       })
+
       .catch((cause) => {
         if (sequence !== settingsSequence.current) return
+
         setSettings(null)
+
         setDeadlineDraft("")
+
         setSettingsError(
           apiErrorMessage(cause, "Pengaturan deadline tidak dapat dimuat."),
         )
       })
+
       .finally(() => {
         if (sequence === settingsSequence.current) setSettingsLoading(false)
       })
+
     return () => {
       settingsSequence.current += 1
     }
@@ -302,18 +377,25 @@ export default function PreferenceDeadlinePanel() {
 
   const loadSummary = useCallback(async () => {
     if (!canManage || !periodId) return
+
     const sequence = ++summarySequence.current
+
     setSummaryLoading(true)
+
     setSummaryError(null)
+
     try {
       const response = await schedulingService.getPreferenceSummary({
         academic_period_id: periodId,
+
         ...(scopeId ? { study_program_id: scopeId } : {}),
       })
+
       if (sequence === summarySequence.current) setSummary(response)
     } catch (cause) {
       if (sequence === summarySequence.current) {
         setSummary(null)
+
         setSummaryError(
           apiErrorMessage(cause, "Ringkasan kelengkapan tidak dapat dimuat."),
         )
@@ -330,7 +412,9 @@ export default function PreferenceDeadlinePanel() {
   const deadlineDirty =
     settings !== null &&
     deadlineDraft !== toDateTimeLocal(settings.preference_deadline)
+
   const locked = Boolean(settings?.finalized_at)
+
   const scopeLabel = settings
     ? settings.study_program_id
       ? `${settings.study_program_code ?? "Prodi"}${
@@ -343,38 +427,55 @@ export default function PreferenceDeadlinePanel() {
             ?.study_program_code ?? "Program studi")
         : "Global, seluruh program studi"
       : "Program studi Anda"
+
   const counts = useMemo(
     () => ({
       total: summary?.meta.total ?? 0,
+
       filled: summary?.meta.filled ?? 0,
+
       empty: summary?.meta.empty ?? 0,
     }),
+
     [summary],
   )
 
   const save = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+
     if (!settings || !deadlineDirty || saving || locked) return
+
     const date = deadlineDraft ? new Date(deadlineDraft) : null
+
     if (date && Number.isNaN(date.getTime())) {
       setSaveError("Masukkan tanggal dan jam deadline yang valid.")
+
       return
     }
+
     setSaving(true)
+
     setSaveError(null)
+
     try {
       const response = await schedulingService.updatePeriodSettings({
         academic_period_id: periodId,
+
         study_program_id: settings.study_program_id,
+
         preference_deadline: date?.toISOString() ?? null,
       })
+
       setSettings(response)
+
       setDeadlineDraft(toDateTimeLocal(response.preference_deadline))
+
       setNotice(
         response.preference_deadline
           ? "Deadline preferensi tersimpan."
           : "Deadline preferensi dihapus.",
       )
+
       await loadSummary()
     } catch (cause) {
       setSaveError(
@@ -395,7 +496,7 @@ export default function PreferenceDeadlinePanel() {
       <div className="space-y-1">
         <h2
           id="preference-deadline-admin-title"
-          className="font-heading text-lg font-bold text-navy"
+          className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
         >
           Deadline dan Kelengkapan Preferensi
         </h2>
@@ -412,12 +513,15 @@ export default function PreferenceDeadlinePanel() {
           label="Periode akademik"
           options={periods.map((period) => ({
             value: period.academic_period_id,
+
             label: period.label,
+
             hint: period.is_current ? "Aktif" : undefined,
           }))}
           value={periodId}
           onChange={(value) => {
             setPeriodId(value)
+
             setSummary(null)
           }}
           placeholder="Pilih periode"
@@ -434,6 +538,7 @@ export default function PreferenceDeadlinePanel() {
               disabled={programsLoading || saving}
               onChange={(event) => {
                 setScopeId(event.target.value)
+
                 setSummary(null)
               }}
               className={inputClass}
@@ -452,7 +557,7 @@ export default function PreferenceDeadlinePanel() {
         ) : (
           <div className="flex flex-col gap-1 text-xs font-semibold text-navy">
             Cakupan deadline
-            <p className="flex min-h-11 items-center rounded-lg border border-border bg-background px-3 text-sm font-normal text-foreground">
+            <p className="flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-sm font-normal text-foreground">
               Program studi sesuai sesi PJ Prodi
             </p>
           </div>
@@ -478,6 +583,7 @@ export default function PreferenceDeadlinePanel() {
             onClick={() => setPeriodReloadKey((key) => key + 1)}
             className={cn(
               buttonClass,
+
               "border border-orange bg-surface text-orange",
             )}
           >
@@ -502,6 +608,7 @@ export default function PreferenceDeadlinePanel() {
             onClick={() => setProgramReloadKey((key) => key + 1)}
             className={cn(
               buttonClass,
+
               "border border-orange bg-surface text-orange",
             )}
           >
@@ -528,7 +635,7 @@ export default function PreferenceDeadlinePanel() {
               <div>
                 <h3
                   id="deadline-setting-title"
-                  className="font-heading text-base font-bold text-navy"
+                  className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
                 >
                   Pengaturan deadline
                 </h3>
@@ -552,6 +659,7 @@ export default function PreferenceDeadlinePanel() {
                   onClick={() => setSettingsReloadKey((key) => key + 1)}
                   className={cn(
                     buttonClass,
+
                     "border border-border bg-surface text-navy",
                   )}
                 >
@@ -564,7 +672,7 @@ export default function PreferenceDeadlinePanel() {
                 {locked && (
                   <p
                     role="status"
-                    className="rounded-lg border border-gold bg-gold/15 px-4 py-3 text-sm text-navy"
+                    className="rounded-lg border border-teal-500/50 bg-teal-100 px-4 py-3 text-sm text-navy"
                   >
                     Cakupan ini sudah final. Deadline hanya dapat diubah setelah
                     jadwal dibuka kembali.
@@ -579,6 +687,7 @@ export default function PreferenceDeadlinePanel() {
                       disabled={saving || locked}
                       onChange={(event) => {
                         setDeadlineDraft(event.target.value)
+
                         setSaveError(null)
                       }}
                       aria-describedby="deadline-help"
@@ -591,7 +700,8 @@ export default function PreferenceDeadlinePanel() {
                       disabled={!deadlineDirty || saving || locked}
                       className={cn(
                         buttonClass,
-                        "bg-navy text-white hover:bg-navy-light",
+
+                        "bg-navy-light text-white hover:bg-navy",
                       )}
                       aria-busy={saving}
                     >
@@ -605,10 +715,12 @@ export default function PreferenceDeadlinePanel() {
                       }
                       onClick={() => {
                         setDeadlineDraft("")
+
                         setSaveError(null)
                       }}
                       className={cn(
                         buttonClass,
+
                         "border border-orange/40 text-orange hover:bg-orange/10",
                       )}
                     >
@@ -640,7 +752,7 @@ export default function PreferenceDeadlinePanel() {
               <div>
                 <h3
                   id="preference-completeness-title"
-                  className="font-heading text-base font-bold text-navy"
+                  className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
                 >
                   Kelengkapan preferensi
                 </h3>
@@ -656,6 +768,7 @@ export default function PreferenceDeadlinePanel() {
                 disabled={summaryLoading}
                 className={cn(
                   buttonClass,
+
                   "border border-border bg-surface text-navy hover:bg-accent",
                 )}
               >
@@ -681,6 +794,7 @@ export default function PreferenceDeadlinePanel() {
                   onClick={() => void loadSummary()}
                   className={cn(
                     buttonClass,
+
                     "border border-orange bg-surface text-orange",
                   )}
                 >

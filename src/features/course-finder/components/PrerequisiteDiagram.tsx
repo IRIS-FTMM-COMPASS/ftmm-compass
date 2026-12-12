@@ -20,40 +20,53 @@ interface DiagramNodeItem {
 
 export default function PrerequisiteDiagram({
   course,
+
   catalog,
+
   onSelectCourse,
 }: PrerequisiteDiagramProps) {
   const allPrereqs = course.prerequisites || []
+
   const coursePrereqs = allPrereqs.filter((p) => !p.isAdministrative)
+
   const adminPrereqs = allPrereqs.filter((p) => p.isAdministrative)
 
   const inboundNodes: DiagramNodeItem[] = coursePrereqs.map((p) => {
     const matched = findCourseByNameOrCode(p.name, catalog, course.program)
+
     return {
       id: matched?.id || p.id,
+
       code: matched?.code,
+
       name: matched?.name || p.name,
+
       courseObj: matched,
     }
   })
 
   const unlockedCourses = findUnlockedCourses(course, catalog)
+
   const outboundNodes: DiagramNodeItem[] = unlockedCourses.map((c) => ({
     id: c.id,
+
     code: c.code,
+
     name: c.name,
+
     courseObj: c,
   }))
 
   const hasInbound = inboundNodes.length > 0
+
   const hasOutbound = outboundNodes.length > 0
 
   if (!hasInbound && !hasOutbound) {
     if (adminPrereqs.length > 0) {
       return (
         <div className="bg-background rounded-xl p-6 text-center border border-border">
-          <div className="w-12 h-12 rounded-full bg-gold/10 flex items-center justify-center mx-auto mb-3">
-            <Clock className="w-6 h-6 text-gold" />
+          <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center mx-auto mb-3">
+            <Clock className="w-6 h-6 text-teal-700" />
           </div>
           <p className="text-sm font-bold text-navy">
             Syarat Akademik Administratif
@@ -66,7 +79,7 @@ export default function PrerequisiteDiagram({
             {adminPrereqs.map((a) => (
               <span
                 key={a.id}
-                className="px-3 py-1 bg-gold/15 text-navy font-semibold text-xs rounded-lg border border-gold/30"
+                className="px-3 py-1 bg-teal-100 text-navy font-semibold text-xs rounded-lg border border-teal-500/40"
               >
                 {a.name}
               </span>
@@ -91,28 +104,42 @@ export default function PrerequisiteDiagram({
   }
 
   const NODE_W = 168
+
   const NODE_H = 56
+
   const H_GAP = 20
+
   const V_GAP = 60
+
   const CTRL = 26
 
   let numTiers = 1
+
   let inboundTier = -1
+
   let currentTier = 0
+
   let outboundTier = -1
 
   if (hasInbound && hasOutbound) {
     numTiers = 3
+
     inboundTier = 0
+
     currentTier = 1
+
     outboundTier = 2
   } else if (hasInbound) {
     numTiers = 2
+
     inboundTier = 0
+
     currentTier = 1
   } else if (hasOutbound) {
     numTiers = 2
+
     currentTier = 0
+
     outboundTier = 1
   }
 
@@ -120,13 +147,17 @@ export default function PrerequisiteDiagram({
 
   const svgWidth = Math.max(
     maxNodesPerRow * NODE_W + (maxNodesPerRow - 1) * H_GAP + 80,
+
     320,
   )
+
   const svgHeight = numTiers * NODE_H + (numTiers - 1) * V_GAP + 50
 
   const getX = (index: number, total: number): number => {
     const contentW = total * NODE_W + (total - 1) * H_GAP
+
     const startX = (svgWidth - contentW) / 2
+
     return startX + index * (NODE_W + H_GAP)
   }
 
@@ -135,6 +166,7 @@ export default function PrerequisiteDiagram({
   }
 
   const currentX = getX(0, 1)
+
   const currentY = getY(currentTier)
 
   return (
@@ -143,17 +175,17 @@ export default function PrerequisiteDiagram({
         <div className="flex flex-wrap items-center gap-3">
           {hasInbound && (
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-3 h-3 rounded bg-[#f0fdf4] border border-[#86efac]" />
+              <span className="w-3 h-3 rounded bg-[#EAF3FB] border border-[#0B5598]" />
               Prasyarat Diperlukan
             </span>
           )}
           <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-3 h-3 rounded bg-navy border border-gold" />
+            <span className="w-3 h-3 rounded bg-navy border border-teal-500/50" />
             Matkul Aktif
           </span>
           {hasOutbound && (
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-3 h-3 rounded bg-[#fefce8] border border-[#fde047]" />
+              <span className="w-3 h-3 rounded bg-[#FFF8D6] border border-[#F2D500]" />
               Membuka Matkul Lanjutan
             </span>
           )}
@@ -168,7 +200,7 @@ export default function PrerequisiteDiagram({
           width={svgWidth}
           height={svgHeight}
           className="block mx-auto"
-          style={{ fontFamily: "Inter, sans-serif" }}
+          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
         >
           <defs>
             <marker
@@ -179,21 +211,25 @@ export default function PrerequisiteDiagram({
               refY="3"
               orient="auto"
             >
-              <polygon points="0 0, 7 3, 0 6" fill="#9ca3af" />
+              <polygon points="0 0, 7 3, 0 6" fill="#9AA9B8" />
             </marker>
           </defs>
 
           {hasInbound &&
             inboundNodes.map((p, pi) => {
               const x1 = getX(pi, inboundNodes.length) + NODE_W / 2
+
               const y1 = getY(inboundTier) + NODE_H
+
               const x2 = currentX + NODE_W / 2
+
               const y2 = currentY
+
               return (
                 <path
                   key={`edge-inbound-${p.id}`}
                   d={`M${x1},${y1} C${x1},${y1 + CTRL} ${x2},${y2 - CTRL} ${x2},${y2}`}
-                  stroke="#9ca3af"
+                  stroke="#9AA9B8"
                   strokeWidth="1.5"
                   fill="none"
                   markerEnd={`url(#arrow-down-${course.id})`}
@@ -204,14 +240,18 @@ export default function PrerequisiteDiagram({
           {hasOutbound &&
             outboundNodes.map((p, pi) => {
               const x1 = currentX + NODE_W / 2
+
               const y1 = currentY + NODE_H
+
               const x2 = getX(pi, outboundNodes.length) + NODE_W / 2
+
               const y2 = getY(outboundTier)
+
               return (
                 <path
                   key={`edge-outbound-${p.id}`}
                   d={`M${x1},${y1} C${x1},${y1 + CTRL} ${x2},${y2 - CTRL} ${x2},${y2}`}
-                  stroke="#9ca3af"
+                  stroke="#9AA9B8"
                   strokeWidth="1.5"
                   fill="none"
                   markerEnd={`url(#arrow-down-${course.id})`}
@@ -222,7 +262,9 @@ export default function PrerequisiteDiagram({
           {hasInbound &&
             inboundNodes.map((node, i) => {
               const x = getX(i, inboundNodes.length)
+
               const y = getY(inboundTier)
+
               const isClickable = Boolean(node.courseObj && onSelectCourse)
 
               return (
@@ -241,10 +283,10 @@ export default function PrerequisiteDiagram({
                     width={NODE_W}
                     height={NODE_H}
                     rx="8"
-                    fill="#f0fdf4"
-                    stroke="#86efac"
+                    fill="#EAF3FB"
+                    stroke="#0B5598"
                     strokeWidth="1.5"
-                    className="transition-colors group-hover:stroke-gold group-hover:stroke-2"
+                    className="transition-colors group-hover:stroke-teal-500 group-hover:stroke-2"
                   />
                   {node.code && (
                     <text
@@ -254,7 +296,7 @@ export default function PrerequisiteDiagram({
                       fontSize="9"
                       fontWeight="700"
                       letterSpacing="0.5"
-                      fill="#165a49"
+                      fill="#073B70"
                       fontFamily="JetBrains Mono, monospace"
                     >
                       {node.code}
@@ -265,7 +307,7 @@ export default function PrerequisiteDiagram({
                     y={node.code ? y + 32 : y + 26}
                     textAnchor="middle"
                     fontSize="10"
-                    fill="#165a49"
+                    fill="#073B70"
                     fontWeight="600"
                   >
                     {node.name.length > 22
@@ -277,7 +319,7 @@ export default function PrerequisiteDiagram({
                     y={node.code ? y + 46 : y + 42}
                     textAnchor="middle"
                     fontSize="8.5"
-                    fill="#6b7280"
+                    fill="#526579"
                   >
                     {isClickable ? "Prasyarat, klik detail" : "Prasyarat"}
                   </text>
@@ -292,8 +334,8 @@ export default function PrerequisiteDiagram({
               width={NODE_W}
               height={NODE_H}
               rx="8"
-              fill="#0f3e32"
-              stroke="#d7b03d"
+              fill="#073B70"
+              stroke="#F2D500"
               strokeWidth="2"
             />
             <text
@@ -303,7 +345,7 @@ export default function PrerequisiteDiagram({
               fontSize="9"
               fontWeight="700"
               letterSpacing="0.5"
-              fill="#93f08e"
+              fill="#FFD52A"
               fontFamily="JetBrains Mono, monospace"
             >
               {course.code ?? course.id}
@@ -325,7 +367,7 @@ export default function PrerequisiteDiagram({
               y={currentY + 47}
               textAnchor="middle"
               fontSize="8.5"
-              fill="#d7b03d"
+              fill="#F2D500"
               fontWeight="500"
             >
               Mata Kuliah Ini
@@ -335,7 +377,9 @@ export default function PrerequisiteDiagram({
           {hasOutbound &&
             outboundNodes.map((node, i) => {
               const x = getX(i, outboundNodes.length)
+
               const y = getY(outboundTier)
+
               const isClickable = Boolean(node.courseObj && onSelectCourse)
 
               return (
@@ -354,10 +398,10 @@ export default function PrerequisiteDiagram({
                     width={NODE_W}
                     height={NODE_H}
                     rx="8"
-                    fill="#fefce8"
-                    stroke="#fde047"
+                    fill="#E6F7F3"
+                    stroke="#0F766E"
                     strokeWidth="1.5"
-                    className="transition-colors group-hover:stroke-gold group-hover:stroke-2"
+                    className="transition-colors group-hover:stroke-teal-500 group-hover:stroke-2"
                   />
                   {node.code && (
                     <text
@@ -367,7 +411,7 @@ export default function PrerequisiteDiagram({
                       fontSize="9"
                       fontWeight="700"
                       letterSpacing="0.5"
-                      fill="#854d0e"
+                      fill="#073B70"
                       fontFamily="JetBrains Mono, monospace"
                     >
                       {node.code}
@@ -378,7 +422,7 @@ export default function PrerequisiteDiagram({
                     y={node.code ? y + 32 : y + 26}
                     textAnchor="middle"
                     fontSize="10"
-                    fill="#854d0e"
+                    fill="#073B70"
                     fontWeight="600"
                   >
                     {node.name.length > 22
@@ -390,7 +434,7 @@ export default function PrerequisiteDiagram({
                     y={node.code ? y + 46 : y + 42}
                     textAnchor="middle"
                     fontSize="8.5"
-                    fill="#713f12"
+                    fill="#526579"
                   >
                     {isClickable ? "Membuka Matkul, klik" : "Membuka Matkul"}
                   </text>
@@ -401,8 +445,8 @@ export default function PrerequisiteDiagram({
       </div>
 
       {adminPrereqs.length > 0 && (
-        <div className="flex items-center gap-2.5 p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs text-amber-900 max-w-xl mx-auto">
-          <AlertCircle className="w-4 h-4 text-amber-700 flex-shrink-0" />
+        <div className="flex items-center gap-2.5 p-3 bg-warning/10 border border-warning/30 rounded-xl text-xs text-warning max-w-xl mx-auto">
+          <AlertCircle className="w-4 h-4 text-warning flex-shrink-0" />
           <div>
             <strong>Persyaratan Akademik Tambahan:</strong>{" "}
             {adminPrereqs.map((a) => a.name).join("; ")}

@@ -33,18 +33,31 @@ interface EditProfileModalProps {
 
 export default function EditProfileModal({
   isOpen,
+
   user,
+
   academicId,
+
   editPhone,
+
   onPhoneChange,
+
   editBio,
+
   onBioChange,
+
   editInterests,
+
   onInterestsChange,
+
   isSaving,
+
   saveError,
+
   saveSuccess,
+
   onClose,
+
   onSubmit,
 }: EditProfileModalProps) {
   if (!isOpen) return null
@@ -58,10 +71,10 @@ export default function EditProfileModal({
     >
       <div className="flex items-center justify-between border-b border-border pb-3">
         <div className="flex items-center gap-2">
-          <Edit3 className="w-5 h-5 text-gold" />
+          <Edit3 className="w-5 h-5 text-teal-700" />
           <h3
             id="edit-profile-title"
-            className="font-heading font-bold text-lg text-navy"
+            className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
           >
             Edit Preferensi Profil
           </h3>
@@ -119,7 +132,7 @@ export default function EditProfileModal({
               value={editPhone}
               onChange={(e) => onPhoneChange(e.target.value)}
               placeholder="Contoh: 081234567890"
-              className="w-full h-10 px-3 pl-9 rounded-xl border border-border bg-background text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-colors"
+              className="w-full h-10 px-3 pl-9 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
             />
             <Phone className="w-4 h-4 text-muted absolute left-3 top-3 pointer-events-none" />
           </div>
@@ -139,7 +152,7 @@ export default function EditProfileModal({
               value={editBio}
               onChange={(e) => onBioChange(e.target.value)}
               placeholder="Tuliskan catatan akademik atau profil singkat Anda..."
-              className="w-full p-3 pl-9 rounded-xl border border-border bg-background text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-colors"
+              className="w-full p-3 pl-9 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
             />
             <FileText className="w-4 h-4 text-muted absolute left-3 top-3.5 pointer-events-none" />
           </div>
@@ -160,7 +173,7 @@ export default function EditProfileModal({
                 value={editInterests}
                 onChange={(e) => onInterestsChange(e.target.value)}
                 placeholder="Contoh: Machine Learning, Data Science, Web Backend"
-                className="w-full h-10 px-3 pl-9 rounded-xl border border-border bg-background text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-colors"
+                className="w-full h-10 px-3 pl-9 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
               />
               <Briefcase className="w-4 h-4 text-muted absolute left-3 top-3 pointer-events-none" />
             </div>
@@ -196,7 +209,7 @@ export default function EditProfileModal({
           <button
             type="submit"
             disabled={isSaving}
-            className="w-full py-2.5 px-4 rounded-xl bg-navy hover:bg-navy-light text-white font-medium text-xs transition-colors cursor-pointer shadow-sm disabled:opacity-60"
+            className="w-full py-2.5 px-4 rounded-xl bg-navy-light hover:bg-navy text-white font-medium text-xs transition-colors cursor-pointer shadow-sm disabled:opacity-60"
           >
             {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
           </button>

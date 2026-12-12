@@ -1,12 +1,5 @@
 import { useState, useRef, useEffect } from "react"
-import {
-  Send,
-  Bot,
-  Sparkles,
-  AlertCircle,
-  RotateCcw,
-  Square,
-} from "lucide-react"
+import { Send, RotateCcw, Square, Info } from "lucide-react"
 import { cn } from "@/shared/utils"
 import MarkdownRenderer from "@/features/chatbot/components/MarkdownRenderer"
 import {
@@ -41,28 +34,49 @@ interface ChatbotProps {
 
 export default function Chatbot({
   onApplyPlan,
+
   messages,
+
   onMessagesChange: setMessages,
+
   profile,
+
   onProfileChange: setProfile,
+
   appliedPlanId,
+
   onAppliedPlanIdChange: setAppliedPlanId,
+
   onResetChat,
 }: ChatbotProps) {
   const [input, setInput] = useState("")
+
+  const [showInfo, setShowInfo] = useState(false)
+
   const [isLoading, setIsLoading] = useState(false)
+
   const [backendStatus, setBackendStatus] = useState<{
     status?: string
+
     service?: string
+
     ollama_online?: boolean
+
     chatbot_service_online?: boolean
+
     chatbot_model?: string
+
     default_model?: string
+
     bonsai_online?: boolean
+
     generator_model?: string
+
     ollama?: {
       online?: boolean
+
       host?: string
+
       default_model?: string
     }
   } | null>(null)
@@ -70,23 +84,32 @@ export default function Chatbot({
   useEffect(() => {
     apiFetch<{
       status?: string
+
       service?: string
+
       ollama_online?: boolean
+
       chatbot_service_online?: boolean
+
       chatbot_model?: string
+
       default_model?: string
+
       bonsai_online?: boolean
+
       generator_model?: string
     }>(HEALTH_PATH, { signal: AbortSignal.timeout(4000) })
       .then((data) => {
         setBackendStatus({
           ...data,
+
           chatbot_service_online:
             data.chatbot_service_online ??
             (data.status === "healthy" ||
               data.status === "ok" ||
               data.status === "online" ||
               Boolean(data.ollama_online || data.bonsai_online)),
+
           chatbot_model:
             data.chatbot_model ||
             data.default_model ||
@@ -94,11 +117,14 @@ export default function Chatbot({
             "Hybrid Engine",
         })
       })
+
       .catch(() => {})
   }, [])
 
   const endOfMessagesRef = useRef<HTMLDivElement>(null)
+
   const abortRef = useRef<AbortController | null>(null)
+
   const activeAssistantIdRef = useRef<string | null>(null)
 
   useEffect(() => {
@@ -107,93 +133,133 @@ export default function Chatbot({
 
   const handleSend = async (messageText?: string) => {
     const textToSend = messageText || input
+
     if (!textToSend.trim() || isLoading) return
 
     const userMessage: ChatMessage = {
       id: `user-${Date.now()}`,
+
       role: "user",
+
       content: textToSend,
     }
 
     const assistantMsgId = `assistant-${Date.now()}`
+
     const initialAssistantMessage: ChatMessage = {
       id: assistantMsgId,
+
       role: "assistant",
+
       content: "",
     }
 
     setMessages((prev) => [...prev, userMessage, initialAssistantMessage])
+
     if (!messageText) setInput("")
+
     setIsLoading(true)
+
     const controller = new AbortController()
+
     abortRef.current = controller
+
     activeAssistantIdRef.current = assistantMsgId
 
     const chatBody = {
       message: textToSend,
+
       history: messages.slice(-6).map((m) => ({
         role: m.role,
+
         content: m.content,
       })),
+
       student_profile: profile,
     }
 
     try {
       const streamRes = await fetch(`${API_BASE}${CHAT_STREAM_PATH}`, {
         method: "POST",
+
         headers: { "Content-Type": "application/json", ...authHeaders() },
+
         body: JSON.stringify(chatBody),
+
         signal: controller.signal,
       })
 
       if (streamRes.ok && streamRes.body) {
         const reader = streamRes.body.getReader()
+
         const decoder = new TextDecoder()
+
         let accumulatedContent = ""
+
         let buffer = ""
 
         while (true) {
           const { done, value } = await reader.read()
+
           if (done) break
+
           buffer += decoder.decode(value, { stream: true })
+
           const lines = buffer.split("\n")
+
           buffer = lines.pop() || ""
 
           for (const line of lines) {
             const trimmed = line.trim()
+
             if (!trimmed || !trimmed.startsWith("data:")) continue
+
             const jsonStr = trimmed.replace(/^data:\s*/, "")
+
             try {
               const data = JSON.parse(jsonStr) as {
                 token?: string
+
                 done?: boolean
+
                 reply?: string
+
                 error?: ApiChatErrorDetail
+
                 updated_profile?: StudentProfileState
+
                 plan_payload?: DegreePlanPayload
+
                 action_type?: string
+
                 routing_mode?: string
+
                 latency_ms?: number
               }
 
               if (data.error) {
                 accumulatedContent = `**Layanan Tidak Tersedia**\n\n${sanitizeErrorMessage(data.error.message) || "Gagal memproses permintaan."}`
+
                 setMessages((prev) =>
                   prev.map((m) =>
                     m.id === assistantMsgId
                       ? {
                           ...m,
+
                           content: accumulatedContent,
+
                           action_type: "GENERAL",
                         }
                       : m,
                   ),
                 )
+
                 return
               }
 
               if (data.token) {
                 accumulatedContent += data.token
+
                 setMessages((prev) =>
                   prev.map((m) =>
                     m.id === assistantMsgId
@@ -211,18 +277,25 @@ export default function Chatbot({
                 ) {
                   accumulatedContent = data.reply
                 }
+
                 if (data.updated_profile) {
                   setProfile(data.updated_profile)
                 }
+
                 setMessages((prev) =>
                   prev.map((m) =>
                     m.id === assistantMsgId
                       ? {
                           ...m,
+
                           content: accumulatedContent,
+
                           plan_payload: data.plan_payload,
+
                           action_type: data.action_type || "GENERAL",
+
                           routing_mode: data.routing_mode,
+
                           latency_ms: data.latency_ms,
                         }
                       : m,
@@ -232,25 +305,36 @@ export default function Chatbot({
             } catch {}
           }
         }
+
         return
       }
 
       const data = await apiFetch<ChatResponse>(CHAT_PATH, {
         method: "POST",
+
         body: chatBody,
+
         auth: true,
+
         signal: controller.signal,
       })
+
       if (data.updated_profile) setProfile(data.updated_profile)
+
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantMsgId
             ? {
                 ...m,
+
                 content: data.reply,
+
                 plan_payload: data.plan_payload,
+
                 action_type: data.action_type,
+
                 routing_mode: data.routing_mode,
+
                 latency_ms: data.latency_ms,
               }
             : m,
@@ -258,19 +342,24 @@ export default function Chatbot({
       )
     } catch (error) {
       if (controller.signal.aborted) return
+
       const failed = error instanceof ApiError
+
       const retryNote =
         failed && (error.status === 503 || error.status === 502)
           ? "\n\n*Layanan AI sedang inisialisasi. Silakan ulangi dalam beberapa saat.*"
           : ""
+
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantMsgId
             ? {
                 ...m,
+
                 content: failed
                   ? `**Layanan Tidak Tersedia (${error.status})**\n\n${error.message}${retryNote}`
                   : "**Koneksi Terputus**\n\nTidak dapat terhubung ke server FTMM Compass AI. Pastikan backend Gateway (`pnpm dev:backend`) dan kontainer Docker Chatbot (`ftmm-compass-chatbot`) telah aktif.",
+
                 action_type: "GENERAL",
               }
             : m,
@@ -279,88 +368,98 @@ export default function Chatbot({
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null
+
         activeAssistantIdRef.current = null
       }
+
       setIsLoading(false)
     }
   }
 
   const handleStop = () => {
     abortRef.current?.abort()
+
     const assistantId = activeAssistantIdRef.current
+
     if (assistantId) {
       setMessages((prev) =>
         prev.map((message) =>
           message.id === assistantId
             ? {
                 ...message,
+
                 content: message.content
                   ? `${message.content}\n\n*Dihentikan.*`
                   : "Permintaan dihentikan.",
+
                 action_type: "GENERAL",
               }
             : message,
         ),
       )
     }
+
     setIsLoading(false)
   }
 
   const handleApplyPlanToVisualRoadmap = (
     msgId: string,
+
     payload: DegreePlanPayload,
   ) => {
     if (onApplyPlan) {
       onApplyPlan(payload)
+
       setAppliedPlanId(msgId)
     }
   }
 
   return (
-    <div className="h-full flex flex-col bg-surface border border-border rounded-xl shadow-sm overflow-hidden animate-in fade-in duration-500">
-      <div className="p-4 border-b border-border bg-navy text-white flex justify-between items-center gap-2 relative overflow-hidden flex-shrink-0">
-        <div className="absolute -right-10 -top-10 w-40 h-40 bg-gold/20 rounded-full blur-3xl" />
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 relative z-10">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold border border-gold/40">
-            <Bot className="w-5 h-5" />
-          </div>
-          <div className="min-w-0">
+    <div className="h-full flex flex-col bg-surface border border-border rounded-xl overflow-hidden animate-in fade-in duration-500">
+      <div className="p-4 border-b border-border brand-gradient text-white flex justify-between items-center gap-2 relative overflow-hidden flex-shrink-0">
+        <div className="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-3xl" />
+        <div
+          aria-hidden="true"
+          className="gradient-grain-overlay pointer-events-none absolute inset-0 z-[1]"
+        />
+        <div className="relative z-10 min-w-0">
+          <div className="flex items-center gap-1">
             <h3 className="font-heading font-bold text-sm sm:text-base flex items-center gap-2 whitespace-nowrap">
               <span className="hidden sm:inline">FTMM Compass AI</span>
               <span className="sm:hidden">Compass AI</span>
-              <Sparkles className="hidden sm:block w-4 h-4 text-gold" />
             </h3>
-            <p className="hidden sm:block text-xs text-teal-light font-mono truncate">
-              Academic Advisor & Study Planner Engine
-            </p>
+            <button
+              type="button"
+              onClick={() => setShowInfo((prev) => !prev)}
+              aria-expanded={showInfo}
+              aria-label="Informasi Compass AI"
+              title="Informasi Compass AI"
+              className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+            >
+              <Info className="h-4 w-4" aria-hidden="true" />
+            </button>
           </div>
+          <p className="hidden sm:block text-xs text-teal-light font-mono truncate">
+            Academic Advisor & Study Planner Engine
+          </p>
         </div>
         <div className="flex items-center gap-2.5 relative z-10">
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <span
-              className={cn(
-                "w-2 h-2 rounded-full",
-                backendStatus?.chatbot_service_online
-                  ? "bg-teal animate-pulse"
-                  : "bg-warning animate-pulse",
-              )}
-            />
-            <span className="text-xs font-mono text-white/80 whitespace-nowrap">
-              <span className="sm:hidden">
-                {backendStatus?.chatbot_service_online ? "Live" : "Mode aturan"}
+          {backendStatus?.chatbot_service_online && (
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <span className="w-2 h-2 rounded-full bg-teal animate-pulse" />
+              <span className="text-xs font-mono text-white/80 whitespace-nowrap">
+                <span className="sm:hidden">Live</span>
+                <span className="hidden sm:inline">
+                  {`Live, ${backendStatus.chatbot_model || "Hybrid Engine"}`}
+                </span>
               </span>
-              <span className="hidden sm:inline">
-                {backendStatus?.chatbot_service_online
-                  ? `Live, ${backendStatus.chatbot_model || "Hybrid Engine"}`
-                  : "Rule Engine Fallback"}
-              </span>
-            </span>
-          </div>
+            </div>
+          )}
           <button
             type="button"
             onClick={onResetChat}
             title="Reset percakapan ke awal"
-            className="flex items-center justify-center gap-1.5 min-h-11 min-w-11 px-2.5 text-xs rounded-lg bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors cursor-pointer border border-white/10 focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-1 focus-visible:ring-offset-navy"
+            className="flex items-center justify-center gap-1.5 min-h-9 min-w-11 px-2.5 text-xs rounded-full bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors cursor-pointer border border-white/10 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-1 focus-visible:ring-offset-navy"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span className="hidden sm:inline whitespace-nowrap">
@@ -369,81 +468,104 @@ export default function Chatbot({
           </button>
         </div>
       </div>
+      {showInfo && (
+        <div className="border-b border-border bg-teal-100/60 px-4 py-2.5">
+          <p className="flex items-start justify-center gap-1.5 text-center text-xs text-muted">
+            <Info
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700"
+              aria-hidden="true"
+            />
+            <span>
+              Rencana studi yang dihasilkan divalidasi langsung oleh aturan
+              prasyarat kurikulum FTMM UNAIR.
+            </span>
+          </p>
+        </div>
+      )}
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-background/30">
-        {messages.map((msg) => (
-          <div
-            key={msg.id}
-            className={cn(
-              "flex gap-3 max-w-[85%] md:max-w-[75%]",
-              msg.role === "user" ? "ml-auto flex-row-reverse" : "",
-            )}
-          >
+        {messages.map((msg) => {
+          if (isLoading && msg.role === "assistant" && !msg.content.trim()) {
+            return null
+          }
+
+          return (
             <div
+              key={msg.id}
               className={cn(
-                "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-sm font-bold text-xs",
-                msg.role === "user"
-                  ? "bg-teal text-navy-dark"
-                  : "bg-navy text-gold border border-gold/30",
+                "flex gap-3 max-w-[85%] md:max-w-[75%]",
+
+                msg.role === "user" ? "ml-auto flex-row-reverse" : "",
               )}
             >
-              {msg.role === "user" ? "ME" : "AI"}
-            </div>
-
-            <div className="flex flex-col gap-2 max-w-full min-w-0">
               <div
                 className={cn(
-                  "p-4 rounded-2xl text-sm leading-relaxed shadow-sm break-words",
+                  "w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 mt-1 shadow-sm font-bold text-xs",
+
                   msg.role === "user"
-                    ? "bg-teal text-navy-dark rounded-tr-none font-medium"
-                    : "bg-surface border border-border text-foreground rounded-tl-none",
+                    ? "brand-gradient text-white"
+                    : "brand-gradient text-white",
                 )}
               >
-                <MarkdownRenderer
-                  content={msg.content}
-                  role={msg.role === "user" ? "user" : "assistant"}
-                />
+                {msg.role === "user" ? "ME" : "AI"}
               </div>
 
-              {msg.role === "assistant" &&
-                (msg.routing_mode || msg.latency_ms !== undefined) && (
-                  <div className="flex items-center gap-2 text-[10px] text-muted font-mono px-1">
-                    {msg.routing_mode && (
-                      <span className="bg-navy/5 px-1.5 py-0.5 rounded border border-navy/10 text-navy font-bold">
-                        Mode: {msg.routing_mode}
-                      </span>
-                    )}
-                    {msg.latency_ms !== undefined && (
-                      <span className="text-muted">
-                        Latency: {Math.round(msg.latency_ms)}ms
-                      </span>
-                    )}
-                  </div>
-                )}
+              <div className="flex flex-col gap-2 max-w-full min-w-0">
+                <div
+                  className={cn(
+                    "p-4 rounded-2xl text-sm leading-relaxed shadow-sm break-words",
 
-              {msg.plan_payload && (
-                <DegreePlanActionCard
-                  messageId={msg.id}
-                  payload={msg.plan_payload}
-                  isApplied={appliedPlanId === msg.id}
-                  onApplyPlan={handleApplyPlanToVisualRoadmap}
-                />
-              )}
+                    msg.role === "user"
+                      ? "brand-gradient text-white rounded-tr-none"
+                      : "bg-surface border border-border text-foreground rounded-tl-none",
+                  )}
+                >
+                  <MarkdownRenderer
+                    content={msg.content}
+                    role={msg.role === "user" ? "user" : "assistant"}
+                  />
+                </div>
+
+                {msg.role === "assistant" &&
+                  (msg.routing_mode || msg.latency_ms !== undefined) && (
+                    <div className="flex items-center gap-2 text-[10px] text-muted font-mono px-1">
+                      {msg.routing_mode && (
+                        <span className="bg-navy/5 px-1.5 py-0.5 rounded border border-navy/10 text-navy font-bold">
+                          Mode: {msg.routing_mode}
+                        </span>
+                      )}
+                      {msg.latency_ms !== undefined && (
+                        <span className="text-muted">
+                          Latency: {Math.round(msg.latency_ms)}ms
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                {msg.plan_payload && (
+                  <DegreePlanActionCard
+                    messageId={msg.id}
+                    payload={msg.plan_payload}
+                    isApplied={appliedPlanId === msg.id}
+                    onApplyPlan={handleApplyPlanToVisualRoadmap}
+                  />
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
 
         {isLoading && (
           <div className="flex gap-3 max-w-[85%] md:max-w-[75%] animate-in fade-in duration-300">
-            <div className="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center flex-shrink-0 mt-1 shadow-sm text-xs font-bold">
+            <div className="w-8 h-8 rounded-full brand-gradient text-white flex items-center justify-center flex-shrink-0 mt-1 shadow-sm text-xs font-bold">
               AI
             </div>
-            <div className="p-4 rounded-2xl bg-surface border border-border text-foreground rounded-tl-none shadow-sm flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
-              <span className="w-2 h-2 rounded-full bg-gold animate-pulse delay-150" />
-              <span className="w-2 h-2 rounded-full bg-gold animate-pulse delay-300" />
+            <div className="p-4 rounded-2xl bg-surface border border-border text-foreground rounded-tl-none flex items-center gap-2 min-w-0">
+              <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse delay-150" />
+              <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse delay-300" />
               <span className="text-xs text-muted font-mono ml-2">
-                Memvalidasi kurikulum & menyusun rencana...
+                Memproses pertanyaan Anda...
               </span>
             </div>
           </div>
@@ -459,7 +581,7 @@ export default function Chatbot({
               key={i}
               type="button"
               onClick={() => handleSend(prompt)}
-              className="min-h-11 w-full max-w-full rounded-xl border border-border bg-surface px-4 py-2 text-left text-xs text-muted transition-all hover:border-gold hover:text-navy shadow-2xs cursor-pointer line-clamp-2 focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 sm:w-auto sm:rounded-full sm:whitespace-nowrap"
+              className="min-h-9 w-full max-w-full rounded-full border border-border bg-surface px-4 py-2 text-left text-xs text-muted transition-all hover:border-cyan-500 hover:text-navy shadow-2xs cursor-pointer line-clamp-2 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 sm:w-auto sm:rounded-full sm:whitespace-nowrap"
             >
               {prompt}
             </button>
@@ -475,7 +597,7 @@ export default function Chatbot({
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
             placeholder="Tanya rencana studi..."
-            className="w-full pl-4 pr-14 py-3 bg-background border border-border rounded-xl focus:border-gold focus:ring-1 focus:ring-gold outline-hidden text-sm font-sans transition-all"
+            className="w-full pl-4 pr-14 py-3 bg-background border border-border rounded-xl focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden text-sm font-sans transition-all"
             disabled={isLoading}
           />
           <button
@@ -483,7 +605,7 @@ export default function Chatbot({
             onClick={isLoading ? handleStop : () => handleSend()}
             disabled={!isLoading && !input.trim()}
             aria-label={isLoading ? "Hentikan respons" : "Kirim pesan"}
-            className="absolute right-2 min-h-11 min-w-11 flex items-center justify-center bg-navy text-gold rounded-lg hover:bg-navy-light disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-1"
+            className="absolute right-2 flex h-[34px] w-[34px] items-center justify-center bg-navy-light text-white rounded-xl hover:bg-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-1"
           >
             {isLoading ? (
               <Square className="w-4 h-4 fill-current" />
@@ -492,11 +614,6 @@ export default function Chatbot({
             )}
           </button>
         </div>
-        <p className="text-[10px] text-muted text-center mt-2 flex items-center justify-center gap-1">
-          <AlertCircle className="w-3 h-3 text-gold" />
-          Rencana studi yang dihasilkan divalidasi langsung oleh aturan
-          prasyarat kurikulum FTMM UNAIR.
-        </p>
       </div>
     </div>
   )

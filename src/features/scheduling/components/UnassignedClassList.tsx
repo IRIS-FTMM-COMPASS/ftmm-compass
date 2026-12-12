@@ -9,17 +9,25 @@ interface UnassignedClassListProps {
 
 function actionLabel(action: string): string {
   if (action === "edit_pjmk") return "Perbaiki PJ MK"
+
   if (action === "open_pjmk_form") return "Tambah PJ MK"
+
   if (action === "open_assignment") return "Atur Assignment Pengajar"
+
   if (action === "open_room_detail") return "Detail ruangan"
+
   if (action === "open_course_detail") return "Detail mata kuliah"
+
   return "Detail kendala"
 }
 
 export default function UnassignedClassList({
   items,
+
   onMapping,
+
   onAssignment,
+
   onDiagnostic,
 }: UnassignedClassListProps) {
   if (items.length === 0) {
@@ -77,7 +85,7 @@ export default function UnassignedClassList({
                 onDiagnostic(item)
               }
             }}
-            className="inline-flex min-h-11 items-center justify-center rounded-lg border border-navy bg-navy px-4 text-sm font-semibold text-white hover:bg-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer"
+            className="inline-flex min-h-9 items-center justify-center rounded-full border border-navy bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
           >
             {actionLabel(item.action)}
           </button>

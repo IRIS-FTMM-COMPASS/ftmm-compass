@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-
 import { canAccessPage, canManageSchedule } from "@/features/auth/access"
 import type { AuthUser } from "@/features/auth/authService"
 
@@ -17,6 +16,9 @@ describe("canAccessPage", () => {
   it("keeps student pages student-only", () => {
     expect(canAccessPage(user("student"), "degree-planner")).toBe(true)
     expect(canAccessPage(user("student"), "chatbot")).toBe(true)
+    expect(canAccessPage(user("student"), "schedule-builder")).toBe(true)
+    expect(canAccessPage(user("lecturer"), "schedule-builder")).toBe(false)
+    expect(canAccessPage(user("admin"), "schedule-builder")).toBe(false)
     expect(canAccessPage(user("student"), "scheduling")).toBe(false)
     expect(canAccessPage(user("student"), "admin-accounts")).toBe(false)
   })

@@ -13,7 +13,7 @@ export default function SchedulingConflictSection({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2
           id="conflict-list-title"
-          className="font-heading text-base font-bold text-navy"
+          className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
         >
           Bentrok Jadwal
         </h2>

@@ -5,16 +5,23 @@ import type { BoardClassItem, BoardConflictItem } from "../schedulingService"
 
 const DAYS = [
   { day: 1, label: "Senin" },
+
   { day: 2, label: "Selasa" },
+
   { day: 3, label: "Rabu" },
+
   { day: 4, label: "Kamis" },
+
   { day: 5, label: "Jumat" },
 ] as const
 
 function stateLabel(state: string): string {
   if (state === "final") return "Final"
+
   if (state === "draft") return "Draf"
+
   if (state === "mixed") return "Campuran, ada program studi final dan draf"
+
   return "Status tidak tersedia"
 }
 
@@ -32,14 +39,21 @@ interface ClassDetailDialogProps {
 
 export default function ClassDetailDialog({
   item,
+
   conflicts,
+
   canEdit,
+
   onEdit,
+
   onClose,
 }: ClassDetailDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+
   const closeRef = useRef<HTMLButtonElement>(null)
+
   const onCloseRef = useRef(onClose)
+
   onCloseRef.current = onClose
 
   useEffect(() => {
@@ -47,22 +61,30 @@ export default function ClassDetailDialog({
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null
+
     const dialog = dialogRef.current
+
     if (!dialog) return
+
     dialog.showModal()
+
     closeRef.current?.focus()
+
     return () => {
       dialog.close()
+
       opener?.focus()
     }
   }, [])
 
   const day = DAYS.find((entry) => entry.day === item.day_of_week)
+
   const lecturers =
     item.assigned_lecturer_name ??
     (item.lecturers.length > 0
       ? item.lecturers.join(", ")
       : "Dosen belum ditentukan")
+
   const room = item.room_code ?? "Ruangan belum ditentukan"
 
   return (
@@ -72,6 +94,7 @@ export default function ClassDetailDialog({
       aria-describedby="class-detail-description"
       onCancel={(event) => {
         event.preventDefault()
+
         onCloseRef.current()
       }}
       className="m-auto max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-xl border border-border bg-surface p-0 text-navy shadow-xl backdrop:bg-black/50"
@@ -80,7 +103,7 @@ export default function ClassDetailDialog({
         <div className="min-w-0">
           <h2
             id="class-detail-title"
-            className="font-heading text-lg font-bold text-navy"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
           >
             {item.course_code} {item.course_name}
           </h2>
@@ -93,7 +116,7 @@ export default function ClassDetailDialog({
           type="button"
           onClick={() => onCloseRef.current()}
           aria-label="Tutup detail kelas"
-          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-navy hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer"
+          className="inline-flex min-h-9 min-w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-navy hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -184,7 +207,7 @@ export default function ClassDetailDialog({
           <section aria-labelledby="class-conflict-title" className="space-y-2">
             <h3
               id="class-conflict-title"
-              className="font-heading text-base font-bold text-navy"
+              className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
             >
               Bentrok jadwal
             </h3>
@@ -210,10 +233,11 @@ export default function ClassDetailDialog({
             type="button"
             onClick={() => {
               onCloseRef.current()
+
               onEdit(item)
             }}
             className={cn(
-              "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-navy px-4 text-sm font-semibold text-white hover:bg-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer sm:w-auto",
+              "inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-full bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer sm:w-auto",
             )}
           >
             <Pencil className="h-4 w-4" aria-hidden="true" />

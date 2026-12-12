@@ -1,0 +1,12 @@
+{
+  "semi": false,
+  "printWidth": 80,
+  "ignorePatterns": [
+    "node_modules",
+    ".scratch/**",
+    "backend/**",
+    "database/**",
+    "docs/**",
+    "**/*.md"
+  ]
+}

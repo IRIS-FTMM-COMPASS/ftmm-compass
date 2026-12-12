@@ -30,18 +30,27 @@ export interface CourseQuickModalProps {
 
 export default function CourseQuickModal({
   course,
+
   catalog,
+
   addedCourseIds,
+
   onClose,
+
   onAddToPlanner,
+
   onOpenDetail,
+
   currentUser,
+
   demandStats,
+
   minQuorum = 0,
 }: CourseQuickModalProps) {
   if (!course) return null
 
   const votes = demandStats?.[course.code || course.id] ?? 0
+
   const isElectiveOpen =
     course.type === "Wajib" || (minQuorum > 0 && votes >= minQuorum)
 
@@ -53,7 +62,7 @@ export default function CourseQuickModal({
       panelClassName="bg-surface rounded-2xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 max-h-[90vh]"
     >
       <div className="bg-navy text-white p-6 relative overflow-hidden flex-shrink-0">
-        <div className="absolute -right-10 -top-10 w-48 h-48 bg-gold/10 rounded-full blur-3xl" />
+        <div className="absolute -right-10 -top-10 w-48 h-48 bg-teal-500/10 rounded-full blur-3xl" />
         <div className="absolute -left-8 bottom-0 w-32 h-32 bg-teal/8 rounded-full blur-2xl" />
         <button
           type="button"
@@ -80,6 +89,7 @@ export default function CourseQuickModal({
               <span
                 className={cn(
                   "px-2.5 py-1 rounded-md text-xs font-bold backdrop-blur-sm",
+
                   isElectiveOpen
                     ? "bg-emerald-500/20 text-emerald-200 border border-emerald-300/40"
                     : "bg-white/10 text-white/80 border border-white/20",
@@ -96,15 +106,15 @@ export default function CourseQuickModal({
 
       <div className="p-6 overflow-y-auto flex-1 space-y-5">
         {course.type === "Pilihan" && !isElectiveOpen && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-start gap-3">
-            <div className="p-1.5 bg-amber-100 text-amber-800 rounded-lg flex-shrink-0 mt-0.5">
+          <div className="bg-warning-bg border border-warning/30 rounded-xl p-3.5 flex items-start gap-3">
+            <div className="p-1.5 bg-warning/20 text-warning rounded-lg flex-shrink-0 mt-0.5">
               <AlertTriangle className="w-4 h-4" />
             </div>
             <div className="text-xs">
-              <div className="font-bold text-amber-900 mb-0.5">
+              <div className="font-bold text-warning mb-0.5">
                 Kelas Ditutup Semester Ini
               </div>
-              <p className="text-amber-800 leading-relaxed">
+              <p className="text-warning leading-relaxed">
                 Mata kuliah pilihan ini sedang tidak dibuka kelasnya pada
                 semester berjalan karena keterbatasan alokasi dosen/ruang.
                 Mahasiswa dapat memberikan vote Pra-KRS di Course Finder agar
@@ -114,15 +124,15 @@ export default function CourseQuickModal({
           </div>
         )}
         {course.category === "pdb_univ" && (
-          <div className="bg-purple-50 border border-purple-200 rounded-xl p-3.5 flex items-start gap-3">
-            <div className="p-1.5 bg-purple-100 text-purple-700 rounded-lg flex-shrink-0 mt-0.5">
+          <div className="bg-blue-50 border border-blue-100 rounded-xl p-3.5 flex items-start gap-3">
+            <div className="p-1.5 bg-blue-100 text-navy rounded-lg flex-shrink-0 mt-0.5">
               <GraduationCap className="w-4 h-4" />
             </div>
             <div className="text-xs">
-              <div className="font-bold text-purple-900 mb-0.5">
+              <div className="font-bold text-navy mb-0.5">
                 Mata Kuliah PDB Universitas
               </div>
-              <p className="text-purple-800 leading-relaxed">
+              <p className="text-muted leading-relaxed">
                 Pembelajaran Dasar Bersama (PDB) Universitas Airlangga. Meliputi
                 mata kuliah wajib kurikulum nasional/universitas dan sains dasar
                 yang diselenggarakan secara terpusat untuk mahasiswa tingkat
@@ -184,11 +194,15 @@ export default function CourseQuickModal({
               {course.prerequisites.map((p) => {
                 const matched = findCourseByNameOrCode(
                   p.name,
+
                   catalog,
+
                   course.program,
                 )
+
                 const displayCode =
                   matched?.code || (p.id !== p.name ? p.id : undefined)
+
                 const isClickable = Boolean(matched)
 
                 return (
@@ -201,8 +215,9 @@ export default function CourseQuickModal({
                     }}
                     className={cn(
                       "flex items-center justify-between gap-2 p-2 rounded-lg border border-border/60 transition-all text-sm",
+
                       isClickable
-                        ? "hover:border-gold hover:bg-gold/5 cursor-pointer group"
+                        ? "hover:border-cyan-500 hover:bg-teal-100 cursor-pointer group"
                         : "bg-background/50",
                     )}
                   >
@@ -218,7 +233,7 @@ export default function CourseQuickModal({
                       </span>
                     </div>
                     {isClickable && (
-                      <span className="text-[11px] text-muted flex items-center gap-1 group-hover:text-gold flex-shrink-0">
+                      <span className="text-[11px] text-muted flex items-center gap-1 group-hover:text-navy flex-shrink-0">
                         Buka <ChevronRight className="w-3.5 h-3.5" />
                       </span>
                     )}
@@ -235,6 +250,7 @@ export default function CourseQuickModal({
       <div
         className={cn(
           "p-4 border-t border-border flex-shrink-0",
+
           currentUser?.role === "student"
             ? "grid grid-cols-2 gap-3"
             : "flex justify-end",
@@ -252,11 +268,12 @@ export default function CourseQuickModal({
             }
             className={cn(
               "py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer",
+
               addedCourseIds.has(course.id)
                 ? "bg-teal/10 text-teal border border-teal/30 cursor-default"
                 : !isElectiveOpen
                   ? "bg-muted/20 text-muted border border-border cursor-not-allowed opacity-60"
-                  : "bg-navy text-white hover:bg-navy-light",
+                  : "bg-navy-light text-white hover:bg-navy",
             )}
           >
             {addedCourseIds.has(course.id) ? (
@@ -278,7 +295,8 @@ export default function CourseQuickModal({
           type="button"
           onClick={() => onOpenDetail(course)}
           className={cn(
-            "py-2.5 rounded-lg border border-border text-sm font-medium text-navy hover:border-gold hover:bg-gold/5 transition-all flex items-center justify-center gap-2 cursor-pointer",
+            "py-2.5 rounded-lg border border-border text-sm font-medium text-navy hover:border-cyan-500 hover:bg-teal-100 transition-all flex items-center justify-center gap-2 cursor-pointer",
+
             currentUser?.role === "student" ? "w-full" : "px-6",
           )}
         >

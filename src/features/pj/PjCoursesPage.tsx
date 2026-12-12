@@ -32,85 +32,124 @@ interface PjCoursesPageProps {
 
 const LOCK_REASON_LABELS: Record<string, string> = {
   semester_berjalan: "Semester berjalan — perubahan terkunci",
+
   bukan_pilihan: "Bukan MK Pilihan",
+
   dinonaktifkan: "MK sudah dinonaktifkan",
+
   prodi_lain: "Dikelola program studi lain",
 }
 
 const SCOPE_LABELS: Record<string, string> = {
   program_studi: "Program Studi",
+
   fakultas: "Fakultas",
+
   universitas: "Universitas",
 }
 
 function lockReasonLabel(reason: string | null | undefined): string {
   if (!reason) return ""
+
   return LOCK_REASON_LABELS[reason] ?? reason.replace(/_/g, " ")
 }
 
 export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
   const { user } = useSession()
+
   const { period: pollingPeriod, myVotes, error: pollingError } = usePolling()
+
   const {
     selectedProdi,
+
     setSelectedProdi,
+
     demandAnalytics,
+
     items: demandItems,
+
     isLoadingAnalytics,
+
     handleExportCSV,
   } = useDemandAnalytics(user)
 
   const [items, setItems] = useState<PjAvailabilityItem[]>([])
+
   const [meta, setMeta] = useState<PjAvailabilityMeta | null>(null)
+
   const [isLoading, setIsLoading] = useState(true)
+
   const [loadError, setLoadError] = useState<string | null>(null)
+
   const [reloadKey, setReloadKey] = useState(0)
+
   const [manageItem, setManageItem] = useState<PjAvailabilityItem | null>(null)
+
   const [pjmkByCourse, setPjmkByCourse] = useState<Record<string, string>>({})
+
   const [academicPeriodId, setAcademicPeriodId] = useState("")
 
   useEffect(() => {
     let active = true
+
     schedulingService
+
       .listPreferencePeriods()
+
       .then((response) => {
         if (active)
           setAcademicPeriodId(response.meta.current_academic_period_id ?? "")
       })
+
       .catch(() => {
         if (active) setAcademicPeriodId("")
       })
+
     return () => {
       active = false
     }
   }, [])
+
   useEffect(() => {
     let active = true
+
     if (!academicPeriodId) {
       setPjmkByCourse({})
+
       return () => {
         active = false
       }
     }
+
     schedulingService
+
       .listInstructorReferences({
         role: "pjmk",
+
         academic_period_id: academicPeriodId,
       })
+
       .then((references) => {
         if (!active) return
+
         const next: Record<string, string> = {}
+
         for (const reference of references) {
           if (!reference.curriculum_course_id) continue
+
           const name =
             reference.lecturer_name?.trim() || reference.instructor_name.trim()
+
           if (name) next[reference.curriculum_course_id] = name
         }
+
         setPjmkByCourse(next)
       })
+
       .catch(() => {
         if (active) setPjmkByCourse({})
       })
+
     return () => {
       active = false
     }
@@ -118,15 +157,23 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
 
   useEffect(() => {
     let active = true
+
     setIsLoading(true)
+
     setLoadError(null)
+
     pjService
+
       .getAvailability()
+
       .then((result) => {
         if (!active) return
+
         setItems(result.data)
+
         setMeta(result.meta)
       })
+
       .catch((cause) => {
         if (active) {
           setLoadError(
@@ -134,9 +181,11 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
           )
         }
       })
+
       .finally(() => {
         if (active) setIsLoading(false)
       })
+
     return () => {
       active = false
     }
@@ -145,18 +194,28 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
   const table = useTableControls<PjAvailabilityItem>(items, {
     searchFields: (item) => [
       item.course_code,
+
       item.course_name,
+
       pjmkByCourse[item.curriculum_course_id] ?? "",
+
       meta?.study_program ?? "",
     ],
+
     sorters: {
       course_code: (item) => item.course_code,
+
       course_name: (item) => item.course_name,
+
       pjmk: (item) => pjmkByCourse[item.curriculum_course_id] ?? "",
+
       study_program: () => meta?.study_program ?? "",
+
       semester: (item) => item.semester,
+
       status: (item) => (item.is_active ? 0 : 1),
     },
+
     initialSort: { key: "course_name", order: "asc" },
   })
 
@@ -168,6 +227,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
           : item,
       ),
     )
+
     setManageItem(null)
   }
 
@@ -177,7 +237,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
         <div>
           <h2
             id="pj-rekap-title"
-            className="font-heading text-lg font-bold text-navy md:text-xl"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
           >
             Rekap Peminatan
           </h2>
@@ -213,7 +273,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
           <div>
             <h2
               id="pj-kelola-title"
-              className="font-heading text-lg font-bold text-navy md:text-xl"
+              className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
             >
               Kelola Ketersediaan Mata Kuliah
             </h2>
@@ -232,7 +292,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
 
         {isLoading && (
           <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface py-12 text-muted">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-gold/30 border-t-gold" />
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-500/40 border-t-teal-500" />
             <p className="font-mono text-xs">Memuat daftar mata kuliah...</p>
           </div>
         )}
@@ -249,7 +309,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
             <button
               type="button"
               onClick={() => setReloadKey((key) => key + 1)}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-orange/40 px-3 text-xs font-semibold text-orange transition-colors hover:bg-orange/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 cursor-pointer"
+              className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-orange/40 px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Coba lagi
@@ -355,20 +415,26 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
                     ) : (
                       table.pageItems.map((item) => {
                         const reason = lockReasonLabel(item.lock_reason)
+
                         const isLocked = !item.can_toggle
+
                         const reasonId = `pj-lock-reason-${item.curriculum_course_id}`
+
                         const pjmkName =
                           pjmkByCourse[item.curriculum_course_id] ?? ""
+
                         const quotaText = `${item.class_count ?? "—"} kelas, ${
                           item.capacity_per_class ?? "—"
                         }/kelas, total ${item.total_quota ?? "—"}, terdaftar ${
                           item.enrolled_count ?? "—"
                         }`
+
                         return (
                           <tr
                             key={item.curriculum_course_id}
                             className={cn(
                               "transition-colors hover:bg-background/60",
+
                               isLocked && "bg-background/40",
                             )}
                           >
@@ -395,7 +461,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
                             >
                               {pjmkName ? (
                                 <span className="flex min-w-0 items-center gap-1.5">
-                                  <span className="inline-flex shrink-0 items-center rounded-full border border-gold/40 bg-gold/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-navy">
+                                  <span className="inline-flex shrink-0 items-center rounded-full border border-teal-500/40 bg-teal-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-navy">
                                     PJ MK
                                   </span>
                                   <span className="truncate text-foreground">
@@ -428,8 +494,9 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
                               <span
                                 className={cn(
                                   "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider",
+
                                   item.is_active
-                                    ? "border-gold/40 bg-gold/15 text-navy"
+                                    ? "border-teal-500/40 bg-teal-100 text-navy"
                                     : "border-border bg-secondary text-muted",
                                 )}
                               >
@@ -472,7 +539,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
                                     : "Kelola kuota, status, dan tim pengajar"
                                 }
                                 onClick={() => setManageItem(item)}
-                                className="inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-navy/30 bg-navy/5 px-3 text-xs font-semibold text-navy transition-colors hover:bg-navy/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 cursor-pointer"
+                                className="inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-navy/30 bg-navy/5 px-4 text-xs font-semibold text-navy transition-colors hover:bg-navy/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
                               >
                                 <Settings2 className="h-3.5 w-3.5" />
                                 Kelola

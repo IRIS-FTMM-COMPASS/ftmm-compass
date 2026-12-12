@@ -20,13 +20,17 @@ import {
 import { useAcademicPeriod } from "@/shared/academic-period/academic"
 
 const HOURS = Array.from({ length: 10 }, (_, i) => i + 7)
+
 const EXPORT_ERROR_MESSAGES: Record<IcsExportFailure, string> = {
   "no-schedule":
     "Belum ada jadwal untuk diekspor. Pilih kelas pada panel pemilihan kelas, lalu coba ekspor lagi.",
+
   "no-period":
     "Periode akademik belum tersedia. Muat ulang halaman; jika tetap kosong, hubungi admin akademik.",
+
   "browser-unavailable":
     "Ekspor tidak tersedia pada lingkungan ini. Buka halaman di browser lalu coba lagi.",
+
   failed: "Berkas .ics gagal dibuat. Coba ekspor sekali lagi.",
 }
 
@@ -42,6 +46,7 @@ interface TimetableGridProps {
       course?: unknown
     },
   ) => void
+
   onItemClick?: (item: ScheduleItem) => void
   onLoadSharedSchedule?: (items: ScheduleItem[], semester?: number) => void
   showActions?: boolean
@@ -49,48 +54,73 @@ interface TimetableGridProps {
 
 export default function TimetableGrid({
   schedule,
+
   days,
+
   compact,
+
   semester,
+
   onNavigate,
+
   onItemClick,
+
   onLoadSharedSchedule,
+
   showActions = true,
 }: TimetableGridProps) {
   const { period } = useAcademicPeriod()
+
   const [copied, setCopied] = useState(false)
+
   const [exported, setExported] = useState(false)
+
   const [exportError, setExportError] = useState<string | null>(null)
+
   const [sharedData, setSharedData] = useState<{
     schedule: ScheduleItem[]
+
     semester?: number
   } | null>(null)
 
   useEffect(() => {
     const shared = getSharedTimetableFromLocation()
+
     if (shared && shared.schedule.length > 0) {
       setSharedData(shared)
+
       onLoadSharedSchedule?.(shared.schedule, shared.semester)
     }
   }, [onLoadSharedSchedule])
 
   const displayedSchedule = sharedData ? sharedData.schedule : schedule
+
   const conflictingItems = displayedSchedule.filter((s) => s.conflict)
+
   const hasConflict = conflictingItems.length > 0
+
   const rowHeight = compact ? 38 : 44
+
   const mobileDays = days
+
     .map((day) => ({
       day,
+
       items: displayedSchedule
+
         .filter((item) => item.day === day)
+
         .sort((a, b) => a.start - b.start),
     }))
+
     .filter((entry) => entry.items.length > 0)
 
   const handleCopyLink = async () => {
     const res = await copyTimetableShareUrl(displayedSchedule, semester)
+
     if (res.success) {
       setCopied(true)
+
       setTimeout(() => setCopied(false), 2000)
     }
   }
@@ -98,26 +128,38 @@ export default function TimetableGrid({
   const handleExportIcs = () => {
     if (!period) {
       setExportError(EXPORT_ERROR_MESSAGES["no-period"])
+
       return
     }
+
     if (displayedSchedule.length === 0) {
       setExportError(EXPORT_ERROR_MESSAGES["no-schedule"])
+
       return
     }
+
     const result = exportTimetableToIcs(
       displayedSchedule,
+
       `jadwal-kuliah-ftmm${semester ? `-sem${semester}` : ""}.ics`,
+
       {
         firstWeekMonday: period.first_week_monday,
+
         semesterWeeks: period.semester_weeks,
       },
     )
+
     if (!result.ok) {
       setExportError(EXPORT_ERROR_MESSAGES[result.reason])
+
       return
     }
+
     setExportError(null)
+
     setExported(true)
+
     setTimeout(() => setExported(false), 2000)
   }
 
@@ -129,13 +171,16 @@ export default function TimetableGrid({
 
   const handleDismissShared = () => {
     setSharedData(null)
+
     if (
       typeof window !== "undefined" &&
       window.location.hash.includes("timetable")
     ) {
       history.replaceState(
         null,
+
         "",
+
         window.location.pathname + window.location.search,
       )
     }
@@ -178,7 +223,7 @@ export default function TimetableGrid({
           </div>
           <button
             onClick={handleDismissShared}
-            className="min-h-11 min-w-11 px-2.5 rounded-lg bg-surface border border-border text-navy font-semibold hover:bg-navy/5 cursor-pointer transition-colors"
+            className="min-h-9 min-w-11 px-2.5 rounded-full bg-surface border border-border text-navy font-semibold hover:bg-navy/5 cursor-pointer transition-colors"
           >
             Kembali ke Jadwal Default
           </button>
@@ -205,7 +250,8 @@ export default function TimetableGrid({
               onClick={handleCopyLink}
               title="Salin tautan jadwal ke clipboard ala NUSMods"
               className={cn(
-                "min-h-11 px-3 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
+                "min-h-9 px-4 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
+
                 copied
                   ? "bg-teal/20 text-navy border-teal/50"
                   : "bg-surface hover:bg-navy/5 text-navy border-border hover:border-navy/30",
@@ -229,9 +275,10 @@ export default function TimetableGrid({
               onClick={handleExportIcs}
               title="Ekspor ke iCalendar (.ics) untuk Google Calendar / Apple Calendar"
               className={cn(
-                "min-h-11 px-3 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
+                "min-h-9 px-4 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
+
                 exported
-                  ? "bg-gold/20 text-navy border-gold/50"
+                  ? "bg-sky-100 text-navy border-sky-400/40"
                   : "bg-surface hover:bg-navy/5 text-navy border-border hover:border-navy/30",
               )}
             >
@@ -243,7 +290,7 @@ export default function TimetableGrid({
               type="button"
               onClick={handlePrint}
               title="Cetak jadwal atau simpan sebagai dokumen PDF"
-              className="min-h-11 px-3 rounded-lg text-xs font-semibold border bg-navy text-white hover:bg-navy-light border-navy flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              className="min-h-9 px-4 rounded-full text-xs font-semibold border border-transparent brand-gradient text-white hover:brightness-105 flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Cetak Jadwal / Simpan PDF</span>
@@ -272,7 +319,9 @@ export default function TimetableGrid({
             </h4>
             <p className="text-xs text-danger/80 mt-1">
               {conflictingItems
+
                 .map((c) => `${c.code} (${c.sectionCode || "Kelas"})`)
+
                 .join(" dan ")}{" "}
               memiliki irisan waktu kuliah pada hari yang sama. Silakan pilih
               kelas alternatif di panel pemilihan kelas.
@@ -329,12 +378,17 @@ export default function TimetableGrid({
                       </div>
                     </div>
                   )
+
                   const className = cn(
                     "w-full rounded-xl border p-3 text-left transition-colors",
+
                     item.color,
+
                     item.conflict && "border-danger border-dashed bg-danger/15",
-                    onItemClick && "cursor-pointer hover:border-gold",
+
+                    onItemClick && "cursor-pointer hover:border-cyan-500",
                   )
+
                   return onItemClick ? (
                     <button
                       key={item.id}
@@ -359,8 +413,9 @@ export default function TimetableGrid({
       <div
         className={cn(
           "hidden md:block overflow-auto print-timetable-surface print:block",
+
           !compact
-            ? "flex-1 bg-surface border border-border rounded-xl shadow-xs relative"
+            ? "flex-1 bg-surface border border-border rounded-xl relative"
             : "bg-surface relative",
         )}
       >
@@ -371,6 +426,7 @@ export default function TimetableGrid({
             <div
               className={cn(
                 "border-r border-border flex-shrink-0",
+
                 compact ? "w-14" : "w-16",
               )}
             />
@@ -379,6 +435,7 @@ export default function TimetableGrid({
                 key={day}
                 className={cn(
                   "flex-1 text-center border-r border-border font-heading font-bold text-navy last:border-r-0",
+
                   compact ? "p-2.5 text-xs" : "p-2.5 text-xs lg:p-3 lg:text-sm",
                 )}
               >
@@ -391,6 +448,7 @@ export default function TimetableGrid({
             <div
               className={cn(
                 "border-r border-border flex flex-col flex-shrink-0 bg-background/50 sticky left-0 z-10",
+
                 compact ? "w-14" : "w-16",
               )}
             >
@@ -403,6 +461,7 @@ export default function TimetableGrid({
                   <span
                     className={cn(
                       "absolute font-mono text-muted",
+
                       compact
                         ? "-top-2 right-1.5 text-[10px]"
                         : "-top-2.5 right-2 text-xs",
@@ -426,26 +485,36 @@ export default function TimetableGrid({
                   className="flex-1 border-r border-border/50 last:border-r-0 relative"
                 >
                   {displayedSchedule
+
                     .filter((s) => s.day === day)
+
                     .map((item) => {
                       const minHeight = compact ? 44 : 56
+
                       const height = Math.max(
                         item.duration * rowHeight,
+
                         minHeight,
                       )
+
                       const top = Math.min(
                         (item.start - 7) * rowHeight,
+
                         HOURS.length * rowHeight - minHeight,
                       )
+
                       return (
                         <div
                           key={item.id}
                           onClick={() => onItemClick?.(item)}
                           className={cn(
                             "absolute left-1 right-1 rounded-md p-2 border shadow-2xs flex flex-col overflow-hidden transition-all",
+
                             item.color,
+
                             item.conflict &&
                               "border-danger border-dashed bg-danger/15 z-10 ring-1 ring-danger/30",
+
                             onItemClick && "cursor-pointer hover:shadow-md",
                           )}
                           style={{ top: `${top}px`, height: `${height}px` }}
@@ -459,6 +528,7 @@ export default function TimetableGrid({
                             <span
                               className={cn(
                                 "font-mono font-bold opacity-80",
+
                                 compact
                                   ? "text-[9px]"
                                   : "text-[10px] lg:text-xs",
@@ -470,6 +540,7 @@ export default function TimetableGrid({
                               <span
                                 className={cn(
                                   "font-bold px-1 py-0.2 rounded bg-navy/10 text-navy",
+
                                   compact ? "text-[8px]" : "text-[9px]",
                                 )}
                               >
@@ -480,6 +551,7 @@ export default function TimetableGrid({
                           <span
                             className={cn(
                               "font-medium leading-tight mt-0.5 line-clamp-2",
+
                               compact ? "text-xs" : "text-xs lg:text-sm",
                             )}
                           >
@@ -489,6 +561,7 @@ export default function TimetableGrid({
                             title={item.room}
                             className={cn(
                               "mt-auto opacity-70 break-words",
+
                               compact
                                 ? "text-[10px]"
                                 : "text-[10px] lg:text-xs",
@@ -516,10 +589,12 @@ export default function TimetableGrid({
               </p>
               <p className="text-xs text-danger/70 mt-0.5">
                 {conflictingItems
+
                   .map(
                     (c) =>
                       `${c.code} ${c.sectionCode ? `(${c.sectionCode})` : ""}`,
                   )
+
                   .join(" dan ")}{" "}
                 memiliki jam kuliah bertabrakan.
               </p>
@@ -528,7 +603,7 @@ export default function TimetableGrid({
               onClick={() =>
                 onNavigate?.("degree-planner", { tab: "timetable" })
               }
-              className="min-h-11 px-2 text-xs font-medium text-danger hover:underline flex-shrink-0 whitespace-nowrap cursor-pointer"
+              className="min-h-9 px-2 text-xs font-medium text-danger hover:underline flex-shrink-0 whitespace-nowrap cursor-pointer"
             >
               Perbaiki &rarr;
             </button>

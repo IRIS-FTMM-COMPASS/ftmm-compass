@@ -38,7 +38,8 @@ interface ConfirmDialogProps {
 }
 
 const DEFAULT_PANEL_CLASS =
-  "w-full max-w-md rounded-2xl border border-border bg-surface p-6 space-y-4 shadow-2xl animate-in zoom-in-95 duration-200"
+  "w-full max-w-md rounded-xl border border-border bg-surface p-6 space-y-4 shadow-2xl animate-in zoom-in-95 duration-200"
+
 const DEFAULT_OVERLAY_CLASS =
   "bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
 
@@ -46,61 +47,93 @@ const DEFAULT_OVERLAY_CLASS =
  * Dialog konfirmasi untuk aksi admin. Pembatalan tidak pernah memanggil
  * onConfirm; fokus awal ada di tombol Batal agar Enter tidak menyetujui aksi.
  */
+
 export default function ConfirmDialog({
   title,
+
   body,
+
   confirmLabel,
+
   cancelLabel = "Batal",
+
   reasonField,
+
   manualField,
+
   busy = false,
+
   errorMessage = null,
+
   onConfirm,
+
   onCancel,
+
   labelledBy = "confirm-dialog-title",
+
   icon,
+
   tone = "navy",
+
   panelClassName,
+
   overlayClassName,
 }: ConfirmDialogProps) {
   const [reason, setReason] = useState("")
+
   const [typedConfirmation, setTypedConfirmation] = useState("")
+
   const [isSubmitting, setIsSubmitting] = useState(false)
+
   const cancelRef = useRef<HTMLButtonElement>(null)
+
   const onCancelRef = useRef(onCancel)
+
   onCancelRef.current = onCancel
 
   const isBusy = busy || isSubmitting
+
   const isBusyRef = useRef(isBusy)
+
   isBusyRef.current = isBusy
+
   const isSubmittingRef = useRef(false)
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => cancelRef.current?.focus())
+
     return () => window.cancelAnimationFrame(frame)
   }, [])
 
   const handleClose = useCallback(() => {
     if (isBusyRef.current) return
+
     onCancelRef.current()
   }, [])
 
   const reasonReady = !reasonField?.required || reason.trim().length > 0
+
   const manualReady =
     !manualField ||
     (manualField.expected.trim().length > 0 &&
       typedConfirmation.trim() === manualField.expected.trim())
+
   const canConfirm = reasonReady && manualReady && !isBusy
 
   const handleConfirm = async () => {
     if (isSubmittingRef.current) return
+
     if (!canConfirm || isSubmitting) return
+
     isSubmittingRef.current = true
+
     setIsSubmitting(true)
+
     try {
       await onConfirm({ reason: reason.trim() })
     } finally {
       isSubmittingRef.current = false
+
       setIsSubmitting(false)
     }
   }
@@ -117,7 +150,7 @@ export default function ConfirmDialog({
       <div className="space-y-1">
         <h2
           id={labelledBy}
-          className="font-heading font-bold text-lg text-navy"
+          className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
         >
           {title}
         </h2>
@@ -140,7 +173,7 @@ export default function ConfirmDialog({
             disabled={isBusy}
             onChange={(event) => setReason(event.target.value)}
             placeholder={reasonField.placeholder}
-            className="w-full min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 disabled:opacity-70"
+            className="w-full min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:opacity-70"
           />
         </div>
       )}
@@ -161,7 +194,7 @@ export default function ConfirmDialog({
             disabled={isBusy}
             onChange={(event) => setTypedConfirmation(event.target.value)}
             placeholder={manualField.placeholder}
-            className="w-full min-h-11 rounded-xl border border-border bg-background px-3 font-mono text-sm text-foreground placeholder:text-muted focus:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 disabled:opacity-70"
+            className="w-full min-h-11 rounded-xl border border-border bg-background px-3 font-mono text-sm text-foreground placeholder:text-muted focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:opacity-70"
           />
         </div>
       )}
@@ -182,7 +215,7 @@ export default function ConfirmDialog({
           type="button"
           onClick={handleClose}
           disabled={isBusy}
-          className="min-h-11 w-full rounded-xl border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-60 cursor-pointer"
+          className="min-h-9 w-full rounded-full border border-secondary bg-secondary px-4 text-sm font-medium text-secondary-foreground transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-60 cursor-pointer"
         >
           {cancelLabel}
         </button>
@@ -192,10 +225,11 @@ export default function ConfirmDialog({
           disabled={!canConfirm}
           aria-busy={isBusy}
           className={cn(
-            "min-h-11 w-full rounded-xl px-4 text-sm font-medium text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
+            "min-h-9 w-full rounded-full px-4 text-sm font-medium text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
+
             tone === "orange"
               ? "bg-orange hover:bg-orange/90"
-              : "bg-navy hover:bg-navy-light",
+              : "brand-gradient hover:brightness-105",
           )}
         >
           {confirmLabel}

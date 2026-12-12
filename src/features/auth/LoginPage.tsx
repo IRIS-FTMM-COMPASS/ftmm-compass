@@ -4,10 +4,11 @@ import {
   ArrowRight,
   BookOpen,
   Check,
-  Compass,
   Copy,
   KeyRound,
   Download,
+  Eye,
+  EyeOff,
   Lock,
   Mail,
   User,
@@ -23,8 +24,8 @@ import {
 } from "@/features/auth/authService"
 import DevAccountPicker from "@/features/auth/components/DevAccountPicker"
 import { cn } from "@/shared/utils"
-
 import BrandLogo from "@/shared/ui/BrandLogo"
+import ftmmCompassLogo from "@/assets/branding/logo-ftmm-compass.png"
 
 interface LoginProps {
   onLogin: (user: AuthUser, expiresInSeconds?: number) => void
@@ -37,24 +38,37 @@ interface PendingSession {
   expiresInSeconds: number
 }
 
-const MODE_COPY: Record<Mode, {
-  title: string
-  subtitle: string
-  submit: string
-}> = {
+const MODE_COPY: Record<
+  Mode,
+  {
+    title: string
+
+    subtitle: string
+
+    submit: string
+  }
+> = {
   login: {
     title: "Selamat Datang",
+
     subtitle: "Gunakan akun FTMM untuk masuk",
+
     submit: "Masuk ke Dashboard",
   },
+
   register: {
     title: "Daftar Akun Baru",
+
     subtitle: "Gunakan email institusi yang valid untuk mendaftar",
+
     submit: "Buat Akun Mahasiswa",
   },
+
   recover: {
     title: "Pemulihan Kata Sandi",
+
     subtitle: "Masukkan kode pemulihan untuk mengatur ulang kata sandi",
+
     submit: "Perbarui Kata Sandi",
   },
 }
@@ -63,6 +77,7 @@ const INACTIVE_ACCOUNT_MESSAGE = "Akun Anda dinonaktifkan oleh admin"
 
 function isInactiveAccountError(error: unknown): boolean {
   if (!(error instanceof AuthApiError)) return false
+
   return (
     error.code === "account_inactive" ||
     error.message === INACTIVE_ACCOUNT_MESSAGE
@@ -73,23 +88,54 @@ interface FieldMessageProps {
   message: string | null
   id?: string
 }
+
 const CURRENT_YEAR = new Date().getFullYear()
 
 const INPUT_CLASS =
-  "w-full min-h-11 rounded-xl border border-border bg-surface px-4 text-foreground placeholder:text-muted focus:border-gold focus:ring-1 focus:ring-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 transition-all disabled:opacity-70"
+  "w-full min-h-11 rounded-xl border border-border bg-surface px-4 text-foreground placeholder:text-muted focus:border-blue-700 focus:ring-1 focus:ring-blue-700/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700/40 transition-[border-color,box-shadow,opacity] disabled:opacity-70"
 
 const ICON_INPUT_CLASS =
-  "w-full min-h-11 rounded-xl border border-border bg-surface pl-10 pr-4 text-foreground placeholder:text-muted focus:border-gold focus:ring-1 focus:ring-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 transition-all disabled:opacity-70"
+  "w-full min-h-11 rounded-xl border border-border bg-surface pl-10 pr-4 text-foreground placeholder:text-muted focus:border-blue-700 focus:ring-1 focus:ring-blue-700/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700/40 transition-[border-color,box-shadow,opacity] disabled:opacity-70"
 
 const ACTION_CLASS =
-  "min-h-11 w-full flex justify-center items-center gap-2 px-4 rounded-xl font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+  "min-h-9 w-full flex justify-center items-center gap-2 px-4 rounded-full font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
 
 function FieldMessage({ message, id }: FieldMessageProps) {
   if (!message) return null
+
   return (
     <p id={id} className="mt-1 text-xs text-orange" role="alert">
       {message}
     </p>
+  )
+}
+
+function PasswordVisibilityToggle({
+  visible,
+
+  onToggle,
+
+  disabled,
+}: {
+  visible: boolean
+
+  onToggle: () => void
+
+  disabled?: boolean
+}) {
+  const Icon = visible ? EyeOff : Eye
+
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      disabled={disabled}
+      aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+      aria-pressed={visible}
+      className="absolute right-1 top-1/2 flex min-h-9 min-w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:opacity-50"
+    >
+      <Icon className="h-5 w-5" />
+    </button>
   )
 }
 
@@ -103,15 +149,20 @@ interface RecoveryCodePanelProps {
 
 function RecoveryCodePanel({
   code,
+
   title,
+
   description,
+
   actionLabel,
+
   onAction,
 }: RecoveryCodePanelProps) {
   const [copyMessage, setCopyMessage] = useState<string | null>(null)
 
   const handleCopy = async () => {
     const copied = await copyToClipboard(code)
+
     setCopyMessage(
       copied
         ? "Kode berhasil disalin."
@@ -122,6 +173,7 @@ function RecoveryCodePanel({
   const handleDownload = () => {
     downloadTextFile(
       "kode-pemulihan-ftmm-compass.txt",
+
       `Kode Pemulihan FTMM Compass\n\nKode: ${code}\n\nSimpan kode ini di tempat yang aman. Kode ini hanya ditampilkan sekali.\n`,
     )
   }
@@ -129,16 +181,18 @@ function RecoveryCodePanel({
   return (
     <div className="space-y-5">
       <div className="flex justify-center">
-        <div className="w-12 h-12 rounded-full bg-gold/10 text-gold flex items-center justify-center border border-gold/30">
+        <div className="w-12 h-12 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center border border-teal-500/40">
           <Check className="w-6 h-6" />
         </div>
       </div>
       <div className="text-center space-y-1">
-        <h2 className="text-2xl font-heading font-bold text-navy">{title}</h2>
+        <h2 className="text-2xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
+          {title}
+        </h2>
         <p className="text-sm text-muted leading-relaxed">{description}</p>
       </div>
 
-      <div className="rounded-xl border border-gold/40 bg-background p-4">
+      <div className="rounded-xl border border-teal-500/40 bg-background p-4">
         <p className="text-xs font-semibold text-muted mb-2">Kode Pemulihan</p>
         <code className="block font-mono text-lg text-navy break-all select-all">
           {code}
@@ -154,6 +208,7 @@ function RecoveryCodePanel({
           onClick={() => void handleCopy()}
           className={cn(
             ACTION_CLASS,
+
             "border border-border bg-surface text-navy hover:bg-secondary",
           )}
         >
@@ -164,6 +219,7 @@ function RecoveryCodePanel({
           onClick={handleDownload}
           className={cn(
             ACTION_CLASS,
+
             "border border-border bg-surface text-navy hover:bg-secondary",
           )}
         >
@@ -179,7 +235,11 @@ function RecoveryCodePanel({
       <button
         type="button"
         onClick={onAction}
-        className={cn(ACTION_CLASS, "bg-navy text-white hover:bg-navy-light")}
+        className={cn(
+          ACTION_CLASS,
+
+          "brand-gradient text-white hover:brightness-105",
+        )}
       >
         {actionLabel} <ArrowRight className="w-5 h-5" />
       </button>
@@ -189,31 +249,54 @@ function RecoveryCodePanel({
 
 export default function Login({ onLogin }: LoginProps) {
   const [mode, setMode] = useState<Mode>("login")
+
   const [nim, setNim] = useState("")
+
   const [password, setPassword] = useState("")
+
+  const [showLoginPassword, setShowLoginPassword] = useState(false)
+
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false)
+
+  const [showRecoverPassword, setShowRecoverPassword] = useState(false)
+
   const [registerForm, setRegisterForm] = useState({
     email: "",
+
     full_name: "",
+
     student_number: "",
+
     admission_year: "",
+
     password: "",
   })
+
   const [recoverForm, setRecoverForm] = useState({
     recovery_code: "",
+
     new_password: "",
   })
+
   const [isLoading, setIsLoading] = useState(false)
+
   const [error, setError] = useState<unknown>(null)
+
   const [notice, setNotice] = useState<string | null>(null)
+
   const [pendingSession, setPendingSession] = useState<PendingSession | null>(
     null,
   )
+
   const [recoveryCode, setRecoveryCode] = useState<string | null>(null)
+
   const [recoveredCode, setRecoveredCode] = useState<string | null>(null)
 
   const switchMode = (next: Mode) => {
     setMode(next)
+
     setError(null)
+
     setNotice(null)
   }
 
@@ -223,18 +306,23 @@ export default function Login({ onLogin }: LoginProps) {
       : mode === "recover"
         ? "Pemulihan kata sandi gagal. Silakan coba lagi."
         : "Terjadi kesalahan saat masuk. Silakan coba lagi."
+
   const errorMessage = error ? authErrorMessage(error, fallbackMessage) : null
+
   const isAccountInactive = mode === "login" && isInactiveAccountError(error)
 
   const performLogin = async (identifier: string, passwordValue: string) => {
     setIsLoading(true)
+
     setError(null)
 
     try {
       const response = await authService.login({
         identifier,
+
         password: passwordValue,
       })
+
       onLogin(response.user, response.expires_in)
     } catch (err: unknown) {
       setError(err)
@@ -245,26 +333,36 @@ export default function Login({ onLogin }: LoginProps) {
 
   const handleLogin = async (e: FormEvent) => {
     e.preventDefault()
+
     await performLogin(nim.trim(), password)
   }
 
   const handleRegister = async (e: FormEvent) => {
     e.preventDefault()
+
     setIsLoading(true)
+
     setError(null)
 
     try {
       const response = await authService.register({
         email: registerForm.email.trim(),
+
         full_name: registerForm.full_name.trim(),
+
         student_number: registerForm.student_number.trim(),
+
         admission_year: Number(registerForm.admission_year),
+
         password: registerForm.password,
       })
+
       setPendingSession({
         user: response.user,
+
         expiresInSeconds: response.expires_in,
       })
+
       setRecoveryCode(response.recovery_code)
     } catch (err: unknown) {
       setError(err)
@@ -275,16 +373,22 @@ export default function Login({ onLogin }: LoginProps) {
 
   const handleRecover = async (e: FormEvent) => {
     e.preventDefault()
+
     setIsLoading(true)
+
     setError(null)
 
     try {
       const response = await authService.recover({
         recovery_code: recoverForm.recovery_code.trim(),
+
         new_password: recoverForm.new_password,
       })
+
       setRecoverForm({ recovery_code: "", new_password: "" })
+
       setRecoveredCode(response.recovery_code ?? "")
+
       setNotice(response.message ?? "Kata sandi berhasil diperbarui.")
     } catch (err: unknown) {
       setError(err)
@@ -297,51 +401,60 @@ export default function Login({ onLogin }: LoginProps) {
     if (pendingSession) {
       onLogin(pendingSession.user, pendingSession.expiresInSeconds)
     }
+
     setPendingSession(null)
+
     setRecoveryCode(null)
   }
 
   const backToLogin = () => {
     setRecoveredCode(null)
+
     setNotice(null)
+
     setError(null)
+
     setMode("login")
   }
 
   const hero = (
-    <div className="hidden lg:flex w-1/2 bg-navy relative overflow-hidden flex-col justify-between p-12">
-      <div className="absolute inset-0 z-0 bg-gradient-to-br from-navy-dark via-navy to-navy-light/90">
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none" />
+    <div className="hidden lg:flex w-1/2 bg-teal-500 relative overflow-hidden flex-col justify-center p-12">
+      <div className="hero-gradient absolute inset-0 z-0">
+        <div className="absolute -top-24 -left-24 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute inset-0 bg-[radial-gradient(var(--color-gold)_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.04]" />
+        <div className="absolute inset-0 bg-[radial-gradient(var(--color-teal-500)_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.04]" />
       </div>
+      <div className="gradient-grain-overlay pointer-events-none absolute inset-0 z-[1]" />
 
-      <div className="relative z-10 flex items-center gap-3">
-        <div className="w-12 h-12 rounded-full bg-gold/10 flex items-center justify-center text-gold border border-gold/30">
-          <Compass className="w-7 h-7" />
-        </div>
-        <div>
-          <div className="font-heading font-bold text-xl text-gold tracking-wide">
-            FTMM COMPASS
+      <div className="absolute inset-x-12 top-12 z-10 flex items-center justify-between gap-6">
+        <div className="flex items-center gap-3">
+          <img
+            src={ftmmCompassLogo}
+            alt=""
+            aria-hidden="true"
+            className="h-8 w-auto shrink-0 object-contain"
+          />
+          <div>
+            <div className="font-heading font-bold text-xl text-white tracking-wide">
+              FTMM COMPASS
+            </div>
+            <p className="text-xs text-white uppercase tracking-wider font-mono">
+              Academic Advisor
+            </p>
           </div>
-          <p className="text-xs text-teal-light uppercase tracking-wider font-mono">
-            Academic Advisor
-          </p>
         </div>
+        <BrandLogo variant="login-hero" />
       </div>
 
-      <div className="relative z-10 max-w-lg">
-        <h2 className="text-4xl font-heading font-bold text-white leading-tight mb-6">
+      <div className="relative z-10 max-w-3xl">
+        <h2 className="text-4xl xl:text-[3.5rem] font-heading font-bold text-white leading-tight text-balance mb-6">
           Navigasi Perjalanan Akademikmu Bersama FTMM
         </h2>
-        <p className="text-teal-light text-lg mb-8">
+        <p className="max-w-xl text-white text-lg">
           Platform penasihat akademik terpadu untuk mahasiswa Fakultas Teknologi
           Maju dan Multidisiplin Universitas Airlangga. Susun rencana studi,
           atur jadwal, dan capai target kelulusanmu.
         </p>
-        <div className="flex gap-4 items-center">
-          <BrandLogo variant="login-hero" />
-        </div>
       </div>
     </div>
   )
@@ -399,7 +512,7 @@ export default function Login({ onLogin }: LoginProps) {
         <div className="max-w-md w-full">
           <div className="text-center mb-8">
             <BrandLogo variant="login-form" className="lg:hidden" />
-            <h1 className="text-3xl font-heading font-bold text-navy mb-2">
+            <h1 className="text-2xl md:text-3xl font-heading font-bold brand-gradient bg-clip-text text-transparent mb-2">
               {MODE_COPY[mode].title}
             </h1>
             <p className="text-muted text-sm">{MODE_COPY[mode].subtitle}</p>
@@ -475,7 +588,7 @@ export default function Login({ onLogin }: LoginProps) {
                   <button
                     type="button"
                     onClick={() => switchMode("recover")}
-                    className="min-h-11 inline-flex items-center text-xs text-navy font-medium hover:text-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
+                    className="min-h-9 inline-flex items-center text-xs brand-gradient bg-clip-text text-transparent font-medium hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
                   >
                     Lupa sandi?
                   </button>
@@ -484,13 +597,18 @@ export default function Login({ onLogin }: LoginProps) {
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                   <input
                     id="login-password"
-                    type="password"
+                    type={showLoginPassword ? "text" : "password"}
                     required
                     autoComplete="current-password"
                     placeholder="Masukkan Kata Sandi"
-                    className={ICON_INPUT_CLASS}
+                    className={cn(ICON_INPUT_CLASS, "pr-12")}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    disabled={isLoading}
+                  />
+                  <PasswordVisibilityToggle
+                    visible={showLoginPassword}
+                    onToggle={() => setShowLoginPassword((v) => !v)}
                     disabled={isLoading}
                   />
                 </div>
@@ -501,7 +619,8 @@ export default function Login({ onLogin }: LoginProps) {
                 disabled={isLoading}
                 className={cn(
                   ACTION_CLASS,
-                  "bg-navy text-white hover:bg-navy-light",
+
+                  "brand-gradient text-white hover:brightness-105",
                 )}
               >
                 {isLoading ? (
@@ -541,6 +660,7 @@ export default function Login({ onLogin }: LoginProps) {
                     onChange={(e) =>
                       setRegisterForm((prev) => ({
                         ...prev,
+
                         email: e.target.value,
                       }))
                     }
@@ -575,6 +695,7 @@ export default function Login({ onLogin }: LoginProps) {
                     onChange={(e) =>
                       setRegisterForm((prev) => ({
                         ...prev,
+
                         full_name: e.target.value,
                       }))
                     }
@@ -605,6 +726,7 @@ export default function Login({ onLogin }: LoginProps) {
                       onChange={(e) =>
                         setRegisterForm((prev) => ({
                           ...prev,
+
                           student_number: e.target.value,
                         }))
                       }
@@ -636,6 +758,7 @@ export default function Login({ onLogin }: LoginProps) {
                     onChange={(e) =>
                       setRegisterForm((prev) => ({
                         ...prev,
+
                         admission_year: e.target.value,
                       }))
                     }
@@ -657,20 +780,26 @@ export default function Login({ onLogin }: LoginProps) {
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                   <input
                     id="register-password"
-                    type="password"
+                    type={showRegisterPassword ? "text" : "password"}
                     required
                     minLength={8}
                     autoComplete="new-password"
                     placeholder="Minimal delapan karakter"
-                    className={ICON_INPUT_CLASS}
+                    className={cn(ICON_INPUT_CLASS, "pr-12")}
                     value={registerForm.password}
                     onChange={(e) =>
                       setRegisterForm((prev) => ({
                         ...prev,
+
                         password: e.target.value,
                       }))
                     }
                     aria-invalid={Boolean(fieldError(error, "password"))}
+                    disabled={isLoading}
+                  />
+                  <PasswordVisibilityToggle
+                    visible={showRegisterPassword}
+                    onToggle={() => setShowRegisterPassword((v) => !v)}
                     disabled={isLoading}
                   />
                 </div>
@@ -682,7 +811,8 @@ export default function Login({ onLogin }: LoginProps) {
                 disabled={isLoading}
                 className={cn(
                   ACTION_CLASS,
-                  "bg-navy text-white hover:bg-navy-light",
+
+                  "brand-gradient text-white hover:brightness-105",
                 )}
               >
                 {isLoading ? (
@@ -715,6 +845,7 @@ export default function Login({ onLogin }: LoginProps) {
                     onChange={(e) =>
                       setRecoverForm((prev) => ({
                         ...prev,
+
                         recovery_code: e.target.value,
                       }))
                     }
@@ -736,20 +867,26 @@ export default function Login({ onLogin }: LoginProps) {
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                   <input
                     id="recover-password"
-                    type="password"
+                    type={showRecoverPassword ? "text" : "password"}
                     required
                     minLength={8}
                     autoComplete="new-password"
                     placeholder="Minimal delapan karakter"
-                    className={ICON_INPUT_CLASS}
+                    className={cn(ICON_INPUT_CLASS, "pr-12")}
                     value={recoverForm.new_password}
                     onChange={(e) =>
                       setRecoverForm((prev) => ({
                         ...prev,
+
                         new_password: e.target.value,
                       }))
                     }
                     aria-invalid={Boolean(fieldError(error, "new_password"))}
+                    disabled={isLoading}
+                  />
+                  <PasswordVisibilityToggle
+                    visible={showRecoverPassword}
+                    onToggle={() => setShowRecoverPassword((v) => !v)}
                     disabled={isLoading}
                   />
                 </div>
@@ -761,7 +898,8 @@ export default function Login({ onLogin }: LoginProps) {
                 disabled={isLoading}
                 className={cn(
                   ACTION_CLASS,
-                  "bg-navy text-white hover:bg-navy-light",
+
+                  "brand-gradient text-white hover:brightness-105",
                 )}
               >
                 {isLoading ? (
@@ -780,7 +918,7 @@ export default function Login({ onLogin }: LoginProps) {
                 <button
                   type="button"
                   onClick={() => switchMode("register")}
-                  className="min-h-11 inline-flex items-center font-semibold text-navy hover:text-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
+                  className="min-h-9 inline-flex items-center font-semibold brand-gradient bg-clip-text text-transparent hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
                 >
                   Daftar akun
                 </button>
@@ -791,14 +929,14 @@ export default function Login({ onLogin }: LoginProps) {
                 <button
                   type="button"
                   onClick={() => switchMode("login")}
-                  className="min-h-11 inline-flex items-center font-semibold text-navy hover:text-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
+                  className="min-h-9 inline-flex items-center font-semibold brand-gradient bg-clip-text text-transparent hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
                 >
                   Kembali ke masuk
                 </button>
               </p>
             )}
             <p className="text-xs text-muted">
-              © {CURRENT_YEAR} Fakultas Teknologi Maju dan Multidisiplin
+              © {CURRENT_YEAR} Innovative Research on Intelligent System
               <br />
               Universitas Airlangga
             </p>
