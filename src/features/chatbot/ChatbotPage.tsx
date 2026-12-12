@@ -65,6 +65,7 @@ export default function Chatbot({
   onResetChat,
 }: ChatbotProps) {
   const [input, setInput] = useState("")
+
   const [showInfo, setShowInfo] = useState(false)
 
   const [isLoading, setIsLoading] = useState(false)
@@ -513,6 +514,7 @@ export default function Chatbot({
           if (isLoading && msg.role === "assistant" && !msg.content.trim()) {
             return null
           }
+
           return (
             <div
               key={msg.id}
