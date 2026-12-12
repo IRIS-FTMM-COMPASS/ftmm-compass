@@ -50,7 +50,7 @@ Karakter visual yang ingin dicapai, berurutan dari yang paling menentukan:
 5. **Konsisten** — komponen yang sama selalu terlihat sama. Warna baru hanya boleh masuk
    lewat token di `src/index.css`; tidak ada hex yang ditulis langsung di JSX/TSX.
 
-Kata kunci visual: *bright blue-cyan, turquoise accent fresh, golden yellow sparingly,
+Kata kunci visual: *bright blue-cyan, turquoise accent fresh,
 grain texture halus pada momen brand, tipografi Plus Jakarta Sans yang bersahabat.*
 
 ## 2. Warna
@@ -59,8 +59,8 @@ grain texture halus pada momen brand, tipografi Plus Jakarta Sans yang bersahaba
 
 | Keluarga | Warna | Token utama | Peran |
 | --- | --- | --- | --- |
-| Primary Blue | Blue 800 `#245A91` | `--color-navy`, `--color-blue-800` | Heading, hover tombol primer, teks di atas cyan muda |
-| | Blue 700 `#286CB0` | `--color-navy-light`, `--color-blue-700`, `--color-primary` | Tombol primer, link, focus ring, ikon interaktif |
+| Primary Blue | Blue 800 `#245A91` | `--color-navy`, `--color-blue-800` | Teks di atas cyan muda, state aktif, teks display pendukung |
+| | Blue 700 `#286CB0` | `--color-navy-light`, `--color-blue-700`, `--color-primary` | Link, focus ring, ikon interaktif, teks hover |
 | | Blue 500 `#3B8FC8` | `--color-blue-500`, slot `--color-teal` | Aksen terang, ikon, indikator progres |
 | | Sky 450 `#438FCA` | `--color-sky-450` | Stop tengah gradient brand |
 | Secondary Cyan | Cyan 100 `#DDF1F9` | `--color-cyan-100`, `--color-blue-100`, `--color-teal-light` | Surface terang, active navigation, badge informasi |
@@ -70,9 +70,6 @@ grain texture halus pada momen brand, tipografi Plus Jakarta Sans yang bersahaba
 | Accent Turquoise | Teal 100 `#DDF7F2` | `--color-teal-100` | Background accent badge |
 | | Teal 500 `#22B8A7` | `--color-teal-500` | Aksen turquoise vivid (ujung gradient) |
 | | Teal 700 `#0F766E` | `--color-teal-700` | Teks accent badge di atas Teal 100 |
-| Accent Golden Yellow | Yellow 500 `#F2C94C` | `--color-gold`, `--color-yellow-500` | Highlight langka: badge, penanda, aksen brand |
-| | Yellow 600 `#E9B92E` | `--color-gold-hover`, `--color-yellow-600` | Varian kuning lebih dalam |
-| | Yellow 100 `#FFF4C7` | `--color-yellow-100` | Background warning lembut |
 | Netral | White `#FFFFFF` | `--color-surface`, `--color-card` | Kartu, modal, input, navbar atas |
 | | Gray 50 `#F6FAFC` | `--color-background`, `--color-warm-bg`, `--color-gray-50` | Background utama aplikasi |
 | | Gray 100 `#EDF4F8` | `--color-gray-100`, `--color-accent` | Hover, header tabel, surface subtil |
@@ -82,8 +79,8 @@ grain texture halus pada momen brand, tipografi Plus Jakarta Sans yang bersahaba
 | | Gray 900 `#263746` | `--color-foreground`, `--color-navy-dark`, `--color-gray-900` | Teks utama dan heading |
 
 Token historis tetap dipakai di banyak komponen dan nilainya sudah dipetakan ulang ke
-palette ini: slot `--color-navy*` = keluarga Biru 700/800/Gray 900, slot `--color-gold*` =
-Golden Yellow, slot `--color-teal*` = rentang Blue 500 → Cyan 100 → Blue 800,
+palette ini: slot `--color-navy*` = keluarga Biru 700/800/Gray 900; slot `--color-gold*`
+adalah alias historis yang tidak lagi ditetapkan sebagai warna aksen — jangan dipakai untuk aksen baru; slot `--color-teal*` = rentang Blue 500 → Cyan 100 → Blue 800,
 `--color-orange` = teks warning `#854D0E`. Jangan memberi nilai di luar pemetaan ini.
 
 ### 2.2 Hierarki proporsi
@@ -98,8 +95,7 @@ Komposisi warna keseluruhan aplikasi mengikuti proporsi ini (dari Color Guidelin
 | Bright Cyan | 10% | Gradient brand, highlight visual, grafik |
 | Turquoise | 5% | Badge terpilih, sentuhan akhir gradient |
 
-Cyan dan kuning tidak dipakai berlebihan dalam satu komponen yang sama. Kuning adalah aksen
-perhatian sesaat (badge/penanda), bukan warna struktur.
+Cyan tidak dipakai berlebihan dalam satu komponen yang sama.
 
 ### 2.3 Semantic tokens (shadcn/ui)
 
@@ -128,8 +124,7 @@ perhatian sesaat (badge/penanda), bukan warna struktur.
 | Information | `#DDF1F9` (`--color-info-bg`) | `#245A91` |
 | Neutral | `#EDF4F8` (`--color-neutral-bg`) | `#526779` |
 
-Aturan: status selalu pasangan background lembut + teks gelapnya. Kuning brand
-(`#F2C94C`) bukan pengganti warning. Warna solid status hanya untuk ikon/angka besar.
+Aturan: status selalu pasangan background lembut + teks gelapnya. Warna solid status hanya untuk ikon/angka besar.
 
 ### 2.5 Pemetaan komponen
 
@@ -138,8 +133,8 @@ Aturan: status selalu pasangan background lembut + teks gelapnya. Kuning brand
 | Background utama | `#F6FAFC` | `#263746` | — |
 | Navbar atas | `#FFFFFF` | `#526779` | `#DFE8EF` (bawah) |
 | Active navigation | `#EFF6FF` | `#245A91` | — |
-| Tombol primer (aplikasi) | `#286CB0` | `#FFFFFF` | — |
-| Tombol primer hover | `#245A91` | `#FFFFFF` | — |
+| Tombol primer (aplikasi) | `.brand-gradient` (royal blue) | Putih | — |
+| Tombol primer hover | brightness-105 pada gradasi yang sama | Putih | — |
 | Tombol sekunder | `#DDF1F9` | `#245A91` | `#DDF1F9` |
 | Accent badge (Terpilih) | `#0F766E` | Putih | — |
 | Kartu | `#FFFFFF` | `#263746` | `#DFE8EF` |
@@ -150,13 +145,13 @@ Aturan: status selalu pasangan background lembut + teks gelapnya. Kuning brand
 
 ### 2.6 Sistem gradient
 
-Gradient hanya untuk area brand/hero dan kartu informasi tertentu — **tidak** untuk tabel,
-form, input, atau tombol aplikasi biasa.
+Gradient dipakai untuk area brand/hero, teks display, pil/tab/filter aktif, tombol
+primer aplikasi, badge identitas, dan banner header halaman — **tidak** untuk tabel, form, atau input.
 
 | Nama | Definisi | Pemakaian |
 | --- | --- | --- |
 | Signature Gradient (hero login) | `radial-gradient(circle at 0% 0%, #16CABB 0%, #38D5D5 20%, #74E3F5 36%, #419DEE 54%, #3972E4 70%, #2B54C8 82%, #2143B0 92%, #1B3796 100%)` | Panel hero login (`.hero-gradient`) |
-| Brand Gradient (aksi login) | `linear-gradient(to right, #3365D4 0%, #3972E4 45%, #2B54C8 100%)` | Judul form, link, tombol submit login (`.brand-gradient`) |
+| Brand Gradient (aksi & display) | `linear-gradient(to right, #3365D4 0%, #3972E4 45%, #2B54C8 100%)` | Teks display, pil/tab/filter aktif, tombol primer aplikasi, badge identitas, tombol submit login (`.brand-gradient`) |
 | Primary Gradient (konsep) | `#286CB0 → #438FCA → #55C3ED` | Banner/header halaman bila diperlukan |
 | Soft Gradient (konsep) | `#DDF1F9 → #A9E5EB → #DDF7F2` | Kartu informasi terang, permukaan dekoratif tanpa teks kecil |
 
@@ -192,7 +187,7 @@ Pasangan acuan (dari Color Guideline §9, diukur terhadap putih/latar):
 | `#647789` di atas putih | 4,62:1 | AA (batas bawah teks kecil) |
 
 Aturan turunannya: teks putih hanya di atas Blue 700/800 atau Teal 700; jangan pernah teks
-putih di atas Cyan 400/500 atau Yellow 500. Teks di atas kuning selalu `#263746`.
+putih di atas Cyan 400/500.
 Teks cyan terang tidak dipakai untuk teks kecil, terutama di atas putih.
 
 ### 2.9 Warna kategori prodi (pengecualian terdokumentasi)
@@ -263,8 +258,7 @@ yang memang tabular/kode — bukan untuk label dekoratif baru.
 
 | Jenis | Background | Teks | Hover | Radius |
 | --- | --- | --- | --- | --- |
-| Primer aplikasi | `#286CB0` (`bg-navy-light`/`bg-primary`) | Putih | `#245A91` (`hover:bg-navy`) | `rounded-full` (pil) |
-| Primer brand (login) | `.brand-gradient` (royal blue) | Putih | `brightness-105` | `rounded-full` (pil) |
+| Primer aplikasi & login | `.brand-gradient` (royal blue) | Putih | `brightness-105` | `rounded-full` (pil) |
 | Sekunder | `#DDF1F9` (`bg-secondary`) | `#245A91` | sedikit lebih pekat | `rounded-full` (pil) |
 | Ghost/ikon | transparan | tinta terkini | `bg-accent` (Gray 100) | `rounded-full` (pil) |
 
@@ -276,8 +270,8 @@ keadaan `disabled:opacity-70` dan `cursor-not-allowed`
 
 ### 5.2 Tautan dan teks aksi
 
-- Di halaman aplikasi: teks Blue 700/800, hover tidak berubah warna menjadi kuning
-  (kuning hanya penanda sesaat). Focus-visible ring biru.
+ - Di halaman aplikasi: teks Blue 700/800, hover tidak berubah warna menjadi aksen lain.
+  Focus-visible ring biru.
  - Di area login dan display halaman aplikasi: tautan, judul, dan angka statistik besar
   memakai gradasi brand sebagai teks (`.brand-gradient` + `bg-clip-text text-transparent`)
   agar menyatu dengan hero; hover `brightness-110`. Display halaman aplikasi mencakup
@@ -303,8 +297,8 @@ keadaan `disabled:opacity-70` dan `cursor-not-allowed`
 - Judul kartu 18px bold tinta Gray 900; isi 14px; meta 12px muted.
 - Kartu status sukses memakai pasangan success-bg/success; penekanan terpilih memakai
   accent badge turquoise solid (Teal 700, teks putih) — bukan hijau emerald Tailwind mentah.
-- Tanpa garis aksen dekoratif (mis. garis emas) di bawah judul kartu; aksen kuning hanya
-  untuk badge mungil dan avatar inisial. Hindari kartu bertumpuk berbingkai ganda.
+ - Tanpa garis aksen dekoratif di bawah judul kartu; aksen hanya untuk badge status dan
+  penanda kecil. Hindari kartu bertumpuk berbingkai ganda.
 
 ### 5.5 Badge dan chip
 
@@ -322,7 +316,7 @@ keadaan `disabled:opacity-70` dan `cursor-not-allowed`
 | --- | --- |
 | Default | Teks foreground semibold; hover bg Gray 100 + teks Blue 800 |
 | Aktif | Pil penuh bg Blue 50, teks Blue 800 (`aria-current="page"`) |
-| Profil aktif | sama dengan aktif; avatar inisial boleh aksen gold dengan teks Gray 900 |
+| Profil aktif | sama dengan aktif; avatar inisial memakai gradasi brand dengan teks putih |
 
 Item menu desktop berupa teks pil tanpa ikon; panel mobile memakai ikon Lucide outline
 20px. Item tidak aktif tidak memakai background berwarna — warna hanya untuk state aktif
@@ -372,8 +366,8 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
 
 ## 7. Dekorasi dan imagery
 
-- Dekorasi hero login yang diizinkan: gradient brand + grain (§2.7), blob blur emas/biru
-  sangat lembut di sudut, dan pola titik radial emas opacity ±4% — semuanya hanya di panel hero.
+ - Dekorasi hero login yang diizinkan: gradient brand + grain (§2.7), blob blur berwarna
+  lembut di sudut, dan pola titik radial opacity ±4% — semuanya hanya di panel hero.
 - Konten visual lain memakai tangkapan nyata produk (screenshot UI asli) atau ikon Lucide;
   jangan membuat dashboard palsu dari bar abu-abu, jangan memakai emoji sebagai ikon UI.
 - Tidak ada glassmorphism (backdrop-blur panel kaca), glow, atau blob gradasi dekoratif
@@ -396,16 +390,16 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
 
 - Mulai dari token: ubah warna di `@theme`/`@layer utilities`, bukan di file komponen.
 - Pertahankan proporsi 45/25/15/10/5: putih & abu mendominasi, biru untuk aksi, cyan untuk
-  momen brand, turquoise/kuning sebagai aksen kecil.
-- Pakai gradient hanya di hero/banner/kartu highlight; selalu solid untuk tombol aplikasi,
-  tabel, dan form.
+  momen brand, turquoise sebagai aksen kecil.
+ - Pakai gradient untuk hero/banner, teks display, pil/tab/filter aktif, dan tombol
+  primer; selalu solid untuk tabel dan form.
 - Uji setiap perubahan warna pada teks kecil terhadap kontras AA sebelum dipakai.
 
 **Hindari**
 
  - Mengembalikan navbar atas atau panel konten ke biru/navy gelap pekat.
 - Menulis hex warna langsung di JSX/TSX (di luar definisi token/utilitas di `index.css`).
-- Teks putih di atas Cyan 400/500 atau Yellow 500; teks cyan terang untuk teks kecil.
+ - Teks putih di atas Cyan 400/500; teks cyan terang untuk teks kecil.
 - Bayangan pada kartu/tombol diam, gradient pada input/tabel, grain pada area kerja.
 - Warna kategori prodi untuk keperluan selain identitas prodi.
 
@@ -430,8 +424,8 @@ palette baru — jangan menambah makna baru pada slot lama.
 
 - Headline hero login tiga baris (56px, `text-balance`) — atas permintaan produk; headline
   lain tetap maksimal dua baris.
-- Gradient pada teks dan tombol submit **login** (`.brand-gradient`) — momen brand,
-  bukan pola tombol aplikasi umum (aplikasi memakai solid Blue 700).
+ - Gradient pada teks display, pil/tab/filter aktif, tombol primer aplikasi, dan header
+  Compass AI (`.brand-gradient`/`.hero-gradient`) adalah pola aktif saat ini.
 - Grain hero pada opacity 0,6 blend normal — melebihi rentang awal guideline
   (12–18% soft-light) atas keputusan produk agar tekstur terbaca pada zoom 100%.
 - Label mono uppercase kecil hanya pada lockup brand hero dan data tabular (NIM/kode).

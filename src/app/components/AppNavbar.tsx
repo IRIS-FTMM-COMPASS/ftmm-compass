@@ -89,7 +89,7 @@ export default function AppNavbar({
               className={cn(
                 "flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-heading text-xs font-bold",
                 isProfileActive
-                  ? "bg-gold text-navy-dark"
+                  ? "brand-gradient text-white"
                   : "bg-blue-100 text-navy",
               )}
             >
