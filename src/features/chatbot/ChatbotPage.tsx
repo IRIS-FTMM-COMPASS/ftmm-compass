@@ -460,27 +460,17 @@ export default function Chatbot({
           </p>
         </div>
         <div className="flex items-center gap-2.5 relative z-10">
-          <div className="flex items-center gap-2 flex-shrink-0">
-            <span
-              className={cn(
-                "w-2 h-2 rounded-full",
-
-                backendStatus?.chatbot_service_online
-                  ? "bg-teal animate-pulse"
-                  : "bg-warning animate-pulse",
-              )}
-            />
-            <span className="text-xs font-mono text-white/80 whitespace-nowrap">
-              <span className="sm:hidden">
-                {backendStatus?.chatbot_service_online ? "Live" : "Mode aturan"}
+          {backendStatus?.chatbot_service_online && (
+            <div className="flex items-center gap-2 flex-shrink-0">
+              <span className="w-2 h-2 rounded-full bg-teal animate-pulse" />
+              <span className="text-xs font-mono text-white/80 whitespace-nowrap">
+                <span className="sm:hidden">Live</span>
+                <span className="hidden sm:inline">
+                  {`Live, ${backendStatus.chatbot_model || "Hybrid Engine"}`}
+                </span>
               </span>
-              <span className="hidden sm:inline">
-                {backendStatus?.chatbot_service_online
-                  ? `Live, ${backendStatus.chatbot_model || "Hybrid Engine"}`
-                  : "Rule Engine Fallback"}
-              </span>
-            </span>
-          </div>
+            </div>
+          )}
           <button
             type="button"
             onClick={onResetChat}
@@ -591,7 +581,7 @@ export default function Chatbot({
               <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse delay-150" />
               <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse delay-300" />
               <span className="text-xs text-muted font-mono ml-2">
-                Memvalidasi kurikulum & menyusun rencana...
+                Memproses pertanyaan Anda...
               </span>
             </div>
           </div>
@@ -631,7 +621,7 @@ export default function Chatbot({
             onClick={isLoading ? handleStop : () => handleSend()}
             disabled={!isLoading && !input.trim()}
             aria-label={isLoading ? "Hentikan respons" : "Kirim pesan"}
-            className="absolute right-2 flex h-10 w-10 items-center justify-center bg-navy-light text-white rounded-xl hover:bg-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-1"
+            className="absolute right-2 flex h-[34px] w-[34px] items-center justify-center bg-navy-light text-white rounded-xl hover:bg-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-1"
           >
             {isLoading ? (
               <Square className="w-4 h-4 fill-current" />

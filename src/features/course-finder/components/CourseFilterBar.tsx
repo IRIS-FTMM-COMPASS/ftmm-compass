@@ -156,7 +156,7 @@ export default function CourseFilterBar({
               onClick={() => setActiveProgram("all")}
               aria-pressed={activeProgram === "all"}
               className={cn(
-                "min-h-11 min-w-11 px-4 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0",
+                "min-h-9 min-w-11 px-4 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0",
 
                 activeProgram === "all"
                   ? "brand-gradient text-white shadow-xs font-semibold"
@@ -179,7 +179,7 @@ export default function CourseFilterBar({
                   title={p}
                   aria-pressed={isActive}
                   className={cn(
-                    "min-h-11 min-w-11 px-4 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0",
+                    "min-h-9 min-w-11 px-4 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0",
 
                     isActive
                       ? "brand-gradient text-white shadow-xs font-bold"
@@ -198,7 +198,7 @@ export default function CourseFilterBar({
 
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-border/50 text-xs">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex h-11 items-stretch rounded-lg border border-border bg-background p-0.5">
+            <div className="inline-flex h-9 items-stretch rounded-lg border border-border bg-background p-0.5">
               <button
                 type="button"
                 onClick={() => setSelectedType("all")}
@@ -243,7 +243,7 @@ export default function CourseFilterBar({
               </button>
             </div>
 
-            <div className="inline-flex h-11 items-stretch rounded-lg border border-border bg-background p-0.5">
+            <div className="inline-flex h-9 items-stretch rounded-lg border border-border bg-background p-0.5">
               <button
                 type="button"
                 onClick={() => setSelectedParity("all")}
@@ -292,7 +292,7 @@ export default function CourseFilterBar({
               <select
                 value={selectedCredits}
                 onChange={(e) => setSelectedCredits(e.target.value)}
-                className="h-11 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
+                className="h-9 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
                 aria-label="Filter Bobot SKS"
               >
                 <option value="all">Bobot SKS: Semua</option>
@@ -312,7 +312,7 @@ export default function CourseFilterBar({
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="h-11 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
+                className="h-9 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
                 aria-label="Filter Kategori PDB"
               >
                 <option value="all">Kategori: Semua</option>
@@ -330,7 +330,7 @@ export default function CourseFilterBar({
                     e.target.value as "all" | "open" | "closed",
                   )
                 }
-                className="h-11 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
+                className="h-9 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
                 aria-label="Filter Ketersediaan"
               >
                 <option value="all">Status Kelas: Semua</option>
@@ -344,7 +344,7 @@ export default function CourseFilterBar({
               onClick={() => setFilterMostDemanded(!filterMostDemanded)}
               aria-pressed={filterMostDemanded}
               className={cn(
-                "inline-flex h-11 items-center gap-1.5 rounded-lg border px-4 text-xs font-semibold transition-colors cursor-pointer",
+                "inline-flex h-9 items-center gap-1.5 rounded-lg border px-4 text-xs font-semibold transition-colors cursor-pointer",
 
                 filterMostDemanded
                   ? "brand-gradient text-white border-transparent shadow-xs"
@@ -360,7 +360,7 @@ export default function CourseFilterBar({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex h-11 items-center gap-1.5 rounded-lg border border-border bg-background px-4 text-xs font-medium text-muted transition-colors hover:border-cyan-500 hover:text-navy cursor-pointer"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-4 text-xs font-medium text-muted transition-colors hover:border-cyan-500 hover:text-navy cursor-pointer"
                 title="Reset seluruh filter"
               >
                 <RotateCcw className="w-3 h-3" />

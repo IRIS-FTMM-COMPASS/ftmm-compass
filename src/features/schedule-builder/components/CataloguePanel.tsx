@@ -114,7 +114,7 @@ export default function CataloguePanel({
             aria-pressed={parity === option.value}
             onClick={() => setParity(option.value)}
             className={cn(
-              "min-h-11 cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors",
+              "min-h-9 cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors",
               parity === option.value
                 ? "brand-gradient text-white"
                 : "border border-border bg-surface text-foreground hover:bg-accent",

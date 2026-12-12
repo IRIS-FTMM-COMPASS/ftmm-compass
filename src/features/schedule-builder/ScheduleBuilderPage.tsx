@@ -232,17 +232,17 @@ export default function ScheduleBuilderPage() {
                   className="h-4 w-4 text-navy"
                   aria-hidden="true"
                 />
-                Keranjang Mata Kuliah
+                Kelas Dipilih
               </h3>
               <span className="rounded-full bg-accent px-2.5 py-0.5 font-mono text-[11px] font-semibold text-navy">
-                {cart.length} item
+                {cart.length} MK
               </span>
             </div>
 
             {cart.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border px-4 py-8 text-center">
                 <p className="text-sm font-medium text-foreground">
-                  Keranjang masih kosong
+                  Belum ada kelas yang dipilih
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
                   Tambahkan mata kuliah dari katalog, lalu pilih kelas yang

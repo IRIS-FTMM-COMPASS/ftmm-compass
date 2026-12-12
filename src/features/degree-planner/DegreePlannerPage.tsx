@@ -1151,7 +1151,7 @@ export default function DegreePlanner({
               onClick={() => setActiveTab(tab.key)}
               aria-pressed={activeTab === tab.key}
               className={cn(
-                "flex items-center gap-2 px-4 min-h-11 rounded-lg text-sm font-medium transition-all cursor-pointer",
+                "flex items-center gap-2 px-4 min-h-9 rounded-lg text-sm font-medium transition-all cursor-pointer",
 
                 activeTab === tab.key
                   ? "brand-gradient text-white shadow-sm"
@@ -1374,7 +1374,7 @@ export default function DegreePlanner({
                     type="button"
                     onClick={() => setActiveTimetableSem(sem)}
                     className={cn(
-                      "min-h-11 min-w-11 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1",
+                      "min-h-9 min-w-11 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1",
 
                       isActive
                         ? "brand-gradient text-white shadow-2xs"
