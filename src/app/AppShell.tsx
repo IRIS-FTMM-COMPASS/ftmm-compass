@@ -287,7 +287,6 @@ export default function AppShell() {
       />
 
       <main className="flex flex-1 flex-col overflow-hidden relative">
-
         <div
           className={cn(
             "flex-1 overflow-auto relative",
