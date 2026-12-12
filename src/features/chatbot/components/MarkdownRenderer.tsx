@@ -165,9 +165,7 @@ export function MarkdownRenderer({
           thead: ({ children }) => (
             <thead
               className={cn(
-                isUser
-                  ? "bg-navy-dark/10"
-                  : "bg-navy/5 text-navy font-semibold",
+                isUser ? "bg-white/10" : "bg-navy/5 text-navy font-semibold",
               )}
             >
               {children}
