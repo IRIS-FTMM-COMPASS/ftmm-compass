@@ -1374,7 +1374,7 @@ export default function DegreePlanner({
                     type="button"
                     onClick={() => setActiveTimetableSem(sem)}
                     className={cn(
-                      "min-h-11 min-w-11 px-2 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1",
+                      "min-h-11 min-w-11 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1",
 
                       isActive
                         ? "bg-navy text-white shadow-2xs"
