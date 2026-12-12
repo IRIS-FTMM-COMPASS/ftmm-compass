@@ -20,10 +20,6 @@ import type {
 import { PlacedCourse } from "@/features/degree-planner/types"
 
 import type { ReloadableResource } from "@/features/degree-planner/state/useReloadableFetch"
-import {
-  BUILDER_COLOR_DOTS,
-  BUILDER_COLOR_PALETTE,
-} from "@/features/schedule-builder/builder"
 
 interface ClassSelectorPanelProps {
   activeSemester: number
@@ -304,7 +300,7 @@ export default function ClassSelectorPanel({
             </button>
           </div>
         ) : (
-          offerings.map((offering, offeringIndex) => {
+          offerings.map((offering) => {
             const placedCourse = semesterCourses.find(
               (c) =>
                 c.id === offering.courseId || c.code === offering.courseCode,
@@ -316,13 +312,6 @@ export default function ClassSelectorPanel({
               ""
 
             const hasConflict = conflictingCourseIds.has(offering.courseCode)
-            const palette =
-              BUILDER_COLOR_PALETTE[
-                offeringIndex % BUILDER_COLOR_PALETTE.length
-              ]
-
-            const dot =
-              BUILDER_COLOR_DOTS[offeringIndex % BUILDER_COLOR_DOTS.length]
 
             return (
               <div
@@ -332,35 +321,31 @@ export default function ClassSelectorPanel({
 
                   hasConflict
                     ? "bg-danger/4 border-danger/40 ring-1 ring-danger/20"
-                    : palette,
+                    : "bg-surface border-border",
                 )}
               >
-                <div className="flex items-start gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full",
-                      dot,
-                    )}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="font-heading text-sm font-bold leading-tight">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-heading text-sm font-bold text-foreground">
                       {offering.courseCode}
                     </p>
-                    <p className="mt-0.5 text-sm leading-snug line-clamp-2">
+                    <p className="mt-0.5 text-sm text-muted line-clamp-2">
                       {offering.courseName}
                     </p>
                   </div>
-                  {hasConflict && (
+                  {hasConflict ? (
                     <span className="flex-shrink-0 flex items-center gap-1 text-[11px] font-semibold text-danger bg-danger/10 px-2 py-0.5 rounded-md">
                       <AlertTriangle className="w-3 h-3" />
                       Bentrok
                     </span>
-                  )}
+                  ) : placedCourse?.type ? (
+                    <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-navy">
+                      {placedCourse.type}
+                    </span>
+                  ) : null}
                 </div>
-                <p className="font-mono text-[11px] opacity-80">
-                  {offering.credits} SKS • Semester {activeSemester}
-                  {placedCourse?.type ? ` • ${placedCourse.type}` : ""}
+                <p className="font-mono text-[11px] text-muted">
+                  Semester {activeSemester} • {offering.credits} SKS
                 </p>
 
                 {offering.sections.length === 0 ? (
