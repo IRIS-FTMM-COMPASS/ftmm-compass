@@ -21,7 +21,7 @@ export default function BrandLogo({
         <div className="flex items-center gap-3 px-1 pt-1">
           <div
             aria-hidden="true"
-            className="h-7 aspect-[184/256] bg-navy flex-shrink-0 transition-transform duration-700 group-hover:rotate-180"
+            className="h-7 aspect-[184/256] brand-gradient flex-shrink-0 transition-transform duration-700 group-hover:rotate-180"
             style={{
               WebkitMaskImage: `url(${ftmmCompassLogo})`,
               maskImage: `url(${ftmmCompassLogo})`,

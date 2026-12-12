@@ -347,7 +347,7 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
   logo kompas resmi FTMM Compass, dipakai di semua lockup wordmark "FTMM COMPASS".
 - Konteks gelap/gradient: dipakai langsung sebagai `<img>` (PUTIH) — lockup hero login.
 - Konteks terang (sidebar): warnai ulang persis token dengan CSS mask
-  (`background: var(--color-blue-800)` + `mask-image` aset yang sama) tanpa lingkaran
+  (background gradasi brand yang sama dengan wordmark, kelas `brand-gradient` + `mask-image` aset yang sama) tanpa lingkaran
   atau background tambahan — glyph langsung di atas permukaan sidebar (putih), bukan filter warna.
  - Ukuran lockup hero: ikon tinggi 32px (`h-8 w-auto`, mengikuti aspek asli glyph 184:256
   agar tidak ada ruang mati di dalam box), jarak ke teks 12px (`gap-3`); glyph sidebar
