@@ -7,6 +7,8 @@ import {
   Copy,
   KeyRound,
   Download,
+  Eye,
+  EyeOff,
   Lock,
   Mail,
   User,
@@ -90,6 +92,29 @@ function FieldMessage({ message, id }: FieldMessageProps) {
     <p id={id} className="mt-1 text-xs text-orange" role="alert">
       {message}
     </p>
+  )
+}
+function PasswordVisibilityToggle({
+  visible,
+  onToggle,
+  disabled,
+}: {
+  visible: boolean
+  onToggle: () => void
+  disabled?: boolean
+}) {
+  const Icon = visible ? EyeOff : Eye
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      disabled={disabled}
+      aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+      aria-pressed={visible}
+      className="absolute right-1 top-1/2 flex min-h-11 min-w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:opacity-50"
+    >
+      <Icon className="h-5 w-5" />
+    </button>
   )
 }
 
@@ -196,6 +221,9 @@ export default function Login({ onLogin }: LoginProps) {
   const [mode, setMode] = useState<Mode>("login")
   const [nim, setNim] = useState("")
   const [password, setPassword] = useState("")
+  const [showLoginPassword, setShowLoginPassword] = useState(false)
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false)
+  const [showRecoverPassword, setShowRecoverPassword] = useState(false)
   const [registerForm, setRegisterForm] = useState({
     email: "",
     full_name: "",
@@ -493,13 +521,18 @@ export default function Login({ onLogin }: LoginProps) {
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                   <input
                     id="login-password"
-                    type="password"
+                    type={showLoginPassword ? "text" : "password"}
                     required
                     autoComplete="current-password"
                     placeholder="Masukkan Kata Sandi"
-                    className={ICON_INPUT_CLASS}
+                    className={cn(ICON_INPUT_CLASS, "pr-12")}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    disabled={isLoading}
+                  />
+                  <PasswordVisibilityToggle
+                    visible={showLoginPassword}
+                    onToggle={() => setShowLoginPassword((v) => !v)}
                     disabled={isLoading}
                   />
                 </div>
@@ -666,12 +699,12 @@ export default function Login({ onLogin }: LoginProps) {
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                   <input
                     id="register-password"
-                    type="password"
+                    type={showRegisterPassword ? "text" : "password"}
                     required
                     minLength={8}
                     autoComplete="new-password"
                     placeholder="Minimal delapan karakter"
-                    className={ICON_INPUT_CLASS}
+                    className={cn(ICON_INPUT_CLASS, "pr-12")}
                     value={registerForm.password}
                     onChange={(e) =>
                       setRegisterForm((prev) => ({
@@ -680,6 +713,11 @@ export default function Login({ onLogin }: LoginProps) {
                       }))
                     }
                     aria-invalid={Boolean(fieldError(error, "password"))}
+                    disabled={isLoading}
+                  />
+                  <PasswordVisibilityToggle
+                    visible={showRegisterPassword}
+                    onToggle={() => setShowRegisterPassword((v) => !v)}
                     disabled={isLoading}
                   />
                 </div>
@@ -745,12 +783,12 @@ export default function Login({ onLogin }: LoginProps) {
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                   <input
                     id="recover-password"
-                    type="password"
+                    type={showRecoverPassword ? "text" : "password"}
                     required
                     minLength={8}
                     autoComplete="new-password"
                     placeholder="Minimal delapan karakter"
-                    className={ICON_INPUT_CLASS}
+                    className={cn(ICON_INPUT_CLASS, "pr-12")}
                     value={recoverForm.new_password}
                     onChange={(e) =>
                       setRecoverForm((prev) => ({
@@ -759,6 +797,11 @@ export default function Login({ onLogin }: LoginProps) {
                       }))
                     }
                     aria-invalid={Boolean(fieldError(error, "new_password"))}
+                    disabled={isLoading}
+                  />
+                  <PasswordVisibilityToggle
+                    visible={showRecoverPassword}
+                    onToggle={() => setShowRecoverPassword((v) => !v)}
                     disabled={isLoading}
                   />
                 </div>
