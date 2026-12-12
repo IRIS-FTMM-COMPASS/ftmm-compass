@@ -142,6 +142,10 @@ Aturan: status selalu pasangan background lembut + teks gelapnya. Warna solid st
 | Input fokus | `#FFFFFF` | `#263746` | `#286CB0` + ring biru |
 | Header tabel | `#EDF4F8` | `#263746` | `#DFE8EF` |
 | Baris tabel hover | `#F6FAFC` | `#263746` | — |
+| Bubble pengguna Compass AI | `.brand-gradient` | Putih | — |
+| Header Compass AI | `.brand-gradient` + grain | Putih | — |
+| Kartu keranjang Schedule Builder | Pastel per item (`BUILDER_COLOR_PALETTE`) | Navy | Border pastel senada |
+| Toggle/tab/filter aktif | `.brand-gradient` | Putih | Transparan |
 
 ### 2.6 Sistem gradient
 
@@ -173,7 +177,8 @@ keterbacaan. Spesifikasi implementasi (`.gradient-grain-overlay` di `src/index.c
 - Tile 180×180px, blend `normal`, opacity **0,6** khusus hero (keputusan produk saat ini
   agar grain terbaca jelas pada zoom 100%; rentang awal guideline 12–18% untuk soft-light).
 - Penempatan: overlay `absolute inset-0 z-[1] pointer-events-none` **di atas** gradient,
-  **di bawah** konten teks. Hanya pada hero/banner brand.
+  **di bawah** konten teks. Hanya pada momen brand: panel hero login dan banner header
+  Compass AI.
 - Larangan: jangan pasang grain pada kartu biasa, tabel, form, atau input (target 0%).
 
 ### 2.8 Kontras yang disyaratkan
@@ -223,7 +228,8 @@ yang memang tabular/kode — bukan untuk label dekoratif baru.
 | Judul seksi (h2) | 20–24px | Bold 700 | — |
 | Sub-judul kartu (h3) | 18px | Bold 700 | Angka statistik besar memakai ukuran ini ke atas |
 | Body utama | 16px | Regular 400 | Leading longgar untuk paragraf panjang |
-| Body UI & input | 14px | Regular/Medium | Tinggi kontrol minimum 44px |
+| Body UI | 14px | Regular/Medium | Tinggi tombol klik 36px (`min-h-9`/`h-9`) |
+| Input & select | 14px | Regular/Medium | Tinggi minimum 44px (`min-h-11`) — field form tetap 44px |
 | Caption/meta | 12px | Regular | Warna muted; jangan lebih kecil untuk teks bermakna |
 | Micro-label data | 10–11px mono | Medium | Hanya NIM/kode/timestamp |
 
@@ -248,14 +254,22 @@ yang memang tabular/kode — bukan untuk label dekoratif baru.
   dan tombol keluar. Label periode akademik hanya tampil di halaman dashboard. Di layar
   kecil menu runtuh menjadi panel dropdown di bawah bar. Tidak ada sidebar atau show/hide.
 - **R-grid:** radius token `--radius: 0.5rem` — `sm` (−4px), `md` (−2px), `lg` (basis),
-  `xl` (+4px). Pola pemakaian: **tombol berbentuk pil penuh (`rounded-full`, radius 100%)**,
-  input `rounded-xl`, kartu `rounded-xl`, item navigasi pil penuh, badge/chip `rounded`
-  kecil, avatar & titik status lingkaran penuh.
+  `xl` (+4px). Pola pemakaian aktual:
+  - Tombol aksi primer (CTA): pil penuh (`rounded-full`), tinggi 36px.
+  - Toggle/tab/segmented: radius dalam mengikuti kotak luar dikurangi padding wadah —
+    tombol dalam wadah `rounded-xl` berpadding 4px memakai `rounded-lg`; tombol dalam
+    wadah `rounded-lg` berpadding 2px memakai `rounded-md`. Bukan pil penuh.
+  - Tombol pilihan section pada kartu: `rounded-lg`.
+  - Tombol send Compass AI: `rounded-xl`, mengikuti radius kolom input chat.
+  - Input, kartu, select: `rounded-xl`/`rounded-lg` sesuai konteks; badge/chip kecil
+    `rounded-full`; avatar & titik status lingkaran penuh.
 - **Elevasi:** permukaan dibedakan oleh *tone step* (putih di atas Gray 50, Gray 100 untuk
   hover), bukan bayangan. Bayangan hanya untuk elemen yang benar-benar melayang
   (modal, dropdown, popover). Hindari shadow pada kartu/tombol dalam keadaan diam.
 - **Densitas:** aplikasi perkuliahan adalah alat kerja jangka panjang — padat tapi lega:
-  target sentuh minimum 44px (`min-h-11`), jarak antar grup lebih besar dari jarak dalam grup.
+  tombol klik setinggi 36px (`min-h-9`/`h-9`, sama dengan tombol toggle) dengan lebar
+  mengikuti konten; field form (input, select, textarea) tetap minimum 44px (`min-h-11`).
+  Jarak antar grup lebih besar dari jarak dalam grup.
 
 ## 5. Komponen
 
@@ -266,24 +280,27 @@ yang memang tabular/kode — bukan untuk label dekoratif baru.
 | Primer aplikasi & login | `.brand-gradient` (royal blue) | Putih | `brightness-105` | `rounded-full` (pil) |
 | Sekunder | `#DDF1F9` (`bg-secondary`) | `#245A91` | sedikit lebih pekat | `rounded-full` (pil) |
 | Ghost/ikon | transparan | tinta terkini | `bg-accent` (Gray 100) | `rounded-full` (pil) |
+| Toggle/tab/segmented aktif | `.brand-gradient` (royal blue) | Putih | `brightness-105` | Mengikuti kotak luar (§4) |
 
-Semua tombol: bentuk pil penuh, tinggi minimum 44px (`min-h-11`), padding horizontal
-ramping ±16px (`px-4`) agar ukuran tombol ringkas — teks tidak berjarak jauh dari tepi.
-Transisi bernama (bukan `transition-all`), focus-visible ring 2px biru dengan offset,
-keadaan `disabled:opacity-70` dan `cursor-not-allowed`
+Semua tombol klik: tinggi 36px (`min-h-9`, atau `h-9` pada kontainer toggle), padding
+horizontal ±16px (`px-4`) agar ukuran tombol ringkas — teks tidak berjarak jauh dari tepi.
+Satu baris kontrol (toggle, dropdown, tombol aksi) selalu diseragamkan ke tinggi yang sama.
+Field form bukan tombol: input/select/textarea tetap minimum 44px (§5.3).
+Transisi bernama (bukan `transition-all` murni bila dapat dihindari), focus-visible ring 2px
+biru dengan offset, keadaan `disabled:opacity-60/70` dan `cursor-not-allowed`
 (lihat `ACTION_CLASS` pada `LoginPage.tsx`).
 
 ### 5.2 Tautan dan teks aksi
 
  - Di halaman aplikasi: teks Blue 700/800, hover tidak berubah warna menjadi aksen lain.
   Focus-visible ring biru.
- - Di area login dan display halaman aplikasi: tautan, judul, dan angka statistik besar
+- Di area login dan display halaman aplikasi: tautan, judul, dan angka statistik besar
   memakai gradasi brand sebagai teks (`.brand-gradient` + `bg-clip-text text-transparent`)
-  agar menyatu dengan hero; hover `brightness-110`. Display halaman aplikasi mencakup
-  judul halaman (`AppHeader`), judul kartu/panel/modal, nama mata kuliah, dan angka
-  statistik besar di semua halaman — label/isi tetap foreground, caption tetap muted
-  (hierarki teks halaman login). Teks di atas permukaan berwarna (header navy, badge,
-  banner) tetap memakai warna kontrasnya dan tidak digradasi.
+  agar menyatu dengan hero; hover `brightness-110`. Teks gradasi dipakai untuk judul
+  halaman (`AppHeader`), judul kartu/panel/modal, judul seksi Schedule Builder, dan angka
+  statistik besar — sedangkan nama mata kuliah, label, dan isi tetap foreground, caption
+  tetap muted (hierarki teks halaman login). Teks di atas permukaan berwarna (header
+  Compass AI, badge, banner) tetap memakai warna kontrasnya (putih) dan tidak digradasi.
 - Teks aksi yang bisa diklik selalu berupa `<button>` atau `<a>` asli — bukan `<span>` klik.
 
 ### 5.3 Form dan input
@@ -303,7 +320,15 @@ keadaan `disabled:opacity-70` dan `cursor-not-allowed`
 - Kartu status sukses memakai pasangan success-bg/success; penekanan terpilih memakai
   accent badge turquoise solid (Teal 700, teks putih) — bukan hijau emerald Tailwind mentah.
  - Tanpa garis aksen dekoratif di bawah judul kartu; aksen hanya untuk badge status dan
-  penanda kecil. Hindari kartu bertumpuk berbingkai ganda.
+   penanda kecil. Hindari kartu bertumpuk berbingkai ganda.
+- Dua varian kartu mata kuliah yang dipakai aktual:
+  - **Kartu katalog & pilihan kelas (putih):** katalog Schedule Builder dan panel Pilihan
+    Kelas Degree Planner — permukaan putih, kode mata kuliah bold, pill tipe/paritas di
+    kanan atas, nama `muted`, meta mono 11px di bawahnya.
+  - **Kartu keranjang Schedule Builder (pastel):** tiap item berwarna pastel bergilir dari
+    `BUILDER_COLOR_PALETTE`/`BUILDER_COLOR_DOTS` (`src/features/schedule-builder/builder.ts`)
+    lengkap dengan dot warna; blok mata kuliah pada grid jadwal mingguan memakai warna
+    pastel yang sama per mata kuliah agar mudah dilacak antar panel.
 
 ### 5.5 Badge dan chip
 
@@ -335,7 +360,7 @@ dengan tabular figures bila tersedia. Warna status sel memakai pasangan §2.4.
 ### 5.8 Modal, dropdown, popover
 
 Permukaan putih di atas scrim; shadow hanya di sini (elemen melayang). Radius mengikuti
-token; tombol tutup berukuran sentuh 44px dengan `aria-label`.
+token; tombol tutup mengikuti standar tombol 36px (§5.1) dengan `aria-label`.
 
 ## 6. Ikon dan logo
 
@@ -380,7 +405,9 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
 
 ## 8. Interaksi dan aksesibilitas
 
-- Target sentuh minimum 44×44px untuk semua kontrol.
+- Tinggi tombol klik 36px (`min-h-9`/`h-9`); lebar mengikuti konten. Field form (input,
+  select, textarea) minimal 44px. Kontrol ikon-saja tetap diberi `aria-label` dan area
+  klik yang masuk akal.
 - Focus terlihat jelas: outline 2px token `--color-ring` pada `:focus-visible` untuk semua
   elemen interaktif; jangan mematikan outline tanpa pengganti setara.
 - Kontras teks mengikuti §2.8; teks di atas gradient dinilai pada stop warnanya masing-masing.
@@ -435,9 +462,12 @@ palette baru — jangan menambah makna baru pada slot lama.
   (12–18% soft-light) atas keputusan produk agar tekstur terbaca pada zoom 100%.
 - Label mono uppercase kecil hanya pada lockup brand hero dan data tabular (NIM/kode).
 - Warna kategori prodi (§2.9) dipertahankan sebagai pengecualian identitas.
+- Tinggi tombol klik 36px (di bawah standar sentuh 44px) adalah keputusan produk saat ini
+  untuk densitas desktop; field form tetap 44px.
 
 ---
 
  *Terakhir diselaraskan dengan implementasi di `src/index.css`, `LoginPage.tsx`,
- `AppNavbar.tsx`, dan `BrandLogo.tsx`. Perubahan guideline berikutnya wajib disertai
- penyesuaian token/komponen pada commit yang sama.*
+ `AppNavbar.tsx`, `BrandLogo.tsx`, `ScheduleBuilderPage.tsx`, `ClassSelectorPanel.tsx`,
+ dan `ChatbotPage.tsx`. Perubahan guideline berikutnya wajib disertai penyesuaian
+ token/komponen pada commit yang sama.*
