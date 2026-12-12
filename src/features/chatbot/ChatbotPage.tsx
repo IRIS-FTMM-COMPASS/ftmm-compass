@@ -1,8 +1,6 @@
 import { useState, useRef, useEffect } from "react"
 import {
   Send,
-  Bot,
-  Sparkles,
   AlertCircle,
   RotateCcw,
   Square,
@@ -318,17 +316,19 @@ export default function Chatbot({
 
   return (
     <div className="h-full flex flex-col bg-surface border border-border rounded-xl overflow-hidden animate-in fade-in duration-500">
-      <div className="p-4 border-b border-border hero-gradient text-white flex justify-between items-center gap-2 relative overflow-hidden flex-shrink-0">
-        <div className="absolute -right-10 -top-10 w-40 h-40 bg-gold/20 rounded-full blur-3xl" />
+      <div
+        style={{
+          backgroundImage:
+            "linear-gradient(to right, #16CABB 0%, #38D5D5 9%, #3365D4 30%, #3972E4 45%, #2B54C8 100%)",
+        }}
+        className="p-4 border-b border-border text-white flex justify-between items-center gap-2 relative overflow-hidden flex-shrink-0"
+      >
+        <div className="absolute -right-10 -top-10 w-40 h-40 bg-white/10 rounded-full blur-3xl" />
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 relative z-10">
-          <div className="w-9 h-9 sm:w-10 sm:h-10 flex-shrink-0 rounded-full bg-gold/20 flex items-center justify-center text-gold border border-gold/40">
-            <Bot className="w-5 h-5" />
-          </div>
           <div className="min-w-0">
             <h3 className="font-heading font-bold text-sm sm:text-base flex items-center gap-2 whitespace-nowrap">
               <span className="hidden sm:inline">FTMM Compass AI</span>
               <span className="sm:hidden">Compass AI</span>
-              <Sparkles className="hidden sm:block w-4 h-4 text-gold" />
             </h3>
             <p className="hidden sm:block text-xs text-teal-light font-mono truncate">
               Academic Advisor & Study Planner Engine
