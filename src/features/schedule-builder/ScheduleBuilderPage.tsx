@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
 
-import { AlertTriangle, Printer, ShoppingCart } from "lucide-react"
+import { AlertTriangle, Download, ShoppingCart } from "lucide-react"
 
 import { useSession } from "@/features/auth/session"
 
@@ -327,8 +327,8 @@ export default function ScheduleBuilderPage() {
                 onClick={() => window.print()}
                 className="brand-gradient inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold text-white transition hover:brightness-105 print:hidden"
               >
-                <Printer className="h-4 w-4" aria-hidden="true" />
-                Cetak Jadwal
+                <Download className="h-4 w-4" aria-hidden="true" />
+                Unduh Jadwal
               </button>
             </div>
             <TimetableGrid
