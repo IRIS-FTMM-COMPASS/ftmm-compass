@@ -309,8 +309,8 @@ export default function Login({ onLogin }: LoginProps) {
   }
 
   const hero = (
-    <div className="hidden lg:flex w-1/2 bg-blue-100 relative overflow-hidden flex-col justify-center p-12">
-      <div className="absolute inset-0 z-0 bg-gradient-to-br from-cyan-100 via-cyan-400 to-blue-500">
+    <div className="hidden lg:flex w-1/2 bg-tosca relative overflow-hidden flex-col justify-center p-12">
+      <div className="absolute inset-0 z-0 bg-tosca">
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(var(--color-gold)_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.04]" />
@@ -318,25 +318,17 @@ export default function Login({ onLogin }: LoginProps) {
 
       <div className="absolute inset-x-12 top-12 z-10 flex items-center justify-between gap-6">
         <div className="flex items-center gap-3">
-          <div
+          <img
+            src={compassIcon}
+            alt=""
             aria-hidden="true"
-            className="h-8 w-8 shrink-0 bg-blue-800"
-            style={{
-              WebkitMaskImage: `url(${compassIcon})`,
-              maskImage: `url(${compassIcon})`,
-              WebkitMaskSize: "contain",
-              maskSize: "contain",
-              WebkitMaskRepeat: "no-repeat",
-              maskRepeat: "no-repeat",
-              WebkitMaskPosition: "center",
-              maskPosition: "center",
-            }}
+            className="h-8 w-8 shrink-0 object-contain"
           />
           <div>
-            <div className="font-heading font-bold text-xl text-blue-800 tracking-wide">
+            <div className="font-heading font-bold text-xl text-white tracking-wide">
               FTMM COMPASS
             </div>
-            <p className="text-xs text-blue-700 uppercase tracking-wider font-mono">
+            <p className="text-xs text-white/80 uppercase tracking-wider font-mono">
               Academic Advisor
             </p>
           </div>
@@ -347,10 +339,10 @@ export default function Login({ onLogin }: LoginProps) {
       </div>
 
       <div className="relative z-10 max-w-3xl">
-        <h2 className="text-4xl xl:text-[3.5rem] font-heading font-semibold text-blue-800 leading-tight text-balance mb-6">
+        <h2 className="text-4xl xl:text-[3.5rem] font-heading font-semibold text-white leading-tight text-balance mb-6">
           Navigasi Perjalanan Akademikmu Bersama FTMM
         </h2>
-        <p className="max-w-xl text-gray-900 text-lg">
+        <p className="max-w-xl text-white/90 text-lg">
           Platform penasihat akademik terpadu untuk mahasiswa Fakultas Teknologi
           Maju dan Multidisiplin Universitas Airlangga. Susun rencana studi,
           atur jadwal, dan capai target kelulusanmu.
