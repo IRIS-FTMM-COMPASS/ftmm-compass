@@ -1,6 +1,7 @@
 import {
   BookOpen,
   CalendarDays,
+  CalendarClock,
   LayoutDashboard,
   LogOut,
   Map,
@@ -22,6 +23,7 @@ import Dashboard from "@/features/dashboard/DashboardPage"
 import PjCoursesPage from "@/features/pj/PjCoursesPage"
 import CourseFinder from "@/features/course-finder/CourseFinderPage"
 import DegreePlanner from "@/features/degree-planner/DegreePlannerPage"
+import ScheduleBuilderPage from "@/features/schedule-builder/ScheduleBuilderPage"
 import SchedulingPage from "@/features/scheduling/SchedulingPage"
 import PreferencePanel from "@/features/scheduling/components/PreferencePanel"
 import InstructorMappingPanel from "@/features/scheduling/components/InstructorMappingPanel"
@@ -417,6 +419,7 @@ export default function AppShell() {
                   initialTab={plannerInitialTab}
                 />
               )}
+              {visiblePage === "schedule-builder" && <ScheduleBuilderPage />}
               {visiblePage === "chatbot" && (
                 <Chatbot
                   messages={chatMessages}
