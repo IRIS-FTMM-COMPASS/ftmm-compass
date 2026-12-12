@@ -73,7 +73,7 @@ function ChangePasswordForm() {
   return (
     <section
       aria-labelledby="change-password-title"
-      className="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-xs"
+      className="rounded-2xl border border-border bg-surface p-5 md:p-6"
     >
       <div className="flex items-start gap-3 mb-5">
         <div className="w-10 h-10 rounded-xl bg-gold/10 text-gold flex items-center justify-center flex-shrink-0">
@@ -187,7 +187,7 @@ function ChangePasswordForm() {
             type="submit"
             disabled={isSaving}
             className={cn(
-              "min-h-11 px-5 rounded-xl bg-navy text-white font-medium transition-all",
+              "min-h-11 px-4 rounded-full bg-navy text-white font-medium transition-all",
               "hover:bg-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2",
               "disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer",
             )}

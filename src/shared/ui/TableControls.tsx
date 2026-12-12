@@ -78,7 +78,7 @@ export function SortableTh({
         onClick={() => onSort(sortKey)}
         aria-label={srLabel}
         className={cn(
-          "inline-flex min-h-11 w-full items-center gap-1.5 rounded-lg px-1 text-xs font-semibold uppercase tracking-wide text-muted transition-colors hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 focus-visible:ring-offset-2 cursor-pointer",
+          "inline-flex min-h-11 w-full items-center gap-1.5 rounded-full px-1 text-xs font-semibold uppercase tracking-wide text-muted transition-colors hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 focus-visible:ring-offset-2 cursor-pointer",
           ALIGN_BUTTON[align],
         )}
       >

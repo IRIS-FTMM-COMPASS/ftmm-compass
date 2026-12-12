@@ -44,7 +44,7 @@ export default function DashboardMainPanel({
   return (
     <>
       {user?.role === "admin" ? (
-        <div className="bg-surface rounded-xl border border-border shadow-sm overflow-hidden p-5 space-y-4">
+        <div className="bg-surface rounded-xl border border-border overflow-hidden p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/80 pb-4">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-navy/10 text-navy flex-shrink-0">
@@ -119,7 +119,7 @@ export default function DashboardMainPanel({
           </div>
         </div>
       ) : (
-        <div className="bg-surface rounded-xl border border-border shadow-sm overflow-hidden">
+        <div className="bg-surface rounded-xl border border-border overflow-hidden">
           <div className="p-5 border-b border-border flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3">
               <Calendar className="w-5 h-5 text-navy" />
@@ -152,7 +152,7 @@ export default function DashboardMainPanel({
             {user?.role === "student" && (
               <button
                 onClick={() => onNavigate("degree-planner")}
-                className="min-h-11 min-w-11 px-3 whitespace-nowrap shrink-0 text-sm font-medium text-navy hover:text-gold transition-colors flex items-center gap-1 cursor-pointer"
+                className="min-h-11 min-w-11 px-4 whitespace-nowrap shrink-0 text-sm font-medium text-navy hover:text-blue-700 transition-colors flex items-center gap-1 cursor-pointer"
               >
                 Buka di Degree Planner <ChevronRight className="w-4 h-4" />
               </button>

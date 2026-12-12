@@ -43,7 +43,7 @@ const ADMIN_INPUT_CLASS =
   "w-full min-h-11 rounded-xl border border-border bg-surface px-3 text-sm text-foreground placeholder:text-muted focus:border-gold focus:ring-1 focus:ring-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 transition-all disabled:opacity-70"
 
 const ADMIN_ACTION_CLASS =
-  "min-h-11 inline-flex items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+  "min-h-11 inline-flex items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
 
 const TRACE_PAGE_SIZE = 10
 
@@ -410,7 +410,7 @@ export default function AdminAccountsPage() {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-2xl border border-border bg-surface p-5 md:p-6 shadow-xs">
+      <section className="rounded-2xl border border-border bg-surface p-5 md:p-6">
         <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-xl bg-navy/10 text-navy flex items-center justify-center flex-shrink-0">
@@ -534,7 +534,7 @@ export default function AdminAccountsPage() {
         )}
       </section>
 
-      <section className="rounded-2xl border border-border bg-surface shadow-xs overflow-hidden">
+      <section className="rounded-2xl border border-border bg-surface overflow-hidden">
         <p className="border-b border-border px-4 py-2 text-[11px] text-muted md:hidden">
           Geser tabel ke samping untuk melihat seluruh aksi.
         </p>
@@ -956,7 +956,7 @@ export default function AdminAccountsPage() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-border bg-surface shadow-xs overflow-hidden">
+      <section className="rounded-2xl border border-border bg-surface overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 md:px-6">
           <div>
             <h2 className="font-heading font-bold text-lg text-navy">

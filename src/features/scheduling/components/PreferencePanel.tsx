@@ -39,9 +39,9 @@ const END_TIMES = Array.from(
   (_, index) => `${String(index + 8).padStart(2, "0")}:00`,
 )
 const inputClass =
-  "min-h-11 w-full rounded-lg border border-input bg-surface px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "min-h-11 w-full rounded-full border border-input bg-surface px-4 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 const buttonClass =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 function timeMinutes(value: string): number {
   const [hours, minutes] = value.split(":").map(Number)
@@ -572,7 +572,7 @@ export default function PreferencePanel() {
                               .map((slot, index) => (
                                 <li
                                   key={`${slot.day_of_week}-${slot.start_time}-${index}`}
-                                  className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm"
+                                  className="flex min-h-11 flex-wrap items-center justify-between gap-2 px-4 py-2 text-sm"
                                 >
                                   <span>
                                     {slot.day_name ??

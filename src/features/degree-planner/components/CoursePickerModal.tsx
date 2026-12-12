@@ -122,7 +122,7 @@ export default function CoursePickerModal({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-11 min-w-11 flex items-center justify-center rounded-lg text-muted hover:text-navy hover:bg-navy/5 transition-colors cursor-pointer"
+          className="min-h-11 min-w-11 flex items-center justify-center rounded-full text-muted hover:text-navy hover:bg-navy/5 transition-colors cursor-pointer"
           aria-label="Tutup modal"
         >
           <X className="w-5 h-5" />
@@ -182,7 +182,7 @@ export default function CoursePickerModal({
                 type="button"
                 onClick={() => setPickerType(t.key)}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-md text-[11px] font-medium transition-all flex items-center justify-center gap-1.5 cursor-pointer",
+                  "min-h-11 min-w-11 px-2.5 rounded-full text-[11px] font-medium transition-all flex items-center justify-center gap-1.5 cursor-pointer",
                   pickerType === t.key
                     ? "bg-navy text-white shadow-2xs font-semibold"
                     : "text-muted hover:text-navy",
@@ -249,7 +249,7 @@ export default function CoursePickerModal({
                         </span>
                       )}
                       {isReligionBlocked && (
-                        <span className="text-[9px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded">
+                        <span className="text-[9px] font-bold bg-warning-bg text-warning border border-warning/30 px-1.5 py-0.5 rounded">
                           Terkunci: Agama {activeReligion}
                         </span>
                       )}
@@ -277,7 +277,7 @@ export default function CoursePickerModal({
                     <button
                       type="button"
                       onClick={() => onAddCourse(course)}
-                      className="min-h-11 px-3 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer bg-navy-light text-white hover:bg-navy"
+                      className="min-h-11 px-4 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer bg-navy-light text-white hover:bg-navy"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       Tambah
@@ -297,7 +297,7 @@ export default function CoursePickerModal({
         <button
           type="button"
           onClick={onClose}
-          className="min-h-11 px-3 rounded-lg border border-border hover:bg-surface font-medium text-navy transition-colors cursor-pointer"
+          className="min-h-11 px-4 rounded-full border border-border hover:bg-surface font-medium text-navy transition-colors cursor-pointer"
         >
           Selesai
         </button>

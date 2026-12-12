@@ -22,9 +22,9 @@ import {
 } from "../schedulingService"
 
 const inputClass =
-  "min-h-11 w-full rounded-lg border border-input bg-surface px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "min-h-11 w-full rounded-full border border-input bg-surface px-4 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 const buttonClass =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 function toDateTimeLocal(value: string | null): string {
   if (!value) return ""
@@ -452,7 +452,7 @@ export default function PreferenceDeadlinePanel() {
         ) : (
           <div className="flex flex-col gap-1 text-xs font-semibold text-navy">
             Cakupan deadline
-            <p className="flex min-h-11 items-center rounded-lg border border-border bg-background px-3 text-sm font-normal text-foreground">
+            <p className="flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-sm font-normal text-foreground">
               Program studi sesuai sesi PJ Prodi
             </p>
           </div>

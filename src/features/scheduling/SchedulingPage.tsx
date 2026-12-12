@@ -201,7 +201,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
           <button
             type="button"
             onClick={reload}
-            className="min-h-11 rounded-lg border border-orange/40 px-3 text-xs font-semibold text-orange transition-colors hover:bg-orange/20 cursor-pointer"
+            className="min-h-11 rounded-full border border-orange/40 px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/20 cursor-pointer"
           >
             Coba lagi
           </button>

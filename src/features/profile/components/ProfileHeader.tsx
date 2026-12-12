@@ -32,14 +32,14 @@ export default function ProfileHeader({
   onRefreshProfile,
 }: ProfileHeaderProps) {
   return (
-    <div className="bg-surface rounded-2xl border border-border shadow-sm p-6 md:p-8 relative overflow-hidden">
+    <div className="bg-surface rounded-2xl border border-border p-6 md:p-8 relative overflow-hidden">
       <div className="absolute top-0 right-0 w-80 h-80 bg-teal/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-1/3 w-64 h-64 bg-gold/5 rounded-full blur-3xl pointer-events-none" />
 
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
         <div className="flex items-start md:items-center gap-5">
           <div className="relative">
-            <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-gradient-to-br from-navy to-navy-light text-gold flex items-center justify-center font-heading font-bold text-3xl shadow-md border-2 border-gold/30">
+            <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-teal-700 text-white flex items-center justify-center font-heading font-bold text-3xl border-2 border-teal-100">
               {user?.full_name ? (
                 user.full_name
                   .split(" ")
@@ -106,7 +106,7 @@ export default function ProfileHeader({
             onClick={onRefreshProfile}
             disabled={isRefreshing}
             title="Sinkronisasi data profil terbaru dari Basis Data Lokal FTMM"
-            className="px-3.5 py-2 rounded-xl border border-border bg-background hover:bg-surface text-navy text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs disabled:opacity-60"
+            className="px-3.5 py-2 rounded-xl border border-border bg-background hover:bg-surface text-navy text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
           >
             <RefreshCw
               className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin" : ""}`}

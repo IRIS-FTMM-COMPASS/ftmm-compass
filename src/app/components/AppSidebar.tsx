@@ -43,7 +43,7 @@ export default function AppSidebar({
         <button
           onClick={onClose}
           aria-label="Tutup menu"
-          className="lg:hidden absolute top-4 right-4 min-h-11 min-w-11 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 rounded-lg transition-colors z-10 cursor-pointer"
+          className="lg:hidden absolute top-4 right-4 min-h-11 min-w-11 flex items-center justify-center text-white/70 hover:text-white hover:bg-white/10 rounded-full transition-colors z-10 cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
@@ -136,7 +136,7 @@ export default function AppSidebar({
               onClick={() => onLogoutRequest()}
               title="Keluar / Logout dari Sesi"
               aria-label="Logout"
-              className="min-h-11 min-w-11 rounded-lg flex items-center justify-center transition-colors text-muted hover:text-danger hover:bg-danger-bg flex-shrink-0 cursor-pointer"
+              className="min-h-11 min-w-11 rounded-full flex items-center justify-center transition-colors text-muted hover:text-danger hover:bg-danger-bg flex-shrink-0 cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
             </button>

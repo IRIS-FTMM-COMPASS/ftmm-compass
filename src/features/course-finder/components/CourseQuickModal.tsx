@@ -96,15 +96,15 @@ export default function CourseQuickModal({
 
       <div className="p-6 overflow-y-auto flex-1 space-y-5">
         {course.type === "Pilihan" && !isElectiveOpen && (
-          <div className="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-start gap-3">
-            <div className="p-1.5 bg-amber-100 text-amber-800 rounded-lg flex-shrink-0 mt-0.5">
+          <div className="bg-warning-bg border border-warning/30 rounded-xl p-3.5 flex items-start gap-3">
+            <div className="p-1.5 bg-warning/20 text-warning rounded-lg flex-shrink-0 mt-0.5">
               <AlertTriangle className="w-4 h-4" />
             </div>
             <div className="text-xs">
-              <div className="font-bold text-amber-900 mb-0.5">
+              <div className="font-bold text-warning mb-0.5">
                 Kelas Ditutup Semester Ini
               </div>
-              <p className="text-amber-800 leading-relaxed">
+              <p className="text-warning leading-relaxed">
                 Mata kuliah pilihan ini sedang tidak dibuka kelasnya pada
                 semester berjalan karena keterbatasan alokasi dosen/ruang.
                 Mahasiswa dapat memberikan vote Pra-KRS di Course Finder agar
@@ -218,7 +218,7 @@ export default function CourseQuickModal({
                       </span>
                     </div>
                     {isClickable && (
-                      <span className="text-[11px] text-muted flex items-center gap-1 group-hover:text-gold flex-shrink-0">
+                      <span className="text-[11px] text-muted flex items-center gap-1 group-hover:text-navy flex-shrink-0">
                         Buka <ChevronRight className="w-3.5 h-3.5" />
                       </span>
                     )}

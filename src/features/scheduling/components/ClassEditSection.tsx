@@ -62,7 +62,7 @@ export default function ClassEditSection({
             onChange={(event) =>
               onChange({ ...draft, day_of_week: Number(event.target.value) })
             }
-            className="min-h-11 rounded-lg border border-input bg-surface px-2 text-xs font-normal"
+            className="min-h-11 rounded-full border border-input bg-surface px-2 text-xs font-normal"
           >
             {DAYS.map((day) => (
               <option key={day.day} value={day.day}>
@@ -78,7 +78,7 @@ export default function ClassEditSection({
             onChange={(event) =>
               onChange({ ...draft, start_hour: Number(event.target.value) })
             }
-            className="min-h-11 rounded-lg border border-input bg-surface px-2 text-xs font-normal"
+            className="min-h-11 rounded-full border border-input bg-surface px-2 text-xs font-normal"
           >
             {START_HOURS.map((hour) => (
               <option key={hour} value={hour}>
@@ -116,21 +116,21 @@ export default function ClassEditSection({
               onChange({ ...draft, reason: event.target.value })
             }
             placeholder="Contoh: menyesuaikan Preferensi Jadwal"
-            className="min-h-11 rounded-lg border border-input bg-surface px-3 text-xs font-normal"
+            className="min-h-11 rounded-full border border-input bg-surface px-4 text-xs font-normal"
           />
         </label>
         <div className="flex items-end gap-2 md:col-span-4">
           <button
             type="submit"
             disabled={busy || draft.reason.trim().length === 0}
-            className="min-h-11 rounded-lg bg-navy-light px-4 text-xs font-semibold text-white transition-colors hover:bg-navy disabled:opacity-60 cursor-pointer"
+            className="min-h-11 rounded-full bg-navy-light px-4 text-xs font-semibold text-white transition-colors hover:bg-navy disabled:opacity-60 cursor-pointer"
           >
             Simpan perubahan
           </button>
           <button
             type="button"
             onClick={onRequestClose}
-            className="min-h-11 rounded-lg border border-border px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent cursor-pointer"
+            className="min-h-11 rounded-full border border-border px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent cursor-pointer"
           >
             Batal
           </button>

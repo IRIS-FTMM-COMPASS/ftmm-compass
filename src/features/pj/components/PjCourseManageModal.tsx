@@ -716,7 +716,7 @@ export default function PjCourseManageModal({
               <button
                 type="button"
                 onClick={requestClose}
-                className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border px-4 text-xs font-semibold text-navy transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 cursor-pointer"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-4 text-xs font-semibold text-navy transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 cursor-pointer"
               >
                 Tutup
               </button>
@@ -725,7 +725,7 @@ export default function PjCourseManageModal({
                 onClick={() => void handleSave()}
                 disabled={isReadOnly || isSaving}
                 aria-disabled={isReadOnly || isSaving}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-navy bg-navy px-4 text-xs font-semibold text-surface transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-navy bg-navy px-4 text-xs font-semibold text-surface transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
               >
                 {isSaving && (
                   <Loader2 aria-hidden className="h-3.5 w-3.5 animate-spin" />
@@ -932,7 +932,7 @@ export default function PjCourseManageModal({
                         type="submit"
                         disabled={isAdding}
                         aria-disabled={isAdding}
-                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-gold/40 bg-gold/15 px-4 text-xs font-semibold text-navy transition-colors hover:bg-gold/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-gold/40 bg-gold/15 px-4 text-xs font-semibold text-navy transition-colors hover:bg-gold/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                       >
                         {isAdding ? (
                           <Loader2

@@ -26,7 +26,7 @@ export default function DegreePlanActionCard({
       <div className="flex items-center justify-between border-b border-border/70 pb-3">
         <div className="flex items-center gap-2">
           <div className="p-2 bg-gold/20 text-navy rounded-lg">
-            <GraduationCap className="w-5 h-5 text-gold-dark" />
+            <GraduationCap className="w-5 h-5 text-navy" />
           </div>
           <div>
             <h4 className="font-heading font-bold text-sm text-navy">

@@ -62,7 +62,7 @@ export default function CourseFilterBar({
   const [filtersOpen, setFiltersOpen] = useState(false)
 
   return (
-    <div className="sticky top-0 z-20 space-y-3.5 rounded-xl border border-border bg-surface p-4 shadow-sm mb-4 flex-shrink-0">
+    <div className="sticky top-0 z-20 space-y-3.5 rounded-xl border border-border bg-surface p-4 mb-4 flex-shrink-0">
       <div className="flex items-center gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
@@ -80,7 +80,7 @@ export default function CourseFilterBar({
             onClick={onCreateCourse}
             title="Tambah Mata Kuliah"
             aria-label="Tambah Mata Kuliah"
-            className="min-h-11 min-w-11 px-3.5 rounded-xl bg-gold hover:bg-gold/90 text-navy font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer flex-shrink-0"
+            className="min-h-11 min-w-11 px-4.5 rounded-full bg-gold hover:bg-gold/90 text-navy font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer flex-shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">Tambah Mata Kuliah</span>
@@ -97,7 +97,7 @@ export default function CourseFilterBar({
           onClick={() => setFiltersOpen((open) => !open)}
           aria-expanded={filtersOpen}
           aria-controls="course-filter-controls"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-navy transition-colors hover:border-gold"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-semibold text-navy transition-colors hover:border-gold"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
           {filtersOpen ? "Tutup Filter" : "Filter"}
@@ -114,7 +114,7 @@ export default function CourseFilterBar({
         )}
       >
         {isProdiScoped && (
-          <div className="inline-flex min-h-11 w-fit items-center gap-2 rounded-lg border border-border bg-background px-3 text-xs font-medium text-navy">
+          <div className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-border bg-background px-4 text-xs font-medium text-navy">
             <Layers className="w-3.5 h-3.5 text-muted" />
             <span>{scopedProdi}</span>
           </div>
@@ -126,7 +126,7 @@ export default function CourseFilterBar({
               onClick={() => setActiveProgram("all")}
               aria-pressed={activeProgram === "all"}
               className={cn(
-                "min-h-11 min-w-11 px-3 rounded-lg text-xs font-medium whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0",
+                "min-h-11 min-w-11 px-4 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0",
                 activeProgram === "all"
                   ? "bg-gold text-navy shadow-xs font-semibold"
                   : "bg-surface border border-border text-muted hover:text-navy hover:bg-navy/5",
@@ -146,7 +146,7 @@ export default function CourseFilterBar({
                   title={p}
                   aria-pressed={isActive}
                   className={cn(
-                    "min-h-11 min-w-11 px-3 rounded-lg text-xs whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0",
+                    "min-h-11 min-w-11 px-4 rounded-full text-xs whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0",
                     isActive
                       ? "bg-navy text-white shadow-xs font-bold"
                       : "bg-surface border border-border text-muted hover:text-navy hover:bg-navy/5",
@@ -170,7 +170,7 @@ export default function CourseFilterBar({
                 onClick={() => setSelectedType("all")}
                 aria-pressed={selectedType === "all"}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
+                  "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
                   selectedType === "all"
                     ? "bg-navy text-white font-semibold"
                     : "text-muted hover:text-navy",
@@ -183,7 +183,7 @@ export default function CourseFilterBar({
                 onClick={() => setSelectedType("Wajib")}
                 aria-pressed={selectedType === "Wajib"}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
+                  "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
                   selectedType === "Wajib"
                     ? "bg-navy text-white font-semibold"
                     : "text-muted hover:text-navy",
@@ -196,7 +196,7 @@ export default function CourseFilterBar({
                 onClick={() => setSelectedType("Pilihan")}
                 aria-pressed={selectedType === "Pilihan"}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
+                  "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
                   selectedType === "Pilihan"
                     ? "bg-gold text-navy font-bold shadow-xs"
                     : "text-muted hover:text-navy",
@@ -212,7 +212,7 @@ export default function CourseFilterBar({
                 onClick={() => setSelectedParity("all")}
                 aria-pressed={selectedParity === "all"}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
+                  "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
                   selectedParity === "all"
                     ? "bg-navy text-white"
                     : "text-muted hover:text-navy",
@@ -225,7 +225,7 @@ export default function CourseFilterBar({
                 onClick={() => setSelectedParity("odd")}
                 aria-pressed={selectedParity === "odd"}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
+                  "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
                   selectedParity === "odd"
                     ? "bg-navy text-white"
                     : "text-muted hover:text-navy",
@@ -238,7 +238,7 @@ export default function CourseFilterBar({
                 onClick={() => setSelectedParity("even")}
                 aria-pressed={selectedParity === "even"}
                 className={cn(
-                  "min-h-11 min-w-11 px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
+                  "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
                   selectedParity === "even"
                     ? "bg-navy text-white"
                     : "text-muted hover:text-navy",
@@ -313,7 +313,7 @@ export default function CourseFilterBar({
               onClick={() => setFilterMostDemanded(!filterMostDemanded)}
               aria-pressed={filterMostDemanded}
               className={cn(
-                "min-h-11 min-w-11 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer",
+                "min-h-11 min-w-11 px-2.5 rounded-full border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer",
                 filterMostDemanded
                   ? "bg-orange text-white border-orange shadow-xs"
                   : "bg-surface border-border text-muted hover:text-orange hover:border-orange/50",
@@ -328,7 +328,7 @@ export default function CourseFilterBar({
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="inline-flex items-center gap-1 min-h-11 min-w-11 px-2.5 text-xs font-medium text-muted hover:text-navy hover:bg-navy/5 rounded-lg border border-border/80 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 min-h-11 min-w-11 px-2.5 text-xs font-medium text-muted hover:text-navy hover:bg-navy/5 rounded-full border border-border/80 transition-colors cursor-pointer"
                 title="Reset seluruh filter"
               >
                 <RotateCcw className="w-3 h-3" />

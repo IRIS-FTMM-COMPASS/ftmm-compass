@@ -40,7 +40,7 @@ export default function DailyScheduleAccordion({
                   aria-expanded={isOpen}
                   aria-controls={dayId}
                   onClick={() => setOpenDay(isOpen ? null : day)}
-                  className="min-h-11 w-full flex items-center justify-between gap-3 px-3 py-2 text-left cursor-pointer hover:bg-navy/5"
+                  className="min-h-11 w-full flex items-center justify-between gap-3 px-4 py-2 text-left cursor-pointer hover:bg-navy/5"
                 >
                   <span className="flex items-center gap-2 min-w-0">
                     <span className="font-heading font-bold text-sm text-navy">
@@ -120,7 +120,7 @@ export default function DailyScheduleAccordion({
                       </span>
                     )
                     const classes = cn(
-                      "min-h-11 w-full rounded-lg border p-3 text-left",
+                      "min-h-11 w-full rounded-full border p-3 text-left",
                       item.conflict
                         ? "border-danger/40 bg-danger/5"
                         : "border-border/80 bg-background",

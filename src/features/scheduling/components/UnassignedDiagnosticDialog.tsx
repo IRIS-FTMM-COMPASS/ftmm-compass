@@ -107,7 +107,7 @@ export default function UnassignedDiagnosticDialog({
           type="button"
           onClick={() => onCloseRef.current()}
           aria-label="Tutup detail kendala"
-          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-navy hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-navy hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -202,7 +202,7 @@ export default function UnassignedDiagnosticDialog({
         <button
           type="button"
           onClick={() => onCloseRef.current()}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-lg border border-navy bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer sm:w-auto"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-full border border-navy bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer sm:w-auto"
         >
           Tutup
         </button>

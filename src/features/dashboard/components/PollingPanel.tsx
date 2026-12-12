@@ -48,7 +48,7 @@ export default function PollingPanel({
   return (
     <>
       {user?.role === "student" ? (
-        <div className="bg-surface rounded-xl border border-border shadow-sm overflow-hidden space-y-4 p-5">
+        <div className="bg-surface rounded-xl border border-border overflow-hidden space-y-4 p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-border/70 pb-4">
             <div className="flex items-start gap-3">
               <div className="p-2.5 rounded-xl bg-gold/15 text-navy flex-shrink-0">
@@ -78,7 +78,7 @@ export default function PollingPanel({
             <button
               type="button"
               onClick={() => onNavigate("course-finder")}
-              className="min-h-11 min-w-11 px-4 rounded-lg bg-navy-light hover:bg-navy text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs self-start md:self-center"
+              className="min-h-11 min-w-11 px-4 rounded-full bg-navy-light hover:bg-navy text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs self-start md:self-center"
             >
               <span>Pilih MK di Course Finder</span>
               <ChevronRight className="w-4 h-4" />
@@ -98,7 +98,7 @@ export default function PollingPanel({
               <button
                 type="button"
                 onClick={() => onNavigate("course-finder")}
-                className="mt-2 inline-flex items-center gap-1.5 min-h-11 min-w-11 px-4 rounded-lg bg-gold/15 hover:bg-gold/25 text-navy border border-gold/40 text-xs font-semibold transition-colors cursor-pointer"
+                className="mt-2 inline-flex items-center gap-1.5 min-h-11 min-w-11 px-4 rounded-full bg-gold/15 hover:bg-gold/25 text-navy border border-gold/40 text-xs font-semibold transition-colors cursor-pointer"
               >
                 Mulai Memilih MK Pilihan
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -148,7 +148,7 @@ export default function PollingPanel({
           )}
         </div>
       ) : (
-        <div className="bg-surface rounded-xl border border-border shadow-sm overflow-hidden space-y-4 p-5">
+        <div className="bg-surface rounded-xl border border-border overflow-hidden space-y-4 p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-border/70 pb-4">
             <div className="flex items-start gap-3">
               <div className="p-2.5 rounded-xl bg-navy/10 text-navy flex-shrink-0">
@@ -211,7 +211,7 @@ export default function PollingPanel({
                 type="button"
                 onClick={handleExportCSV}
                 disabled={!items.length || isLoadingAnalytics}
-                className="min-h-11 min-w-11 px-3.5 rounded-lg bg-navy-light hover:bg-navy text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                className="min-h-11 min-w-11 px-4.5 rounded-full bg-navy-light hover:bg-navy text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export CSV</span>

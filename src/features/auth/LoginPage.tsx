@@ -82,7 +82,7 @@ const ICON_INPUT_CLASS =
   "w-full min-h-11 rounded-xl border border-border bg-surface pl-10 pr-4 text-foreground placeholder:text-muted focus:border-blue-700 focus:ring-1 focus:ring-blue-700/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700/40 transition-[border-color,box-shadow,opacity] disabled:opacity-70"
 
 const ACTION_CLASS =
-  "min-h-11 w-full flex justify-center items-center gap-2 px-4 rounded-xl font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+  "min-h-11 w-full flex justify-center items-center gap-2 px-4 rounded-full font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
 
 function FieldMessage({ message, id }: FieldMessageProps) {
   if (!message) return null

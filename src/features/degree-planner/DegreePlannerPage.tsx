@@ -656,9 +656,9 @@ export default function DegreePlanner({
       "bg-teal/20 text-navy border-teal/50",
       "bg-gold/20 text-navy border-gold/50",
       "bg-navy/10 text-navy border-navy/30",
-      "bg-purple-100 text-purple-900 border-purple-300",
-      "bg-blue-100 text-blue-900 border-blue-300",
-      "bg-emerald-100 text-emerald-900 border-emerald-300",
+      "bg-teal-100 text-teal-700 border-teal-500/40",
+      "bg-cyan-100 text-navy border-cyan-400/50",
+      "bg-success-bg text-success border-success/30",
     ]
 
     const items: ScheduleItem[] = []
@@ -825,7 +825,7 @@ export default function DegreePlanner({
               onClick={() => setActiveTab(tab.key)}
               aria-pressed={activeTab === tab.key}
               className={cn(
-                "flex items-center gap-2 px-4 min-h-11 rounded-lg text-sm font-medium transition-all cursor-pointer",
+                "flex items-center gap-2 px-4 min-h-11 rounded-full text-sm font-medium transition-all cursor-pointer",
                 activeTab === tab.key
                   ? "bg-navy text-white shadow-sm"
                   : "text-muted hover:text-navy",
@@ -869,7 +869,7 @@ export default function DegreePlanner({
               type="button"
               onClick={() => void handleValidatePlan()}
               disabled={planValidationPending}
-              className="min-h-11 px-3 rounded-lg bg-navy-light text-white text-xs font-semibold cursor-pointer hover:bg-navy focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2 disabled:opacity-60"
+              className="min-h-11 px-4 rounded-full bg-navy-light text-white text-xs font-semibold cursor-pointer hover:bg-navy focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2 disabled:opacity-60"
             >
               {planValidationPending
                 ? "Memvalidasi rencana..."
@@ -1038,7 +1038,7 @@ export default function DegreePlanner({
                     type="button"
                     onClick={() => setActiveTimetableSem(sem)}
                     className={cn(
-                      "min-h-11 min-w-11 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1",
+                      "min-h-11 min-w-11 px-2 rounded-full text-xs font-semibold transition-all cursor-pointer flex items-center gap-1",
                       isActive
                         ? "bg-navy text-white shadow-2xs"
                         : "text-muted hover:text-navy hover:bg-navy/5",

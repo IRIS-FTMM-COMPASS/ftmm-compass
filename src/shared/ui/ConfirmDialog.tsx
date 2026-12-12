@@ -182,7 +182,7 @@ export default function ConfirmDialog({
           type="button"
           onClick={handleClose}
           disabled={isBusy}
-          className="min-h-11 w-full rounded-xl border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-60 cursor-pointer"
+          className="min-h-11 w-full rounded-full border border-border bg-background px-4 text-sm font-medium text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-60 cursor-pointer"
         >
           {cancelLabel}
         </button>
@@ -192,7 +192,7 @@ export default function ConfirmDialog({
           disabled={!canConfirm}
           aria-busy={isBusy}
           className={cn(
-            "min-h-11 w-full rounded-xl px-4 text-sm font-medium text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
+            "min-h-11 w-full rounded-full px-4 text-sm font-medium text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
             tone === "orange"
               ? "bg-orange hover:bg-orange/90"
               : "bg-navy-light hover:bg-navy",

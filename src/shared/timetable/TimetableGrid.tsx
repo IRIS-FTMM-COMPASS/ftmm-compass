@@ -178,7 +178,7 @@ export default function TimetableGrid({
           </div>
           <button
             onClick={handleDismissShared}
-            className="min-h-11 min-w-11 px-2.5 rounded-lg bg-surface border border-border text-navy font-semibold hover:bg-navy/5 cursor-pointer transition-colors"
+            className="min-h-11 min-w-11 px-2.5 rounded-full bg-surface border border-border text-navy font-semibold hover:bg-navy/5 cursor-pointer transition-colors"
           >
             Kembali ke Jadwal Default
           </button>
@@ -205,7 +205,7 @@ export default function TimetableGrid({
               onClick={handleCopyLink}
               title="Salin tautan jadwal ke clipboard ala NUSMods"
               className={cn(
-                "min-h-11 px-3 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
+                "min-h-11 px-4 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
                 copied
                   ? "bg-teal/20 text-navy border-teal/50"
                   : "bg-surface hover:bg-navy/5 text-navy border-border hover:border-navy/30",
@@ -229,7 +229,7 @@ export default function TimetableGrid({
               onClick={handleExportIcs}
               title="Ekspor ke iCalendar (.ics) untuk Google Calendar / Apple Calendar"
               className={cn(
-                "min-h-11 px-3 rounded-lg text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
+                "min-h-11 px-4 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
                 exported
                   ? "bg-gold/20 text-navy border-gold/50"
                   : "bg-surface hover:bg-navy/5 text-navy border-border hover:border-navy/30",
@@ -243,7 +243,7 @@ export default function TimetableGrid({
               type="button"
               onClick={handlePrint}
               title="Cetak jadwal atau simpan sebagai dokumen PDF"
-              className="min-h-11 px-3 rounded-lg text-xs font-semibold border bg-navy-light text-white hover:bg-navy border-navy flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              className="min-h-11 px-4 rounded-full text-xs font-semibold border bg-navy-light text-white hover:bg-navy border-navy flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>Cetak Jadwal / Simpan PDF</span>
@@ -360,7 +360,7 @@ export default function TimetableGrid({
         className={cn(
           "hidden md:block overflow-auto print-timetable-surface print:block",
           !compact
-            ? "flex-1 bg-surface border border-border rounded-xl shadow-xs relative"
+            ? "flex-1 bg-surface border border-border rounded-xl relative"
             : "bg-surface relative",
         )}
       >

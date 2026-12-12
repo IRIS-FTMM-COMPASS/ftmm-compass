@@ -348,7 +348,7 @@ export function SemesterColumn({
         <button
           type="button"
           onClick={() => onOpenManualPicker(sem)}
-          className="w-full min-h-11 text-xs font-semibold text-navy bg-navy/5 hover:bg-navy/10 rounded-lg border border-dashed border-navy/20 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+          className="w-full min-h-11 text-xs font-semibold text-navy bg-navy/5 hover:bg-navy/10 rounded-full border border-dashed border-navy/20 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           Tambah Manual

@@ -401,8 +401,8 @@ export default function PrerequisiteDiagram({
       </div>
 
       {adminPrereqs.length > 0 && (
-        <div className="flex items-center gap-2.5 p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-xs text-amber-900 max-w-xl mx-auto">
-          <AlertCircle className="w-4 h-4 text-amber-700 flex-shrink-0" />
+        <div className="flex items-center gap-2.5 p-3 bg-warning/10 border border-warning/30 rounded-xl text-xs text-warning max-w-xl mx-auto">
+          <AlertCircle className="w-4 h-4 text-warning flex-shrink-0" />
           <div>
             <strong>Persyaratan Akademik Tambahan:</strong>{" "}
             {adminPrereqs.map((a) => a.name).join("; ")}

@@ -96,7 +96,7 @@ export default function CourseResultsList({
                   <div className="flex-1 min-w-0">
                     <CourseIdentityBadges course={course} />
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-heading font-semibold text-base text-foreground mt-1.5 group-hover:text-gold transition-colors line-clamp-1">
+                      <h3 className="font-heading font-semibold text-base text-foreground mt-1.5 group-hover:text-navy transition-colors line-clamp-1">
                         {course.name}
                       </h3>
                       {currentUser?.role === "admin" && (
@@ -107,7 +107,7 @@ export default function CourseResultsList({
                             e.stopPropagation()
                             onEditCourse(course)
                           }}
-                          className="min-h-11 min-w-11 flex items-center justify-center rounded-md text-muted hover:text-navy hover:bg-background border border-border/60 transition-colors cursor-pointer flex-shrink-0"
+                          className="min-h-11 min-w-11 flex items-center justify-center rounded-full text-muted hover:text-navy hover:bg-background border border-border/60 transition-colors cursor-pointer flex-shrink-0"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                         </button>
@@ -222,7 +222,7 @@ export default function CourseResultsList({
                                 onOpenPriorityModal(course)
                               }}
                               className={cn(
-                                "min-h-11 min-w-11 px-2 rounded-md text-[11px] font-bold flex items-center gap-1 transition-colors shadow-xs",
+                                "min-h-11 min-w-11 px-2 rounded-full text-[11px] font-bold flex items-center gap-1 transition-colors shadow-xs",
                                 lock.locked
                                   ? "bg-background border border-border text-muted cursor-not-allowed"
                                   : vote

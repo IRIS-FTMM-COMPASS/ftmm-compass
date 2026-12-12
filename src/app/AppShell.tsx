@@ -333,7 +333,7 @@ export default function AppShell() {
               <button
                 type="button"
                 onClick={() => void reloadCatalog()}
-                className="min-h-11 rounded-lg border border-orange/40 px-3 font-semibold text-orange transition-colors hover:bg-orange/10 cursor-pointer"
+                className="min-h-11 rounded-full border border-orange/40 px-4 font-semibold text-orange transition-colors hover:bg-orange/10 cursor-pointer"
               >
                 Coba lagi
               </button>

@@ -317,7 +317,7 @@ export default function Chatbot({
   }
 
   return (
-    <div className="h-full flex flex-col bg-surface border border-border rounded-xl shadow-sm overflow-hidden animate-in fade-in duration-500">
+    <div className="h-full flex flex-col bg-surface border border-border rounded-xl overflow-hidden animate-in fade-in duration-500">
       <div className="p-4 border-b border-border bg-navy text-white flex justify-between items-center gap-2 relative overflow-hidden flex-shrink-0">
         <div className="absolute -right-10 -top-10 w-40 h-40 bg-gold/20 rounded-full blur-3xl" />
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 relative z-10">
@@ -360,7 +360,7 @@ export default function Chatbot({
             type="button"
             onClick={onResetChat}
             title="Reset percakapan ke awal"
-            className="flex items-center justify-center gap-1.5 min-h-11 min-w-11 px-2.5 text-xs rounded-lg bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors cursor-pointer border border-white/10 focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-1 focus-visible:ring-offset-navy"
+            className="flex items-center justify-center gap-1.5 min-h-11 min-w-11 px-2.5 text-xs rounded-full bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors cursor-pointer border border-white/10 focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-1 focus-visible:ring-offset-navy"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span className="hidden sm:inline whitespace-nowrap">
@@ -438,7 +438,7 @@ export default function Chatbot({
             <div className="w-8 h-8 rounded-full bg-navy text-white flex items-center justify-center flex-shrink-0 mt-1 shadow-sm text-xs font-bold">
               AI
             </div>
-            <div className="p-4 rounded-2xl bg-surface border border-border text-foreground rounded-tl-none shadow-sm flex items-center gap-2 min-w-0">
+            <div className="p-4 rounded-2xl bg-surface border border-border text-foreground rounded-tl-none flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
               <span className="w-2 h-2 rounded-full bg-gold animate-pulse delay-150" />
               <span className="w-2 h-2 rounded-full bg-gold animate-pulse delay-300" />
@@ -459,7 +459,7 @@ export default function Chatbot({
               key={i}
               type="button"
               onClick={() => handleSend(prompt)}
-              className="min-h-11 w-full max-w-full rounded-xl border border-border bg-surface px-4 py-2 text-left text-xs text-muted transition-all hover:border-gold hover:text-navy shadow-2xs cursor-pointer line-clamp-2 focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 sm:w-auto sm:rounded-full sm:whitespace-nowrap"
+              className="min-h-11 w-full max-w-full rounded-full border border-border bg-surface px-4 py-2 text-left text-xs text-muted transition-all hover:border-gold hover:text-navy shadow-2xs cursor-pointer line-clamp-2 focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 sm:w-auto sm:rounded-full sm:whitespace-nowrap"
             >
               {prompt}
             </button>
@@ -483,7 +483,7 @@ export default function Chatbot({
             onClick={isLoading ? handleStop : () => handleSend()}
             disabled={!isLoading && !input.trim()}
             aria-label={isLoading ? "Hentikan respons" : "Kirim pesan"}
-            className="absolute right-2 min-h-11 min-w-11 flex items-center justify-center bg-navy-light text-gold rounded-lg hover:bg-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-1"
+            className="absolute right-2 min-h-11 min-w-11 flex items-center justify-center bg-navy-light text-gold rounded-full hover:bg-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-1"
           >
             {isLoading ? (
               <Square className="w-4 h-4 fill-current" />

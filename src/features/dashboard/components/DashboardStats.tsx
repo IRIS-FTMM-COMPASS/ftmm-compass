@@ -26,7 +26,7 @@ export default function DashboardStats({
     <>
       {dashboardData?.stats?.type === "admin" ? (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-surface rounded-xl p-5 border border-border shadow-sm flex flex-col relative overflow-hidden group">
+          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
             <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal/10 rounded-full blur-2xl group-hover:bg-teal/20 transition-colors" />
             <h3 className="text-muted text-xs font-medium mb-1 flex items-center gap-2">
               <Users className="w-3.5 h-3.5 text-teal" /> Mahasiswa Aktif
@@ -44,7 +44,7 @@ export default function DashboardStats({
             </p>
           </div>
 
-          <div className="bg-surface rounded-xl p-5 border border-border shadow-sm flex flex-col relative overflow-hidden group">
+          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
             <div className="absolute -right-6 -top-6 w-24 h-24 bg-gold/10 rounded-full blur-2xl group-hover:bg-gold/20 transition-colors" />
             <h3 className="text-muted text-xs font-medium mb-1 flex items-center gap-2">
               <GraduationCap className="w-3.5 h-3.5 text-gold" /> Dosen Pengajar
@@ -60,7 +60,7 @@ export default function DashboardStats({
             </p>
           </div>
 
-          <div className="bg-surface rounded-xl p-5 border border-border shadow-sm flex flex-col relative overflow-hidden group">
+          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
             <div className="absolute -right-6 -top-6 w-24 h-24 bg-navy-light/10 rounded-full blur-2xl group-hover:bg-navy-light/20 transition-colors" />
             <h3 className="text-muted text-xs font-medium mb-1 flex items-center gap-2">
               <BookOpen className="w-3.5 h-3.5 text-navy" /> Kurikulum &amp; MK
@@ -76,7 +76,7 @@ export default function DashboardStats({
             </p>
           </div>
 
-          <div className="bg-surface rounded-xl p-5 border border-border shadow-sm flex flex-col relative overflow-hidden group">
+          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
             <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal-dark/10 rounded-full blur-2xl group-hover:bg-teal-dark/20 transition-colors" />
             <h3 className="text-muted text-xs font-medium mb-1 flex items-center gap-2">
               <Calendar className="w-3.5 h-3.5 text-teal-dark" /> Periode Aktif
@@ -97,7 +97,7 @@ export default function DashboardStats({
         </div>
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-surface rounded-xl p-5 border border-border shadow-sm flex flex-col relative overflow-hidden group">
+          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
             <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal-light/10 rounded-full blur-2xl group-hover:bg-teal-light/20 transition-colors" />
             <h3 className="text-muted text-xs font-medium mb-1 flex items-center gap-2">
               <BookOpen className="w-3.5 h-3.5 text-teal" /> SKS Ditempuh
@@ -135,7 +135,7 @@ export default function DashboardStats({
             </p>
           </div>
 
-          <div className="bg-surface rounded-xl p-5 border border-border shadow-sm flex flex-col relative overflow-hidden group">
+          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
             <div className="absolute -right-6 -top-6 w-24 h-24 bg-gold/10 rounded-full blur-2xl group-hover:bg-gold/20 transition-colors" />
             <h3 className="text-muted text-xs font-medium mb-1 flex items-center gap-2">
               <Clock className="w-3.5 h-3.5 text-gold" /> Semester Aktif
@@ -158,7 +158,7 @@ export default function DashboardStats({
             </p>
           </div>
 
-          <div className="bg-surface rounded-xl p-5 border border-border shadow-sm flex flex-col relative overflow-hidden group">
+          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
             <div className="absolute -right-6 -top-6 w-24 h-24 bg-navy-light/5 rounded-full blur-2xl group-hover:bg-navy-light/10 transition-colors" />
             <h3 className="text-muted text-xs font-medium mb-1 flex items-center gap-2">
               <CheckCircle2 className="w-3.5 h-3.5 text-navy-light" />{" "}
@@ -181,7 +181,7 @@ export default function DashboardStats({
             </p>
           </div>
 
-          <div className="bg-surface rounded-xl p-5 border border-border shadow-sm flex flex-col relative overflow-hidden group">
+          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
             <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal/10 rounded-full blur-2xl group-hover:bg-teal/20 transition-colors" />
             <h3 className="text-muted text-xs font-medium mb-1 flex items-center gap-2">
               <TrendingUp className="w-3.5 h-3.5 text-teal-dark" /> IPK

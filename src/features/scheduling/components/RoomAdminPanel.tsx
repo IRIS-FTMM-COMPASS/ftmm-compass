@@ -45,7 +45,7 @@ const EMPTY_FORM: RoomFormValues = {
 const inputClass =
   "min-h-11 w-full rounded-lg border border-input bg-surface px-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 const buttonClass =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
 
 function validate(values: RoomFormValues): FieldErrors {
   const errors: FieldErrors = {}
@@ -625,7 +625,7 @@ export default function RoomAdminPanel() {
             <div className="sm:col-span-2">
               <label
                 htmlFor="room-active"
-                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border bg-background px-3 text-sm text-foreground"
+                className="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-4 text-sm text-foreground"
               >
                 <input
                   id="room-active"

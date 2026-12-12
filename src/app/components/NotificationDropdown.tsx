@@ -125,7 +125,7 @@ export default function NotificationDropdown({
         aria-haspopup="true"
         aria-label={`Notifikasi akademik (${unreadCount} belum dibaca)`}
         className={cn(
-          "min-h-11 min-w-11 flex items-center justify-center p-2 text-muted hover:text-navy hover:bg-background rounded-lg transition-colors relative focus-visible:ring-2 focus-visible:ring-gold/50",
+          "min-h-11 min-w-11 flex items-center justify-center p-2 text-muted hover:text-navy hover:bg-background rounded-full transition-colors relative focus-visible:ring-2 focus-visible:ring-gold/50",
           isOpen && "bg-background text-navy",
         )}
       >
@@ -169,7 +169,7 @@ export default function NotificationDropdown({
                 <button
                   type="button"
                   onClick={() => setAttempt((value) => value + 1)}
-                  className="min-h-11 px-4 rounded-lg bg-navy-light text-white font-medium hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                  className="min-h-11 px-4 rounded-full bg-navy-light text-white font-medium hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
                 >
                   Coba lagi
                 </button>
