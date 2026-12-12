@@ -232,7 +232,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
 
         {isLoading && (
           <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface py-12 text-muted">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-gold/30 border-t-gold" />
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-500/40 border-t-teal-500" />
             <p className="font-mono text-xs">Memuat daftar mata kuliah...</p>
           </div>
         )}
@@ -249,7 +249,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
             <button
               type="button"
               onClick={() => setReloadKey((key) => key + 1)}
-              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-orange/40 px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 cursor-pointer"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-orange/40 px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Coba lagi
@@ -395,7 +395,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
                             >
                               {pjmkName ? (
                                 <span className="flex min-w-0 items-center gap-1.5">
-                                  <span className="inline-flex shrink-0 items-center rounded-full border border-gold/40 bg-gold/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-navy">
+                                  <span className="inline-flex shrink-0 items-center rounded-full border border-teal-500/40 bg-teal-100 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-navy">
                                     PJ MK
                                   </span>
                                   <span className="truncate text-foreground">
@@ -429,7 +429,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
                                 className={cn(
                                   "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider",
                                   item.is_active
-                                    ? "border-gold/40 bg-gold/15 text-navy"
+                                    ? "border-teal-500/40 bg-teal-100 text-navy"
                                     : "border-border bg-secondary text-muted",
                                 )}
                               >
@@ -472,7 +472,7 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
                                     : "Kelola kuota, status, dan tim pengajar"
                                 }
                                 onClick={() => setManageItem(item)}
-                                className="inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-navy/30 bg-navy/5 px-4 text-xs font-semibold text-navy transition-colors hover:bg-navy/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 cursor-pointer"
+                                className="inline-flex min-h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-navy/30 bg-navy/5 px-4 text-xs font-semibold text-navy transition-colors hover:bg-navy/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
                               >
                                 <Settings2 className="h-3.5 w-3.5" />
                                 Kelola

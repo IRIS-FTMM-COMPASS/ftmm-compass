@@ -90,7 +90,7 @@ export default function CourseResultsList({
                   event.preventDefault()
                   onSelectCourse(course)
                 }}
-                className="bg-surface rounded-xl border border-border p-4 cursor-pointer hover:border-gold hover:shadow-md transition-all flex flex-col gap-3 group focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
+                className="bg-surface rounded-xl border border-border p-4 cursor-pointer hover:border-cyan-500 hover:shadow-md transition-all flex flex-col gap-3 group focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
               >
                 <div className="flex justify-between items-start gap-2">
                   <div className="flex-1 min-w-0">
@@ -120,7 +120,7 @@ export default function CourseResultsList({
                         "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider",
                         course.type === "Wajib"
                           ? "bg-navy/8 text-navy"
-                          : "bg-gold/10 text-navy",
+                          : "bg-teal-100 text-navy",
                       )}
                     >
                       {course.type}
@@ -226,7 +226,7 @@ export default function CourseResultsList({
                                 lock.locked
                                   ? "bg-background border border-border text-muted cursor-not-allowed"
                                   : vote
-                                    ? "bg-gold text-navy hover:bg-gold/90 cursor-pointer"
+                                    ? "brand-gradient text-white hover:bg-teal-100 cursor-pointer"
                                     : "bg-navy-light text-white hover:bg-navy cursor-pointer",
                               )}
                               title={
@@ -244,7 +244,7 @@ export default function CourseResultsList({
                                     ? "text-muted"
                                     : vote
                                       ? "fill-navy text-navy"
-                                      : "text-gold",
+                                      : "text-teal-700",
                                 )}
                               />
                               <span>
@@ -273,7 +273,7 @@ export default function CourseResultsList({
                       "text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded ml-auto",
                       course.parity === "odd"
                         ? "bg-teal/10 text-navy"
-                        : "bg-gold/10 text-navy",
+                        : "bg-teal-100 text-navy",
                     )}
                   >
                     {course.parity === "odd" ? "Ganjil" : "Genap"}

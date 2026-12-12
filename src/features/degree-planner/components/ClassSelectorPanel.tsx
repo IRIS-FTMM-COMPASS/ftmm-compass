@@ -94,7 +94,7 @@ export default function ClassSelectorPanel({
                   className="min-h-11 min-w-11 px-2.5 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy transition-colors flex items-center justify-center gap-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-navy-light"
                   title="Pilih kombinasi kelas yang tidak bentrok secara otomatis"
                 >
-                  <RotateCcw className="w-3 h-3 text-gold" />
+                  <RotateCcw className="w-3 h-3 text-teal-700" />
                   Auto-Resolve
                 </button>
               )}
@@ -284,7 +284,7 @@ export default function ClassSelectorPanel({
                   "p-3.5 rounded-xl border transition-all",
                   hasConflict
                     ? "bg-danger/4 border-danger/40 ring-1 ring-danger/20"
-                    : "bg-background border-border/80 hover:border-gold/50",
+                    : "bg-background border-border/80 hover:border-cyan-500/50",
                 )}
               >
                 <div className="flex items-start justify-between gap-2 mb-2">
@@ -350,7 +350,7 @@ export default function ClassSelectorPanel({
                             <span
                               className={cn(
                                 "font-bold text-xs",
-                                isSelected ? "text-gold" : "text-navy",
+                                isSelected ? "text-teal-700" : "text-navy",
                               )}
                             >
                               {sec.sectionCode}

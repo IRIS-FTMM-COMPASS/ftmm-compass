@@ -52,8 +52,8 @@ export default function PrerequisiteDiagram({
     if (adminPrereqs.length > 0) {
       return (
         <div className="bg-background rounded-xl p-6 text-center border border-border">
-          <div className="w-12 h-12 rounded-full bg-gold/10 flex items-center justify-center mx-auto mb-3">
-            <Clock className="w-6 h-6 text-gold" />
+          <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center mx-auto mb-3">
+            <Clock className="w-6 h-6 text-teal-700" />
           </div>
           <p className="text-sm font-bold text-navy">
             Syarat Akademik Administratif
@@ -66,7 +66,7 @@ export default function PrerequisiteDiagram({
             {adminPrereqs.map((a) => (
               <span
                 key={a.id}
-                className="px-3 py-1 bg-gold/15 text-navy font-semibold text-xs rounded-lg border border-gold/30"
+                className="px-3 py-1 bg-teal-100 text-navy font-semibold text-xs rounded-lg border border-teal-500/40"
               >
                 {a.name}
               </span>
@@ -148,7 +148,7 @@ export default function PrerequisiteDiagram({
             </span>
           )}
           <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-3 h-3 rounded bg-navy border border-gold" />
+            <span className="w-3 h-3 rounded bg-navy border border-teal-500/50" />
             Matkul Aktif
           </span>
           {hasOutbound && (
@@ -244,7 +244,7 @@ export default function PrerequisiteDiagram({
                     fill="#EAF3FB"
                     stroke="#0B5598"
                     strokeWidth="1.5"
-                    className="transition-colors group-hover:stroke-gold group-hover:stroke-2"
+                    className="transition-colors group-hover:stroke-teal-500 group-hover:stroke-2"
                   />
                   {node.code && (
                     <text
@@ -354,10 +354,10 @@ export default function PrerequisiteDiagram({
                     width={NODE_W}
                     height={NODE_H}
                     rx="8"
-                    fill="#FFF8D6"
-                    stroke="#F2D500"
+                    fill="#E6F7F3"
+                    stroke="#0F766E"
                     strokeWidth="1.5"
-                    className="transition-colors group-hover:stroke-gold group-hover:stroke-2"
+                    className="transition-colors group-hover:stroke-teal-500 group-hover:stroke-2"
                   />
                   {node.code && (
                     <text

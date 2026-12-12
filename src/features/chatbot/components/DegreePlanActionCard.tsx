@@ -22,10 +22,10 @@ export default function DegreePlanActionCard({
   onApplyPlan,
 }: DegreePlanActionCardProps) {
   return (
-    <div className="bg-surface border-2 border-gold/40 rounded-2xl p-5 shadow-md flex flex-col gap-4 animate-in zoom-in-95 duration-300">
+    <div className="bg-surface border-2 border-teal-500/40 rounded-2xl p-5 shadow-md flex flex-col gap-4 animate-in zoom-in-95 duration-300">
       <div className="flex items-center justify-between border-b border-border/70 pb-3">
         <div className="flex items-center gap-2">
-          <div className="p-2 bg-gold/20 text-navy rounded-lg">
+          <div className="p-2 bg-teal-100 text-navy rounded-lg">
             <GraduationCap className="w-5 h-5 text-navy" />
           </div>
           <div>
@@ -85,7 +85,7 @@ export default function DegreePlanActionCard({
           </>
         ) : (
           <>
-            <Map className="w-4 h-4 text-gold" />
+            <Map className="w-4 h-4 text-teal-700" />
             Terapkan Rencana Ini ke Degree Planner
             <ArrowRight className="w-4 h-4 ml-auto" />
           </>

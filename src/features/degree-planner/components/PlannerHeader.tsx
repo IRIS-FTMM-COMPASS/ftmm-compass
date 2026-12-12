@@ -56,10 +56,10 @@ const LEGEND_ITEMS = [
     badgeStyle: "bg-navy/8 text-navy border-navy/20",
   },
   {
-    icon: <Clock className="w-3.5 h-3.5 text-gold" />,
+    icon: <Clock className="w-3.5 h-3.5 text-teal-700" />,
     label: "Direncanakan",
     badge: "Geser Sem & Atas/Bawah ⋮⋮",
-    badgeStyle: "bg-gold/15 text-navy border-gold/40",
+    badgeStyle: "bg-teal-100 text-navy border-teal-500/40",
   },
 ] as const
 
@@ -119,9 +119,9 @@ export default function PlannerHeader({
       )}
 
       {currentUser?.role === "admin" && (
-        <div className="mb-3 px-3.5 py-2 rounded-xl bg-gold/15 border border-gold/40 text-navy text-xs flex items-center justify-between">
+        <div className="mb-3 px-3.5 py-2 rounded-xl bg-teal-100 border border-teal-500/40 text-navy text-xs flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-gold flex-shrink-0" />
+            <Sparkles className="w-4 h-4 text-teal-700 flex-shrink-0" />
             <span>
               <strong>Mode Administrator FTMM:</strong> Anda memiliki kewenangan
               inspeksi master kurikulum &amp; simulasi alur prasyarat 8 semester

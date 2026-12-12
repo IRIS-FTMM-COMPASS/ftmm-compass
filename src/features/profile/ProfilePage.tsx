@@ -18,7 +18,7 @@ interface ProfileProps {
 }
 
 const INPUT_CLASS =
-  "w-full min-h-11 rounded-xl border border-border bg-surface px-4 text-foreground placeholder:text-muted focus:border-gold focus:ring-1 focus:ring-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 transition-all disabled:opacity-70"
+  "w-full min-h-11 rounded-xl border border-border bg-surface px-4 text-foreground placeholder:text-muted focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-all disabled:opacity-70"
 
 function FieldMessage({ message }: { message: string | null }) {
   if (!message) return null
@@ -76,7 +76,7 @@ function ChangePasswordForm() {
       className="rounded-2xl border border-border bg-surface p-5 md:p-6"
     >
       <div className="flex items-start gap-3 mb-5">
-        <div className="w-10 h-10 rounded-xl bg-gold/10 text-gold flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center flex-shrink-0">
           <Lock className="w-5 h-5" />
         </div>
         <div>
@@ -104,7 +104,7 @@ function ChangePasswordForm() {
       )}
       {success && (
         <div
-          className="mb-4 flex items-start gap-2 rounded-xl border border-gold/30 bg-gold/10 p-3 text-sm text-navy"
+          className="mb-4 flex items-start gap-2 rounded-xl border border-teal-500/40 bg-teal-100 p-3 text-sm text-navy"
           role="status"
         >
           <Check className="w-4 h-4 flex-shrink-0 mt-0.5" />

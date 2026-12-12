@@ -60,7 +60,7 @@ export default function CourseDetailView({
   return (
     <div className="h-full flex flex-col animate-in fade-in duration-300">
       <div className="bg-navy text-white rounded-xl p-6 mb-5 relative overflow-hidden flex-shrink-0">
-        <div className="absolute -right-10 -top-10 w-64 h-64 bg-gold/10 rounded-full blur-3xl" />
+        <div className="absolute -right-10 -top-10 w-64 h-64 bg-teal-100 rounded-full blur-3xl" />
         <div className="absolute -left-10 bottom-0 w-48 h-48 bg-teal/5 rounded-full blur-2xl" />
         <button
           onClick={handleBack}

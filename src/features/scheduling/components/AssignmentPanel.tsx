@@ -927,7 +927,7 @@ export default function AssignmentPanel({
                                   </span>
                                 )}
                                 {decision?.is_pinned && (
-                                  <span className="rounded border border-gold bg-gold/15 px-2 py-1 text-xs font-semibold text-navy">
+                                  <span className="rounded border border-teal-500/50 bg-teal-100 px-2 py-1 text-xs font-semibold text-navy">
                                     Dipin
                                   </span>
                                 )}

@@ -106,7 +106,7 @@ function SummaryRows({ items }: { items: PreferenceSummaryItem[] }) {
                         "rounded border px-2 py-1 text-xs font-semibold",
                         item.status === "filled"
                           ? "border-teal/40 bg-teal/15 text-navy"
-                          : "border-gold/40 bg-gold/15 text-navy",
+                          : "border-teal-500/40 bg-teal-100 text-navy",
                       )}
                     >
                       {item.status === "filled"
@@ -141,7 +141,7 @@ function SummaryRows({ items }: { items: PreferenceSummaryItem[] }) {
                   "rounded border px-2 py-1 text-xs font-semibold",
                   item.status === "filled"
                     ? "border-teal/40 bg-teal/15 text-navy"
-                    : "border-gold/40 bg-gold/15 text-navy",
+                    : "border-teal-500/40 bg-teal-100 text-navy",
                 )}
               >
                 {item.status === "filled" ? "Sudah mengisi" : "Belum mengisi"}
@@ -564,7 +564,7 @@ export default function PreferenceDeadlinePanel() {
                 {locked && (
                   <p
                     role="status"
-                    className="rounded-lg border border-gold bg-gold/15 px-4 py-3 text-sm text-navy"
+                    className="rounded-lg border border-teal-500/50 bg-teal-100 px-4 py-3 text-sm text-navy"
                   >
                     Cakupan ini sudah final. Deadline hanya dapat diubah setelah
                     jadwal dibuka kembali.

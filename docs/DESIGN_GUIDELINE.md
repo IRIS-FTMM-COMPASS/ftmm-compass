@@ -234,9 +234,9 @@ yang memang tabular/kode — bukan untuk label dekoratif baru.
 
 ## 4. Layout, spacing, dan radius
 
-- **Frame:** margin luar simetris di semua lebar; konten tidak menempel ke tepi layar.
-  Panel login memakai padding `p-12` (48px); halaman aplikasi memakai gutter konsisten
-  per halaman (24–64px desktop).
+ - **Frame:** margin konten aplikasi seragam dari shell — `p-4` mobile, `md:p-6` desktop —
+  untuk semua halaman; halaman tidak menambah padding luar sendiri. Panel login memakai
+  padding `p-12` (48px) sebagai pengecualian momen brand.
  - **Navbar atas:** bar permanen di atas halaman (tinggi 64px `h-16`), putih, border bawah
   Gray 200 — brand kiri (lockup FTMM COMPASS yang dapat diklik ke dashboard), menu navigasi
   tengah berupa pil, dan kanan berisi lonceng notifikasi, akun pengguna (klik ke profil),

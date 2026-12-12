@@ -474,7 +474,7 @@ export default function PreferencePanel() {
           {locked && (
             <p
               role="status"
-              className="rounded-lg border border-gold bg-gold/15 px-4 py-3 text-sm text-navy"
+              className="rounded-lg border border-teal-500/50 bg-teal-100 px-4 py-3 text-sm text-navy"
             >
               Preferensi terkunci karena jadwal periode ini sudah final.
             </p>

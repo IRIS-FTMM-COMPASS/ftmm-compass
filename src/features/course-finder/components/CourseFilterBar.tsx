@@ -69,7 +69,7 @@ export default function CourseFilterBar({
           <input
             type="text"
             placeholder="Cari mata kuliah atau kode"
-            className="w-full min-h-11 pl-10 pr-4 rounded-xl border border-border focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-all text-sm font-sans"
+            className="w-full min-h-11 pl-10 pr-4 rounded-xl border border-border focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-all text-sm font-sans"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -80,7 +80,7 @@ export default function CourseFilterBar({
             onClick={onCreateCourse}
             title="Tambah Mata Kuliah"
             aria-label="Tambah Mata Kuliah"
-            className="min-h-11 min-w-11 px-4.5 rounded-full bg-gold hover:bg-gold/90 text-navy font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer flex-shrink-0"
+            className="min-h-11 min-w-11 px-4.5 rounded-full brand-gradient text-white hover:brightness-105 font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-all cursor-pointer flex-shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span className="hidden sm:inline">Tambah Mata Kuliah</span>
@@ -97,7 +97,7 @@ export default function CourseFilterBar({
           onClick={() => setFiltersOpen((open) => !open)}
           aria-expanded={filtersOpen}
           aria-controls="course-filter-controls"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-semibold text-navy transition-colors hover:border-gold"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-background px-4 text-xs font-semibold text-navy transition-colors hover:border-cyan-500"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
           {filtersOpen ? "Tutup Filter" : "Filter"}
@@ -128,7 +128,7 @@ export default function CourseFilterBar({
               className={cn(
                 "min-h-11 min-w-11 px-4 rounded-full text-xs font-medium whitespace-nowrap transition-colors cursor-pointer flex items-center gap-1.5 flex-shrink-0",
                 activeProgram === "all"
-                  ? "bg-gold text-navy shadow-xs font-semibold"
+                  ? "brand-gradient text-white shadow-xs font-semibold"
                   : "bg-surface border border-border text-muted hover:text-navy hover:bg-navy/5",
               )}
             >
@@ -198,7 +198,7 @@ export default function CourseFilterBar({
                 className={cn(
                   "min-h-11 min-w-11 px-2.5 rounded-full text-xs font-medium transition-colors cursor-pointer",
                   selectedType === "Pilihan"
-                    ? "bg-gold text-navy font-bold shadow-xs"
+                    ? "brand-gradient text-white font-bold shadow-xs"
                     : "text-muted hover:text-navy",
                 )}
               >
@@ -252,7 +252,7 @@ export default function CourseFilterBar({
               <select
                 value={selectedCredits}
                 onChange={(e) => setSelectedCredits(e.target.value)}
-                className="h-11 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-gold focus:border-gold focus:ring-1 focus:ring-gold outline-hidden cursor-pointer appearance-none transition-colors"
+                className="h-11 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
                 aria-label="Filter Bobot SKS"
               >
                 <option value="all">Bobot SKS: Semua</option>
@@ -275,7 +275,7 @@ export default function CourseFilterBar({
               <select
                 value={selectedCategory}
                 onChange={(e) => setSelectedCategory(e.target.value)}
-                className="h-11 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-gold focus:border-gold focus:ring-1 focus:ring-gold outline-hidden cursor-pointer appearance-none transition-colors"
+                className="h-11 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
                 aria-label="Filter Kategori PDB"
               >
                 <option value="all">Kategori: Semua</option>
@@ -296,7 +296,7 @@ export default function CourseFilterBar({
                     e.target.value as "all" | "open" | "closed",
                   )
                 }
-                className="h-11 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-gold focus:border-gold focus:ring-1 focus:ring-gold outline-hidden cursor-pointer appearance-none transition-colors"
+                className="h-11 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
                 aria-label="Filter Ketersediaan"
               >
                 <option value="all">Status Kelas: Semua</option>

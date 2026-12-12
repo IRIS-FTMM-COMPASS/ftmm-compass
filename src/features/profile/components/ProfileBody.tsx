@@ -44,7 +44,7 @@ export default function ProfileBody({
           <div className="bg-surface rounded-2xl border border-border p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-border/80 pb-3">
               <h2 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-gold" />
+                <ShieldCheck className="w-5 h-5 text-teal-700" />
                 Identitas Pengelola Akademik FTMM
               </h2>
               <span className="text-xs font-mono text-muted bg-background px-2 py-0.5 rounded border border-border">
@@ -97,7 +97,7 @@ export default function ProfileBody({
             </div>
 
             <div className="p-4 rounded-xl bg-navy/5 border border-navy/10 flex items-start gap-3">
-              <Layers className="w-5 h-5 text-gold flex-shrink-0 mt-0.5" />
+              <Layers className="w-5 h-5 text-teal-700 flex-shrink-0 mt-0.5" />
               <div className="text-xs text-navy/90 leading-relaxed">
                 <p className="font-semibold text-navy">
                   Cakupan Hak Akses Super Administrator FTMM
@@ -122,7 +122,7 @@ export default function ProfileBody({
           <div className="bg-surface rounded-2xl border border-border p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-border/80 pb-3">
               <h2 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent flex items-center gap-2">
-                <GraduationCap className="w-5 h-5 text-gold" />
+                <GraduationCap className="w-5 h-5 text-teal-700" />
                 Identitas Akademik Dosen FTMM
               </h2>
               <span className="text-xs font-mono text-muted bg-background px-2 py-0.5 rounded border border-border">
@@ -181,7 +181,7 @@ export default function ProfileBody({
             </div>
 
             <div className="p-4 rounded-xl bg-navy/5 border border-navy/10 flex items-start gap-3">
-              <Award className="w-5 h-5 text-gold flex-shrink-0 mt-0.5" />
+              <Award className="w-5 h-5 text-teal-700 flex-shrink-0 mt-0.5" />
               <div className="text-xs text-navy/90 leading-relaxed">
                 <p className="font-semibold text-navy">
                   Tugas Pokok Pembimbingan Akademik (Dosen Wali &amp; Pengajar)
@@ -198,7 +198,7 @@ export default function ProfileBody({
           <div className="bg-surface rounded-2xl border border-border p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-border/80 pb-3">
               <h2 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent flex items-center gap-2">
-                <GraduationCap className="w-5 h-5 text-gold" />
+                <GraduationCap className="w-5 h-5 text-teal-700" />
                 Identitas Akademik FTMM
               </h2>
               <span className="text-xs font-mono text-muted bg-background px-2 py-0.5 rounded border border-border">
@@ -270,7 +270,7 @@ export default function ProfileBody({
             </div>
 
             <div className="p-4 rounded-xl bg-navy/5 border border-navy/10 flex items-start gap-3">
-              <Award className="w-5 h-5 text-gold flex-shrink-0 mt-0.5" />
+              <Award className="w-5 h-5 text-teal-700 flex-shrink-0 mt-0.5" />
               <div className="text-xs text-navy/90 leading-relaxed">
                 <p className="font-semibold text-navy">
                   Ketentuan Beban Studi Semester (SOP Akademik FTMM UNAIR)
@@ -303,11 +303,11 @@ export default function ProfileBody({
             <button
               type="button"
               onClick={() => onNavigate("degree-planner")}
-              className="p-3.5 rounded-xl border border-border bg-background hover:border-gold/60 text-left transition-all group cursor-pointer"
+              className="p-3.5 rounded-xl border border-border bg-background hover:border-cyan-500/60 text-left transition-all group cursor-pointer"
             >
-              <div className="text-xs font-semibold text-navy group-hover:text-gold flex items-center justify-between">
+              <div className="text-xs font-semibold text-navy group-hover:text-teal-700 flex items-center justify-between">
                 Degree Planner
-                <ArrowRight className="w-3.5 h-3.5 text-muted group-hover:text-gold group-hover:translate-x-0.5 transition-all" />
+                <ArrowRight className="w-3.5 h-3.5 text-muted group-hover:text-teal-700 group-hover:translate-x-0.5 transition-all" />
               </div>
               <p className="text-[11px] text-muted mt-1">
                 {user?.role === "admin"
@@ -321,11 +321,11 @@ export default function ProfileBody({
             <button
               type="button"
               onClick={() => onNavigate("course-finder")}
-              className="p-3.5 rounded-xl border border-border bg-background hover:border-gold/60 text-left transition-all group cursor-pointer"
+              className="p-3.5 rounded-xl border border-border bg-background hover:border-cyan-500/60 text-left transition-all group cursor-pointer"
             >
-              <div className="text-xs font-semibold text-navy group-hover:text-gold flex items-center justify-between">
+              <div className="text-xs font-semibold text-navy group-hover:text-teal-700 flex items-center justify-between">
                 Course Finder
-                <ArrowRight className="w-3.5 h-3.5 text-muted group-hover:text-gold group-hover:translate-x-0.5 transition-all" />
+                <ArrowRight className="w-3.5 h-3.5 text-muted group-hover:text-teal-700 group-hover:translate-x-0.5 transition-all" />
               </div>
               <p className="text-[11px] text-muted mt-1">
                 Cari silabus &amp; pohon prasyarat matkul
@@ -335,11 +335,11 @@ export default function ProfileBody({
             <button
               type="button"
               onClick={() => onNavigate("chatbot")}
-              className="p-3.5 rounded-xl border border-border bg-background hover:border-gold/60 text-left transition-all group cursor-pointer"
+              className="p-3.5 rounded-xl border border-border bg-background hover:border-cyan-500/60 text-left transition-all group cursor-pointer"
             >
-              <div className="text-xs font-semibold text-navy group-hover:text-gold flex items-center justify-between">
+              <div className="text-xs font-semibold text-navy group-hover:text-teal-700 flex items-center justify-between">
                 Compass AI
-                <ArrowRight className="w-3.5 h-3.5 text-muted group-hover:text-gold group-hover:translate-x-0.5 transition-all" />
+                <ArrowRight className="w-3.5 h-3.5 text-muted group-hover:text-teal-700 group-hover:translate-x-0.5 transition-all" />
               </div>
               <p className="text-[11px] text-muted mt-1">
                 Konsultasi rencana studi cerdas &amp; kurikulum
@@ -358,7 +358,7 @@ export default function ProfileBody({
 
           <div className="space-y-3 text-xs">
             <div className="flex items-start gap-2.5 p-3 rounded-xl bg-background border border-border">
-              <KeyRound className="w-4 h-4 text-gold flex-shrink-0 mt-0.5" />
+              <KeyRound className="w-4 h-4 text-teal-700 flex-shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold text-navy">Metode Autentikasi</p>
                 <p className="text-muted mt-0.5">
@@ -406,13 +406,13 @@ export default function ProfileBody({
         <div className="bg-surface rounded-2xl border border-border p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-border/80 pb-3">
             <h2 className="font-heading font-bold text-base brand-gradient bg-clip-text text-transparent flex items-center gap-2">
-              <Phone className="w-4 h-4 text-gold" />
+              <Phone className="w-4 h-4 text-teal-700" />
               Kontak &amp; Minat
             </h2>
             <button
               type="button"
               onClick={onEditPreferences}
-              className="text-xs text-navy font-semibold hover:text-gold flex items-center gap-1 cursor-pointer"
+              className="text-xs text-navy font-semibold hover:text-teal-700 flex items-center gap-1 cursor-pointer"
             >
               <Edit3 className="w-3 h-3" />
               Edit

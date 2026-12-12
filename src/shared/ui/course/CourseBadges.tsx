@@ -37,10 +37,10 @@ export default function CourseBadges({
           "font-bold uppercase tracking-wide rounded",
           size,
           overlay
-            ? "bg-gold/20 text-gold border border-gold/30"
+            ? "bg-teal-100 text-teal-700 border border-teal-500/40"
             : course.type === "Wajib"
               ? "bg-navy/10 text-navy"
-              : "bg-gold/15 text-navy",
+              : "bg-teal-100 text-navy",
         )}
       >
         {course.type}

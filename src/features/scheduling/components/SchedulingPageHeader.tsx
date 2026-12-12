@@ -64,7 +64,7 @@ export default function SchedulingPageHeader({
     <>
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-gold">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-teal-700">
             Penjadwalan kelas lintas prodi
           </p>
           <h2 className="font-heading text-xl font-bold brand-gradient bg-clip-text text-transparent md:text-2xl">
@@ -85,7 +85,7 @@ export default function SchedulingPageHeader({
               "inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold",
               isCurrentScopeFinal
                 ? "border-navy/25 bg-navy/10 text-navy"
-                : "border-gold/40 bg-gold/15 text-navy",
+                : "border-teal-500/40 bg-teal-100 text-navy",
             )}
           >
             {statusLabel}
@@ -93,7 +93,7 @@ export default function SchedulingPageHeader({
           <button
             type="button"
             onClick={onReload}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold cursor-pointer"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             Muat ulang

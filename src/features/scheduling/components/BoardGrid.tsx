@@ -151,7 +151,7 @@ function BoardClassCard({
         aria-haspopup="dialog"
         aria-label={`${item.course_code} ${item.course_name}, kelas ${item.section_code}. Tampilkan detail kelas`}
         title={`${item.course_code}, ${item.course_name}, ${programNamesFor(item)}`}
-        className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+        className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
       >
         <span className="flex items-center justify-between gap-1">
           <span className="truncate font-mono text-[10px] font-semibold leading-tight">
@@ -287,7 +287,7 @@ export default function BoardGrid({
         role="region"
         aria-label="Papan jadwal mingguan, geser horizontal untuk melihat semua hari"
         tabIndex={0}
-        className="overflow-x-auto rounded-xl border border-border bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+        className="overflow-x-auto rounded-xl border border-border bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
       >
         <div
           role="grid"

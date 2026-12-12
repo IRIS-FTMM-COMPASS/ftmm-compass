@@ -654,7 +654,7 @@ export default function DegreePlanner({
   const { dynamicSchedule, conflicts } = useMemo(() => {
     const COLOR_PALETTE = [
       "bg-teal/20 text-navy border-teal/50",
-      "bg-gold/20 text-navy border-gold/50",
+      "bg-sky-100 text-navy border-sky-400/40",
       "bg-navy/10 text-navy border-navy/30",
       "bg-teal-100 text-teal-700 border-teal-500/40",
       "bg-cyan-100 text-navy border-cyan-400/50",
@@ -989,7 +989,7 @@ export default function DegreePlanner({
                 <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
                   Jadwal Kuliah Aktif
                 </h3>
-                <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-gold/15 text-navy border border-gold/30">
+                <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-teal-100 text-navy border border-teal-500/40">
                   {period?.label ?? "—"}
                 </span>
               </div>

@@ -59,7 +59,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             onClick={this.handleReset}
             className="px-4 py-2 text-xs font-semibold rounded-lg bg-navy-light text-white hover:bg-navy transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-gold" />
+            <RotateCcw className="w-3.5 h-3.5 text-teal-700" />
             Coba Muat Ulang Komponen
           </button>
         </div>

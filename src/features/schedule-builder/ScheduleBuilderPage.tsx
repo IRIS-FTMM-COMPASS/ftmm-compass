@@ -166,7 +166,7 @@ export default function ScheduleBuilderPage() {
   }
 
   return (
-    <div className="h-full overflow-y-auto p-4 md:p-6">
+    <div className="h-full overflow-y-auto">
       <div className="mx-auto w-full max-w-[1600px] space-y-4">
         <div className="flex flex-wrap items-center justify-end gap-3">
           <div className="flex flex-wrap items-center gap-3 print:hidden">

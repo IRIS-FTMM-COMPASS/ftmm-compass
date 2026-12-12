@@ -43,7 +43,7 @@ export default function SchedulingLifecycleStatus({
         className={cn(
           "space-y-3 rounded-xl border p-4",
           hasStaleSchedule
-            ? "border-gold/50 bg-gold/10"
+            ? "border-teal-500/40 bg-teal-100"
             : "border-teal/40 bg-teal/10",
         )}
       >
@@ -76,7 +76,7 @@ export default function SchedulingLifecycleStatus({
               {stalePrograms.map((program) => (
                 <li
                   key={program.study_program_id}
-                  className="rounded-md border border-gold/50 bg-surface px-2 py-1 text-xs text-navy"
+                  className="rounded-md border border-teal-500/40 bg-surface px-2 py-1 text-xs text-navy"
                 >
                   <span className="font-mono font-semibold">
                     {program.study_program_code || program.study_program_id}
@@ -94,7 +94,7 @@ export default function SchedulingLifecycleStatus({
             <h3 className="text-xs font-semibold text-navy">
               Kelas yang perlu dibuat ulang
             </h3>
-            <ul className="divide-y divide-gold/30 rounded-lg border border-gold/40 bg-surface">
+            <ul className="divide-y divide-teal-500/30 rounded-lg border border-teal-500/40 bg-surface">
               {visibleStaleClasses.map((item) => (
                 <li
                   key={item.class_section_id}
@@ -199,7 +199,7 @@ export default function SchedulingLifecycleStatus({
                 {finalizeResult.warnings.map((warning, index) => (
                   <li
                     key={`${warning.code}-${warning.class_section_id ?? warning.user_id ?? index}`}
-                    className="rounded-lg border border-gold/40 bg-gold/10 px-3 py-2 text-xs text-navy"
+                    className="rounded-lg border border-teal-500/40 bg-teal-100 px-3 py-2 text-xs text-navy"
                   >
                     {warning.message}
                   </li>

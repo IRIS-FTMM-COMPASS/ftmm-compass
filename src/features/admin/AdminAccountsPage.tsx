@@ -40,7 +40,7 @@ const ADMIN_ROLE_LABELS: Record<string, string> = {
 }
 
 const ADMIN_INPUT_CLASS =
-  "w-full min-h-11 rounded-xl border border-border bg-surface px-3 text-sm text-foreground placeholder:text-muted focus:border-gold focus:ring-1 focus:ring-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 transition-all disabled:opacity-70"
+  "w-full min-h-11 rounded-xl border border-border bg-surface px-3 text-sm text-foreground placeholder:text-muted focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-all disabled:opacity-70"
 
 const ADMIN_ACTION_CLASS =
   "min-h-11 inline-flex items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
@@ -525,7 +525,7 @@ export default function AdminAccountsPage() {
         )}
         {success && (
           <div
-            className="mt-4 flex items-start gap-2 rounded-xl border border-gold/30 bg-gold/10 p-3 text-sm text-navy"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-teal-500/40 bg-teal-100 p-3 text-sm text-navy"
             role="status"
           >
             <Check className="w-4 h-4 flex-shrink-0 mt-0.5" />
@@ -1146,7 +1146,7 @@ export default function AdminAccountsPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-center">
-              <div className="w-12 h-12 rounded-full bg-gold/10 text-gold flex items-center justify-center border border-gold/30">
+              <div className="w-12 h-12 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center border border-teal-500/40">
                 <ShieldCheck className="w-6 h-6" />
               </div>
             </div>
@@ -1162,7 +1162,7 @@ export default function AdminAccountsPage() {
                 dicabut dan kata sandi harus segera diganti.
               </p>
             </div>
-            <div className="rounded-xl border border-gold/40 bg-background p-4">
+            <div className="rounded-xl border border-teal-500/40 bg-background p-4">
               <code className="block font-mono text-lg text-navy break-all select-all">
                 {temporaryPassword}
               </code>

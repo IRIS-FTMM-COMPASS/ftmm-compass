@@ -92,8 +92,8 @@ export default function VotePriorityModal({
                 className={cn(
                   "p-3 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1",
                   priority === item.level
-                    ? "bg-navy text-white border-navy ring-2 ring-gold/50 shadow-xs"
-                    : "bg-surface border-border text-foreground hover:border-gold",
+                    ? "bg-navy text-white border-navy ring-2 ring-blue-700/50 shadow-xs"
+                    : "bg-surface border-border text-foreground hover:border-cyan-500",
                 )}
               >
                 <span className="font-bold text-sm">P{item.level}</span>
@@ -105,8 +105,8 @@ export default function VotePriorityModal({
           </div>
         </div>
 
-        <div className="text-[11px] text-muted flex items-start gap-2 bg-gold/10 text-navy p-3 rounded-xl border border-gold/30">
-          <AlertCircle className="w-4 h-4 text-gold flex-shrink-0 mt-0.5" />
+        <div className="text-[11px] text-muted flex items-start gap-2 bg-teal-100 text-navy p-3 rounded-xl border border-teal-500/40">
+          <AlertCircle className="w-4 h-4 text-teal-700 flex-shrink-0 mt-0.5" />
           <p>
             {pollingPeriod
               ? `Mata kuliah pilihan memerlukan minimal ${pollingPeriod.min_quorum} peminat agar diusulkan buka pada semester depan.`
@@ -148,7 +148,7 @@ export default function VotePriorityModal({
               type="button"
               disabled={isSubmitting || (!isVoted && remainingSlots <= 0)}
               onClick={onSave}
-              className="px-4 py-2 rounded-xl bg-gold text-navy text-xs font-bold hover:bg-gold/90 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
+              className="px-4 py-2 rounded-xl brand-gradient text-white text-xs font-bold hover:bg-teal-100 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
             >
               {isSubmitting ? "Menyimpan..." : "Simpan Wishlist"}
             </button>

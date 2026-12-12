@@ -156,7 +156,7 @@ export default function CourseFormModal({
     >
       <div className="flex items-center justify-between border-b border-border pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-xl bg-gold/15 text-navy">
+          <div className="p-2 rounded-xl bg-teal-100 text-navy">
             {isEdit ? (
               <Edit3 className="w-5 h-5 text-navy" />
             ) : (
@@ -209,7 +209,7 @@ export default function CourseFormModal({
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               placeholder="TSD401"
-              className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm font-mono uppercase text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-colors"
+              className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm font-mono uppercase text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
             />
           </div>
 
@@ -227,7 +227,7 @@ export default function CourseFormModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Pengenalan Pemrosesan Teks"
-              className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-colors"
+              className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
             />
           </div>
         </div>
@@ -244,7 +244,7 @@ export default function CourseFormModal({
               id="course-program"
               value={program}
               onChange={(e) => setProgram(e.target.value)}
-              className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-colors"
+              className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
             >
               {availablePrograms
                 .filter((p) => p !== "all")
@@ -268,7 +268,7 @@ export default function CourseFormModal({
                 id="course-credits"
                 value={credits}
                 onChange={(e) => setCredits(Number(e.target.value))}
-                className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-colors"
+                className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
               >
                 {[1, 2, 3, 4, 6].map((cr) => (
                   <option key={cr} value={cr}>
@@ -293,7 +293,7 @@ export default function CourseFormModal({
                   setSemester(s)
                   setTerm(termOfSemester(s))
                 }}
-                className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-colors"
+                className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
               >
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                   <option key={s} value={s}>
@@ -317,7 +317,7 @@ export default function CourseFormModal({
               id="course-term"
               value={term}
               onChange={(e) => setTerm(e.target.value as "ganjil" | "genap")}
-              className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-colors"
+              className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
             >
               <option value="ganjil">Ganjil (Odd)</option>
               <option value="genap">Genap (Even)</option>
@@ -335,7 +335,7 @@ export default function CourseFormModal({
               id="course-type"
               value={type}
               onChange={(e) => setType(e.target.value as "Wajib" | "Pilihan")}
-              className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-colors"
+              className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
             >
               <option value="Wajib">Wajib (Compulsory)</option>
               <option value="Pilihan">Pilihan (Elective)</option>
@@ -356,7 +356,7 @@ export default function CourseFormModal({
             value={prereqInput}
             onChange={(e) => setPrereqInput(e.target.value)}
             placeholder="Contoh: Matematika I, Dasar Pemrograman"
-            className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-colors"
+            className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
           />
         </div>
         <div className="space-y-1">
@@ -372,7 +372,7 @@ export default function CourseFormModal({
             value={lecturer}
             onChange={(e) => setLecturer(e.target.value)}
             placeholder="Contoh: Nama Dosen, S.T., M.T."
-            className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-colors"
+            className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
           />
         </div>
 
@@ -389,7 +389,7 @@ export default function CourseFormModal({
             value={desc}
             onChange={(e) => setDesc(e.target.value)}
             placeholder="Jelaskan ringkasan materi, capaian pembelajaran lulusan, atau topik utama..."
-            className="w-full p-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-gold focus:ring-1 focus:ring-gold outline-hidden transition-colors resize-none"
+            className="w-full p-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors resize-none"
           />
         </div>
 
@@ -405,7 +405,7 @@ export default function CourseFormModal({
           <button
             type="submit"
             disabled={isLoading || !code.trim() || !name.trim()}
-            className="px-5 py-2 rounded-xl bg-navy-light text-gold text-xs font-semibold hover:bg-navy transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-5 py-2 rounded-xl bg-navy-light text-white text-xs font-semibold hover:bg-navy transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
             {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
             <span>{isEdit ? "Simpan Perubahan" : "Tambahkan Mata Kuliah"}</span>

@@ -17,6 +17,9 @@ export const academicService = {
   getCurrent(): Promise<AcademicPeriod> {
     return apiFetch<AcademicPeriod>("/api/v1/academic-periods/current", {
       auth: true,
-    })
+    }).then((period) => ({
+      ...period,
+      week_label: period.week_label.replace(/^Week\b/, "Minggu"),
+    }))
   },
 }

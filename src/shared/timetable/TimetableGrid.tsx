@@ -231,7 +231,7 @@ export default function TimetableGrid({
               className={cn(
                 "min-h-11 px-4 rounded-full text-xs font-semibold border flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs",
                 exported
-                  ? "bg-gold/20 text-navy border-gold/50"
+                  ? "bg-sky-100 text-navy border-sky-400/40"
                   : "bg-surface hover:bg-navy/5 text-navy border-border hover:border-navy/30",
               )}
             >
@@ -333,7 +333,7 @@ export default function TimetableGrid({
                     "w-full rounded-xl border p-3 text-left transition-colors",
                     item.color,
                     item.conflict && "border-danger border-dashed bg-danger/15",
-                    onItemClick && "cursor-pointer hover:border-gold",
+                    onItemClick && "cursor-pointer hover:border-cyan-500",
                   )
                   return onItemClick ? (
                     <button

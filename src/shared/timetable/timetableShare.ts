@@ -31,7 +31,7 @@ export interface CopyShareUrlResult {
 
 const COLOR_PALETTE = [
   "bg-teal/20 text-navy border-teal/50",
-  "bg-gold/20 text-navy border-gold/50",
+  "bg-sky-100 text-navy border-sky-400/40",
   "bg-navy/10 text-navy border-navy/30",
   "bg-purple-100 text-purple-900 border-purple-300",
   "bg-blue-100 text-blue-900 border-blue-300",

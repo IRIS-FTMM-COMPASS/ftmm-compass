@@ -185,7 +185,7 @@ export default function SearchableCombobox(
         onKeyDown={handleTriggerKeyDown}
         className={cn(
           "flex min-h-10 w-full items-center justify-between gap-2 rounded-lg border border-border bg-white px-3 text-left text-xs text-navy",
-          "hover:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold",
+          "hover:border-cyan-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700",
           "disabled:cursor-not-allowed disabled:opacity-60",
           invalid &&
             "border-orange ring-1 ring-orange hover:border-orange focus-visible:ring-orange",
@@ -224,7 +224,7 @@ export default function SearchableCombobox(
               setPage(0)
             }}
             onKeyDown={handleInputKeyDown}
-            className="min-h-10 w-full border-b border-navy/20 bg-warm-bg px-3 text-xs text-navy placeholder:text-navy/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            className="min-h-10 w-full border-b border-navy/20 bg-warm-bg px-3 text-xs text-navy placeholder:text-navy/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           />
           <ul
             id={listId}

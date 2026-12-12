@@ -85,7 +85,7 @@ export default function CoursePickerModal({
                 "text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full",
                 isOddSemester(pickerSem)
                   ? "bg-teal/15 text-navy border border-teal/30"
-                  : "bg-gold/15 text-navy border border-gold/40",
+                  : "bg-teal-100 text-navy border border-teal-500/40",
               )}
             >
               {isOddSemester(pickerSem) ? "Semester Ganjil" : "Semester Genap"}
@@ -106,7 +106,7 @@ export default function CoursePickerModal({
                 plannedSKS > MAX_SKS_PER_SEMESTER
                   ? "bg-danger/15 text-danger border border-danger/30"
                   : plannedSKS >= 20
-                    ? "bg-gold/15 text-navy border border-gold/30"
+                    ? "bg-teal-100 text-navy border border-teal-500/40"
                     : "bg-teal/15 text-navy border border-teal/30",
               )}
             >
@@ -237,7 +237,7 @@ export default function CoursePickerModal({
                     ? "bg-background/40 border-border/60 opacity-60"
                     : isReligionBlocked
                       ? "bg-background/40 border-border/60 opacity-55"
-                      : "bg-surface border-border hover:border-gold/60 hover:shadow-2xs",
+                      : "bg-surface border-border hover:border-cyan-500/60 hover:shadow-2xs",
                 )}
               >
                 <div className="min-w-0 flex-1">

@@ -81,7 +81,7 @@ export function MarkdownRenderer({
                 "border-l-2 pl-3 py-1 my-2 text-xs italic rounded-r",
                 isUser
                   ? "border-navy-dark/40 bg-navy-dark/5 text-navy-dark"
-                  : "border-gold bg-gold/5 text-muted",
+                  : "border-teal-500/50 bg-teal-100 text-muted",
               )}
             >
               {children}

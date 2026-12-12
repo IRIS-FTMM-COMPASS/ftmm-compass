@@ -106,7 +106,7 @@ export default function CourseInspectModal({
               Bobot SKS
             </span>
             <span className="font-heading font-bold text-base brand-gradient bg-clip-text text-transparent flex items-center gap-1.5">
-              <Clock className="w-4 h-4 text-gold" />
+              <Clock className="w-4 h-4 text-teal-700" />
               {course.credits} SKS
             </span>
           </div>
@@ -131,7 +131,7 @@ export default function CourseInspectModal({
                 "font-heading font-bold text-xs uppercase px-2 py-1 rounded inline-flex items-center gap-1",
                 course.status === "completed"
                   ? "bg-teal/15 text-navy"
-                  : "bg-gold/15 text-navy",
+                  : "bg-teal-100 text-navy",
               )}
             >
               {course.status === "completed" ? "Lulus" : "Direncanakan"}
@@ -350,7 +350,7 @@ export default function CourseInspectModal({
               className="min-h-11 px-4 text-xs font-semibold rounded-full bg-navy-light text-white hover:bg-navy shadow-2xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <span>Buka di Course Finder</span>
-              <ExternalLink className="w-3.5 h-3.5 text-gold" />
+              <ExternalLink className="w-3.5 h-3.5 text-teal-700" />
             </button>
           )}
 

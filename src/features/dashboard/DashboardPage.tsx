@@ -82,7 +82,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
   if (isLoading && !dashboardData) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[400px] gap-3 text-muted">
-        <div className="w-8 h-8 border-2 border-gold/30 border-t-gold rounded-full animate-spin" />
+        <div className="w-8 h-8 border-2 border-teal-500/40 border-t-teal-500 rounded-full animate-spin" />
         <p className="text-xs font-mono">Memuat data dashboard akademik...</p>
       </div>
     )
@@ -107,7 +107,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
           <button
             type="button"
             onClick={retry}
-            className="min-h-11 px-4 rounded-full bg-navy-light text-white font-medium hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            className="min-h-11 px-4 rounded-full bg-navy-light text-white font-medium hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
             Coba lagi
           </button>

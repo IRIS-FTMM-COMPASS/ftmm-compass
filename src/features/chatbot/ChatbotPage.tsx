@@ -353,7 +353,7 @@ export default function Chatbot({
             type="button"
             onClick={onResetChat}
             title="Reset percakapan ke awal"
-            className="flex items-center justify-center gap-1.5 min-h-11 min-w-11 px-2.5 text-xs rounded-full bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors cursor-pointer border border-white/10 focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-1 focus-visible:ring-offset-navy"
+            className="flex items-center justify-center gap-1.5 min-h-11 min-w-11 px-2.5 text-xs rounded-full bg-white/10 hover:bg-white/20 text-white/90 hover:text-white transition-colors cursor-pointer border border-white/10 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-1 focus-visible:ring-offset-navy"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span className="hidden sm:inline whitespace-nowrap">
@@ -432,9 +432,9 @@ export default function Chatbot({
               AI
             </div>
             <div className="p-4 rounded-2xl bg-surface border border-border text-foreground rounded-tl-none flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full bg-gold animate-pulse" />
-              <span className="w-2 h-2 rounded-full bg-gold animate-pulse delay-150" />
-              <span className="w-2 h-2 rounded-full bg-gold animate-pulse delay-300" />
+              <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse delay-150" />
+              <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse delay-300" />
               <span className="text-xs text-muted font-mono ml-2">
                 Memvalidasi kurikulum & menyusun rencana...
               </span>
@@ -452,7 +452,7 @@ export default function Chatbot({
               key={i}
               type="button"
               onClick={() => handleSend(prompt)}
-              className="min-h-11 w-full max-w-full rounded-full border border-border bg-surface px-4 py-2 text-left text-xs text-muted transition-all hover:border-gold hover:text-navy shadow-2xs cursor-pointer line-clamp-2 focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 sm:w-auto sm:rounded-full sm:whitespace-nowrap"
+              className="min-h-11 w-full max-w-full rounded-full border border-border bg-surface px-4 py-2 text-left text-xs text-muted transition-all hover:border-cyan-500 hover:text-navy shadow-2xs cursor-pointer line-clamp-2 focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 sm:w-auto sm:rounded-full sm:whitespace-nowrap"
             >
               {prompt}
             </button>
@@ -468,7 +468,7 @@ export default function Chatbot({
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSend()}
             placeholder="Tanya rencana studi..."
-            className="w-full pl-4 pr-14 py-3 bg-background border border-border rounded-xl focus:border-gold focus:ring-1 focus:ring-gold outline-hidden text-sm font-sans transition-all"
+            className="w-full pl-4 pr-14 py-3 bg-background border border-border rounded-xl focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden text-sm font-sans transition-all"
             disabled={isLoading}
           />
           <button
@@ -476,7 +476,7 @@ export default function Chatbot({
             onClick={isLoading ? handleStop : () => handleSend()}
             disabled={!isLoading && !input.trim()}
             aria-label={isLoading ? "Hentikan respons" : "Kirim pesan"}
-            className="absolute right-2 min-h-11 min-w-11 flex items-center justify-center bg-navy-light text-gold rounded-full hover:bg-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-1"
+            className="absolute right-2 min-h-11 min-w-11 flex items-center justify-center bg-navy-light text-white rounded-full hover:bg-navy disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-1"
           >
             {isLoading ? (
               <Square className="w-4 h-4 fill-current" />
@@ -486,7 +486,7 @@ export default function Chatbot({
           </button>
         </div>
         <p className="text-[10px] text-muted text-center mt-2 flex items-center justify-center gap-1">
-          <AlertCircle className="w-3 h-3 text-gold" />
+          <AlertCircle className="w-3 h-3 text-teal-700" />
           Rencana studi yang dihasilkan divalidasi langsung oleh aturan
           prasyarat kurikulum FTMM UNAIR.
         </p>

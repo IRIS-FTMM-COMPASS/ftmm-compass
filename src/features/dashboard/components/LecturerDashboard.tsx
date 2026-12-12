@@ -37,7 +37,7 @@ function ScheduleState({ state }: { state: "draft" | "final" }) {
         "inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold",
         state === "final"
           ? "border-teal/50 bg-teal/15 text-navy"
-          : "border-gold/40 bg-gold/10 text-navy",
+          : "border-teal-500/40 bg-teal-100 text-navy",
       )}
     >
       {state === "final" ? "Final" : "Draf"}
@@ -189,7 +189,7 @@ function PreferencePanel({
             "inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold",
             filled
               ? "border-teal/50 bg-teal/15 text-navy"
-              : "border-gold/40 bg-gold/10 text-navy",
+              : "border-teal-500/40 bg-teal-100 text-navy",
           )}
         >
           {filled ? "Sudah diisi" : "Belum diisi"}

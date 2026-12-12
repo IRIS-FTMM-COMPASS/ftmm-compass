@@ -17,7 +17,6 @@ import {
   useCallback,
   type MouseEvent,
 } from "react"
-import { cn } from "@/shared/utils"
 import type { Course } from "@/shared/domain/models"
 import Dashboard from "@/features/dashboard/DashboardPage"
 import PjCoursesPage from "@/features/pj/PjCoursesPage"
@@ -284,15 +283,7 @@ export default function AppShell() {
       />
 
       <main className="flex flex-1 flex-col overflow-hidden relative">
-        <div
-          className={cn(
-            "flex-1 overflow-auto relative",
-            visiblePage === "degree-planner" ||
-              visiblePage === "schedule-builder"
-              ? "p-4 md:px-6 md:py-4"
-              : "p-4 md:p-8",
-          )}
-        >
+        <div className="flex-1 overflow-auto relative p-4 md:p-6">
           {catalogError && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange/30 bg-orange/10 px-4 py-3 text-xs text-navy">
               <span>{catalogError}</span>

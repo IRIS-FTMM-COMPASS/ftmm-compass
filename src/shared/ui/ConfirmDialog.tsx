@@ -140,7 +140,7 @@ export default function ConfirmDialog({
             disabled={isBusy}
             onChange={(event) => setReason(event.target.value)}
             placeholder={reasonField.placeholder}
-            className="w-full min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 disabled:opacity-70"
+            className="w-full min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:opacity-70"
           />
         </div>
       )}
@@ -161,7 +161,7 @@ export default function ConfirmDialog({
             disabled={isBusy}
             onChange={(event) => setTypedConfirmation(event.target.value)}
             placeholder={manualField.placeholder}
-            className="w-full min-h-11 rounded-xl border border-border bg-background px-3 font-mono text-sm text-foreground placeholder:text-muted focus:border-gold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 disabled:opacity-70"
+            className="w-full min-h-11 rounded-xl border border-border bg-background px-3 font-mono text-sm text-foreground placeholder:text-muted focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:opacity-70"
           />
         </div>
       )}

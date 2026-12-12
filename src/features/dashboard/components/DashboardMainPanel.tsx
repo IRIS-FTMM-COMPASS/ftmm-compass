@@ -72,7 +72,7 @@ export default function DashboardMainPanel({
             <div className="p-4 rounded-xl bg-background border border-border space-y-1.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                  <Database className="w-4 h-4 text-gold" />
+                  <Database className="w-4 h-4 text-teal-700" />
                   Mahasiswa Aktif
                 </span>
                 <span className="h-2 w-2 rounded-full bg-teal"></span>
@@ -131,11 +131,11 @@ export default function DashboardMainPanel({
               {scheduleStatus && (
                 <span
                   role="status"
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full text-xs font-medium text-navy bg-gold/10 border border-gold/30"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full text-xs font-medium text-navy bg-teal-100 border border-teal-500/40"
                 >
                   <span
                     aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-gold"
+                    className="h-1.5 w-1.5 rounded-full bg-teal-500"
                   />
                   {scheduleStatus}
                 </span>

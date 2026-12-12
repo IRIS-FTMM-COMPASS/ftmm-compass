@@ -154,7 +154,7 @@ function RecoveryCodePanel({
   return (
     <div className="space-y-5">
       <div className="flex justify-center">
-        <div className="w-12 h-12 rounded-full bg-gold/10 text-gold flex items-center justify-center border border-gold/30">
+        <div className="w-12 h-12 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center border border-teal-500/40">
           <Check className="w-6 h-6" />
         </div>
       </div>
@@ -165,7 +165,7 @@ function RecoveryCodePanel({
         <p className="text-sm text-muted leading-relaxed">{description}</p>
       </div>
 
-      <div className="rounded-xl border border-gold/40 bg-background p-4">
+      <div className="rounded-xl border border-teal-500/40 bg-background p-4">
         <p className="text-xs font-semibold text-muted mb-2">Kode Pemulihan</p>
         <code className="block font-mono text-lg text-navy break-all select-all">
           {code}
@@ -344,9 +344,9 @@ export default function Login({ onLogin }: LoginProps) {
   const hero = (
     <div className="hidden lg:flex w-1/2 bg-teal-500 relative overflow-hidden flex-col justify-center p-12">
       <div className="hero-gradient absolute inset-0 z-0">
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-24 -left-24 w-96 h-96 bg-teal-100 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute inset-0 bg-[radial-gradient(var(--color-gold)_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.04]" />
+        <div className="absolute inset-0 bg-[radial-gradient(var(--color-teal-500)_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.04]" />
       </div>
       <div className="gradient-grain-overlay pointer-events-none absolute inset-0 z-[1]" />
 

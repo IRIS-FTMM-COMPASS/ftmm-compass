@@ -53,7 +53,7 @@ export default function CourseQuickModal({
       panelClassName="bg-surface rounded-2xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 max-h-[90vh]"
     >
       <div className="bg-navy text-white p-6 relative overflow-hidden flex-shrink-0">
-        <div className="absolute -right-10 -top-10 w-48 h-48 bg-gold/10 rounded-full blur-3xl" />
+        <div className="absolute -right-10 -top-10 w-48 h-48 bg-teal-100 rounded-full blur-3xl" />
         <div className="absolute -left-8 bottom-0 w-32 h-32 bg-teal/8 rounded-full blur-2xl" />
         <button
           type="button"
@@ -202,7 +202,7 @@ export default function CourseQuickModal({
                     className={cn(
                       "flex items-center justify-between gap-2 p-2 rounded-lg border border-border/60 transition-all text-sm",
                       isClickable
-                        ? "hover:border-gold hover:bg-gold/5 cursor-pointer group"
+                        ? "hover:border-cyan-500 hover:bg-teal-100 cursor-pointer group"
                         : "bg-background/50",
                     )}
                   >
@@ -278,7 +278,7 @@ export default function CourseQuickModal({
           type="button"
           onClick={() => onOpenDetail(course)}
           className={cn(
-            "py-2.5 rounded-lg border border-border text-sm font-medium text-navy hover:border-gold hover:bg-gold/5 transition-all flex items-center justify-center gap-2 cursor-pointer",
+            "py-2.5 rounded-lg border border-border text-sm font-medium text-navy hover:border-cyan-500 hover:bg-teal-100 transition-all flex items-center justify-center gap-2 cursor-pointer",
             currentUser?.role === "student" ? "w-full" : "px-6",
           )}
         >

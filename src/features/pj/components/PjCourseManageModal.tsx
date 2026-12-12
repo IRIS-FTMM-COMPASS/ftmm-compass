@@ -85,7 +85,7 @@ const TEAM_MEMBER_MESSAGE =
   "Anggota tim pengajar tersebut sudah terdaftar pada mata kuliah ini."
 
 const inputClass =
-  "h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/40 disabled:cursor-not-allowed disabled:opacity-60"
+  "h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
 
 export default function PjCourseManageModal({
   item,
@@ -454,7 +454,7 @@ export default function PjCourseManageModal({
         <div className="space-y-6 p-5 md:p-6">
           <header className="flex flex-col gap-2 border-b border-border pb-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="font-mono text-xs font-bold uppercase tracking-wider text-gold">
+              <p className="font-mono text-xs font-bold uppercase tracking-wider text-teal-700">
                 {item.course_code}
               </p>
               <h2
@@ -472,7 +472,7 @@ export default function PjCourseManageModal({
               className={cn(
                 "inline-flex items-center gap-1 self-start whitespace-nowrap rounded-full border px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider",
                 item.is_active
-                  ? "border-gold/40 bg-gold/15 text-navy"
+                  ? "border-teal-500/40 bg-teal-100 text-navy"
                   : "border-border bg-secondary text-muted",
               )}
             >
@@ -663,9 +663,9 @@ export default function PjCourseManageModal({
                     setSaveError(null)
                   }}
                   className={cn(
-                    "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 focus-visible:ring-offset-2",
+                    "relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2",
                     isActive
-                      ? "border-gold/50 bg-gold"
+                      ? "border-teal-500/40 bg-teal-500"
                       : "border-border bg-secondary",
                     (isReadOnly || statusLocked || isSaving) &&
                       "cursor-not-allowed opacity-60",
@@ -716,7 +716,7 @@ export default function PjCourseManageModal({
               <button
                 type="button"
                 onClick={requestClose}
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-4 text-xs font-semibold text-navy transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 cursor-pointer"
+                className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-4 text-xs font-semibold text-navy transition-colors hover:bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
               >
                 Tutup
               </button>
@@ -725,7 +725,7 @@ export default function PjCourseManageModal({
                 onClick={() => void handleSave()}
                 disabled={isReadOnly || isSaving}
                 aria-disabled={isReadOnly || isSaving}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-navy bg-navy px-4 text-xs font-semibold text-surface transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-navy bg-navy px-4 text-xs font-semibold text-surface transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
               >
                 {isSaving && (
                   <Loader2 aria-hidden className="h-3.5 w-3.5 animate-spin" />
@@ -745,7 +745,7 @@ export default function PjCourseManageModal({
                   id="pj-manage-team-title"
                   className="flex items-center gap-2 font-heading text-sm font-bold brand-gradient bg-clip-text text-transparent"
                 >
-                  <Users aria-hidden className="h-4 w-4 text-gold" />
+                  <Users aria-hidden className="h-4 w-4 text-teal-700" />
                   Tim Pengajar
                 </h3>
                 <p className="text-xs text-muted">
@@ -759,7 +759,7 @@ export default function PjCourseManageModal({
             </div>
 
             {pjmk && (
-              <div className="rounded-xl border border-gold/40 bg-gold/10 px-4 py-3">
+              <div className="rounded-xl border border-teal-500/40 bg-teal-100 px-4 py-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <p
                     className="min-w-0 truncate text-sm font-semibold text-foreground"
@@ -767,7 +767,7 @@ export default function PjCourseManageModal({
                   >
                     {pjmkName}
                   </p>
-                  <span className="inline-flex items-center rounded-full border border-gold/50 bg-gold/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-navy">
+                  <span className="inline-flex items-center rounded-full border border-teal-500/40 bg-teal-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-navy">
                     PJ MK
                   </span>
                   {pjmkProdiCode && <ProdiBadge code={pjmkProdiCode} />}
@@ -798,7 +798,7 @@ export default function PjCourseManageModal({
                 <button
                   type="button"
                   onClick={() => setTeamReloadKey((key) => key + 1)}
-                  className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-orange/40 px-3 text-[11px] font-semibold text-orange transition-colors hover:bg-orange/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 cursor-pointer"
+                  className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg border border-orange/40 px-3 text-[11px] font-semibold text-orange transition-colors hover:bg-orange/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
                   Coba lagi
@@ -847,7 +847,7 @@ export default function PjCourseManageModal({
                             onClick={() =>
                               void handleRemoveInstructor(reference)
                             }
-                            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-orange/40 px-3 text-[11px] font-semibold text-orange transition-colors hover:bg-orange/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-orange/40 px-3 text-[11px] font-semibold text-orange transition-colors hover:bg-orange/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                           >
                             {isDeleting ? (
                               <Loader2
@@ -932,7 +932,7 @@ export default function PjCourseManageModal({
                         type="submit"
                         disabled={isAdding}
                         aria-disabled={isAdding}
-                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-gold/40 bg-gold/15 px-4 text-xs font-semibold text-navy transition-colors hover:bg-gold/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-teal-500/40 bg-teal-100 px-4 text-xs font-semibold text-navy transition-colors hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
                       >
                         {isAdding ? (
                           <Loader2

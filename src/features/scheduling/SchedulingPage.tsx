@@ -181,7 +181,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
           role="status"
           className="flex flex-col items-center gap-3 rounded-xl border border-border bg-surface py-12 text-muted"
         >
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-gold/30 border-t-gold" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-teal-500/40 border-t-teal-500" />
           <p className="font-mono text-xs">Memuat papan jadwal...</p>
         </div>
       )}

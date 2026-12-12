@@ -66,12 +66,12 @@ export function PlannerCourseCard({
       onDragOver={(e) => onDragOver(e, sem, idx)}
       onDrop={(e) => onDrop(e, sem, idx)}
       className={cn(
-        "p-3 rounded-lg border bg-surface flex flex-col group transition-all select-none relative focus:outline-hidden focus-visible:ring-2 focus-visible:ring-gold/60",
+        "p-3 rounded-lg border bg-surface flex flex-col group transition-all select-none relative focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-700/60",
         completed
           ? "cursor-pointer opacity-85 hover:shadow-md"
           : "cursor-pointer hover:shadow-md",
         course.status === "completed" && "border-teal-light/50",
-        course.status === "planned" && !semLocked && "border-gold/50",
+        course.status === "planned" && !semLocked && "border-teal-500/40",
         course.status === "planned" && semLocked && "border-navy/20",
         isDropTargetTop && "border-t-2 border-t-teal shadow-md",
       )}
@@ -128,7 +128,7 @@ export function PlannerCourseCard({
               "text-[8px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded leading-none flex items-center gap-1",
               course.type === "Wajib"
                 ? "bg-navy/8 text-navy"
-                : "bg-gold/15 text-navy",
+                : "bg-teal-100 text-navy",
             )}
           >
             {course.type === "Wajib" && (
@@ -143,7 +143,7 @@ export function PlannerCourseCard({
             </span>
           )}
           {course.status === "planned" && !completed && (
-            <Clock className="w-3.5 h-3.5 text-gold flex-shrink-0" />
+            <Clock className="w-3.5 h-3.5 text-teal-700 flex-shrink-0" />
           )}
         </div>
       </div>
@@ -262,7 +262,7 @@ export function SemesterColumn({
           <span
             className={cn(
               "text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full",
-              odd ? "bg-teal/10 text-navy" : "bg-gold/10 text-navy",
+              odd ? "bg-teal/10 text-navy" : "bg-teal-100 text-navy",
             )}
           >
             {odd ? "Ganjil" : "Genap"}
@@ -408,7 +408,7 @@ export function ElectiveCourseBank({
                 status: "planned",
               } as PlacedCourse)
             }
-            className="bg-surface rounded-xl border border-gold/40 p-3 cursor-pointer w-full sm:w-[196px] sm:flex-shrink-0 group hover:shadow-md hover:border-gold transition-all select-none focus-visible:ring-2 focus-visible:ring-gold"
+            className="bg-surface rounded-xl border border-teal-500/40 p-3 cursor-pointer w-full sm:w-[196px] sm:flex-shrink-0 group hover:shadow-md hover:border-cyan-500 transition-all select-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
             <div className="flex items-start justify-between mb-1">
               <span className="font-mono text-[10px] font-bold text-teal">
@@ -446,7 +446,7 @@ export function ElectiveCourseBank({
                   "text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full ml-auto",
                   course.parity === "odd"
                     ? "bg-teal/10 text-navy"
-                    : "bg-gold/10 text-navy",
+                    : "bg-teal-100 text-navy",
                 )}
               >
                 {course.parity === "odd" ? "Ganjil" : "Genap"}
