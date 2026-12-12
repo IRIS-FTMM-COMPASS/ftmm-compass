@@ -449,7 +449,7 @@ export default function Chatbot({
               aria-expanded={showInfo}
               aria-label="Informasi Compass AI"
               title="Informasi Compass AI"
-              className="inline-flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
               <Info className="h-4 w-4" aria-hidden="true" />
             </button>
