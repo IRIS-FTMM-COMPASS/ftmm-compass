@@ -205,18 +205,20 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <SchedulingPageHeader
-        periodLabel={board?.data.period_label}
-        scopeLabel={model.scopeLabel}
-        canOperateSchedule={model.canOperateSchedule}
-        statusLabel={model.statusLabel}
-        isCurrentScopeFinal={model.isCurrentScopeFinal}
-        isAdmin={model.isAdmin}
-        isPjProdi={model.isPjProdi}
-        activeTab={activeTab}
-        onSelectTab={setActiveTab}
-        onReload={reload}
-      />
+      {model.canOperateSchedule && (
+        <SchedulingPageHeader
+          periodLabel={board?.data.period_label}
+          scopeLabel={model.scopeLabel}
+          canOperateSchedule={model.canOperateSchedule}
+          statusLabel={model.statusLabel}
+          isCurrentScopeFinal={model.isCurrentScopeFinal}
+          isAdmin={model.isAdmin}
+          isPjProdi={model.isPjProdi}
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
+          onReload={reload}
+        />
+      )}
 
       {isLoading && (
         <div
@@ -270,7 +272,12 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
       <div
         role="tabpanel"
         id="scheduling-panel-board"
-        aria-labelledby="scheduling-tab-board"
+        aria-labelledby={
+          model.canOperateSchedule ? "scheduling-tab-board" : undefined
+        }
+        aria-label={
+          model.canOperateSchedule ? undefined : "Papan jadwal bersama"
+        }
         hidden={activeTab !== "board"}
         className="space-y-6"
       >
