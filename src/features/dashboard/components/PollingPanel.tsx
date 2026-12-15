@@ -1,5 +1,9 @@
+import { useState } from "react"
 import {
   AlertTriangle,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   ChevronRight,
   Download,
   Filter,
@@ -51,6 +55,45 @@ export default function PollingPanel({
 }: PollingPanelProps) {
   const isProgramCoordinator =
     user?.role === "lecturer" && Boolean(user?.is_program_coordinator)
+
+  type SortKey = "semester" | "total_votes" | "priority_1_votes"
+  const [sortKey, setSortKey] = useState<SortKey | null>(null)
+  const [sortDir, setSortDir] = useState<"asc" | "desc">("desc")
+  const sortedItems = sortKey
+    ? [...items].sort((a, b) => {
+        const diff = a[sortKey] - b[sortKey]
+        return sortDir === "asc" ? diff : -diff
+      })
+    : items
+
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir((previous) => (previous === "asc" ? "desc" : "asc"))
+      return
+    }
+    setSortKey(key)
+    setSortDir(key === "semester" ? "asc" : "desc")
+  }
+
+  const sortButton = (key: SortKey, label: string) => (
+    <button
+      type="button"
+      onClick={() => handleSort(key)}
+      aria-label={`Urutkan berdasarkan ${label}`}
+      className="inline-flex cursor-pointer items-center gap-1 font-semibold hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {label}
+      {sortKey === key ? (
+        sortDir === "asc" ? (
+          <ArrowUp className="h-3 w-3" aria-hidden="true" />
+        ) : (
+          <ArrowDown className="h-3 w-3" aria-hidden="true" />
+        )
+      ) : (
+        <ArrowUpDown className="h-3 w-3 opacity-50" aria-hidden="true" />
+      )}
+    </button>
+  )
 
   return (
     <>
@@ -254,12 +297,42 @@ export default function PollingPanel({
                 <tr>
                   <th className="px-3.5 py-3 font-semibold">Kode MK</th>
                   <th className="px-3.5 py-3 font-semibold">Mata Kuliah</th>
-                  <th className="px-3.5 py-3 font-semibold text-center">SKS</th>
-                  <th className="px-3.5 py-3 font-semibold text-center">
-                    Total Peminat
+                  <th
+                    className="px-3.5 py-3 font-semibold text-center"
+                    aria-sort={
+                      sortKey === "semester"
+                        ? sortDir === "asc"
+                          ? "ascending"
+                          : "descending"
+                        : undefined
+                    }
+                  >
+                    {sortButton("semester", "Semester")}
                   </th>
-                  <th className="px-3.5 py-3 font-semibold text-center">
-                    Prioritas 1
+                  <th className="px-3.5 py-3 font-semibold text-center">SKS</th>
+                  <th
+                    className="px-3.5 py-3 font-semibold text-center"
+                    aria-sort={
+                      sortKey === "total_votes"
+                        ? sortDir === "asc"
+                          ? "ascending"
+                          : "descending"
+                        : undefined
+                    }
+                  >
+                    {sortButton("total_votes", "Total Peminat")}
+                  </th>
+                  <th
+                    className="px-3.5 py-3 font-semibold text-center"
+                    aria-sort={
+                      sortKey === "priority_1_votes"
+                        ? sortDir === "asc"
+                          ? "ascending"
+                          : "descending"
+                        : undefined
+                    }
+                  >
+                    {sortButton("priority_1_votes", "Prioritas 1")}
                   </th>
                   <th className="px-3.5 py-3 font-semibold text-center">
                     Status
@@ -273,14 +346,14 @@ export default function PollingPanel({
                 {items.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={8}
                       className="px-4 py-8 text-center text-muted"
                     >
                       Tidak ada data analitik untuk filter prodi ini.
                     </td>
                   </tr>
                 ) : (
-                  items.map((row) => (
+                  sortedItems.map((row) => (
                     <tr
                       key={row.course_id}
                       className="hover:bg-background/60 transition-colors"
@@ -290,6 +363,9 @@ export default function PollingPanel({
                       </td>
                       <td className="px-3.5 py-3 font-medium text-foreground">
                         {row.course_name}
+                      </td>
+                      <td className="px-3.5 py-3 text-center font-mono">
+                        {row.semester}
                       </td>
                       <td className="px-3.5 py-3 text-center font-mono">
                         {row.credits}

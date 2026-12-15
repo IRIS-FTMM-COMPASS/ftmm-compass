@@ -17,10 +17,7 @@ export default function DemandRecapPage() {
 
   return (
     <section aria-labelledby="demand-recap-title" className="space-y-6">
-      <h1
-        id="demand-recap-title"
-        className="font-heading text-2xl font-bold text-foreground md:text-3xl"
-      >
+      <h1 id="demand-recap-title" className="sr-only">
         Rekap Peminatan
       </h1>
       <PollingPanel
