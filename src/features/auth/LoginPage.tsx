@@ -418,7 +418,7 @@ export default function Login({ onLogin }: LoginProps) {
   }
 
   const hero = (
-    <div className="hidden md:flex w-full hero-gradient relative overflow-hidden flex-col px-12 pt-10 pb-24">
+    <div className="hidden md:flex w-full hero-gradient relative overflow-hidden flex-col px-16 xl:px-20 pt-10 pb-24">
       <div className="absolute inset-0 z-0">
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
@@ -461,7 +461,7 @@ export default function Login({ onLogin }: LoginProps) {
 
   const heroSupport = (
     <div
-      className="login-enter hidden lg:flex w-[60%] shrink-0 flex-col px-12 pt-14"
+      className="login-enter hidden lg:flex w-[60%] shrink-0 flex-col px-16 xl:px-20 pt-14"
       style={{ animationDelay: "160ms" }}
     >
       <p className="max-w-2xl text-foreground text-lg leading-relaxed">
@@ -478,7 +478,7 @@ export default function Login({ onLogin }: LoginProps) {
         {hero}
         <div className="flex flex-1 flex-col lg:flex-row lg:bg-surface">
           {heroSupport}
-          <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
+          <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-16 lg:py-0 lg:justify-end xl:pr-20">
             <div
               className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-70 xl:-mt-[21.5rem]"
               style={{ animationDelay: "220ms" }}
@@ -511,7 +511,7 @@ export default function Login({ onLogin }: LoginProps) {
         {hero}
         <div className="flex flex-1 flex-col lg:flex-row lg:bg-surface">
           {heroSupport}
-          <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
+          <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-16 lg:py-0 lg:justify-end xl:pr-20">
             <div
               className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-70 xl:-mt-[21.5rem]"
               style={{ animationDelay: "220ms" }}
@@ -548,7 +548,7 @@ export default function Login({ onLogin }: LoginProps) {
       {hero}
       <div className="flex flex-1 flex-col lg:flex-row lg:bg-surface">
         {heroSupport}
-        <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
+        <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-16 lg:py-0 lg:justify-end xl:pr-20">
           <div
             className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-70 xl:-mt-[21.5rem]"
             style={{ animationDelay: "220ms" }}
