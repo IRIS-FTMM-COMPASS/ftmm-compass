@@ -25,7 +25,7 @@ import {
 import DevAccountPicker from "@/features/auth/components/DevAccountPicker"
 import { cn } from "@/shared/utils"
 import BrandLogo from "@/shared/ui/BrandLogo"
-import ftmmCompassLogo from "@/assets/branding/logo-ftmm-compass.png"
+import ftmmCompassLogo from "@/assets/branding/logo-ftmm-compass.webp"
 
 interface LoginProps {
   onLogin: (user: AuthUser, expiresInSeconds?: number) => void
