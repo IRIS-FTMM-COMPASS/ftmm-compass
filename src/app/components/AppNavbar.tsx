@@ -137,7 +137,7 @@ export default function AppNavbar({
             onClick={onLogoutRequest}
             title="Keluar / Logout dari Sesi"
             aria-label="Logout"
-            className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-danger/40 bg-danger-bg px-3 text-sm font-semibold text-danger transition-colors hover:border-danger hover:bg-danger-bg"
+            className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-input px-3 text-sm font-semibold text-muted transition-colors hover:border-danger/40 hover:bg-danger-bg hover:text-danger"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
             <span className="hidden xl:inline">Keluar</span>
