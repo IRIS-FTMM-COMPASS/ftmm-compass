@@ -140,6 +140,23 @@ export default function CourseManagementPage() {
       </div>
 
       <div className="flex flex-col gap-3">
+        <div className="relative max-w-md">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          />
+          <label className="sr-only" htmlFor="kelola-mk-search">
+            Cari mata kuliah
+          </label>
+          <input
+            id="kelola-mk-search"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Cari kode atau nama mata kuliah"
+            className="min-h-11 w-full rounded-xl border border-border bg-surface pl-9 pr-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </div>
         <div className="flex flex-wrap items-center gap-3">
           <div
             role="group"
@@ -220,23 +237,6 @@ export default function CourseManagementPage() {
             <option value="closed">Tidak dibuka semester ini</option>
           </select>
         </div>
-        <div className="relative max-w-md">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-          />
-          <label className="sr-only" htmlFor="kelola-mk-search">
-            Cari mata kuliah
-          </label>
-          <input
-            id="kelola-mk-search"
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Cari kode atau nama mata kuliah"
-            className="min-h-11 w-full rounded-xl border border-border bg-surface pl-9 pr-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          />
-        </div>
       </div>
 
       {isLoading ? (
@@ -290,6 +290,19 @@ export default function CourseManagementPage() {
                 >
                   {item.is_active ? "Aktif" : "Nonaktif"}
                 </StatusLabel>
+              </span>
+              <span className="flex flex-wrap items-center gap-2">
+                <StatusLabel variant="neutral">{item.type}</StatusLabel>
+                {(item.total_quota ?? 0) > 0 && (
+                  <span className="text-xs text-muted">
+                    {item.total_quota} kuota
+                  </span>
+                )}
+                {(item.instructor_count ?? 0) > 0 && (
+                  <span className="text-xs text-muted">
+                    {item.instructor_count} pengajar
+                  </span>
+                )}
               </span>
               <span className="mt-auto block text-sm text-muted">
                 Semester {item.semester ?? "-"}, {item.credits} SKS

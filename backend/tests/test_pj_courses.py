@@ -8,6 +8,7 @@ from auth import create_access_token
 from catalog import authoritative_curriculum_id
 from models import (
     Course,
+    CourseInstructorReference,
     Curriculum,
     CurriculumCourse,
     ElectivePollingPeriod,
@@ -35,6 +36,7 @@ ITEM_KEYS = {
     "capacity_per_class",
     "total_quota",
     "enrolled_count",
+    "instructor_count",
 }
 
 
@@ -685,6 +687,48 @@ def test_running_semester_patch_is_allowed(client, db_session, pj_headers):
     )
     assert response.status_code == 200, response.text
     assert response.json()["is_active"] is False
+
+
+def test_availability_instructor_count_includes_pjmk_and_team(
+    client, db_session, pj_headers
+):
+    _, target = _active_period(client, db_session)
+    cc_id = _prepare_own_course(client, db_session, target=target)
+
+    async def seed_references():
+        period_id = (
+            await db_session.execute(
+                text(
+                    "SELECT academic_period_id FROM academic_periods "
+                    "WHERE is_active ORDER BY academic_year_start DESC LIMIT 1"
+                )
+            )
+        ).scalar_one()
+        for role, position, name in (
+            ("pjmk", 1, "Dosen PJMK Uji"),
+            ("teaching_team", 2, "Dosen Tim Uji"),
+        ):
+            db_session.add(
+                CourseInstructorReference(
+                    curriculum_course_id=cc_id,
+                    academic_period_id=period_id,
+                    instructor_name=name,
+                    instructor_role=role,
+                    position=position,
+                )
+            )
+        await db_session.flush()
+
+    client.portal.call(seed_references)
+
+    listed = client.get(f"{V1}/pj/course-availability", headers=pj_headers)
+    assert listed.status_code == 200, listed.text
+    item = next(
+        row
+        for row in listed.json()["data"]
+        if row["curriculum_course_id"] == cc_id
+    )
+    assert item["instructor_count"] == 2
 
 
 def test_wajib_patch_is_allowed(client, db_session, pj_headers):

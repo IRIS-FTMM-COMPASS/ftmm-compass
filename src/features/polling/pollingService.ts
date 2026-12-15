@@ -69,6 +69,7 @@ export interface PjAvailabilityItem {
   capacity_per_class?: number
   total_quota?: number
   enrolled_count?: number
+  instructor_count?: number
 }
 
 export interface PjAvailabilityMeta {

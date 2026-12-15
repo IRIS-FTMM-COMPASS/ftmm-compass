@@ -21,6 +21,7 @@ from models import (
     ClassSection,
     Course,
     CourseOffering,
+    CourseInstructorReference,
     CourseOfferingEligibility,
     Curriculum,
     CurriculumCourse,
@@ -89,6 +90,33 @@ def _availability_select():
             StudyProgram.study_program_id == Curriculum.study_program_id,
         )
     )
+
+
+async def _instructor_count_map(
+    db: AsyncSession, academic_period_id: Any, curriculum_course_ids: list[Any]
+) -> dict[Any, int]:
+    """Jumlah tim pengajar (termasuk PJ MK) per MK kurikulum pada satu periode."""
+    if academic_period_id is None or not curriculum_course_ids:
+        return {}
+    rows = (
+        await db.execute(
+            select(
+                CourseInstructorReference.curriculum_course_id,
+                func.count().label("total"),
+            )
+            .where(
+                CourseInstructorReference.curriculum_course_id.in_(
+                    curriculum_course_ids
+                ),
+                CourseInstructorReference.academic_period_id == academic_period_id,
+            )
+            .group_by(CourseInstructorReference.curriculum_course_id)
+        )
+    ).all()
+    return {
+        curriculum_course_id: int(total)
+        for curriculum_course_id, total in rows
+    }
 
 
 async def _quota_map(
@@ -279,6 +307,7 @@ def _item(
         "capacity_per_class": capacity_per_class,
         "total_quota": class_count * capacity_per_class,
         "enrolled_count": int(quota.get("enrolled_count", 0)),
+        "instructor_count": int(quota.get("instructor_count", 0)),
     }
 
 
@@ -351,6 +380,31 @@ async def get_course_availability(
         if academic_period_id is not None
         else {}
     )
+    displayed_cc_ids: list[Any] = []
+    displayed_courses: set[Any] = set()
+    for row in rows:
+        if row["course_id"] in displayed_courses:
+            continue
+        displayed_courses.add(row["course_id"])
+        displayed_cc_ids.append(row["curriculum_course_id"])
+    instructor_counts = await _instructor_count_map(
+        db, academic_period_id, displayed_cc_ids
+    )
+    cc_to_course = {
+        row["curriculum_course_id"]: row["course_id"]
+        for row in rows
+        if row["curriculum_course_id"] in instructor_counts
+    }
+    for course_id, quota in quota_by_course.items():
+        quota["instructor_count"] = 0
+    for cc_id, count in instructor_counts.items():
+        course_id = cc_to_course.get(cc_id)
+        if course_id is None:
+            continue
+        if course_id in quota_by_course:
+            quota_by_course[course_id]["instructor_count"] = count
+        else:
+            quota_by_course[course_id] = {"instructor_count": count}
 
     items: list[dict[str, Any]] = []
     seen: set[Any] = set()

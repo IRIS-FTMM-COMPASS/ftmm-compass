@@ -8,6 +8,7 @@ import {
   RefreshCw,
   Trash2,
   Users,
+  X,
 } from "lucide-react"
 import ModalShell from "@/shared/ui/course/ModalShell"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
@@ -216,7 +217,10 @@ export default function PjCourseManageModal({
     classCount !== String(initialClassCount) ||
     capacity !== String(initialCapacity) ||
     isActive !== item.is_active ||
-    reason.trim() !== ""
+    reason.trim() !== "" ||
+    selectedUserId !== "" ||
+    instructorName.trim() !== "" ||
+    asPjmk
 
   const { requestClose, discardDialog } = useDiscardGuard({
     dirty: dirty && !isSaving,
@@ -763,19 +767,29 @@ export default function PjCourseManageModal({
                 {item.semester ?? "—"} · {item.credits} SKS
               </p>
             </div>
-            <StatusLabel
-              variant={item.is_active ? "success" : "neutral"}
-              className="self-start"
-            >
-              <span className="inline-flex items-center gap-1">
-                {item.is_active ? (
-                  <CheckCircle2 className="h-3 w-3" />
-                ) : (
-                  <Lock className="h-3 w-3" />
-                )}
-                {item.is_active ? "Aktif" : "Nonaktif"}
-              </span>
-            </StatusLabel>
+            <div className="flex items-start gap-2 self-start">
+              <StatusLabel
+                variant={item.is_active ? "success" : "neutral"}
+                className="shrink-0"
+              >
+                <span className="inline-flex items-center gap-1">
+                  {item.is_active ? (
+                    <CheckCircle2 className="h-3 w-3" />
+                  ) : (
+                    <Lock className="h-3 w-3" />
+                  )}
+                  {item.is_active ? "Aktif" : "Nonaktif"}
+                </span>
+              </StatusLabel>
+              <button
+                type="button"
+                onClick={requestClose}
+                aria-label="Tutup"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-accent hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
           </header>
 
           {isReadOnly && (
@@ -804,7 +818,11 @@ export default function PjCourseManageModal({
 
           <section
             aria-labelledby="pj-manage-quota-title"
-            className="space-y-4"
+            aria-disabled={availabilityLocked}
+            className={cn(
+              "space-y-4",
+              availabilityLocked && "pointer-events-none opacity-60",
+            )}
           >
             <div>
               <h3
@@ -818,7 +836,7 @@ export default function PjCourseManageModal({
               </p>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <label
                   htmlFor="pj-manage-class-count"
@@ -914,38 +932,19 @@ export default function PjCourseManageModal({
                   </p>
                 )}
               </div>
-            </div>
 
-            <dl className="grid grid-cols-2 gap-3 rounded-xl border border-border bg-background px-4 py-3 text-xs sm:grid-cols-4">
               <div>
-                <dt className="text-muted">Total kuota</dt>
-                <dd className="font-mono font-bold text-navy">
+                <span className="mb-1 block text-xs font-semibold text-foreground">
+                  Total kuota
+                </span>
+                <div
+                  aria-live="polite"
+                  className="flex min-h-11 items-center rounded-xl border border-border bg-background px-3 font-mono text-sm font-bold text-navy"
+                >
                   {totalQuota ?? "—"}
-                </dd>
+                </div>
               </div>
-              <div>
-                <dt className="text-muted">Terdaftar</dt>
-                <dd className="font-mono font-bold text-navy">
-                  {item.enrolled_count ?? "—"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted">Semester</dt>
-                <dd className="font-mono font-bold text-navy">
-                  {item.semester ?? "—"}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted">Cakupan</dt>
-                <dd className="font-medium text-navy">
-                  {item.course_scope === "program_studi"
-                    ? "Program Studi"
-                    : item.course_scope === "fakultas"
-                      ? "Fakultas"
-                      : "Universitas"}
-                </dd>
-              </div>
-            </dl>
+            </div>
           </section>
 
           <section
