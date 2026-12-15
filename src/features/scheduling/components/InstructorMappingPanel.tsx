@@ -1868,7 +1868,7 @@ export default function InstructorMappingPanel({
             </p>
           }
           confirmLabel="Hapus referensi"
-          tone="orange"
+          tone="danger"
           busy={busyId === deleteTarget.reference_id}
           errorMessage={deleteError}
           onCancel={() => {

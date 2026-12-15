@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react"
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 
 export interface DiscardGuardOptions {
@@ -8,6 +8,7 @@ export interface DiscardGuardOptions {
 
 export interface DiscardGuard {
   requestClose: () => void
+  requestDispose: (dispose: () => void) => void
   discardDialog: ReactNode
 }
 
@@ -21,17 +22,27 @@ export function useDiscardGuard({
 }: DiscardGuardOptions): DiscardGuard {
   const [confirmOpen, setConfirmOpen] = useState(false)
 
+  const pendingDisposeRef = useRef<(() => void) | null>(null)
+
   useEffect(() => {
     if (!dirty) setConfirmOpen(false)
   }, [dirty])
 
+  const requestDispose = useCallback(
+    (dispose: () => void) => {
+      if (!dirty) {
+        dispose()
+        return
+      }
+      pendingDisposeRef.current = dispose
+      setConfirmOpen(true)
+    },
+    [dirty],
+  )
+
   const requestClose = useCallback(() => {
-    if (!dirty) {
-      onClose()
-      return
-    }
-    setConfirmOpen(true)
-  }, [dirty, onClose])
+    requestDispose(onClose)
+  }, [requestDispose, onClose])
 
   const discardDialog =
     dirty && confirmOpen ? (
@@ -44,14 +55,19 @@ export function useDiscardGuard({
         }
         confirmLabel="Buang"
         cancelLabel="Lanjut mengedit"
-        tone="orange"
+        tone="danger"
         onConfirm={() => {
+          const dispose = pendingDisposeRef.current
+          pendingDisposeRef.current = null
           setConfirmOpen(false)
-          onClose()
+          ;(dispose ?? onClose)()
         }}
-        onCancel={() => setConfirmOpen(false)}
+        onCancel={() => {
+          pendingDisposeRef.current = null
+          setConfirmOpen(false)
+        }}
       />
     ) : null
 
-  return { requestClose, discardDialog }
+  return { requestClose, requestDispose, discardDialog }
 }

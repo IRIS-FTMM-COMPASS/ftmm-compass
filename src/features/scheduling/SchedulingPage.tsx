@@ -409,7 +409,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
             </p>
           }
           confirmLabel="Reset & generate"
-          tone="orange"
+          tone="danger"
           busy={actions.busyAction === "full_reset"}
           errorMessage={actions.actionError}
           manualField={{
@@ -433,7 +433,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
             </p>
           }
           confirmLabel="Buka kunci"
-          tone="orange"
+          tone="danger"
           busy={actions.busyAction === "unlock"}
           errorMessage={actions.actionError}
           reasonField={{ required: true, label: "Alasan pembukaan kunci" }}
