@@ -1,15 +1,12 @@
 import {
   AlertTriangle,
-  BarChart3,
-  CheckCircle2,
   ChevronRight,
   Download,
   Filter,
   Flame,
-  GraduationCap,
   Sparkles,
-  Users,
 } from "lucide-react"
+import StatusLabel from "@/shared/ui/StatusLabel"
 import type { AuthUser } from "@/features/auth/authService"
 import type {
   CourseDemandItem,
@@ -163,9 +160,6 @@ export default function PollingPanel({
         <div className="bg-surface rounded-xl border border-border overflow-hidden space-y-4 p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-border/70 pb-4">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-navy/10 text-navy flex-shrink-0">
-                <BarChart3 className="w-5 h-5 text-navy" />
-              </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
@@ -178,11 +172,6 @@ export default function PollingPanel({
                         } ${pollingPeriod.academic_year}`
                       : "Periode belum tersedia"}
                   </span>
-                  {user?.role && (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-navy/10 text-navy border border-navy/20">
-                      Role: {user.role}
-                    </span>
-                  )}
                 </div>
                 <p className="text-xs text-muted mt-0.5">
                   Monitoring kuota real-time dan proyeksi pembukaan kelas untuk
@@ -231,13 +220,12 @@ export default function PollingPanel({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div className="p-3 rounded-xl bg-background border border-border">
               <span className="text-muted block text-[11px]">
                 Total Mahasiswa Partisipan
               </span>
-              <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent flex items-center gap-1.5 mt-0.5">
-                <Users className="w-4 h-4 text-teal" />
+              <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent block mt-0.5">
                 {demandAnalytics?.total_students_voted || 0}
               </span>
             </div>
@@ -245,30 +233,16 @@ export default function PollingPanel({
               <span className="text-muted block text-[11px]">
                 Mata Kuliah Qualified (&ge; 15)
               </span>
-              <span className="text-xl font-heading font-bold text-success flex items-center gap-1.5 mt-0.5">
-                <CheckCircle2 className="w-4 h-4 text-success" />
+              <span className="text-xl font-heading font-bold text-success block mt-0.5">
                 {items.filter((i) => i.status === "QUALIFIED").length}
-              </span>
-            </div>
-            <div className="p-3 rounded-xl bg-background border border-border">
-              <span className="text-muted block text-[11px]">
-                Mata Kuliah Borderline (10–14)
-              </span>
-              <span className="text-xl font-heading font-bold text-warning flex items-center gap-1.5 mt-0.5">
-                <AlertTriangle className="w-4 h-4 text-warning" />
-                {items.filter((i) => i.status === "BORDERLINE").length}
               </span>
             </div>
             <div className="p-3 rounded-xl bg-background border border-border">
               <span className="text-muted block text-[11px]">
                 Total Proyeksi Kelas
               </span>
-              <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent flex items-center gap-1.5 mt-0.5">
-                <GraduationCap className="w-4 h-4 text-teal-700" />
-                {items.reduce(
-                  (acc, curr) => acc + curr.projected_classes,
-                  0,
-                )}{" "}
+              <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent block mt-0.5">
+                {items.reduce((acc, curr) => acc + curr.projected_classes, 0)}{" "}
                 Kelas
               </span>
             </div>
@@ -280,7 +254,6 @@ export default function PollingPanel({
                 <tr>
                   <th className="px-3.5 py-3 font-semibold">Kode MK</th>
                   <th className="px-3.5 py-3 font-semibold">Mata Kuliah</th>
-                  <th className="px-3.5 py-3 font-semibold">Prodi</th>
                   <th className="px-3.5 py-3 font-semibold text-center">SKS</th>
                   <th className="px-3.5 py-3 font-semibold text-center">
                     Total Peminat
@@ -300,7 +273,7 @@ export default function PollingPanel({
                 {items.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={8}
+                      colSpan={7}
                       className="px-4 py-8 text-center text-muted"
                     >
                       Tidak ada data analitik untuk filter prodi ini.
@@ -318,46 +291,48 @@ export default function PollingPanel({
                       <td className="px-3.5 py-3 font-medium text-foreground">
                         {row.course_name}
                       </td>
-                      <td className="px-3.5 py-3 text-muted">
-                        <span className="inline-block px-1.5 py-0.5 bg-background border border-border rounded font-mono text-[10px]">
-                          {row.program_code || row.study_program}
-                        </span>
-                      </td>
                       <td className="px-3.5 py-3 text-center font-mono">
                         {row.credits}
                       </td>
                       <td className="px-3.5 py-3 text-center">
                         <span className="font-bold font-mono text-navy inline-flex items-center gap-1">
-                          <Flame className="w-3.5 h-3.5 text-orange" />
+                          {row.total_votes >= 50 && (
+                            <Flame
+                              className="w-3.5 h-3.5 text-orange"
+                              aria-label="Peminat sangat tinggi"
+                            />
+                          )}
                           {row.total_votes}
                         </span>
                       </td>
                       <td className="px-3.5 py-3 text-center font-mono font-semibold text-navy">
-                        {row.priority_1_votes}
-                      </td>
-                      <td className="px-3.5 py-3 text-center">
-                        {row.status === "QUALIFIED" && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-teal-100 text-teal-700 border border-teal-500/40">
-                            QUALIFIED
-                          </span>
-                        )}
-                        {row.status === "BORDERLINE" && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-warning-bg text-warning border border-warning/30">
-                            BORDERLINE
-                          </span>
-                        )}
-                        {row.status === "UNQUALIFIED" && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-100 text-red-800 border border-red-200">
-                            UNQUALIFIED
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-3.5 py-3 text-center">
-                        <span className="font-mono font-bold text-navy px-2 py-0.5 rounded bg-background border border-border">
-                          {row.projected_classes > 0
-                            ? `${row.projected_classes} Kelas`
-                            : "-"}
+                        <span className="inline-flex items-center gap-1">
+                          {row.priority_1_votes >= 15 && (
+                            <AlertTriangle
+                              className="h-3.5 w-3.5 text-success"
+                              aria-label="Dipilih sebagai prioritas pertama oleh 15 mahasiswa atau lebih"
+                            />
+                          )}
+                          {row.priority_1_votes}
                         </span>
+                      </td>
+                      <td className="px-3.5 py-3 text-center">
+                        <StatusLabel
+                          variant={
+                            row.status === "QUALIFIED" ? "qualified" : "neutral"
+                          }
+                        >
+                          {row.status}
+                        </StatusLabel>
+                      </td>
+                      <td className="px-3.5 py-3 text-center">
+                        {row.projected_classes > 0 ? (
+                          <StatusLabel variant="neutral">
+                            {row.projected_classes} Kelas
+                          </StatusLabel>
+                        ) : (
+                          <span className="text-muted">-</span>
+                        )}
                       </td>
                     </tr>
                   ))

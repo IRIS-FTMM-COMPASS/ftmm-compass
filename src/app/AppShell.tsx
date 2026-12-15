@@ -20,7 +20,7 @@ import {
 } from "react"
 import type { Course } from "@/shared/domain/models"
 import Dashboard from "@/features/dashboard/DashboardPage"
-import PjCoursesPage from "@/features/pj/PjCoursesPage"
+import DemandRecapPage from "@/features/pj/DemandRecapPage"
 import CourseManagementPage from "@/features/pj/CourseManagementPage"
 import PjmkPage from "@/features/pj/PjmkPage"
 import CourseFinder from "@/features/course-finder/CourseFinderPage"
@@ -401,9 +401,7 @@ export default function AppShell() {
                   onClearInitialCourse={() => setFinderInitialCourse(null)}
                 />
               )}
-              {visiblePage === "demand-recap" && (
-                <PjCoursesPage onNavigate={handleNavigate} />
-              )}
+              {visiblePage === "demand-recap" && <DemandRecapPage />}
               {visiblePage === "course-management" && <CourseManagementPage />}
               {visiblePage === "pjmk" && user?.role === "lecturer" && (
                 <PjmkPage />

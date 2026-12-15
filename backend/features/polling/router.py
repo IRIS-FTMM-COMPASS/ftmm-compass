@@ -509,6 +509,11 @@ async def _fetch_demand_analytics(
 
         prog_name = c_obj.program or ""
         prog_code = prodi_code(prog_name)
+        course_semester = getattr(c_obj, "semester", 1) or 1
+        if parity_of(int(course_semester)) != parity_of(
+            int(active_period.target_semester)
+        ):
+            continue
         tot = row.total_votes
         p1 = row.priority_1_votes
         p2 = row.priority_2_votes
@@ -516,8 +521,6 @@ async def _fetch_demand_analytics(
 
         if tot >= min_q:
             c_status = "QUALIFIED"
-        elif tot >= 10:
-            c_status = "BORDERLINE"
         else:
             c_status = "UNQUALIFIED"
 
@@ -538,6 +541,7 @@ async def _fetch_demand_analytics(
                 study_program=prog_name,
                 program_code=prog_code or None,
                 credits=row.credits,
+                semester=int(course_semester),
                 total_votes=tot,
                 priority_1_votes=p1,
                 priority_2_votes=p2,

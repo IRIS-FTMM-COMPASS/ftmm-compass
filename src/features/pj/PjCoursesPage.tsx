@@ -6,16 +6,12 @@ import {
   RefreshCw,
   Settings2,
 } from "lucide-react"
-import { useSession } from "@/features/auth/session"
-import { usePolling } from "@/features/polling/polling"
 import {
   pjService,
   type PjAvailabilityItem,
   type PjAvailabilityMeta,
 } from "@/features/polling/pollingService"
 import { schedulingService } from "@/features/scheduling/schedulingService"
-import { useDemandAnalytics } from "@/features/dashboard/hooks/useDemandAnalytics"
-import PollingPanel from "@/features/dashboard/components/PollingPanel"
 import PjCourseManageModal from "@/features/pj/components/PjCourseManageModal"
 import {
   SortableTh,
@@ -26,10 +22,6 @@ import { useTableControls } from "@/shared/hooks/useTableControls"
 import { apiErrorMessage } from "@/shared/api/client"
 import { cn } from "@/shared/utils"
 import StatusLabel from "@/shared/ui/StatusLabel"
-
-interface PjCoursesPageProps {
-  onNavigate: (page: string) => void
-}
 
 const LOCK_REASON_LABELS: Record<string, string> = {
   semester_berjalan: "Semester berjalan — perubahan terkunci",
@@ -55,25 +47,7 @@ function lockReasonLabel(reason: string | null | undefined): string {
   return LOCK_REASON_LABELS[reason] ?? reason.replace(/_/g, " ")
 }
 
-export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
-  const { user } = useSession()
-
-  const { period: pollingPeriod, myVotes, error: pollingError } = usePolling()
-
-  const {
-    selectedProdi,
-
-    setSelectedProdi,
-
-    demandAnalytics,
-
-    items: demandItems,
-
-    isLoadingAnalytics,
-
-    handleExportCSV,
-  } = useDemandAnalytics(user)
-
+export default function PjCoursesPage() {
   const [items, setItems] = useState<PjAvailabilityItem[]>([])
 
   const [meta, setMeta] = useState<PjAvailabilityMeta | null>(null)
@@ -234,41 +208,6 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      <section aria-labelledby="pj-rekap-title" className="space-y-3">
-        <div>
-          <h2
-            id="pj-rekap-title"
-            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
-          >
-            Rekap Peminatan
-          </h2>
-          <p className="text-xs text-muted">
-            Analisis peminatan MK Pilihan untuk program studi yang Anda kelola
-            sebagai PJ Prodi.
-          </p>
-        </div>
-        {pollingError && (
-          <div
-            role="status"
-            className="rounded-xl border border-orange/30 bg-orange/10 px-4 py-2.5 text-xs text-navy"
-          >
-            {pollingError}
-          </div>
-        )}
-        <PollingPanel
-          user={user}
-          studentVotes={myVotes}
-          pollingPeriod={pollingPeriod}
-          onNavigate={onNavigate}
-          selectedProdi={selectedProdi}
-          setSelectedProdi={setSelectedProdi}
-          items={demandItems}
-          demandAnalytics={demandAnalytics}
-          isLoadingAnalytics={isLoadingAnalytics}
-          handleExportCSV={handleExportCSV}
-        />
-      </section>
-
       <section aria-labelledby="pj-kelola-title" className="space-y-3">
         <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
