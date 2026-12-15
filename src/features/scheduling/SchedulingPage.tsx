@@ -340,7 +340,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
               />
             </div>
 
-            {model.canOperateSchedule && (
+            {model.isAdmin && (
               <>
                 <SchedulingConflictSection rows={model.visibleConflictRows} />
                 <SchedulingDiagnosticsSection

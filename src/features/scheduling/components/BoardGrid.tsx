@@ -1,13 +1,12 @@
 import { useState } from "react"
 import { cn } from "@/shared/utils"
-import ProdiBadge from "@/shared/ui/ProdiBadge"
-import { PRODI_CODES, prodiTone } from "@/shared/domain/prodi"
 import ClassDetailDialog from "./ClassDetailDialog"
 import type {
   BoardClassItem,
   BoardClassProgram,
   BoardConflictItem,
 } from "../schedulingService"
+import { BUILDER_COLOR_PALETTE } from "@/features/schedule-builder/builder"
 
 const DAYS = [
   { day: 1, label: "Senin" },
@@ -24,18 +23,6 @@ const DAYS = [
 const START_HOUR = 7
 
 const END_HOUR = 17
-
-const HOUR_ROWS = Array.from(
-  { length: END_HOUR - START_HOUR },
-
-  (_, index) => START_HOUR + index,
-)
-
-const GRID_COLUMNS = "grid-cols-[4rem_repeat(5,minmax(0,1fr))]"
-
-function timeLabel(hour: number): string {
-  return `${String(hour).padStart(2, "0")}:00`
-}
 
 const CONFLICT_KIND_LABEL: Record<BoardConflictItem["kind"], string> = {
   lecturer: "Dosen",
@@ -92,122 +79,6 @@ function programNamesFor(item: BoardClassItem): string {
     )
 
     .join(", ")
-}
-
-function ProdiScopeBadge({ item }: { item: BoardClassItem }) {
-  const programs = programsFor(item)
-
-  if (programs.length > 1) {
-    const names = programNamesFor(item)
-
-    return (
-      <span
-        aria-label={`${programs.length} program studi: ${names}`}
-        title={names}
-        className="inline-flex shrink-0 items-center rounded-full border border-border bg-secondary px-1.5 py-0.5 text-[10px] font-semibold text-muted"
-      >
-        {programs.length} prodi
-      </span>
-    )
-  }
-
-  return (
-    <ProdiBadge
-      code={programs[0]?.study_program_code ?? item.study_program_code}
-      className="shrink-0"
-    />
-  )
-}
-
-interface BoardClassCardProps {
-  item: BoardClassItem
-  positionClass: string
-  conflicts: BoardConflictItem[]
-  isConflict: boolean
-  canEdit: boolean
-  onEdit?: (item: BoardClassItem) => void
-}
-
-function BoardClassCard({
-  item,
-
-  positionClass,
-
-  conflicts,
-
-  isConflict,
-
-  canEdit,
-
-  onEdit,
-}: BoardClassCardProps) {
-  const [detailsOpen, setDetailsOpen] = useState(false)
-
-  const lecturers =
-    item.assigned_lecturer_name ??
-    (item.lecturers.length > 0
-      ? item.lecturers.join(", ")
-      : "Dosen belum ditentukan")
-
-  const room = item.room_code ?? "Ruangan belum ditentukan"
-
-  const blockMinutes = (item.end_hour - item.start_hour) * 60
-
-  const programs = programsFor(item)
-
-  const conflictDetails = conflicts.map(conflictMarkerLabel)
-
-  const clashText = conflictDetails.join(", ")
-
-  return (
-    <div
-      role="group"
-      aria-label={`${item.course_code} ${item.course_name}, kelas ${item.section_code}, ${programNamesFor(item)}, ${lecturers}, ${room}, blok ${blockMinutes} menit, ${item.credits} SKS, tatap muka ${item.face_to_face_minutes} menit${
-        isConflict ? `, ${clashText}` : ""
-      }`}
-      className={cn(
-        "absolute top-1 bottom-1 flex min-h-0 flex-col gap-0.5 overflow-hidden rounded-lg border border-l-[3px] px-1.5 py-1 text-left shadow-2xs",
-
-        positionClass,
-
-        isConflict
-          ? "border-danger/50 bg-danger/10 text-navy"
-          : "border-navy/20 bg-accent text-navy",
-      )}
-      style={{
-        borderLeftColor: prodiTone(programs[0]?.study_program_code).leftVar,
-      }}
-    >
-      <button
-        type="button"
-        onClick={() => setDetailsOpen(true)}
-        aria-haspopup="dialog"
-        aria-label={`${item.course_code} ${item.course_name}, kelas ${item.section_code}. Tampilkan detail kelas`}
-        title={`${item.course_code}, ${item.course_name}, ${programNamesFor(item)}`}
-        className="flex min-w-0 flex-1 flex-col gap-0.5 overflow-hidden rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
-      >
-        <span className="flex items-center justify-between gap-1">
-          <span className="truncate font-mono text-[10px] font-semibold leading-tight">
-            {item.course_code}
-          </span>
-          <ProdiScopeBadge item={item} />
-        </span>
-        <span className="truncate text-[10px] font-semibold leading-tight">
-          {item.course_name}
-        </span>
-      </button>
-
-      {detailsOpen && (
-        <ClassDetailDialog
-          item={item}
-          conflicts={conflicts}
-          canEdit={canEdit}
-          onEdit={onEdit}
-          onClose={() => setDetailsOpen(false)}
-        />
-      )}
-    </div>
-  )
 }
 
 export interface BoardGridProps {
@@ -278,10 +149,36 @@ export default function BoardGrid({
     })
   })
 
+  const [dialogItem, setDialogItem] = useState<BoardClassItem | null>(null)
+
+  const roomKeys = Array.from(
+    new Set(visibleClasses.map((item) => item.room_code ?? "__no_room__")),
+  ).sort()
+
+  const maxEndHour = visibleClasses.reduce(
+    (max, item) => Math.max(max, item.end_hour),
+    END_HOUR,
+  )
+
+  const hourRows = Array.from(
+    { length: maxEndHour - START_HOUR },
+    (_, index) => START_HOUR + index,
+  )
+
+  const courseColor = new Map<string, string>()
+  Array.from(new Set(visibleClasses.map((item) => item.course_id)))
+    .sort()
+    .forEach((courseId, index) => {
+      courseColor.set(
+        courseId,
+        BUILDER_COLOR_PALETTE[index % BUILDER_COLOR_PALETTE.length],
+      )
+    })
+
   return (
     <section
       aria-labelledby="board-grid-title"
-      className={cn("space-y-3", className)}
+      className={cn("space-y-6", className)}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3
@@ -299,25 +196,6 @@ export default function BoardGrid({
             <span className="h-3 w-3 rounded-sm border border-danger/40 bg-danger/10" />
             Bentrok
           </span>
-          <span className="inline-flex flex-wrap items-center gap-1">
-            <span>Prodi</span>
-            {PRODI_CODES.map((code) => (
-              <ProdiBadge key={code} code={code} />
-            ))}
-          </span>
-          <span className="inline-flex flex-wrap items-center gap-1">
-            <span>Jenis bentrok</span>
-            {(
-              Object.keys(CONFLICT_KIND_LABEL) as BoardConflictItem["kind"][]
-            ).map((kind) => (
-              <span
-                key={kind}
-                className="rounded-sm border border-danger/40 bg-danger/10 px-1.5 py-0.5 text-[10px] font-semibold text-danger"
-              >
-                {conflictKindLabel(kind)}
-              </span>
-            ))}
-          </span>
         </div>
       </div>
 
@@ -332,137 +210,141 @@ export default function BoardGrid({
         </p>
       )}
 
-      <div
-        role="region"
-        aria-label="Papan jadwal mingguan, geser horizontal untuk melihat semua hari"
-        tabIndex={0}
-        className="overflow-x-auto rounded-xl border border-border bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
-      >
-        <div
-          role="grid"
-          aria-label="Jadwal mingguan Senin sampai Jumat, pukul 07.00 sampai 17.00"
-          aria-rowcount={HOUR_ROWS.length + 1}
-          aria-colcount={DAYS.length + 1}
-          className="min-w-[64rem]"
-        >
-          <div
-            role="row"
-            className={cn(
-              "grid border-b border-border bg-background",
-
-              GRID_COLUMNS,
-            )}
-          >
+      {DAYS.map((day) => {
+        const covered = new Set<string>()
+        const dayClasses = visibleClasses.filter(
+          (item) => item.day_of_week === day.day,
+        )
+        if (dayClasses.length === 0) return null
+        return (
+          <div key={day.day} className="space-y-2">
+            <h4 className="text-center font-heading text-sm font-bold uppercase tracking-wide text-foreground">
+              {day.label}
+            </h4>
             <div
-              role="columnheader"
-              className="px-2 py-2 text-center font-mono text-[10px] font-semibold uppercase tracking-wider text-muted"
+              role="region"
+              aria-label={`Papan jadwal ${day.label}, geser horizontal untuk melihat semua ruangan`}
+              tabIndex={0}
+              className="overflow-x-auto rounded-xl border border-border bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
             >
-              Jam
-            </div>
-            {DAYS.map((day) => (
-              <div
-                key={day.day}
-                role="columnheader"
-                className="border-l border-border px-2 py-2 text-center font-heading text-xs font-semibold text-foreground"
-              >
-                {day.label}
-              </div>
-            ))}
-          </div>
-
-          {HOUR_ROWS.map((hour) => (
-            <div
-              key={hour}
-              role="row"
-              className={cn(
-                "grid border-b border-border last:border-b-0",
-
-                GRID_COLUMNS,
-              )}
-            >
-              <div
-                role="rowheader"
-                className="px-2 pt-1 font-mono text-[10px] text-muted"
-              >
-                {timeLabel(hour)}
-              </div>
-              {DAYS.map((day) => {
-                const cellClasses = visibleClasses.filter(
-                  (item) =>
-                    item.day_of_week === day.day &&
-                    item.start_hour === hour &&
-                    item.end_hour > hour,
-                )
-
-                const shownClasses = cellClasses.slice(0, 2)
-
-                const extraClasses = cellClasses.slice(2)
-
-                const extraCodes = extraClasses
-
-                  .map((item) => item.course_code)
-
-                  .join(", ")
-
-                return (
-                  <div
-                    key={`${day.day}-${hour}`}
-                    role="gridcell"
-                    aria-label={`${day.label} ${timeLabel(hour)}`}
-                    className="relative h-16 border-l border-border"
-                  >
-                    {shownClasses.map((item, index) => {
-                      const sectionConflicts =
-                        conflictsBySection.get(item.class_section_id) ?? []
-
-                      const isCompact = shownClasses.length > 1
-
-                      const positionClass = isCompact
-                        ? index === 0
-                          ? "left-1 right-1/2"
-                          : "left-1/2 right-1"
-                        : "inset-x-1"
-
-                      const canEdit =
-                        item.can_edit &&
-                        !item.read_only &&
-                        Boolean(onEditClass) &&
-                        canEditClass?.(item) === true
-
-                      return (
-                        <BoardClassCard
-                          key={item.class_section_id}
-                          item={item}
-                          positionClass={positionClass}
-                          conflicts={sectionConflicts}
-                          isConflict={sectionConflicts.length > 0}
-                          canEdit={canEdit}
-                          onEdit={canEdit ? onEditClass : undefined}
-                        />
-                      )
-                    })}
-                    {extraClasses.length > 0 && (
-                      <span
-                        aria-label={`${extraClasses.length} kelas lainnya: ${extraCodes}`}
-                        title={extraCodes}
-                        className="absolute bottom-1 right-1 z-20 max-w-[45%] truncate rounded bg-navy/90 px-1.5 py-0.5 text-[9px] font-semibold text-white"
+              <table className="w-full min-w-[56rem] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="bg-background">
+                    <th
+                      scope="col"
+                      className="border-b border-r border-border px-2 py-2 text-center font-semibold text-muted"
+                    >
+                      Jam ke
+                    </th>
+                    <th
+                      scope="col"
+                      className="border-b border-r border-border px-2 py-2 text-center font-semibold text-muted"
+                    >
+                      Pukul
+                    </th>
+                    {roomKeys.map((roomKey) => (
+                      <th
+                        key={roomKey}
+                        scope="col"
+                        className="border-b border-l border-border px-2 py-2 text-center font-heading text-xs font-semibold text-foreground"
                       >
-                        +{extraClasses.length} kelas
-                      </span>
-                    )}
-                  </div>
-                )
-              })}
+                        {roomKey === "__no_room__" ? "Tanpa ruangan" : roomKey}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {hourRows.map((hour) => (
+                    <tr key={hour}>
+                      <th
+                        scope="row"
+                        className="border-b border-r border-border px-2 py-1 text-center font-mono text-[11px] font-semibold text-muted"
+                      >
+                        {hour - START_HOUR + 1}
+                      </th>
+                      <td className="h-12 whitespace-nowrap border-b border-r border-border px-2 py-1 text-center font-mono text-[11px] text-muted">
+                        {clockLabel(hour)}-{clockLabel(hour + 1)}
+                      </td>
+                      {roomKeys.map((roomKey) => {
+                        const cellKey = `${roomKey}-${hour}`
+                        if (covered.has(cellKey)) return null
+                        const starting = dayClasses
+                          .filter(
+                            (item) =>
+                              (item.room_code ?? "__no_room__") === roomKey &&
+                              item.start_hour === hour,
+                          )
+                          .sort((a, b) =>
+                            a.section_code.localeCompare(b.section_code),
+                          )
+                        const item = starting[0]
+                        if (!item) {
+                          return (
+                            <td
+                              key={roomKey}
+                              className="h-12 border-b border-l border-border"
+                            />
+                          )
+                        }
+                        const duration = Math.max(
+                          1,
+                          Math.min(item.end_hour, maxEndHour) - hour,
+                        )
+                        for (let offset = 1; offset < duration; offset += 1) {
+                          covered.add(`${roomKey}-${hour + offset}`)
+                        }
+                        const itemConflicts =
+                          conflictsBySection.get(item.class_section_id) ?? []
+                        const isConflict = itemConflicts.length > 0
+                        const extra = starting.length - 1
+                        return (
+                          <td
+                            key={roomKey}
+                            rowSpan={duration}
+                            className={cn(
+                              "border-b border-l border-border p-1 align-top",
+                              isConflict
+                                ? "border-danger/50 bg-danger-bg"
+                                : courseColor.get(item.course_id),
+                            )}
+                          >
+                            <button
+                              type="button"
+                              onClick={() => setDialogItem(item)}
+                              aria-haspopup="dialog"
+                              aria-label={`${item.course_name} ${item.section_code}, ${item.course_code}${isConflict ? `, bentrok: ${itemConflicts.map(conflictMarkerLabel).join(", ")}` : ""}. Tampilkan detail kelas`}
+                              title={`${item.course_code}, ${item.course_name}, ${programNamesFor(item)}`}
+                              className="block h-full w-full rounded-sm px-1 py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+                            >
+                              <span className="block text-[11px] font-semibold leading-tight text-navy">
+                                {item.course_name} {item.section_code}
+                              </span>
+                              {extra > 0 && (
+                                <span className="block text-[10px] font-semibold text-danger">
+                                  +{extra} kelas bentrok
+                                </span>
+                              )}
+                            </button>
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ))}
-        </div>
-      </div>
+          </div>
+        )
+      })}
 
-      {conflictsBySection.size > 0 && (
-        <p className="rounded-lg border border-border bg-background px-3 py-2 text-xs text-muted">
-          Untuk menindaklanjuti bentrok, hubungi PJ Prodi melalui kanal resmi.
-          Aplikasi tidak menyediakan kontak atau rekomendasi dosen.
-        </p>
+      {dialogItem && (
+        <ClassDetailDialog
+          item={dialogItem}
+          conflicts={conflictsBySection.get(dialogItem.class_section_id) ?? []}
+          canEdit={canEditClass?.(dialogItem) ?? false}
+          onEdit={onEditClass}
+          onClose={() => setDialogItem(null)}
+        />
       )}
     </section>
   )
