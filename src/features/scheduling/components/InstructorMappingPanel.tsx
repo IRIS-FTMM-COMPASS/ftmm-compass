@@ -31,6 +31,7 @@ import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import FormFieldError from "@/shared/ui/FormFieldError"
 import { TablePager } from "@/shared/ui/TableControls"
 import { cn } from "@/shared/utils"
+import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
 import {
   schedulingService,
   type CurriculumCourseOption,
@@ -360,6 +361,7 @@ export default function InstructorMappingPanel({
   const [editingId, setEditingId] = useState<string | null>(null)
 
   const [form, setForm] = useState<ReferenceForm>(EMPTY_FORM)
+  const [initialFormSnapshot, setInitialFormSnapshot] = useState("")
 
   const [fieldErrors, setFieldErrors] =
     useState<FormFieldErrors>(EMPTY_FIELD_ERRORS)
@@ -710,13 +712,17 @@ export default function InstructorMappingPanel({
 
     setEditingId(null)
 
-    setForm({
+    const seeded = {
       ...EMPTY_FORM,
 
       instructor_role: role,
 
       curriculum_course_id: courseId,
-    })
+    }
+
+    setForm(seeded)
+
+    setInitialFormSnapshot(JSON.stringify(seeded))
 
     setFieldErrors(EMPTY_FIELD_ERRORS)
 
@@ -735,7 +741,7 @@ export default function InstructorMappingPanel({
 
     setEditingId(reference.reference_id)
 
-    setForm({
+    const seeded = {
       curriculum_course_id: reference.curriculum_course_id ?? "",
 
       instructor_name: reference.instructor_name,
@@ -745,7 +751,11 @@ export default function InstructorMappingPanel({
       instructor_role: reference.instructor_role as InstructorReferenceRole,
 
       external: !reference.user_id,
-    })
+    }
+
+    setForm(seeded)
+
+    setInitialFormSnapshot(JSON.stringify(seeded))
 
     setFieldErrors(EMPTY_FIELD_ERRORS)
 
@@ -791,6 +801,15 @@ export default function InstructorMappingPanel({
 
     restoreFormOpener()
   }, [restoreFormOpener, savingForm])
+
+  const { requestClose: requestCloseForm, discardDialog } = useDiscardGuard({
+    dirty:
+      formOpen &&
+      initialFormSnapshot !== "" &&
+      JSON.stringify(form) !== initialFormSnapshot &&
+      !savingForm,
+    onClose: closeForm,
+  })
 
   useEffect(() => {
     if (
@@ -868,13 +887,13 @@ export default function InstructorMappingPanel({
 
       event.preventDefault()
 
-      closeForm()
+      requestCloseForm()
     }
 
     document.addEventListener("keydown", handleKeyDown)
 
     return () => document.removeEventListener("keydown", handleKeyDown)
-  }, [closeForm, formOpen, savingForm])
+  }, [requestCloseForm, formOpen, savingForm])
 
   const submitForm = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -1345,7 +1364,7 @@ export default function InstructorMappingPanel({
             <button
               type="button"
               aria-label="Tutup formulir"
-              onClick={closeForm}
+              onClick={requestCloseForm}
               className="inline-flex min-h-9 min-w-11 items-center justify-center rounded-full border border-border text-navy hover:bg-accent"
             >
               <X className="h-4 w-4" aria-hidden="true" />
@@ -1572,7 +1591,7 @@ export default function InstructorMappingPanel({
           <div className="mt-6 flex flex-col-reverse gap-3 border-t border-border pt-4 sm:flex-row sm:justify-end">
             <button
               type="button"
-              onClick={closeForm}
+              onClick={requestCloseForm}
               disabled={savingForm}
               className={cn(buttonClass, "border border-border text-navy")}
             >
@@ -1876,6 +1895,7 @@ export default function InstructorMappingPanel({
           onConfirm={copyForward}
         />
       )}
+      {discardDialog}
     </section>
   )
 }

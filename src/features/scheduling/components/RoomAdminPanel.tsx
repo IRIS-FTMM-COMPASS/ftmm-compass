@@ -10,6 +10,7 @@ import {
 } from "@/features/scheduling/schedulingService"
 import { apiErrorMessage } from "@/shared/api/client"
 import { useTableControls } from "@/shared/hooks/useTableControls"
+import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
 import {
   SortableTh,
   TablePager,
@@ -136,6 +137,7 @@ export default function RoomAdminPanel() {
   const [formOpen, setFormOpen] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
   const [form, setForm] = useState<RoomFormValues>(EMPTY_FORM)
+  const [initialFormSnapshot, setInitialFormSnapshot] = useState("")
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
@@ -257,10 +259,12 @@ export default function RoomAdminPanel() {
   const useProgramSelect = !accountFailed && programOptions.length > 0
 
   const openCreate = () => {
-    setForm({
+    const seeded = {
       ...EMPTY_FORM,
       owner_study_program_id: isPjProdi ? (ownProgramId ?? "") : "",
-    })
+    }
+    setForm(seeded)
+    setInitialFormSnapshot(JSON.stringify(seeded))
     setEditingId(null)
     setFieldErrors({})
     setFormError(null)
@@ -279,14 +283,16 @@ export default function RoomAdminPanel() {
     ) {
       return
     }
-    setForm({
+    const seeded = {
       room_code: room.room_code,
       building: room.building ?? "",
       floor: room.floor ?? "",
       capacity: String(room.capacity),
       owner_study_program_id: room.owner_study_program_id ?? "",
       is_active: room.is_active,
-    })
+    }
+    setForm(seeded)
+    setInitialFormSnapshot(JSON.stringify(seeded))
     setEditingId(room.room_id)
     setFieldErrors({})
     setFormError(null)
@@ -299,6 +305,15 @@ export default function RoomAdminPanel() {
     setEditingId(null)
     setFormError(null)
   }
+
+  const { requestClose: requestCloseForm, discardDialog } = useDiscardGuard({
+    dirty:
+      formOpen &&
+      initialFormSnapshot !== "" &&
+      JSON.stringify(form) !== initialFormSnapshot &&
+      !isSaving,
+    onClose: closeForm,
+  })
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -672,7 +687,7 @@ export default function RoomAdminPanel() {
             </button>
             <button
               type="button"
-              onClick={closeForm}
+              onClick={requestCloseForm}
               disabled={isSaving}
               className={cn(
                 buttonClass,
@@ -877,6 +892,7 @@ export default function RoomAdminPanel() {
           )}
         </div>
       )}
+      {discardDialog}
     </section>
   )
 }
