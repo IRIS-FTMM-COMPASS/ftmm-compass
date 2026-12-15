@@ -332,6 +332,15 @@ export interface CurriculumCourseOption {
   course_name: string
 }
 
+export interface MyPjmkItem {
+  curriculum_course_id: string
+  course_id: string
+  course_code: string
+  course_name: string
+  credits: number
+  semester: number | null
+}
+
 export interface InstructorReferenceListResponse {
   data: InstructorReferenceResponse[]
   meta: Record<string, unknown>
@@ -609,6 +618,10 @@ export const schedulingService = {
       `${SCHEDULING_BASE}/rooms/${encodeURIComponent(roomId)}`,
       { method: "PATCH", body: request, auth: true },
     )
+  },
+
+  getMyPjmk(): Promise<{ data: MyPjmkItem[]; meta: { total: number } }> {
+    return apiFetch(`${SCHEDULING_BASE}/my-pjmk`, { auth: true })
   },
 
   listInstructorReferences(
