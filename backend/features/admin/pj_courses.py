@@ -328,7 +328,10 @@ async def get_course_availability(
     curriculum_id = await authoritative_curriculum_id(db, scope or "")
     stmt = _availability_select()
     if scope is not None:
-        stmt = stmt.where(CurriculumCourse.curriculum_id == curriculum_id)
+        stmt = stmt.where(
+            CurriculumCourse.curriculum_id == curriculum_id,
+            CurriculumCourse.course_scope.not_in(SHARED_SCOPES),
+        )
     order = []
     if curriculum_id is not None:
         order.append(
@@ -419,6 +422,13 @@ async def update_course_availability(
             "PJ hanya dapat mengubah MK prodinya sendiri.",
         )
 
+    if scope is not None and row["course_scope"] in SHARED_SCOPES:
+        return _deny(
+            status.HTTP_403_FORBIDDEN,
+            "shared_course",
+            "PJ tidak dapat mengubah MK bersama fakultas/universitas.",
+        )
+
     active_period_id = await current_period_id(db)
     locked = await _krs_lock_error(db, active_period_id)
     if locked is not None:
@@ -504,6 +514,13 @@ async def update_course_quota(
             status.HTTP_403_FORBIDDEN,
             "prodi_mismatch",
             "PJ hanya dapat mengatur kuota MK prodinya sendiri.",
+        )
+
+    if scope is not None and row["course_scope"] in SHARED_SCOPES:
+        return _deny(
+            status.HTTP_403_FORBIDDEN,
+            "shared_course",
+            "PJ tidak dapat mengatur kuota MK bersama fakultas/universitas.",
         )
 
     period = await _resolve_academic_period(db, payload.academic_period_id)

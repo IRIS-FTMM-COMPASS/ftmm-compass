@@ -649,8 +649,8 @@ def test_foreign_shared_scope_course_is_not_listed(client, db_session, pj_header
         }
 
 
-def test_own_shared_scope_course_can_be_toggled(
-    client, db_session, pj_headers, admin_headers
+def test_own_shared_scope_course_hidden_and_patch_denied(
+    client, db_session, pj_headers
 ):
     _, target = _active_period(client, db_session)
     for scope in ("fakultas", "universitas"):
@@ -658,39 +658,18 @@ def test_own_shared_scope_course_can_be_toggled(
             client, db_session, target=target, course_scope=scope
         )
         listed = client.get(f"{V1}/pj/course-availability", headers=pj_headers)
-        item = next(
-            row
-            for row in listed.json()["data"]
-            if row["curriculum_course_id"] == cc_id
-        )
-        assert item["course_scope"] == scope
-        assert item["can_toggle"] is True
-        assert item["lock_reason"] is None
+        assert listed.status_code == 200, listed.text
+        assert cc_id not in {
+            row["curriculum_course_id"] for row in listed.json()["data"]
+        }
 
         changed = client.patch(
             f"{V1}/pj/course-availability/{cc_id}",
             headers=pj_headers,
             json={"is_active": False, "reason": f"Alasan {scope}"},
         )
-        assert changed.status_code == 200, changed.text
-        assert changed.json()["is_active"] is False
-        assert changed.json()["lock_reason"] is None
-        assert _is_active(client, db_session, cc_id) is False
-
-        traces = client.get(
-            f"{V1}/admin/authority-traces",
-            headers=admin_headers,
-            params={"page": 1, "page_size": 100},
-        )
-        assert traces.status_code == 200, traces.text
-        assert any(
-            row["action"] == "course_availability_change"
-            and row["field_name"] == f"curriculum_course:{cc_id}"
-            and row["old_value"] == "true"
-            and row["new_value"] == "false"
-            and row["reason"] == f"Alasan {scope}"
-            for row in traces.json()["data"]
-        ), traces.json()
+        _assert_error(changed, 403, "shared_course")
+        assert _is_active(client, db_session, cc_id) is True
 
 
 def test_running_semester_patch_is_allowed(client, db_session, pj_headers):
