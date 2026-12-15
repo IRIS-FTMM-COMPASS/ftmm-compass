@@ -265,7 +265,7 @@ export default function PollingPanel({
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div className="p-3 rounded-xl bg-background border border-border">
-              <span className="text-muted block text-[11px]">
+              <span className="text-muted block text-xs">
                 Total Mahasiswa Partisipan
               </span>
               <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent block mt-0.5">
@@ -273,7 +273,7 @@ export default function PollingPanel({
               </span>
             </div>
             <div className="p-3 rounded-xl bg-background border border-border">
-              <span className="text-muted block text-[11px]">
+              <span className="text-muted block text-xs">
                 Mata Kuliah Qualified (&ge; 15)
               </span>
               <span className="text-xl font-heading font-bold text-success block mt-0.5">
@@ -281,7 +281,7 @@ export default function PollingPanel({
               </span>
             </div>
             <div className="p-3 rounded-xl bg-background border border-border">
-              <span className="text-muted block text-[11px]">
+              <span className="text-muted block text-xs">
                 Total Proyeksi Kelas
               </span>
               <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent block mt-0.5">
@@ -293,7 +293,7 @@ export default function PollingPanel({
 
           <div className="overflow-x-auto border border-border rounded-xl">
             <table className="w-full text-left text-xs">
-              <thead className="bg-background text-muted uppercase font-mono text-[10px] tracking-wider border-b border-border">
+              <thead className="bg-background text-muted uppercase font-mono text-xs tracking-wider border-b border-border">
                 <tr>
                   <th className="px-3.5 py-3 font-semibold">Kode MK</th>
                   <th className="px-3.5 py-3 font-semibold">Mata Kuliah</th>
