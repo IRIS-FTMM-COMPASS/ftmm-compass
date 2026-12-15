@@ -405,7 +405,9 @@ export default function AppShell() {
                 <PjCoursesPage onNavigate={handleNavigate} />
               )}
               {visiblePage === "course-management" && <CourseManagementPage />}
-              {visiblePage === "pjmk" && user?.role === "lecturer" && <PjmkPage />}
+              {visiblePage === "pjmk" && user?.role === "lecturer" && (
+                <PjmkPage />
+              )}
               {visiblePage === "scheduling" &&
                 (user?.role === "admin" || user?.role === "lecturer") && (
                   <SchedulingPage onOpenPanel={openSchedulingPanel} />
@@ -467,7 +469,7 @@ export default function AppShell() {
                 />
               )}
               {visiblePage === "preferences" && user?.role === "lecturer" && (
-                <PreferencePanel />
+                <PreferencePanel onNavigate={handleNavigate} />
               )}
               {visiblePage === "degree-planner" && (
                 <DegreePlanner
