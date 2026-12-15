@@ -341,53 +341,6 @@ def test_reseed_preserves_user_preferences_mappings_and_assignments(
 
     client.portal.call(edit_user_inputs)
 
-    def snapshot():
-        return {
-            "preferences": _rows(
-                client,
-                db_session,
-                "SELECT preference_id, user_id, day_of_week, start_time, end_time, kind "
-                "FROM lecturer_schedule_preferences WHERE academic_period_id = CAST(:p AS uuid) "
-                "ORDER BY preference_id",
-                {"p": period["id"]},
-            ),
-            "mappings": _rows(
-                client,
-                db_session,
-                "SELECT instructor_reference_id, curriculum_course_id, instructor_name, "
-                "instructor_role, user_id, position, source_reference_id "
-                "FROM course_instructor_references WHERE academic_period_id = CAST(:p AS uuid) "
-                "ORDER BY instructor_reference_id",
-                {"p": period["id"]},
-            ),
-            "global_mappings": _rows(
-                client,
-                db_session,
-                "SELECT instructor_reference_id, curriculum_course_id, instructor_name, "
-                "instructor_role, user_id, source_reference_id "
-                "FROM course_instructor_references WHERE academic_period_id IS NULL "
-                "ORDER BY instructor_reference_id",
-            ),
-            "assignments": _rows(
-                client,
-                db_session,
-                "SELECT assignment_id, class_section_id, user_id, source, is_pinned, is_active "
-                "FROM class_instructor_assignments WHERE academic_period_id = CAST(:p AS uuid) "
-                "ORDER BY assignment_id",
-                {"p": period["id"]},
-            ),
-        }
-
-    before = snapshot()
-    _reseed(client, db_session, monkeypatch)
-    _reseed(client, db_session, monkeypatch)
-    assert snapshot() == before
-
-
-def test_reseed_preserves_legacy_and_migrated_reference_provenance(
-    client, db_session, monkeypatch
-):
-    period = _period(client, db_session)
     course = _rows(
         client,
         db_session,
@@ -434,10 +387,52 @@ def test_reseed_preserves_legacy_and_migrated_reference_provenance(
             {"period": period["id"]},
         )
 
-    before = provenance()
+    def snapshot():
+        return {
+            "preferences": _rows(
+                client,
+                db_session,
+                "SELECT preference_id, user_id, day_of_week, start_time, end_time, kind "
+                "FROM lecturer_schedule_preferences WHERE academic_period_id = CAST(:p AS uuid) "
+                "ORDER BY preference_id",
+                {"p": period["id"]},
+            ),
+            "mappings": _rows(
+                client,
+                db_session,
+                "SELECT instructor_reference_id, curriculum_course_id, instructor_name, "
+                "instructor_role, user_id, position, source_reference_id "
+                "FROM course_instructor_references WHERE academic_period_id = CAST(:p AS uuid) "
+                "ORDER BY instructor_reference_id",
+                {"p": period["id"]},
+            ),
+            "global_mappings": _rows(
+                client,
+                db_session,
+                "SELECT instructor_reference_id, curriculum_course_id, instructor_name, "
+                "instructor_role, user_id, source_reference_id "
+                "FROM course_instructor_references WHERE academic_period_id IS NULL "
+                "ORDER BY instructor_reference_id",
+            ),
+            "assignments": _rows(
+                client,
+                db_session,
+                "SELECT assignment_id, class_section_id, user_id, source, is_pinned, is_active "
+                "FROM class_instructor_assignments WHERE academic_period_id = CAST(:p AS uuid) "
+                "ORDER BY assignment_id",
+                {"p": period["id"]},
+            ),
+        }
+
+    before = snapshot()
+    provenance_before = provenance()
     _reseed(client, db_session, monkeypatch)
-    assert provenance() == before
-    assert len(before) == 1
+    _reseed(client, db_session, monkeypatch)
+    assert snapshot() == before
+    assert provenance() == provenance_before
+    assert len(provenance_before) == 1
+
+
 
 
 def test_seed_runs_scheduler_once_after_every_class_assignment_exists(client, db_session, monkeypatch):
