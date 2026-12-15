@@ -104,16 +104,50 @@ export default function AppShell() {
 
   const hasBeenLoggedIn = useRef(isLoggedIn)
 
-  const navigate = useCallback((page: Page, replace = false) => {
-    const url = pageUrlWithContext(page)
+  const pageGuardRef = useRef<{
+    requestDispose: (dispose: () => void) => void
+  } | null>(null)
 
-    if (replace) {
-      window.history.replaceState(null, "", url)
-    } else {
-      window.history.pushState(null, "", url)
+  const activePageRef = useRef(activePage)
+
+  activePageRef.current = activePage
+
+  const registerPageGuard = useCallback(
+    (guard: { requestDispose: (dispose: () => void) => void } | null) => {
+      pageGuardRef.current = guard
+    },
+    [],
+  )
+
+  const navigate = useCallback((page: Page, replace = false) => {
+    const doNavigate = () => {
+      const url = pageUrlWithContext(page)
+
+      if (replace) {
+        window.history.replaceState(null, "", url)
+      } else {
+        window.history.pushState(null, "", url)
+      }
+
+      setActivePage(page)
     }
 
-    setActivePage(page)
+    const guard = pageGuardRef.current
+
+    if (
+      !replace &&
+      guard &&
+      activePageRef.current === "preferences" &&
+      page !== "preferences"
+    ) {
+      guard.requestDispose(() => {
+        pageGuardRef.current = null
+        doNavigate()
+      })
+      return
+    }
+
+    doNavigate()
   }, [])
 
   const openSchedulingPanel = useCallback(
@@ -161,6 +195,26 @@ export default function AppShell() {
       const pathname = pathSegment()
 
       const page = pageFromLocation()
+
+      const guard = pageGuardRef.current
+
+      if (
+        guard &&
+        activePageRef.current === "preferences" &&
+        page !== "preferences"
+      ) {
+        window.history.pushState(null, "", pageUrlWithContext("preferences"))
+
+        guard.requestDispose(() => {
+          pageGuardRef.current = null
+
+          window.history.pushState(null, "", pageUrlWithContext(page))
+
+          setActivePage(page)
+        })
+
+        return
+      }
 
       if (pathname !== "" && !isPage(pathname)) {
         window.history.replaceState(null, "", pageUrlWithContext("dashboard"))
@@ -467,7 +521,10 @@ export default function AppShell() {
                 />
               )}
               {visiblePage === "preferences" && user?.role === "lecturer" && (
-                <PreferencePanel onNavigate={handleNavigate} />
+                <PreferencePanel
+                  onNavigate={handleNavigate}
+                  registerGuard={registerPageGuard}
+                />
               )}
               {visiblePage === "degree-planner" && (
                 <DegreePlanner
@@ -520,6 +577,7 @@ export default function AppShell() {
           }
           cancelLabel="Batal"
           confirmLabel="Ya, Keluar"
+          tone="danger"
           panelClassName="max-w-sm"
           overlayClassName="bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
           onConfirm={handleLogout}

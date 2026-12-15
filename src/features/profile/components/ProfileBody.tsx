@@ -401,7 +401,7 @@ export default function ProfileBody({
             <button
               type="button"
               onClick={onRequestLogout}
-              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-orange hover:bg-orange/90 text-white font-medium text-xs transition-colors cursor-pointer shadow-sm"
+              className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-danger hover:bg-danger/90 text-white font-medium text-xs transition-colors cursor-pointer shadow-sm"
             >
               <LogOut className="w-4 h-4" />
               <span>Keluar dari Akun</span>

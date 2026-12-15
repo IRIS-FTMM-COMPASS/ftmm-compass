@@ -186,10 +186,16 @@ function warningMessage(warning: string | PreferenceWarning): string {
     .join(", ")
 }
 
+export interface PreferencePageGuard {
+  requestDispose: (dispose: () => void) => void
+}
+
 export default function PreferencePanel({
   onNavigate,
+  registerGuard,
 }: {
   onNavigate?: (page: string) => void
+  registerGuard?: (guard: PreferencePageGuard | null) => void
 }) {
   const { user } = useSession()
 
@@ -432,7 +438,7 @@ export default function PreferencePanel({
     setSaveError(null)
   }, [])
 
-  const { requestClose, discardDialog } = useDiscardGuard({
+  const { requestClose, requestDispose, discardDialog } = useDiscardGuard({
     dirty: preferenceDirty && !saving,
     onClose: closeEditor,
   })
@@ -447,6 +453,12 @@ export default function PreferencePanel({
     document.addEventListener("keydown", handleKeyDown)
     return () => document.removeEventListener("keydown", handleKeyDown)
   }, [editing, copyTarget, requestClose])
+
+  useEffect(() => {
+    if (!registerGuard) return
+    registerGuard({ requestDispose })
+    return () => registerGuard(null)
+  }, [registerGuard, requestDispose])
 
   const beginEdit = () => {
     setDraft(
@@ -601,7 +613,12 @@ export default function PreferencePanel({
         {onNavigate && (
           <button
             type="button"
-            onClick={() => onNavigate("dashboard")}
+            onClick={() =>
+              requestDispose(() => {
+                registerGuard?.(null)
+                onNavigate("dashboard")
+              })
+            }
             className={cn(
               buttonClass,
               "border border-border bg-surface text-navy hover:bg-accent",
