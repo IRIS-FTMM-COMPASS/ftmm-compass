@@ -30,6 +30,19 @@ describe("canAccessPage", () => {
     expect(canAccessPage(user("lecturer", true), "teaching-team")).toBe(true)
   })
 
+  it("gates recap and course management to PJ and admin", () => {
+    for (const page of ["demand-recap", "course-management"]) {
+      expect(canAccessPage(user("lecturer", true), page)).toBe(true)
+      expect(canAccessPage(user("admin"), page)).toBe(true)
+      expect(canAccessPage(user("lecturer"), page)).toBe(false)
+      expect(canAccessPage(user("student"), page)).toBe(false)
+    }
+    expect(canAccessPage(user("lecturer"), "pjmk")).toBe(true)
+    expect(canAccessPage(user("lecturer", true), "pjmk")).toBe(true)
+    expect(canAccessPage(user("admin"), "pjmk")).toBe(false)
+    expect(canAccessPage(user("student"), "pjmk")).toBe(false)
+  })
+
   it("gives admins every guarded page", () => {
     for (const page of [
       "admin-accounts",

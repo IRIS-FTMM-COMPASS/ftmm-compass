@@ -2,10 +2,12 @@ import {
   BookOpen,
   CalendarDays,
   CalendarClock,
+  ClipboardList,
   LayoutDashboard,
   Map,
   MessageSquare,
   Search,
+  TrendingUp,
   Users,
 } from "lucide-react"
 import {
@@ -19,6 +21,8 @@ import {
 import type { Course } from "@/shared/domain/models"
 import Dashboard from "@/features/dashboard/DashboardPage"
 import PjCoursesPage from "@/features/pj/PjCoursesPage"
+import CourseManagementPage from "@/features/pj/CourseManagementPage"
+import PjmkPage from "@/features/pj/PjmkPage"
 import CourseFinder from "@/features/course-finder/CourseFinderPage"
 import DegreePlanner from "@/features/degree-planner/DegreePlannerPage"
 import ScheduleBuilderPage from "@/features/schedule-builder/ScheduleBuilderPage"
@@ -276,26 +280,22 @@ export default function AppShell() {
     if (role === "lecturer") {
       return [
         { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-
-        { id: "preferences", label: "Preferensi Jadwal", icon: CalendarDays },
-
-        { id: "pj-courses", label: "Rekap & Kelola MK", icon: BookOpen },
-
-        { id: "scheduling", label: "Jadwal Bersama", icon: CalendarDays },
-
         ...(canManageSchedule
           ? [
-              { id: "teaching-team", label: "Tim Pengajar", icon: Users },
-
               {
-                id: "class-assignment",
-
-                label: "Penugasan Kelas",
-
-                icon: CalendarDays,
+                id: "demand-recap",
+                label: "Rekap Peminatan",
+                icon: TrendingUp,
+              },
+              {
+                id: "course-management",
+                label: "Kelola MK",
+                icon: BookOpen,
               },
             ]
           : []),
+        { id: "scheduling", label: "Jadwal Bersama", icon: CalendarDays },
+        { id: "pjmk", label: "PJMK", icon: ClipboardList },
       ] as const
     }
 
@@ -304,6 +304,10 @@ export default function AppShell() {
         { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
 
         { id: "course-finder", label: "Course Management", icon: BookOpen },
+
+        { id: "demand-recap", label: "Rekap Peminatan", icon: TrendingUp },
+
+        { id: "course-management", label: "Kelola MK", icon: BookOpen },
 
         { id: "admin-accounts", label: "Manajemen Akun", icon: Users },
 
@@ -397,9 +401,11 @@ export default function AppShell() {
                   onClearInitialCourse={() => setFinderInitialCourse(null)}
                 />
               )}
-              {visiblePage === "pj-courses" && user?.role === "lecturer" && (
+              {visiblePage === "demand-recap" && (
                 <PjCoursesPage onNavigate={handleNavigate} />
               )}
+              {visiblePage === "course-management" && <CourseManagementPage />}
+              {visiblePage === "pjmk" && user?.role === "lecturer" && <PjmkPage />}
               {visiblePage === "scheduling" &&
                 (user?.role === "admin" || user?.role === "lecturer") && (
                   <SchedulingPage onOpenPanel={openSchedulingPanel} />
