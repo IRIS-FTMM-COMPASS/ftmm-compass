@@ -418,7 +418,7 @@ export default function Login({ onLogin }: LoginProps) {
   }
 
   const hero = (
-    <div className="hidden md:flex w-full hero-gradient relative overflow-hidden flex-col px-12 pt-10 pb-40">
+    <div className="hidden md:flex w-full hero-gradient relative overflow-hidden flex-col px-12 pt-10 pb-24">
       <div className="absolute inset-0 z-0">
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
@@ -480,7 +480,7 @@ export default function Login({ onLogin }: LoginProps) {
           {heroSupport}
           <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
             <div
-              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-32"
+              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-40"
               style={{ animationDelay: "220ms" }}
             >
               <BrandLogo variant="login-form" className="lg:hidden mb-8" />
@@ -513,7 +513,7 @@ export default function Login({ onLogin }: LoginProps) {
           {heroSupport}
           <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
             <div
-              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-32"
+              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-40"
               style={{ animationDelay: "220ms" }}
             >
               <BrandLogo variant="login-form" className="lg:hidden mb-8" />
@@ -550,7 +550,7 @@ export default function Login({ onLogin }: LoginProps) {
         {heroSupport}
         <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
           <div
-            className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-32"
+            className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-40"
             style={{ animationDelay: "220ms" }}
           >
             <div
