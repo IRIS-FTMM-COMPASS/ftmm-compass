@@ -1290,7 +1290,7 @@ export default function AssignmentPanel({
             </p>
           }
           confirmLabel="Hapus assignment"
-          tone="orange"
+          tone="danger"
           busy={deleting}
           errorMessage={deleteError}
           onCancel={() => {

@@ -21,6 +21,7 @@ from models import (
     ClassSection,
     Course,
     CourseOffering,
+    CourseInstructorReference,
     CourseOfferingEligibility,
     Curriculum,
     CurriculumCourse,
@@ -54,11 +55,11 @@ def _deny(status_code: int, code: str, message: str) -> JSONResponse:
 
 def _require_pj(current_user: User, db: AsyncSession):
     """Kembalikan prodi PJ canonical atau envelope penolakan."""
-    if current_user.role != "lecturer":
+    if current_user.role not in ("lecturer", "admin"):
         return None, _deny(
             status.HTTP_403_FORBIDDEN,
             "forbidden",
-            "Kelola ketersediaan MK hanya tersedia untuk PJ prodi.",
+            "Kelola ketersediaan MK hanya tersedia untuk PJ prodi dan admin.",
         )
     scope = require_pj_scope(current_user, db, None)
     if isinstance(scope, JSONResponse):
@@ -78,6 +79,8 @@ def _availability_select():
             CurriculumCourse.course_type.label("course_type"),
             CurriculumCourse.course_scope.label("course_scope"),
             CurriculumCourse.is_active.label("is_active"),
+            CurriculumCourse.availability_role_label.label("deactivated_by_role"),
+            CurriculumCourse.availability_updated_reason.label("deactivation_reason"),
             Curriculum.curriculum_id.label("curriculum_id"),
             StudyProgram.program_name.label("program_name"),
             Curriculum.study_program_id.label("study_program_id"),
@@ -89,6 +92,33 @@ def _availability_select():
             StudyProgram.study_program_id == Curriculum.study_program_id,
         )
     )
+
+
+async def _instructor_count_map(
+    db: AsyncSession, academic_period_id: Any, curriculum_course_ids: list[Any]
+) -> dict[Any, int]:
+    """Jumlah tim pengajar (termasuk PJ MK) per MK kurikulum pada satu periode."""
+    if academic_period_id is None or not curriculum_course_ids:
+        return {}
+    rows = (
+        await db.execute(
+            select(
+                CourseInstructorReference.curriculum_course_id,
+                func.count().label("total"),
+            )
+            .where(
+                CourseInstructorReference.curriculum_course_id.in_(
+                    curriculum_course_ids
+                ),
+                CourseInstructorReference.academic_period_id == academic_period_id,
+            )
+            .group_by(CourseInstructorReference.curriculum_course_id)
+        )
+    ).all()
+    return {
+        curriculum_course_id: int(total)
+        for curriculum_course_id, total in rows
+    }
 
 
 async def _quota_map(
@@ -256,25 +286,12 @@ def _item(
     semester = row["recommended_semester"]
     is_active = bool(row["is_active"])
     own_program = scope is None or _is_own_program(row, scope)
-    can_toggle = (
-        own_program
-        and course_type == "Pilihan"
-        and (semester is None or semester >= target_semester)
-    )
+    can_toggle = own_program
     quota = quota or {}
     class_count = int(quota.get("class_count", 1))
     capacity_per_class = int(quota.get("capacity_per_class", 40))
 
-    if not own_program:
-        lock_reason: Optional[str] = "prodi_lain"
-    elif semester is not None and semester < target_semester:
-        lock_reason = "semester_berjalan"
-    elif course_type != "Pilihan":
-        lock_reason = "bukan_pilihan"
-    elif not is_active:
-        lock_reason = "dinonaktifkan"
-    else:
-        lock_reason = None
+    lock_reason: Optional[str] = None if own_program else "prodi_lain"
 
     return {
         "curriculum_course_id": str(row["curriculum_course_id"]),
@@ -292,6 +309,9 @@ def _item(
         "capacity_per_class": capacity_per_class,
         "total_quota": class_count * capacity_per_class,
         "enrolled_count": int(quota.get("enrolled_count", 0)),
+        "instructor_count": int(quota.get("instructor_count", 0)),
+        "deactivated_by_role": row["deactivated_by_role"] if not is_active else None,
+        "deactivation_reason": row["deactivation_reason"] if not is_active else None,
     }
 
 
@@ -311,6 +331,8 @@ async def _resolve_period(db: AsyncSession, period_id: Optional[str] = None):
 
 
 def _is_own_program(row: Any, scope: Optional[str]) -> bool:
+    if scope is None:
+        return True
     row_program = normalize_prodi(row["program_name"]) or row["program_name"]
     own_program = normalize_prodi(scope) or scope
     return row_program == own_program
@@ -337,12 +359,12 @@ async def get_course_availability(
 
     target_semester = semester if semester is not None else int(period.target_semester)
     curriculum_id = await authoritative_curriculum_id(db, scope or "")
-    stmt = _availability_select().where(
-        or_(
+    stmt = _availability_select()
+    if scope is not None:
+        stmt = stmt.where(
             CurriculumCourse.curriculum_id == curriculum_id,
-            CurriculumCourse.course_scope.in_(SHARED_SCOPES),
+            CurriculumCourse.course_scope.not_in(SHARED_SCOPES),
         )
-    )
     order = []
     if curriculum_id is not None:
         order.append(
@@ -362,6 +384,31 @@ async def get_course_availability(
         if academic_period_id is not None
         else {}
     )
+    displayed_cc_ids: list[Any] = []
+    displayed_courses: set[Any] = set()
+    for row in rows:
+        if row["course_id"] in displayed_courses:
+            continue
+        displayed_courses.add(row["course_id"])
+        displayed_cc_ids.append(row["curriculum_course_id"])
+    instructor_counts = await _instructor_count_map(
+        db, academic_period_id, displayed_cc_ids
+    )
+    cc_to_course = {
+        row["curriculum_course_id"]: row["course_id"]
+        for row in rows
+        if row["curriculum_course_id"] in instructor_counts
+    }
+    for course_id, quota in quota_by_course.items():
+        quota["instructor_count"] = 0
+    for cc_id, count in instructor_counts.items():
+        course_id = cc_to_course.get(cc_id)
+        if course_id is None:
+            continue
+        if course_id in quota_by_course:
+            quota_by_course[course_id]["instructor_count"] = count
+        else:
+            quota_by_course[course_id] = {"instructor_count": count}
 
     items: list[dict[str, Any]] = []
     seen: set[Any] = set()
@@ -374,6 +421,7 @@ async def get_course_availability(
             _item(row, target_semester, scope, quota_by_course.get(course_id))
         )
 
+    current_academic = await _resolve_academic_period(db, None)
     return {
         "data": items,
         "meta": {
@@ -381,6 +429,10 @@ async def get_course_availability(
             "target_semester": target_semester,
             "study_program": scope,
             "total": len(items),
+            "current_term": current_academic.term if current_academic else None,
+            "current_semester_number": (
+                current_academic.semester_number if current_academic else None
+            ),
         },
     }
 
@@ -428,20 +480,13 @@ async def update_course_availability(
             "PJ hanya dapat mengubah MK prodinya sendiri.",
         )
 
-    semester = row["recommended_semester"]
-    if semester is not None and semester < int(period.target_semester):
+    if scope is not None and row["course_scope"] in SHARED_SCOPES:
         return _deny(
-            status.HTTP_409_CONFLICT,
-            "semester_not_eligible",
-            "MK semester berjalan tidak dapat diubah.",
+            status.HTTP_403_FORBIDDEN,
+            "shared_course",
+            "PJ tidak dapat mengubah MK bersama fakultas/universitas.",
         )
 
-    if normalize_course_type(row["course_type"]) != "Pilihan":
-        return _deny(
-            422,
-            "not_elective",
-            "Hanya MK Pilihan yang dapat diatur ketersediaannya.",
-        )
     active_period_id = await current_period_id(db)
     locked = await _krs_lock_error(db, active_period_id)
     if locked is not None:
@@ -456,6 +501,16 @@ async def update_course_availability(
     ).scalars().one()
     old_value = bool(course.is_active)
     course.is_active = payload.is_active
+    if payload.is_active:
+        course.availability_updated_by_id = None
+        course.availability_role_label = None
+        course.availability_updated_reason = None
+    else:
+        course.availability_updated_by_id = current_user.user_id
+        course.availability_role_label = (
+            "Admin" if current_user.role == "admin" else "PJ Prodi"
+        )
+        course.availability_updated_reason = payload.reason or None
     if row["course_scope"] == "program_studi":
         catalog_course = (
             await db.execute(
@@ -478,6 +533,8 @@ async def update_course_availability(
 
     refreshed = dict(row)
     refreshed["is_active"] = course.is_active
+    refreshed["deactivated_by_role"] = course.availability_role_label
+    refreshed["deactivation_reason"] = course.availability_updated_reason
     quota_by_course = (
         await _quota_map(db, active_period_id, [row["course_id"]])
         if active_period_id is not None
@@ -527,6 +584,13 @@ async def update_course_quota(
             status.HTTP_403_FORBIDDEN,
             "prodi_mismatch",
             "PJ hanya dapat mengatur kuota MK prodinya sendiri.",
+        )
+
+    if scope is not None and row["course_scope"] in SHARED_SCOPES:
+        return _deny(
+            status.HTTP_403_FORBIDDEN,
+            "shared_course",
+            "PJ tidak dapat mengatur kuota MK bersama fakultas/universitas.",
         )
 
     period = await _resolve_academic_period(db, payload.academic_period_id)

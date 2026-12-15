@@ -133,6 +133,10 @@
     --radius: 0.5rem;
   }
 
+  html[data-text-scale="on"] {
+    font-size: 18px;
+  }
+
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);

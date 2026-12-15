@@ -2,7 +2,9 @@ export type Page =
   | "dashboard"
   | "preferences"
   | "course-finder"
-  | "pj-courses"
+  | "demand-recap"
+  | "course-management"
+  | "pjmk"
   | "degree-planner"
   | "schedule-builder"
   | "scheduling"
@@ -16,7 +18,9 @@ const PAGES: Page[] = [
   "dashboard",
   "preferences",
   "course-finder",
-  "pj-courses",
+  "demand-recap",
+  "course-management",
+  "pjmk",
   "degree-planner",
   "schedule-builder",
   "scheduling",
@@ -51,7 +55,9 @@ const PAGE_TITLES: Record<Page, string> = {
   dashboard: "Dashboard",
   preferences: "Preferensi Jadwal",
   "course-finder": "Course Finder",
-  "pj-courses": "Rekap & Kelola MK",
+  "demand-recap": "Rekap Peminatan",
+  "course-management": "Kelola MK",
+  pjmk: "PJMK",
   "degree-planner": "Degree Planner",
   "schedule-builder": "Schedule Builder",
   scheduling: "Jadwal Bersama",

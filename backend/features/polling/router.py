@@ -41,6 +41,7 @@ from catalog import (
     prodi_code,
 )
 from academics import parity_of
+from notification_service import notify_role
 from prodi_access import require_pj_scope
 
 logger = logging.getLogger("ftmm_compass.polling")
@@ -156,6 +157,19 @@ async def create_polling_period(
     db.add(period)
     await db.flush()
     await db.refresh(period)
+    if period.status == "open":
+        await notify_role(
+            db,
+            "student",
+            type="info",
+            title=f"Polling MK pilihan dibuka: {period.title}",
+            message=(
+                f"Periode polling {period.title} "
+                f"({period.academic_year} {period.target_term}) telah dibuka. "
+                "Silahkan memilih mata kuliah pilihan Anda."
+            ),
+            action_url="/course-finder",
+        )
     return _to_polling_period_response(period)
 
 
@@ -509,6 +523,11 @@ async def _fetch_demand_analytics(
 
         prog_name = c_obj.program or ""
         prog_code = prodi_code(prog_name)
+        course_semester = getattr(c_obj, "semester", 1) or 1
+        if parity_of(int(course_semester)) != parity_of(
+            int(active_period.target_semester)
+        ):
+            continue
         tot = row.total_votes
         p1 = row.priority_1_votes
         p2 = row.priority_2_votes
@@ -516,8 +535,6 @@ async def _fetch_demand_analytics(
 
         if tot >= min_q:
             c_status = "QUALIFIED"
-        elif tot >= 10:
-            c_status = "BORDERLINE"
         else:
             c_status = "UNQUALIFIED"
 
@@ -538,6 +555,7 @@ async def _fetch_demand_analytics(
                 study_program=prog_name,
                 program_code=prog_code or None,
                 credits=row.credits,
+                semester=int(course_semester),
                 total_votes=tot,
                 priority_1_votes=p1,
                 priority_2_votes=p2,

@@ -1,5 +1,6 @@
 import { RefreshCw } from "lucide-react"
 import { cn } from "@/shared/utils"
+import StatusLabel from "@/shared/ui/StatusLabel"
 import type {
   DashboardAssignedClass,
   DashboardMeResponse,
@@ -36,17 +37,9 @@ const actionClass =
 
 function ScheduleState({ state }: { state: "draft" | "final" }) {
   return (
-    <span
-      className={cn(
-        "inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold",
-
-        state === "final"
-          ? "border-teal/50 bg-teal/15 text-navy"
-          : "border-teal-500/40 bg-teal-100 text-navy",
-      )}
-    >
+    <StatusLabel variant={state === "final" ? "success" : "info"}>
       {state === "final" ? "Final" : "Draf"}
-    </span>
+    </StatusLabel>
   )
 }
 
@@ -194,28 +187,13 @@ function PreferencePanel({
           >
             Preferensi Jadwal
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            {filled
-              ? `${preference?.preferred_count ?? 0} slot preferensi, ${preference?.unavailable_count ?? 0} slot tidak tersedia.`
-              : "Preferensi periode aktif belum diisi."}
-          </p>
         </div>
-        <span
-          className={cn(
-            "inline-flex w-fit items-center rounded-md border px-2 py-1 text-xs font-semibold",
-
-            filled
-              ? "border-teal/50 bg-teal/15 text-navy"
-              : "border-teal-500/40 bg-teal-100 text-navy",
-          )}
-        >
+        <StatusLabel variant={filled ? "success" : "danger"}>
           {filled ? "Sudah diisi" : "Belum diisi"}
-        </span>
+        </StatusLabel>
       </div>
       <dl className="mt-4 border-t border-border pt-4">
-        <dt className="text-xs font-semibold text-muted">
-          Deadline preferensi
-        </dt>
+        <dt className="text-xs font-semibold text-muted">Deadline pengisian</dt>
         <dd className="mt-1 text-sm font-medium text-foreground">
           {deadline || "Deadline belum ditetapkan."}
         </dd>
@@ -229,7 +207,7 @@ function PreferencePanel({
           "mt-4 w-full bg-navy-light text-white hover:bg-navy",
         )}
       >
-        Atur Preferensi Jadwal
+        {filled ? "Ubah Preferensi Jadwal" : "Atur Preferensi Jadwal"}
       </button>
     </section>
   )
@@ -307,47 +285,6 @@ export default function LecturerDashboard({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div>
-          <h2 className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent">
-            Dashboard Dosen
-          </h2>
-          <p className="mt-1 text-sm text-foreground">
-            {dashboardData?.full_name}
-          </p>
-          {dashboardData?.study_program && (
-            <p className="mt-1 text-sm text-muted">
-              {dashboardData.study_program}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={retry}
-            disabled={isLoading}
-            className={cn(
-              actionClass,
-
-              "border-border bg-surface text-navy hover:bg-background",
-            )}
-          >
-            <RefreshCw aria-hidden="true" /> Muat ulang
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate("scheduling")}
-            className={cn(
-              actionClass,
-
-              "border-border bg-surface text-navy hover:bg-background",
-            )}
-          >
-            Jadwal Bersama
-          </button>
-        </div>
-      </header>
-
       {error && (
         <div
           role="alert"

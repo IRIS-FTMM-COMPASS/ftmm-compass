@@ -35,12 +35,13 @@ export interface CourseDemandItem {
   study_program: string
   program_code?: string
   credits: number
+  semester: number
   total_votes: number
   priority_1_votes: number
   priority_2_votes: number
   priority_3_votes: number
   min_quorum: number
-  status: "QUALIFIED" | "BORDERLINE" | "UNQUALIFIED"
+  status: "QUALIFIED" | "UNQUALIFIED"
   projected_classes: number
 }
 
@@ -68,6 +69,9 @@ export interface PjAvailabilityItem {
   capacity_per_class?: number
   total_quota?: number
   enrolled_count?: number
+  instructor_count?: number
+  deactivated_by_role?: string | null
+  deactivation_reason?: string | null
 }
 
 export interface PjAvailabilityMeta {
@@ -75,6 +79,8 @@ export interface PjAvailabilityMeta {
   target_semester: number
   study_program: string
   total: number
+  current_term?: string | null
+  current_semester_number?: number | null
 }
 
 export interface PjAvailabilityResponse {

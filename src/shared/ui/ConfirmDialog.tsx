@@ -32,7 +32,7 @@ interface ConfirmDialogProps {
   onCancel: () => void
   labelledBy?: string
   icon?: ReactNode
-  tone?: "navy" | "orange"
+  tone?: "navy" | "orange" | "danger"
   panelClassName?: string
   overlayClassName?: string
 }
@@ -227,9 +227,11 @@ export default function ConfirmDialog({
           className={cn(
             "min-h-9 w-full rounded-full px-4 text-sm font-medium text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer",
 
-            tone === "orange"
-              ? "bg-orange hover:bg-orange/90"
-              : "brand-gradient hover:brightness-105",
+            tone === "danger"
+              ? "bg-danger hover:bg-danger/90"
+              : tone === "orange"
+                ? "bg-orange hover:bg-orange/90"
+                : "brand-gradient hover:brightness-105",
           )}
         >
           {confirmLabel}

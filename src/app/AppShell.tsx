@@ -2,10 +2,12 @@ import {
   BookOpen,
   CalendarDays,
   CalendarClock,
+  ClipboardList,
   LayoutDashboard,
   Map,
   MessageSquare,
   Search,
+  TrendingUp,
   Users,
 } from "lucide-react"
 import {
@@ -18,7 +20,9 @@ import {
 } from "react"
 import type { Course } from "@/shared/domain/models"
 import Dashboard from "@/features/dashboard/DashboardPage"
-import PjCoursesPage from "@/features/pj/PjCoursesPage"
+import DemandRecapPage from "@/features/pj/DemandRecapPage"
+import CourseManagementPage from "@/features/pj/CourseManagementPage"
+import PjmkPage from "@/features/pj/PjmkPage"
 import CourseFinder from "@/features/course-finder/CourseFinderPage"
 import DegreePlanner from "@/features/degree-planner/DegreePlannerPage"
 import ScheduleBuilderPage from "@/features/schedule-builder/ScheduleBuilderPage"
@@ -100,16 +104,50 @@ export default function AppShell() {
 
   const hasBeenLoggedIn = useRef(isLoggedIn)
 
-  const navigate = useCallback((page: Page, replace = false) => {
-    const url = pageUrlWithContext(page)
+  const pageGuardRef = useRef<{
+    requestDispose: (dispose: () => void) => void
+  } | null>(null)
 
-    if (replace) {
-      window.history.replaceState(null, "", url)
-    } else {
-      window.history.pushState(null, "", url)
+  const activePageRef = useRef(activePage)
+
+  activePageRef.current = activePage
+
+  const registerPageGuard = useCallback(
+    (guard: { requestDispose: (dispose: () => void) => void } | null) => {
+      pageGuardRef.current = guard
+    },
+    [],
+  )
+
+  const navigate = useCallback((page: Page, replace = false) => {
+    const doNavigate = () => {
+      const url = pageUrlWithContext(page)
+
+      if (replace) {
+        window.history.replaceState(null, "", url)
+      } else {
+        window.history.pushState(null, "", url)
+      }
+
+      setActivePage(page)
     }
 
-    setActivePage(page)
+    const guard = pageGuardRef.current
+
+    if (
+      !replace &&
+      guard &&
+      activePageRef.current === "preferences" &&
+      page !== "preferences"
+    ) {
+      guard.requestDispose(() => {
+        pageGuardRef.current = null
+        doNavigate()
+      })
+      return
+    }
+
+    doNavigate()
   }, [])
 
   const openSchedulingPanel = useCallback(
@@ -157,6 +195,26 @@ export default function AppShell() {
       const pathname = pathSegment()
 
       const page = pageFromLocation()
+
+      const guard = pageGuardRef.current
+
+      if (
+        guard &&
+        activePageRef.current === "preferences" &&
+        page !== "preferences"
+      ) {
+        window.history.pushState(null, "", pageUrlWithContext("preferences"))
+
+        guard.requestDispose(() => {
+          pageGuardRef.current = null
+
+          window.history.pushState(null, "", pageUrlWithContext(page))
+
+          setActivePage(page)
+        })
+
+        return
+      }
 
       if (pathname !== "" && !isPage(pathname)) {
         window.history.replaceState(null, "", pageUrlWithContext("dashboard"))
@@ -276,26 +334,22 @@ export default function AppShell() {
     if (role === "lecturer") {
       return [
         { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
-
-        { id: "preferences", label: "Preferensi Jadwal", icon: CalendarDays },
-
-        { id: "pj-courses", label: "Rekap & Kelola MK", icon: BookOpen },
-
-        { id: "scheduling", label: "Jadwal Bersama", icon: CalendarDays },
-
         ...(canManageSchedule
           ? [
-              { id: "teaching-team", label: "Tim Pengajar", icon: Users },
-
               {
-                id: "class-assignment",
-
-                label: "Penugasan Kelas",
-
-                icon: CalendarDays,
+                id: "demand-recap",
+                label: "Rekap Peminatan",
+                icon: TrendingUp,
+              },
+              {
+                id: "course-management",
+                label: "Kelola MK",
+                icon: BookOpen,
               },
             ]
           : []),
+        { id: "scheduling", label: "Jadwal Bersama", icon: CalendarDays },
+        { id: "pjmk", label: "PJMK", icon: ClipboardList },
       ] as const
     }
 
@@ -304,6 +358,10 @@ export default function AppShell() {
         { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
 
         { id: "course-finder", label: "Course Management", icon: BookOpen },
+
+        { id: "demand-recap", label: "Rekap Peminatan", icon: TrendingUp },
+
+        { id: "course-management", label: "Kelola MK", icon: BookOpen },
 
         { id: "admin-accounts", label: "Manajemen Akun", icon: Users },
 
@@ -397,8 +455,10 @@ export default function AppShell() {
                   onClearInitialCourse={() => setFinderInitialCourse(null)}
                 />
               )}
-              {visiblePage === "pj-courses" && user?.role === "lecturer" && (
-                <PjCoursesPage onNavigate={handleNavigate} />
+              {visiblePage === "demand-recap" && <DemandRecapPage />}
+              {visiblePage === "course-management" && <CourseManagementPage />}
+              {visiblePage === "pjmk" && user?.role === "lecturer" && (
+                <PjmkPage />
               )}
               {visiblePage === "scheduling" &&
                 (user?.role === "admin" || user?.role === "lecturer") && (
@@ -461,7 +521,10 @@ export default function AppShell() {
                 />
               )}
               {visiblePage === "preferences" && user?.role === "lecturer" && (
-                <PreferencePanel />
+                <PreferencePanel
+                  onNavigate={handleNavigate}
+                  registerGuard={registerPageGuard}
+                />
               )}
               {visiblePage === "degree-planner" && (
                 <DegreePlanner
@@ -514,6 +577,7 @@ export default function AppShell() {
           }
           cancelLabel="Batal"
           confirmLabel="Ya, Keluar"
+          tone="danger"
           panelClassName="max-w-sm"
           overlayClassName="bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
           onConfirm={handleLogout}

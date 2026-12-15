@@ -1426,7 +1426,7 @@ export default function DegreePlanner({
             </p>
           }
           confirmLabel="Hapus skenario"
-          tone="orange"
+          tone="danger"
           onConfirm={async () => {
             await deleteDraft(pendingDeleteDraftId)
 

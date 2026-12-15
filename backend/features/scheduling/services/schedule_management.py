@@ -11,6 +11,7 @@ from fastapi import status
 from sqlalchemy import and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from notification_service import notify_role, period_label
 from models import (
     AcademicPeriod,
     ClassInstructorAssignment,
@@ -701,6 +702,23 @@ async def finalize_period(
         lock.krs_open = True
         lock.locked_at = datetime.now(timezone.utc)
         lock.locked_by = actor_user_id
+        label = period_label(period)
+        await notify_role(
+            db,
+            "lecturer",
+            type="success",
+            title=f"Jadwal final: {label}",
+            message=f"Jadwal periode akademik {label} telah difinalisasi.",
+            action_url="/scheduling",
+        )
+        await notify_role(
+            db,
+            "student",
+            type="success",
+            title=f"Jadwal final: {label}",
+            message=f"Jadwal periode akademik {label} telah difinalisasi dan KRS dapat dilakukan.",
+            action_url="/dashboard",
+        )
 
     settings_rows = (
         await db.execute(

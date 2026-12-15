@@ -11,8 +11,13 @@ const ADMIN_ONLY_PAGES: Record<string, true> = {
 }
 
 const LECTURER_ONLY_PAGES: Record<string, true> = {
-  "pj-courses": true,
+  pjmk: true,
   preferences: true,
+}
+
+const PJ_MANAGED_PAGES: Record<string, true> = {
+  "demand-recap": true,
+  "course-management": true,
 }
 
 const SCHEDULING_PAGES: Record<string, true> = {
@@ -36,6 +41,12 @@ export function canAccessPage(user: AuthUser | null, page: string): boolean {
   if (ADMIN_ONLY_PAGES[page]) return role === "admin"
   if (STUDENT_ONLY_PAGES[page]) return role === "student"
   if (LECTURER_ONLY_PAGES[page]) return role === "lecturer"
+  if (PJ_MANAGED_PAGES[page]) {
+    return (
+      role === "admin" ||
+      (role === "lecturer" && user?.is_program_coordinator === true)
+    )
+  }
   if (SCHEDULING_PAGES[page]) return role === "admin" || role === "lecturer"
   if (SCHEDULE_MANAGE_PAGES[page]) {
     return (

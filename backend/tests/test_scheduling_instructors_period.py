@@ -1189,3 +1189,42 @@ def test_assignment_curriculum_migration_is_reversible_and_preserves_rows(
     column = ClassInstructorAssignment.__table__.c.curriculum_course_id
     assert column.nullable is True
     assert column.foreign_keys
+
+def test_my_pjmk_returns_current_lecturer_assignments(
+    client, db_session, admin_headers, lecturer_headers, student_headers
+):
+    period_id = _periods(client, db_session, count=1)[0]
+    case = _course(client, db_session)
+    me = client.get(f"{V1}/auth/me", headers=lecturer_headers)
+    assert me.status_code == 200, me.text
+    payload = me.json()
+    user_id = (payload.get("data") or payload)["user_id"]
+
+    _create_reference(
+        client,
+        admin_headers,
+        case,
+        period_id,
+        role="pjmk",
+        name="Dosen PJMK Saya",
+        user_id=user_id,
+    )
+
+    async def set_active(active: bool):
+        period = await db_session.get(AcademicPeriod, uuid.UUID(period_id))
+        period.is_active = active
+        await db_session.commit()
+
+    client.portal.call(set_active, True)
+    try:
+        response = client.get(f"{V1}/scheduling/my-pjmk", headers=lecturer_headers)
+        assert response.status_code == 200, response.text
+        body = response.json()
+        assert body["meta"]["total"] == 1
+        assert body["data"][0]["curriculum_course_id"] == case["curriculum_course_id"]
+        assert body["data"][0]["course_code"] == case["course_code"]
+
+        denied = client.get(f"{V1}/scheduling/my-pjmk", headers=student_headers)
+        assert denied.status_code == 403, denied.text
+    finally:
+        client.portal.call(set_active, False)

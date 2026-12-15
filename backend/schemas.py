@@ -445,12 +445,13 @@ class CourseDemandItem(BaseModel):
     study_program: str
     program_code: Optional[str] = None
     credits: int = 3
+    semester: int = 1
     total_votes: int = 0
     priority_1_votes: int = 0
     priority_2_votes: int = 0
     priority_3_votes: int = 0
     min_quorum: int = 15
-    status: Literal["QUALIFIED", "BORDERLINE", "UNQUALIFIED"]
+    status: Literal["QUALIFIED", "UNQUALIFIED"]
     projected_classes: int = 0
 
 

@@ -1,8 +1,11 @@
 """Kontrak kepemilikan notifikasi dan cakupan tandai-semua."""
 
 import uuid
+from datetime import datetime, timedelta, timezone
 
-from models import UserNotification
+from sqlalchemy import func, select
+
+from models import AcademicPeriod, SchedulePeriodSettings, UserNotification
 
 
 def _create_notification(client, db_session, **fields) -> str:
@@ -89,3 +92,65 @@ def test_mark_all_notifications_read(client, student_headers):
     client.post("/api/v1/notifications/mark-all-read", headers=student_headers)
     body = client.get("/api/v1/notifications/me", headers=student_headers).json()
     assert all(item["is_read"] for item in body["items"])
+
+def test_deadline_reminder_materializes_once_for_lecturer(
+    client, db_session, lecturer_headers
+):
+    async def setup():
+        max_year = (
+            await db_session.execute(
+                select(func.max(AcademicPeriod.academic_year_start))
+            )
+        ).scalar()
+        period = AcademicPeriod(
+            academic_year_start=int(max_year or 2024) + 30,
+            semester_number=1,
+            term="ganjil",
+            is_active=True,
+        )
+        db_session.add(period)
+        await db_session.flush()
+        db_session.add(
+            SchedulePeriodSettings(
+                academic_period_id=period.academic_period_id,
+                study_program_id=None,
+                preference_deadline=datetime.now(timezone.utc) + timedelta(days=2),
+            )
+        )
+        await db_session.commit()
+
+    client.portal.call(setup)
+    first = client.get("/api/v1/notifications/me", headers=lecturer_headers).json()
+    second = client.get("/api/v1/notifications/me", headers=lecturer_headers).json()
+    reminders_first = [
+        item for item in first["items"] if item["title"].startswith("Deadline pengisian")
+    ]
+    reminders_second = [
+        item for item in second["items"] if item["title"].startswith("Deadline pengisian")
+    ]
+    assert len(reminders_first) == 1
+    assert "H-3" in reminders_first[0]["title"]
+    assert len(reminders_second) == 1
+
+
+def test_polling_opened_notifies_students(client, admin_headers, student_headers):
+    now = datetime.now(timezone.utc)
+    response = client.post(
+        "/api/v1/admin/polling/periods",
+        headers=admin_headers,
+        json={
+            "title": "Polling Uji Notifikasi",
+            "academic_year": "2099/2100",
+            "target_term": "ganjil",
+            "target_semester": 3,
+            "start_date": now.isoformat(),
+            "end_date": (now + timedelta(days=14)).isoformat(),
+            "status": "open",
+        },
+    )
+    assert response.status_code == 201, response.text
+    body = client.get("/api/v1/notifications/me", headers=student_headers).json()
+    assert any(
+        item["title"] == "Polling MK pilihan dibuka: Polling Uji Notifikasi"
+        for item in body["items"]
+    )

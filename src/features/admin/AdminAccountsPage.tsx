@@ -19,6 +19,7 @@ import {
   type FormEvent,
 } from "react"
 import { cn } from "@/shared/utils"
+import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
 import {
   authService,
   authErrorMessage,
@@ -198,6 +199,33 @@ export default function AdminAccountsPage() {
     current_semester: "",
 
     reason: "",
+  })
+
+  const [identityInitialForm, setIdentityInitialForm] = useState({
+    study_program_id: "",
+
+    admission_year: "",
+
+    student_number: "",
+
+    current_semester: "",
+
+    reason: "",
+  })
+
+  const {
+    requestClose: requestCloseIdentity,
+    discardDialog: identityDiscardDialog,
+  } = useDiscardGuard({
+    dirty:
+      identityEditorId !== null &&
+      (identityForm.study_program_id !== identityInitialForm.study_program_id ||
+        identityForm.admission_year !== identityInitialForm.admission_year ||
+        identityForm.student_number !== identityInitialForm.student_number ||
+        identityForm.current_semester !==
+          identityInitialForm.current_semester ||
+        identityForm.reason !== identityInitialForm.reason),
+    onClose: () => setIdentityEditorId(null),
   })
 
   const [identityBusy, setIdentityBusy] = useState(false)
@@ -412,7 +440,7 @@ export default function AdminAccountsPage() {
 
   const openIdentityEditor = (account: AdminAccount) => {
     if (identityEditorId === account.user_id) {
-      setIdentityEditorId(null)
+      requestCloseIdentity()
 
       return
     }
@@ -423,7 +451,7 @@ export default function AdminAccountsPage() {
 
     setIdentityError(null)
 
-    setIdentityForm({
+    const seeded = {
       study_program_id: account.study_program_id ?? "",
 
       admission_year: account.admission_year?.toString() ?? "",
@@ -433,7 +461,11 @@ export default function AdminAccountsPage() {
       current_semester: account.current_semester?.toString() ?? "",
 
       reason: "",
-    })
+    }
+
+    setIdentityForm(seeded)
+
+    setIdentityInitialForm(seeded)
 
     setIdentityEditorId(account.user_id)
 
@@ -444,23 +476,31 @@ export default function AdminAccountsPage() {
       .then((profile) => {
         if (identityLoadRef.current !== loadId) return
 
-        setIdentityForm((previous) => ({
-          study_program_id:
-            previous.study_program_id || profile.study_program_id || "",
+        setIdentityForm((previous) => {
+          const merged = {
+            study_program_id:
+              previous.study_program_id || profile.study_program_id || "",
 
-          admission_year:
-            previous.admission_year || profile.admission_year?.toString() || "",
+            admission_year:
+              previous.admission_year ||
+              profile.admission_year?.toString() ||
+              "",
 
-          student_number:
-            previous.student_number || profile.student_number || "",
+            student_number:
+              previous.student_number || profile.student_number || "",
 
-          current_semester:
-            previous.current_semester ||
-            profile.current_semester?.toString() ||
-            "",
+            current_semester:
+              previous.current_semester ||
+              profile.current_semester?.toString() ||
+              "",
 
-          reason: previous.reason,
-        }))
+            reason: previous.reason,
+          }
+
+          setIdentityInitialForm(merged)
+
+          return merged
+        })
       })
 
       .catch(() => {
@@ -1050,7 +1090,7 @@ export default function AdminAccountsPage() {
                               <div className="flex flex-wrap gap-2 md:col-span-2 lg:col-span-4">
                                 <button
                                   type="button"
-                                  onClick={() => setIdentityEditorId(null)}
+                                  onClick={requestCloseIdentity}
                                   disabled={identityBusy}
                                   className={cn(
                                     ADMIN_ACTION_CLASS,
@@ -1509,6 +1549,7 @@ export default function AdminAccountsPage() {
           onCancel={() => setAction(null)}
         />
       )}
+      {identityDiscardDialog}
     </div>
   )
 }

@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from audit import record_admin_action
+from notification_service import notify_user
 from models import (
     AcademicPeriod,
     Course,
@@ -136,6 +137,52 @@ def _reference_response(row, *, position: int | None = None) -> dict[str, Any]:
     }
 
 
+async def _course_label(db: AsyncSession, curriculum_course_id: UUID) -> str:
+    row = (
+        await db.execute(
+            select(Course.course_code, Course.course_name)
+            .join(
+                CurriculumCourse,
+                CurriculumCourse.course_id == Course.course_id,
+            )
+            .where(
+                CurriculumCourse.curriculum_course_id == curriculum_course_id
+            )
+        )
+    ).first()
+    if row is None:
+        return "mata kuliah ini"
+    return f"{row.course_code} {row.course_name}"
+
+
+async def _notify_pjmk(
+    db: AsyncSession,
+    user_id: UUID,
+    *,
+    assigned: bool,
+    label: str,
+) -> None:
+    try:
+        await notify_user(
+            db,
+            user_id,
+            type="success" if assigned else "warning",
+            title=(
+                f"Anda ditunjuk sebagai PJMK {label}"
+                if assigned
+                else f"Penugasan PJMK dicabut: {label}"
+            ),
+            message=(
+                f"Anda ditetapkan sebagai PJMK {label} pada periode ini."
+                if assigned
+                else f"Penugasan PJMK Anda untuk {label} telah dicabut."
+            ),
+            action_url="/pjmk",
+            commit=True,
+        )
+    except Exception:
+        await db.rollback()
+
 def _reference_snapshot(reference: CourseInstructorReference) -> dict[str, Any]:
     return {
         "reference_id": str(reference.instructor_reference_id),
@@ -195,6 +242,10 @@ async def _curriculum_program_id(db: AsyncSession, curriculum_course_id: UUID) -
             )
         )
     ).scalar_one()
+
+
+def _is_pjmk_unique_violation(error: IntegrityError) -> bool:
+    return "uq_course_instructor_pjmk" in str(error.orig)
 
 
 def _pjmk_conflict() -> ServiceError:
@@ -546,6 +597,8 @@ async def _set_pjmk_first(
         before = _reference_snapshot(reference)
         reference.position = None
         changes.append((reference, before, None))
+    if pjmk_reference is not None:
+        pjmk_reference.position = None
     await db.flush()
     if pjmk_reference is not None:
         pjmk_reference.position = 1
@@ -744,9 +797,12 @@ async def create_reference(
         if row.study_program_id is not None:
             await bump_input_revisions(db, period_id, {row.study_program_id})
         await db.commit()
-    except IntegrityError:
+        if payload.instructor_role == _PJMK_ROLE and user_id is not None:
+            label = await _course_label(db, curriculum_course_id)
+            await _notify_pjmk(db, user_id, assigned=True, label=label)
+    except IntegrityError as error:
         await db.rollback()
-        if payload.instructor_role == _PJMK_ROLE:
+        if payload.instructor_role == _PJMK_ROLE and _is_pjmk_unique_violation(error):
             return _pjmk_conflict()
         return _position_conflict()
     row = await _find_reference(db, reference.instructor_reference_id, scope, period_id)
@@ -907,9 +963,33 @@ async def map_reference(
         if old_program_id != updated.study_program_id and old_program_id is not None:
             await bump_input_revisions(db, period_id, {old_program_id})
         await db.commit()
-    except IntegrityError:
+        label = await _course_label(db, curriculum_course_id)
+        before_role = before["instructor_role"]
+        before_user = before["user_id"]
+        if (
+            target_role == _PJMK_ROLE
+            and before_role != _PJMK_ROLE
+            and user_id is not None
+        ):
+            await _notify_pjmk(db, user_id, assigned=True, label=label)
+        elif (
+            before_role == _PJMK_ROLE
+            and target_role != _PJMK_ROLE
+            and before_user
+        ):
+            await _notify_pjmk(db, UUID(before_user), assigned=False, label=label)
+        elif (
+            before_role == _PJMK_ROLE
+            and target_role == _PJMK_ROLE
+            and user_id is not None
+            and before_user
+            and str(user_id) != before_user
+        ):
+            await _notify_pjmk(db, UUID(before_user), assigned=False, label=label)
+            await _notify_pjmk(db, user_id, assigned=True, label=label)
+    except IntegrityError as error:
         await db.rollback()
-        if target_role == _PJMK_ROLE:
+        if target_role == _PJMK_ROLE and _is_pjmk_unique_violation(error):
             return _pjmk_conflict()
         return _position_conflict()
     updated = await _find_reference(db, reference_id, scope, period_id)
@@ -951,6 +1031,11 @@ async def delete_reference(
     if program_id is not None:
         await bump_input_revisions(db, period_id, {program_id})
     await db.commit()
+    if before["instructor_role"] == _PJMK_ROLE and before["user_id"]:
+        label = await _course_label(
+            db, UUID(before["curriculum_course_id"])
+        )
+        await _notify_pjmk(db, UUID(before["user_id"]), assigned=False, label=label)
     return None
 
 

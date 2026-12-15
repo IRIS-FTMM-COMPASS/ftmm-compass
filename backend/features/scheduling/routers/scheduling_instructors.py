@@ -5,12 +5,19 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request, status
 from fastapi.responses import JSONResponse
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.errors import error_response
 from auth import get_current_user
 from database import get_db
-from models import User
+from models import (
+    AcademicPeriod,
+    Course,
+    CourseInstructorReference,
+    CurriculumCourse,
+    User,
+)
 from schemas import (
     CurriculumCourseListResponse,
     InstructorCandidateItem,
@@ -61,6 +68,68 @@ def _read_scope(current_user: User) -> UUID | None | JSONResponse:
     return _failure(
         ServiceError(403, "forbidden", "Referensi pengajar hanya tersedia untuk admin dan PJ Prodi.")
     )
+
+
+@router.get("/scheduling/my-pjmk")
+async def list_my_pjmk(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if current_user.role != "lecturer" or not current_user.is_active:
+        return _failure(
+            ServiceError(403, "forbidden", "Halaman PJMK hanya tersedia untuk dosen.")
+        )
+    period = (
+        await db.execute(
+            select(AcademicPeriod)
+            .where(AcademicPeriod.is_active.is_(True))
+            .order_by(
+                AcademicPeriod.academic_year_start.desc(),
+                AcademicPeriod.created_at.desc(),
+            )
+        )
+    ).scalars().first()
+    if period is None:
+        return {"data": [], "meta": {"total": 0, "academic_period_id": None}}
+    rows = (
+        await db.execute(
+            select(
+                CourseInstructorReference.curriculum_course_id,
+                CurriculumCourse.course_id,
+                Course.course_code,
+                Course.course_name,
+                CurriculumCourse.credits_total,
+                CurriculumCourse.recommended_semester,
+            )
+            .join(
+                CurriculumCourse,
+                CurriculumCourse.curriculum_course_id
+                == CourseInstructorReference.curriculum_course_id,
+            )
+            .join(Course, Course.course_id == CurriculumCourse.course_id)
+            .where(
+                CourseInstructorReference.user_id == current_user.user_id,
+                CourseInstructorReference.instructor_role == "pjmk",
+                CourseInstructorReference.academic_period_id
+                == period.academic_period_id,
+            )
+        )
+    ).mappings().all()
+    data = [
+        {
+            "curriculum_course_id": str(row["curriculum_course_id"]),
+            "course_id": str(row["course_id"]),
+            "course_code": row["course_code"],
+            "course_name": row["course_name"],
+            "credits": row["credits_total"],
+            "semester": row["recommended_semester"],
+        }
+        for row in rows
+    ]
+    return {
+        "data": data,
+        "meta": {"total": len(data), "academic_period_id": str(period.academic_period_id)},
+    }
 
 
 @router.get("/scheduling/instructor-references/periods")
