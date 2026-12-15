@@ -51,7 +51,7 @@ export default function BrandLogo({
 
   if (variant === "login-hero") {
     return (
-      <div className={cn("flex items-center gap-5", className)}>
+      <div className={cn("flex items-center gap-[5px]", className)}>
         <img
           src={logoUnairFtmmHero}
           alt="Logo Universitas Airlangga dan FTMM UNAIR"
