@@ -174,10 +174,12 @@ jobs:
         run: uv run --directory backend ruff check .
 
       # conftest membuat database sementara, menjalankan alembic, lalu seed katalog.
+      # -n 4: xdist workers; conftest names each test DB by PID, so workers stay isolated.
+      # Do not set FTMM_TEST_DATABASE_URL here, that would point every worker at one shared DB.
       - name: Run backend test suite
         env:
           DATABASE_URL: postgresql+asyncpg://postgres:postgres@localhost:5432/ftmm_compass_dev
-        run: uv run --directory backend python -m pytest tests -q
+        run: uv run --directory backend python -m pytest tests -q -n 4
 
   e2e:
     name: End-to-End Tests
