@@ -1,8 +1,10 @@
 import { cn } from "@/shared/utils"
 import logoFtmm from "@/assets/branding/logo-ftmm.webp"
 import logoUnair from "@/assets/branding/logo-unair.webp"
-import logoUnairFtmmHero from "@/assets/branding/logo-unair-ftmm-hero.png"
-import ftmmCompassLogo from "@/assets/branding/logo-ftmm-compass.png"
+import logoUnairEmblemWhite from "@/assets/branding/logo-unair-emblem-white.webp"
+import logoFtmmWordmarkWhite from "@/assets/branding/logo-ftmm-wordmark-white.webp"
+import ftmmCompassLogo from "@/assets/branding/logo-ftmm-compass.webp"
+import logoIrisWhite from "@/assets/branding/logo-iris-white.webp"
 
 interface BrandLogoProps {
   variant?: "sidebar" | "login-hero" | "login-form" | "header"
@@ -50,10 +52,20 @@ export default function BrandLogo({
 
   if (variant === "login-hero") {
     return (
-      <div className={cn("flex items-center", className)}>
+      <div className={cn("flex items-center gap-4", className)}>
         <img
-          src={logoUnairFtmmHero}
-          alt="Logo Universitas Airlangga dan FTMM UNAIR"
+          src={logoUnairEmblemWhite}
+          alt="Logo Universitas Airlangga"
+          className="h-10 w-auto object-contain"
+        />
+        <img
+          src={logoFtmmWordmarkWhite}
+          alt="Logo FTMM UNAIR"
+          className="h-10 w-auto object-contain"
+        />
+        <img
+          src={logoIrisWhite}
+          alt="Logo IRIS"
           className="h-10 w-auto object-contain"
         />
       </div>
