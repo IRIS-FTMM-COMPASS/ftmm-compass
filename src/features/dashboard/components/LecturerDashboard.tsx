@@ -188,7 +188,7 @@ function PreferencePanel({
             Preferensi Jadwal
           </h2>
         </div>
-        <StatusLabel variant={filled ? "success" : "warning"}>
+        <StatusLabel variant={filled ? "success" : "danger"}>
           {filled ? "Sudah diisi" : "Belum diisi"}
         </StatusLabel>
       </div>

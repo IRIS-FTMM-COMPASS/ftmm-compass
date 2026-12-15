@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react"
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type FormEvent,
+} from "react"
 import {
   AlertCircle,
   ArrowLeft,
@@ -12,6 +18,7 @@ import { apiErrorMessage } from "@/shared/api/client"
 import { useSession } from "@/features/auth/session"
 import { canManageSchedule } from "@/features/auth/access"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
+import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
 import { cn } from "@/shared/utils"
 import {
   schedulingService,
@@ -403,6 +410,43 @@ export default function PreferencePanel({
   const periodLabel =
     periods.find((period) => period.academic_period_id === periodId)?.label ??
     ""
+
+  const slotKey = (slot: PreferenceSlot) =>
+    JSON.stringify({
+      day_of_week: slot.day_of_week,
+      start_time: slot.start_time,
+      end_time: slot.end_time,
+      kind: slot.kind,
+    })
+
+  const preferenceDirty =
+    editing &&
+    draft.map(slotKey).join("|") !==
+      slots
+        .filter((slot) => slot.kind === "preferred")
+        .map(slotKey)
+        .join("|")
+
+  const closeEditor = useCallback(() => {
+    setEditing(false)
+    setSaveError(null)
+  }, [])
+
+  const { requestClose, discardDialog } = useDiscardGuard({
+    dirty: preferenceDirty && !saving,
+    onClose: closeEditor,
+  })
+
+  useEffect(() => {
+    if (!editing || copyTarget) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return
+      event.preventDefault()
+      requestClose()
+    }
+    document.addEventListener("keydown", handleKeyDown)
+    return () => document.removeEventListener("keydown", handleKeyDown)
+  }, [editing, copyTarget, requestClose])
 
   const beginEdit = () => {
     setDraft(
@@ -944,11 +988,7 @@ export default function PreferencePanel({
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => {
-                    setEditing(false)
-
-                    setSaveError(null)
-                  }}
+                  onClick={requestClose}
                   className={cn(
                     buttonClass,
 
@@ -974,6 +1014,8 @@ export default function PreferencePanel({
           )}
         </>
       )}
+
+      {discardDialog}
 
       {copyTarget && (
         <ConfirmDialog
