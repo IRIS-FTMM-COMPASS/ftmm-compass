@@ -79,6 +79,8 @@ def _availability_select():
             CurriculumCourse.course_type.label("course_type"),
             CurriculumCourse.course_scope.label("course_scope"),
             CurriculumCourse.is_active.label("is_active"),
+            CurriculumCourse.availability_role_label.label("deactivated_by_role"),
+            CurriculumCourse.availability_updated_reason.label("deactivation_reason"),
             Curriculum.curriculum_id.label("curriculum_id"),
             StudyProgram.program_name.label("program_name"),
             Curriculum.study_program_id.label("study_program_id"),
@@ -308,6 +310,8 @@ def _item(
         "total_quota": class_count * capacity_per_class,
         "enrolled_count": int(quota.get("enrolled_count", 0)),
         "instructor_count": int(quota.get("instructor_count", 0)),
+        "deactivated_by_role": row["deactivated_by_role"] if not is_active else None,
+        "deactivation_reason": row["deactivation_reason"] if not is_active else None,
     }
 
 
@@ -497,6 +501,16 @@ async def update_course_availability(
     ).scalars().one()
     old_value = bool(course.is_active)
     course.is_active = payload.is_active
+    if payload.is_active:
+        course.availability_updated_by_id = None
+        course.availability_role_label = None
+        course.availability_updated_reason = None
+    else:
+        course.availability_updated_by_id = current_user.user_id
+        course.availability_role_label = (
+            "Admin" if current_user.role == "admin" else "PJ Prodi"
+        )
+        course.availability_updated_reason = payload.reason or None
     if row["course_scope"] == "program_studi":
         catalog_course = (
             await db.execute(
@@ -519,6 +533,8 @@ async def update_course_availability(
 
     refreshed = dict(row)
     refreshed["is_active"] = course.is_active
+    refreshed["deactivated_by_role"] = course.availability_role_label
+    refreshed["deactivation_reason"] = course.availability_updated_reason
     quota_by_course = (
         await _quota_map(db, active_period_id, [row["course_id"]])
         if active_period_id is not None

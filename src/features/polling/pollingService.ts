@@ -70,6 +70,8 @@ export interface PjAvailabilityItem {
   total_quota?: number
   enrolled_count?: number
   instructor_count?: number
+  deactivated_by_role?: string | null
+  deactivation_reason?: string | null
 }
 
 export interface PjAvailabilityMeta {

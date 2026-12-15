@@ -136,7 +136,6 @@ export default function CourseManagementPage() {
             </p>
           )}
         </div>
-        <p className="text-sm text-muted">{filtered.length} mata kuliah</p>
       </div>
 
       <div className="flex flex-col gap-3">
@@ -304,8 +303,9 @@ export default function CourseManagementPage() {
                   </span>
                 )}
               </span>
-              <span className="mt-auto block text-sm text-muted">
-                Semester {item.semester ?? "-"}, {item.credits} SKS
+              <span className="mt-auto flex items-baseline justify-between gap-2 border-t border-border pt-2 text-sm text-muted">
+                <span>Semester {item.semester ?? "-"}</span>
+                <span>{item.credits} SKS</span>
               </span>
             </button>
           ))}

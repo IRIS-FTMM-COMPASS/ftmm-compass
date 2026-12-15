@@ -324,6 +324,15 @@ class CurriculumCourse(Base):
     course_scope: Mapped[str] = mapped_column(String(30), nullable=False, default="program_studi")
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    availability_updated_by_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True), nullable=True
+    )
+    availability_role_label: Mapped[Optional[str]] = mapped_column(
+        String(30), nullable=True
+    )
+    availability_updated_reason: Mapped[Optional[str]] = mapped_column(
+        Text, nullable=True
+    )
 
     course: Mapped["Course"] = relationship("Course")
     curriculum: Mapped["Curriculum"] = relationship("Curriculum")

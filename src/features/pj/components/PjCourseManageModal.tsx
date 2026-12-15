@@ -141,7 +141,15 @@ export default function PjCourseManageModal({
     const parityMismatch =
       (currentTerm === "ganjil" && semesterOdd === false) ||
       (currentTerm === "genap" && semesterOdd === true)
-    if (parityMismatch) {
+    if (item.deactivated_by_role) {
+      unavailableReason = `Mata kuliah ini tidak tersedia karena dinonaktifkan oleh ${
+        item.deactivated_by_role
+      }${
+        item.deactivation_reason
+          ? ` dengan alasan "${item.deactivation_reason}"`
+          : ""
+      }. Silakan scroll ke bawah untuk membuka mata kuliah secara manual.`
+    } else if (parityMismatch) {
       unavailableReason = `Mata kuliah ini tidak tersedia karena merupakan mata kuliah semester ${
         semesterOdd ? "ganjil" : "genap"
       }. Silakan scroll ke bawah untuk membuka mata kuliah secara manual.`

@@ -37,6 +37,8 @@ ITEM_KEYS = {
     "total_quota",
     "enrolled_count",
     "instructor_count",
+    "deactivated_by_role",
+    "deactivation_reason",
 }
 
 
@@ -729,6 +731,40 @@ def test_availability_instructor_count_includes_pjmk_and_team(
         if row["curriculum_course_id"] == cc_id
     )
     assert item["instructor_count"] == 2
+
+
+def test_manual_deactivation_records_actor_and_reason(
+    client, db_session, pj_headers
+):
+    _, target = _active_period(client, db_session)
+    cc_id = _prepare_own_course(client, db_session, target=target)
+
+    changed = client.patch(
+        f"{V1}/pj/course-availability/{cc_id}",
+        headers=pj_headers,
+        json={"is_active": False, "reason": "Kuota kelas penuh terpusat"},
+    )
+    assert changed.status_code == 200, changed.text
+    assert changed.json()["deactivated_by_role"] == "PJ Prodi"
+    assert changed.json()["deactivation_reason"] == "Kuota kelas penuh terpusat"
+
+    listed = client.get(f"{V1}/pj/course-availability", headers=pj_headers)
+    item = next(
+        row
+        for row in listed.json()["data"]
+        if row["curriculum_course_id"] == cc_id
+    )
+    assert item["deactivated_by_role"] == "PJ Prodi"
+    assert item["deactivation_reason"] == "Kuota kelas penuh terpusat"
+
+    restored = client.patch(
+        f"{V1}/pj/course-availability/{cc_id}",
+        headers=pj_headers,
+        json={"is_active": True},
+    )
+    assert restored.status_code == 200, restored.text
+    assert restored.json()["deactivated_by_role"] is None
+    assert restored.json()["deactivation_reason"] is None
 
 
 def test_wajib_patch_is_allowed(client, db_session, pj_headers):
