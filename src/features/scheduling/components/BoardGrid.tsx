@@ -312,7 +312,7 @@ export default function BoardGrid({
                               type="button"
                               onClick={() => setDialogItem(item)}
                               aria-haspopup="dialog"
-                              aria-label={`${item.course_name} ${item.section_code}, ${item.course_code}${isConflict ? `, bentrok: ${itemConflicts.map(conflictMarkerLabel).join(", ")}` : ""}. Tampilkan detail kelas`}
+                              aria-label={`${item.course_code} ${item.course_name}, kelas ${item.section_code}. Tampilkan detail kelas`}
                               title={`${item.course_code}, ${item.course_name}, ${programNamesFor(item)}`}
                               className="block h-full w-full rounded-sm px-1 py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
                             >
