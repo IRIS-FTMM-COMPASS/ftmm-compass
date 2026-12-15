@@ -1060,7 +1060,7 @@ export default function PjCourseManageModal({
                           key={reference.reference_id}
                           className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
                         >
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <p className="truncate text-sm font-medium text-foreground">
                               {reference.instructor_name}
                             </p>
