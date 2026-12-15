@@ -418,15 +418,15 @@ export default function Login({ onLogin }: LoginProps) {
   }
 
   const hero = (
-    <div className="hidden lg:flex w-1/2 bg-teal-500 relative overflow-hidden flex-col justify-center p-12">
-      <div className="hero-gradient absolute inset-0 z-0">
+    <div className="hidden md:flex w-full hero-gradient relative overflow-hidden flex-col px-12 pt-10 pb-32">
+      <div className="absolute inset-0 z-0">
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute inset-0 bg-[radial-gradient(var(--color-teal-500)_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.04]" />
       </div>
       <div className="gradient-grain-overlay pointer-events-none absolute inset-0 z-[1]" />
 
-      <div className="absolute inset-x-12 top-12 z-10 flex items-center justify-between gap-6">
+      <div className="login-enter relative z-10 flex items-center justify-between gap-6">
         <div className="flex items-center gap-3">
           <img
             src={ftmmCompassLogo}
@@ -446,33 +446,51 @@ export default function Login({ onLogin }: LoginProps) {
         <BrandLogo variant="login-hero" />
       </div>
 
-      <div className="relative z-10 max-w-3xl">
-        <h2 className="text-4xl xl:text-[3.5rem] font-heading font-bold text-white leading-tight text-balance mb-6">
-          Navigasi Perjalanan Akademikmu Bersama FTMM
+      <div
+        className="login-enter relative z-10 mt-10 max-w-6xl"
+        style={{ animationDelay: "80ms" }}
+      >
+        <h2 className="text-white font-heading font-extrabold text-4xl md:text-[2.75rem] lg:text-6xl xl:text-[5rem] leading-[1.02] tracking-[-0.03em]">
+          <span className="block">Navigasi Perjalanan</span>
+          <span className="block">Akademikmu Bersama FTMM</span>
         </h2>
-        <p className="max-w-xl text-white text-lg">
-          Platform penasihat akademik terpadu untuk mahasiswa Fakultas Teknologi
-          Maju dan Multidisiplin Universitas Airlangga. Susun rencana studi,
-          atur jadwal, dan capai target kelulusanmu.
-        </p>
       </div>
+    </div>
+  )
+
+  const heroSupport = (
+    <div
+      className="login-enter hidden lg:flex w-[54%] shrink-0 flex-col px-12 pt-14"
+      style={{ animationDelay: "160ms" }}
+    >
+      <p className="max-w-xl text-foreground text-xl leading-relaxed">
+        Platform penasihat akademik terpadu untuk mahasiswa Fakultas Teknologi
+        Maju dan Multidisiplin Universitas Airlangga. Susun rencana studi, atur
+        jadwal, dan capai target kelulusanmu.
+      </p>
     </div>
   )
 
   if (recoveryCode) {
     return (
-      <div className="min-h-screen w-full flex bg-background font-sans">
+      <div className="min-h-screen w-full flex flex-col bg-background font-sans">
         {hero}
-        <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-surface">
-          <div className="max-w-md w-full">
-            <BrandLogo variant="login-form" className="lg:hidden mb-8" />
-            <RecoveryCodePanel
-              code={recoveryCode}
-              title="Pendaftaran Berhasil"
-              description="Akun mahasiswa Anda telah aktif. Kode pemulihan diperlukan untuk mengatur ulang kata sandi."
-              actionLabel="Lanjut ke Dashboard"
-              onAction={enterDashboard}
-            />
+        <div className="flex flex-1 flex-col lg:flex-row lg:bg-surface">
+          {heroSupport}
+          <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
+            <div
+              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-24"
+              style={{ animationDelay: "220ms" }}
+            >
+              <BrandLogo variant="login-form" className="lg:hidden mb-8" />
+              <RecoveryCodePanel
+                code={recoveryCode}
+                title="Pendaftaran Berhasil"
+                description="Akun mahasiswa Anda telah aktif. Kode pemulihan diperlukan untuk mengatur ulang kata sandi."
+                actionLabel="Lanjut ke Dashboard"
+                onAction={enterDashboard}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -481,23 +499,29 @@ export default function Login({ onLogin }: LoginProps) {
 
   if (recoveredCode) {
     return (
-      <div className="min-h-screen w-full flex bg-background font-sans">
+      <div className="min-h-screen w-full flex flex-col bg-background font-sans">
         {hero}
-        <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-surface">
-          <div className="max-w-md w-full">
-            <BrandLogo variant="login-form" className="lg:hidden mb-8" />
-            {notice && (
-              <p className="mb-4 text-sm text-navy text-center" role="status">
-                {notice}
-              </p>
-            )}
-            <RecoveryCodePanel
-              code={recoveredCode}
-              title="Kata Sandi Diperbarui"
-              description="Kode pemulihan lama tidak berlaku lagi. Gunakan kode berikut untuk pemulihan berikutnya."
-              actionLabel="Kembali ke Masuk"
-              onAction={backToLogin}
-            />
+        <div className="flex flex-1 flex-col lg:flex-row lg:bg-surface">
+          {heroSupport}
+          <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
+            <div
+              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-24"
+              style={{ animationDelay: "220ms" }}
+            >
+              <BrandLogo variant="login-form" className="lg:hidden mb-8" />
+              {notice && (
+                <p className="mb-4 text-sm text-navy text-center" role="status">
+                  {notice}
+                </p>
+              )}
+              <RecoveryCodePanel
+                code={recoveredCode}
+                title="Kata Sandi Diperbarui"
+                description="Kode pemulihan lama tidak berlaku lagi. Gunakan kode berikut untuk pemulihan berikutnya."
+                actionLabel="Kembali ke Masuk"
+                onAction={backToLogin}
+              />
+            </div>
           </div>
         </div>
       </div>
@@ -505,441 +529,486 @@ export default function Login({ onLogin }: LoginProps) {
   }
 
   return (
-    <div className="min-h-screen w-full flex bg-background font-sans">
+    <div className="min-h-screen w-full flex flex-col bg-background font-sans">
       {hero}
-
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-8 bg-surface">
-        <div className="max-w-md w-full">
-          <div className="text-center mb-8">
-            <BrandLogo variant="login-form" className="lg:hidden" />
-            <h1 className="text-2xl md:text-3xl font-heading font-bold brand-gradient bg-clip-text text-transparent mb-2">
-              {MODE_COPY[mode].title}
-            </h1>
-            <p className="text-muted text-sm">{MODE_COPY[mode].subtitle}</p>
-          </div>
-
-          {isAccountInactive && (
+      <div className="flex flex-1 flex-col lg:flex-row lg:bg-surface">
+        {heroSupport}
+        <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
+          <div
+            className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-24"
+            style={{ animationDelay: "220ms" }}
+          >
             <div
-              className="mb-6 p-4 rounded-xl bg-white border border-orange/40 text-orange flex items-start gap-3"
-              role="alert"
+              className="login-enter mb-8"
+              style={{ animationDelay: "260ms" }}
             >
-              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-              <div className="text-sm leading-relaxed">
-                <p className="font-semibold">Akun Dinonaktifkan</p>
-                <p className="mt-1 text-base font-semibold">
-                  {INACTIVE_ACCOUNT_MESSAGE}
-                </p>
-              </div>
+              <BrandLogo variant="login-form" className="lg:hidden" />
+              <h1 className="text-2xl md:text-3xl font-heading font-bold brand-gradient bg-clip-text text-transparent mb-2">
+                {MODE_COPY[mode].title}
+              </h1>
+              <p className="text-muted text-sm">{MODE_COPY[mode].subtitle}</p>
             </div>
-          )}
 
-          {errorMessage && !isAccountInactive && (
-            <div
-              className="mb-6 p-4 rounded-xl bg-orange/10 border border-orange/30 text-orange flex items-start gap-3"
-              role="alert"
-            >
-              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-              <div className="text-sm leading-relaxed">
-                <p className="font-semibold">Permintaan gagal</p>
-                <p>{errorMessage}</p>
-              </div>
-            </div>
-          )}
-
-          {notice && !recoveredCode && (
-            <p className="mb-4 text-sm text-navy text-center" role="status">
-              {notice}
-            </p>
-          )}
-
-          {mode === "login" && (
-            <form onSubmit={handleLogin} className="space-y-5">
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="login-identifier"
-                  className="text-sm font-medium text-foreground"
-                >
-                  NIM / Email
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-                  <input
-                    id="login-identifier"
-                    type="text"
-                    required
-                    autoComplete="username"
-                    placeholder="Masukkan NIM atau Email"
-                    className={ICON_INPUT_CLASS}
-                    value={nim}
-                    onChange={(e) => setNim(e.target.value)}
-                    disabled={isLoading}
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <div className="flex justify-between items-center gap-3">
-                  <label
-                    htmlFor="login-password"
-                    className="text-sm font-medium text-foreground"
-                  >
-                    Kata Sandi
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => switchMode("recover")}
-                    className="min-h-9 inline-flex items-center text-xs brand-gradient bg-clip-text text-transparent font-medium hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
-                  >
-                    Lupa sandi?
-                  </button>
-                </div>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-                  <input
-                    id="login-password"
-                    type={showLoginPassword ? "text" : "password"}
-                    required
-                    autoComplete="current-password"
-                    placeholder="Masukkan Kata Sandi"
-                    className={cn(ICON_INPUT_CLASS, "pr-12")}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    disabled={isLoading}
-                  />
-                  <PasswordVisibilityToggle
-                    visible={showLoginPassword}
-                    onToggle={() => setShowLoginPassword((v) => !v)}
-                    disabled={isLoading}
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className={cn(
-                  ACTION_CLASS,
-
-                  "brand-gradient text-white hover:brightness-105",
-                )}
+            {isAccountInactive && (
+              <div
+                className="mb-6 p-4 rounded-xl bg-white border border-orange/40 text-orange flex items-start gap-3"
+                role="alert"
               >
-                {isLoading ? (
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                ) : (
-                  <>
-                    {MODE_COPY.login.submit} <ArrowRight className="w-5 h-5" />
-                  </>
-                )}
-              </button>
-            </form>
-          )}
-
-          {mode === "login" && (
-            <DevAccountPicker onSelect={performLogin} disabled={isLoading} />
-          )}
-
-          {mode === "register" && (
-            <form onSubmit={handleRegister} className="space-y-4">
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="register-email"
-                  className="text-sm font-medium text-foreground"
-                >
-                  Email Institusi
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-                  <input
-                    id="register-email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    placeholder="nama@ftmm.unair.ac.id"
-                    className={ICON_INPUT_CLASS}
-                    value={registerForm.email}
-                    onChange={(e) =>
-                      setRegisterForm((prev) => ({
-                        ...prev,
-
-                        email: e.target.value,
-                      }))
-                    }
-                    aria-invalid={Boolean(fieldError(error, "email"))}
-                    aria-describedby="register-email-error"
-                    disabled={isLoading}
-                  />
+                <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                <div className="text-sm leading-relaxed">
+                  <p className="font-semibold">Akun Dinonaktifkan</p>
+                  <p className="mt-1 text-base font-semibold">
+                    {INACTIVE_ACCOUNT_MESSAGE}
+                  </p>
                 </div>
-                <FieldMessage
-                  id="register-email-error"
-                  message={fieldError(error, "email")}
-                />
               </div>
+            )}
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="register-name"
-                  className="text-sm font-medium text-foreground"
-                >
-                  Nama Lengkap
-                </label>
-                <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-                  <input
-                    id="register-name"
-                    type="text"
-                    required
-                    autoComplete="name"
-                    placeholder="Masukkan nama lengkap"
-                    className={ICON_INPUT_CLASS}
-                    value={registerForm.full_name}
-                    onChange={(e) =>
-                      setRegisterForm((prev) => ({
-                        ...prev,
-
-                        full_name: e.target.value,
-                      }))
-                    }
-                    aria-invalid={Boolean(fieldError(error, "full_name"))}
-                    disabled={isLoading}
-                  />
+            {errorMessage && !isAccountInactive && (
+              <div
+                className="mb-6 p-4 rounded-xl bg-orange/10 border border-orange/30 text-orange flex items-start gap-3"
+                role="alert"
+              >
+                <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+                <div className="text-sm leading-relaxed">
+                  <p className="font-semibold">Permintaan gagal</p>
+                  <p>{errorMessage}</p>
                 </div>
-                <FieldMessage message={fieldError(error, "full_name")} />
               </div>
+            )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
+            {notice && !recoveredCode && (
+              <p className="mb-4 text-sm text-navy text-center" role="status">
+                {notice}
+              </p>
+            )}
+
+            {mode === "login" && (
+              <form onSubmit={handleLogin} className="space-y-5">
+                <div
+                  className="login-enter space-y-1.5"
+                  style={{ animationDelay: "320ms" }}
+                >
                   <label
-                    htmlFor="register-nim"
+                    htmlFor="login-identifier"
                     className="text-sm font-medium text-foreground"
                   >
-                    NIM
+                    NIM / Email
                   </label>
                   <div className="relative">
-                    <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
                     <input
-                      id="register-nim"
+                      id="login-identifier"
                       type="text"
                       required
-                      placeholder="Masukkan NIM"
+                      autoComplete="username"
+                      placeholder="Masukkan NIM atau Email"
                       className={ICON_INPUT_CLASS}
-                      value={registerForm.student_number}
+                      value={nim}
+                      onChange={(e) => setNim(e.target.value)}
+                      disabled={isLoading}
+                    />
+                  </div>
+                </div>
+
+                <div
+                  className="login-enter space-y-1.5"
+                  style={{ animationDelay: "320ms" }}
+                >
+                  <div className="flex justify-between items-center gap-3">
+                    <label
+                      htmlFor="login-password"
+                      className="text-sm font-medium text-foreground"
+                    >
+                      Kata Sandi
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => switchMode("recover")}
+                      className="min-h-9 inline-flex items-center text-xs brand-gradient bg-clip-text text-transparent font-medium hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
+                    >
+                      Lupa sandi?
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                    <input
+                      id="login-password"
+                      type={showLoginPassword ? "text" : "password"}
+                      required
+                      autoComplete="current-password"
+                      placeholder="Masukkan Kata Sandi"
+                      className={cn(ICON_INPUT_CLASS, "pr-12")}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      disabled={isLoading}
+                    />
+                    <PasswordVisibilityToggle
+                      visible={showLoginPassword}
+                      onToggle={() => setShowLoginPassword((v) => !v)}
+                      disabled={isLoading}
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  style={{ animationDelay: "440ms" }}
+                  className={cn(
+                    ACTION_CLASS,
+                    "login-enter brand-gradient text-white hover:brightness-105",
+                  )}
+                >
+                  {isLoading ? (
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      {MODE_COPY.login.submit}{" "}
+                      <ArrowRight className="w-5 h-5" />
+                    </>
+                  )}
+                </button>
+              </form>
+            )}
+
+            {mode === "login" && (
+              <DevAccountPicker onSelect={performLogin} disabled={isLoading} />
+            )}
+
+            {mode === "register" && (
+              <form onSubmit={handleRegister} className="space-y-4">
+                <div
+                  className="login-enter space-y-1.5"
+                  style={{ animationDelay: "320ms" }}
+                >
+                  <label
+                    htmlFor="register-email"
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Email Institusi
+                  </label>
+                  <div className="relative">
+                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                    <input
+                      id="register-email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      placeholder="nama@ftmm.unair.ac.id"
+                      className={ICON_INPUT_CLASS}
+                      value={registerForm.email}
                       onChange={(e) =>
                         setRegisterForm((prev) => ({
                           ...prev,
 
-                          student_number: e.target.value,
+                          email: e.target.value,
                         }))
                       }
-                      aria-invalid={Boolean(
-                        fieldError(error, "student_number"),
-                      )}
+                      aria-invalid={Boolean(fieldError(error, "email"))}
+                      aria-describedby="register-email-error"
                       disabled={isLoading}
                     />
                   </div>
-                  <FieldMessage message={fieldError(error, "student_number")} />
+                  <FieldMessage
+                    id="register-email-error"
+                    message={fieldError(error, "email")}
+                  />
                 </div>
 
-                <div className="space-y-1.5">
+                <div
+                  className="login-enter space-y-1.5"
+                  style={{ animationDelay: "320ms" }}
+                >
                   <label
-                    htmlFor="register-year"
+                    htmlFor="register-name"
                     className="text-sm font-medium text-foreground"
                   >
-                    Tahun Angkatan
+                    Nama Lengkap
                   </label>
-                  <input
-                    id="register-year"
-                    type="number"
-                    required
-                    min={2000}
-                    max={CURRENT_YEAR}
-                    placeholder={String(CURRENT_YEAR)}
-                    className={INPUT_CLASS}
-                    value={registerForm.admission_year}
-                    onChange={(e) =>
-                      setRegisterForm((prev) => ({
-                        ...prev,
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                    <input
+                      id="register-name"
+                      type="text"
+                      required
+                      autoComplete="name"
+                      placeholder="Masukkan nama lengkap"
+                      className={ICON_INPUT_CLASS}
+                      value={registerForm.full_name}
+                      onChange={(e) =>
+                        setRegisterForm((prev) => ({
+                          ...prev,
 
-                        admission_year: e.target.value,
-                      }))
-                    }
-                    aria-invalid={Boolean(fieldError(error, "admission_year"))}
-                    disabled={isLoading}
-                  />
-                  <FieldMessage message={fieldError(error, "admission_year")} />
+                          full_name: e.target.value,
+                        }))
+                      }
+                      aria-invalid={Boolean(fieldError(error, "full_name"))}
+                      disabled={isLoading}
+                    />
+                  </div>
+                  <FieldMessage message={fieldError(error, "full_name")} />
                 </div>
-              </div>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="register-password"
-                  className="text-sm font-medium text-foreground"
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div
+                    className="login-enter space-y-1.5"
+                    style={{ animationDelay: "320ms" }}
+                  >
+                    <label
+                      htmlFor="register-nim"
+                      className="text-sm font-medium text-foreground"
+                    >
+                      NIM
+                    </label>
+                    <div className="relative">
+                      <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                      <input
+                        id="register-nim"
+                        type="text"
+                        required
+                        placeholder="Masukkan NIM"
+                        className={ICON_INPUT_CLASS}
+                        value={registerForm.student_number}
+                        onChange={(e) =>
+                          setRegisterForm((prev) => ({
+                            ...prev,
+
+                            student_number: e.target.value,
+                          }))
+                        }
+                        aria-invalid={Boolean(
+                          fieldError(error, "student_number"),
+                        )}
+                        disabled={isLoading}
+                      />
+                    </div>
+                    <FieldMessage
+                      message={fieldError(error, "student_number")}
+                    />
+                  </div>
+
+                  <div
+                    className="login-enter space-y-1.5"
+                    style={{ animationDelay: "320ms" }}
+                  >
+                    <label
+                      htmlFor="register-year"
+                      className="text-sm font-medium text-foreground"
+                    >
+                      Tahun Angkatan
+                    </label>
+                    <input
+                      id="register-year"
+                      type="number"
+                      required
+                      min={2000}
+                      max={CURRENT_YEAR}
+                      placeholder={String(CURRENT_YEAR)}
+                      className={INPUT_CLASS}
+                      value={registerForm.admission_year}
+                      onChange={(e) =>
+                        setRegisterForm((prev) => ({
+                          ...prev,
+
+                          admission_year: e.target.value,
+                        }))
+                      }
+                      aria-invalid={Boolean(
+                        fieldError(error, "admission_year"),
+                      )}
+                      disabled={isLoading}
+                    />
+                    <FieldMessage
+                      message={fieldError(error, "admission_year")}
+                    />
+                  </div>
+                </div>
+
+                <div
+                  className="login-enter space-y-1.5"
+                  style={{ animationDelay: "320ms" }}
                 >
-                  Kata Sandi
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-                  <input
-                    id="register-password"
-                    type={showRegisterPassword ? "text" : "password"}
-                    required
-                    minLength={8}
-                    autoComplete="new-password"
-                    placeholder="Minimal delapan karakter"
-                    className={cn(ICON_INPUT_CLASS, "pr-12")}
-                    value={registerForm.password}
-                    onChange={(e) =>
-                      setRegisterForm((prev) => ({
-                        ...prev,
+                  <label
+                    htmlFor="register-password"
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Kata Sandi
+                  </label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                    <input
+                      id="register-password"
+                      type={showRegisterPassword ? "text" : "password"}
+                      required
+                      minLength={8}
+                      autoComplete="new-password"
+                      placeholder="Minimal delapan karakter"
+                      className={cn(ICON_INPUT_CLASS, "pr-12")}
+                      value={registerForm.password}
+                      onChange={(e) =>
+                        setRegisterForm((prev) => ({
+                          ...prev,
 
-                        password: e.target.value,
-                      }))
-                    }
-                    aria-invalid={Boolean(fieldError(error, "password"))}
-                    disabled={isLoading}
-                  />
-                  <PasswordVisibilityToggle
-                    visible={showRegisterPassword}
-                    onToggle={() => setShowRegisterPassword((v) => !v)}
-                    disabled={isLoading}
-                  />
+                          password: e.target.value,
+                        }))
+                      }
+                      aria-invalid={Boolean(fieldError(error, "password"))}
+                      disabled={isLoading}
+                    />
+                    <PasswordVisibilityToggle
+                      visible={showRegisterPassword}
+                      onToggle={() => setShowRegisterPassword((v) => !v)}
+                      disabled={isLoading}
+                    />
+                  </div>
+                  <FieldMessage message={fieldError(error, "password")} />
                 </div>
-                <FieldMessage message={fieldError(error, "password")} />
-              </div>
 
-              <button
-                type="submit"
-                disabled={isLoading}
-                className={cn(
-                  ACTION_CLASS,
-
-                  "brand-gradient text-white hover:brightness-105",
-                )}
-              >
-                {isLoading ? (
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                ) : (
-                  MODE_COPY.register.submit
-                )}
-              </button>
-            </form>
-          )}
-
-          {mode === "recover" && (
-            <form onSubmit={handleRecover} className="space-y-5">
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="recover-code"
-                  className="text-sm font-medium text-foreground"
-                >
-                  Kode Pemulihan
-                </label>
-                <div className="relative">
-                  <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-                  <input
-                    id="recover-code"
-                    type="text"
-                    required
-                    placeholder="Masukkan kode pemulihan"
-                    className={ICON_INPUT_CLASS}
-                    value={recoverForm.recovery_code}
-                    onChange={(e) =>
-                      setRecoverForm((prev) => ({
-                        ...prev,
-
-                        recovery_code: e.target.value,
-                      }))
-                    }
-                    aria-invalid={Boolean(fieldError(error, "recovery_code"))}
-                    disabled={isLoading}
-                  />
-                </div>
-                <FieldMessage message={fieldError(error, "recovery_code")} />
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="recover-password"
-                  className="text-sm font-medium text-foreground"
-                >
-                  Kata Sandi Baru
-                </label>
-                <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
-                  <input
-                    id="recover-password"
-                    type={showRecoverPassword ? "text" : "password"}
-                    required
-                    minLength={8}
-                    autoComplete="new-password"
-                    placeholder="Minimal delapan karakter"
-                    className={cn(ICON_INPUT_CLASS, "pr-12")}
-                    value={recoverForm.new_password}
-                    onChange={(e) =>
-                      setRecoverForm((prev) => ({
-                        ...prev,
-
-                        new_password: e.target.value,
-                      }))
-                    }
-                    aria-invalid={Boolean(fieldError(error, "new_password"))}
-                    disabled={isLoading}
-                  />
-                  <PasswordVisibilityToggle
-                    visible={showRecoverPassword}
-                    onToggle={() => setShowRecoverPassword((v) => !v)}
-                    disabled={isLoading}
-                  />
-                </div>
-                <FieldMessage message={fieldError(error, "new_password")} />
-              </div>
-
-              <button
-                type="submit"
-                disabled={isLoading}
-                className={cn(
-                  ACTION_CLASS,
-
-                  "brand-gradient text-white hover:brightness-105",
-                )}
-              >
-                {isLoading ? (
-                  <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                ) : (
-                  MODE_COPY.recover.submit
-                )}
-              </button>
-            </form>
-          )}
-
-          <div className="mt-8 pt-6 border-t border-border text-center space-y-2">
-            {mode === "login" ? (
-              <p className="text-sm text-muted">
-                Belum punya akun?{" "}
                 <button
-                  type="button"
-                  onClick={() => switchMode("register")}
-                  className="min-h-9 inline-flex items-center font-semibold brand-gradient bg-clip-text text-transparent hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
+                  type="submit"
+                  disabled={isLoading}
+                  style={{ animationDelay: "440ms" }}
+                  className={cn(
+                    ACTION_CLASS,
+                    "login-enter brand-gradient text-white hover:brightness-105",
+                  )}
                 >
-                  Daftar akun
+                  {isLoading ? (
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    MODE_COPY.register.submit
+                  )}
                 </button>
-              </p>
-            ) : (
-              <p className="text-sm text-muted">
-                Sudah punya akun?{" "}
-                <button
-                  type="button"
-                  onClick={() => switchMode("login")}
-                  className="min-h-9 inline-flex items-center font-semibold brand-gradient bg-clip-text text-transparent hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
-                >
-                  Kembali ke masuk
-                </button>
-              </p>
+              </form>
             )}
-            <p className="text-xs text-muted">
-              © {CURRENT_YEAR} Innovative Research on Intelligent System
-              <br />
-              Universitas Airlangga
-            </p>
+
+            {mode === "recover" && (
+              <form onSubmit={handleRecover} className="space-y-5">
+                <div
+                  className="login-enter space-y-1.5"
+                  style={{ animationDelay: "320ms" }}
+                >
+                  <label
+                    htmlFor="recover-code"
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Kode Pemulihan
+                  </label>
+                  <div className="relative">
+                    <KeyRound className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                    <input
+                      id="recover-code"
+                      type="text"
+                      required
+                      placeholder="Masukkan kode pemulihan"
+                      className={ICON_INPUT_CLASS}
+                      value={recoverForm.recovery_code}
+                      onChange={(e) =>
+                        setRecoverForm((prev) => ({
+                          ...prev,
+
+                          recovery_code: e.target.value,
+                        }))
+                      }
+                      aria-invalid={Boolean(fieldError(error, "recovery_code"))}
+                      disabled={isLoading}
+                    />
+                  </div>
+                  <FieldMessage message={fieldError(error, "recovery_code")} />
+                </div>
+
+                <div
+                  className="login-enter space-y-1.5"
+                  style={{ animationDelay: "320ms" }}
+                >
+                  <label
+                    htmlFor="recover-password"
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Kata Sandi Baru
+                  </label>
+                  <div className="relative">
+                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
+                    <input
+                      id="recover-password"
+                      type={showRecoverPassword ? "text" : "password"}
+                      required
+                      minLength={8}
+                      autoComplete="new-password"
+                      placeholder="Minimal delapan karakter"
+                      className={cn(ICON_INPUT_CLASS, "pr-12")}
+                      value={recoverForm.new_password}
+                      onChange={(e) =>
+                        setRecoverForm((prev) => ({
+                          ...prev,
+
+                          new_password: e.target.value,
+                        }))
+                      }
+                      aria-invalid={Boolean(fieldError(error, "new_password"))}
+                      disabled={isLoading}
+                    />
+                    <PasswordVisibilityToggle
+                      visible={showRecoverPassword}
+                      onToggle={() => setShowRecoverPassword((v) => !v)}
+                      disabled={isLoading}
+                    />
+                  </div>
+                  <FieldMessage message={fieldError(error, "new_password")} />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  style={{ animationDelay: "440ms" }}
+                  className={cn(
+                    ACTION_CLASS,
+                    "login-enter brand-gradient text-white hover:brightness-105",
+                  )}
+                >
+                  {isLoading ? (
+                    <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                  ) : (
+                    MODE_COPY.recover.submit
+                  )}
+                </button>
+              </form>
+            )}
+
+            <div
+              className="login-enter mt-8 pt-6 border-t border-border text-center space-y-2"
+              style={{ animationDelay: "500ms" }}
+            >
+              {mode === "login" ? (
+                <p className="text-sm text-muted">
+                  Belum punya akun?{" "}
+                  <button
+                    type="button"
+                    onClick={() => switchMode("register")}
+                    className="min-h-9 inline-flex items-center font-semibold brand-gradient bg-clip-text text-transparent hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
+                  >
+                    Daftar akun
+                  </button>
+                </p>
+              ) : (
+                <p className="text-sm text-muted">
+                  Sudah punya akun?{" "}
+                  <button
+                    type="button"
+                    onClick={() => switchMode("login")}
+                    className="min-h-9 inline-flex items-center font-semibold brand-gradient bg-clip-text text-transparent hover:brightness-110 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy rounded cursor-pointer"
+                  >
+                    Kembali ke masuk
+                  </button>
+                </p>
+              )}
+              <p className="text-xs text-muted">
+                © {CURRENT_YEAR} Innovative Research on Intelligent System
+                <br />
+                Universitas Airlangga
+              </p>
+            </div>
           </div>
         </div>
       </div>
