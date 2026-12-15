@@ -418,7 +418,7 @@ export default function Login({ onLogin }: LoginProps) {
   }
 
   const hero = (
-    <div className="hidden md:flex w-full hero-gradient relative overflow-hidden flex-col px-12 pt-10 pb-32">
+    <div className="hidden md:flex w-full hero-gradient relative overflow-hidden flex-col px-12 pt-10 pb-40">
       <div className="absolute inset-0 z-0">
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-teal/10 rounded-full blur-3xl pointer-events-none" />
@@ -452,7 +452,8 @@ export default function Login({ onLogin }: LoginProps) {
       >
         <h2 className="text-white font-heading font-extrabold text-4xl md:text-[2.75rem] lg:text-6xl xl:text-[5rem] leading-[1.02] tracking-[-0.03em]">
           <span className="block">Navigasi Perjalanan</span>
-          <span className="block">Akademikmu Bersama FTMM</span>
+          <span className="block">Akademikmu</span>
+          <span className="block">Bersama FTMM</span>
         </h2>
       </div>
     </div>
@@ -479,7 +480,7 @@ export default function Login({ onLogin }: LoginProps) {
           {heroSupport}
           <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
             <div
-              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-24"
+              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-32"
               style={{ animationDelay: "220ms" }}
             >
               <BrandLogo variant="login-form" className="lg:hidden mb-8" />
@@ -493,6 +494,13 @@ export default function Login({ onLogin }: LoginProps) {
             </div>
           </div>
         </div>
+        <footer className="border-t border-border bg-background px-6 py-5 text-center lg:bg-surface">
+          <p className="text-xs text-muted leading-relaxed">
+            © {CURRENT_YEAR} Innovative Research on Intelligent System
+            <br />
+            Universitas Airlangga
+          </p>
+        </footer>
       </div>
     )
   }
@@ -505,7 +513,7 @@ export default function Login({ onLogin }: LoginProps) {
           {heroSupport}
           <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
             <div
-              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-24"
+              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-32"
               style={{ animationDelay: "220ms" }}
             >
               <BrandLogo variant="login-form" className="lg:hidden mb-8" />
@@ -524,6 +532,13 @@ export default function Login({ onLogin }: LoginProps) {
             </div>
           </div>
         </div>
+        <footer className="border-t border-border bg-background px-6 py-5 text-center lg:bg-surface">
+          <p className="text-xs text-muted leading-relaxed">
+            © {CURRENT_YEAR} Innovative Research on Intelligent System
+            <br />
+            Universitas Airlangga
+          </p>
+        </footer>
       </div>
     )
   }
@@ -535,11 +550,11 @@ export default function Login({ onLogin }: LoginProps) {
         {heroSupport}
         <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
           <div
-            className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-24"
+            className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-32"
             style={{ animationDelay: "220ms" }}
           >
             <div
-              className="login-enter mb-8"
+              className="login-enter mb-8 text-center"
               style={{ animationDelay: "260ms" }}
             >
               <BrandLogo variant="login-form" className="lg:hidden" />
@@ -1003,15 +1018,17 @@ export default function Login({ onLogin }: LoginProps) {
                   </button>
                 </p>
               )}
-              <p className="text-xs text-muted">
-                © {CURRENT_YEAR} Innovative Research on Intelligent System
-                <br />
-                Universitas Airlangga
-              </p>
             </div>
           </div>
         </div>
       </div>
+      <footer className="border-t border-border bg-background px-6 py-5 text-center lg:bg-surface">
+        <p className="text-xs text-muted leading-relaxed">
+          © {CURRENT_YEAR} Innovative Research on Intelligent System
+          <br />
+          Universitas Airlangga
+        </p>
+      </footer>
     </div>
   )
 }
