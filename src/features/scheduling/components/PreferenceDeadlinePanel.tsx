@@ -9,13 +9,16 @@ import {
 import { RefreshCw, Save } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
 import { useSession } from "@/features/auth/session"
-import { canManageSchedule } from "@/features/auth/access"
+import {
+  canManageSchedule,
+  isAdmin as userIsAdmin,
+} from "@/features/auth/access"
+import { useSchedulingPeriods } from "@/features/scheduling/hooks/useSchedulingPeriods"
 import { cn } from "@/shared/utils"
 import SearchableCombobox from "@/shared/ui/SearchableCombobox"
 import {
   schedulingService,
   type BoardProgramStatus,
-  type PreferencePeriod,
   type PreferenceSummaryItem,
   type PreferenceSummaryResponse,
   type SchedulePeriodSettings,
@@ -195,27 +198,29 @@ function SummaryRows({ items }: { items: PreferenceSummaryItem[] }) {
 export default function PreferenceDeadlinePanel() {
   const { user } = useSession()
 
-  const isAdmin = user?.role === "admin"
+  const isAdmin = userIsAdmin(user)
 
   const canManage = canManageSchedule(user)
-
-  const [periods, setPeriods] = useState<PreferencePeriod[]>([])
-
-  const [periodId, setPeriodId] = useState("")
 
   const [scopeId, setScopeId] = useState("")
 
   const [programs, setPrograms] = useState<BoardProgramStatus[]>([])
 
-  const [periodsLoading, setPeriodsLoading] = useState(true)
-
-  const [periodsError, setPeriodsError] = useState<string | null>(null)
+  const {
+    periods,
+    periodId,
+    setPeriodId,
+    isLoading: periodsLoading,
+    error: periodsError,
+    reload: reloadPeriods,
+  } = useSchedulingPeriods({
+    enabled: canManage,
+    load: () => schedulingService.listPreferencePeriods(),
+  })
 
   const [programsLoading, setProgramsLoading] = useState(false)
 
   const [programsError, setProgramsError] = useState<string | null>(null)
-
-  const [periodReloadKey, setPeriodReloadKey] = useState(0)
 
   const [programReloadKey, setProgramReloadKey] = useState(0)
 
@@ -244,53 +249,6 @@ export default function PreferenceDeadlinePanel() {
   const settingsSequence = useRef(0)
 
   const summarySequence = useRef(0)
-
-  useEffect(() => {
-    if (!canManage) return
-
-    let active = true
-
-    setPeriodsLoading(true)
-
-    setPeriodsError(null)
-
-    schedulingService
-
-      .listPreferencePeriods()
-
-      .then((response) => {
-        if (!active) return
-
-        setPeriods(response.data)
-
-        setPeriodId(
-          (current) =>
-            current ||
-            response.meta.current_academic_period_id ||
-            response.data[0]?.academic_period_id ||
-            "",
-        )
-      })
-
-      .catch((cause) => {
-        if (active)
-          setPeriodsError(
-            apiErrorMessage(
-              cause,
-
-              "Daftar periode akademik tidak dapat dimuat.",
-            ),
-          )
-      })
-
-      .finally(() => {
-        if (active) setPeriodsLoading(false)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [canManage, periodReloadKey])
 
   useEffect(() => {
     if (!canManage || !isAdmin) return
@@ -580,7 +538,7 @@ export default function PreferenceDeadlinePanel() {
           <span className="text-sm text-navy">{periodsError}</span>
           <button
             type="button"
-            onClick={() => setPeriodReloadKey((key) => key + 1)}
+            onClick={reloadPeriods}
             className={cn(
               buttonClass,
 

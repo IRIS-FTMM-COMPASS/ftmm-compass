@@ -8,6 +8,7 @@ import {
   SlidersHorizontal,
 } from "lucide-react"
 import type { AuthUser } from "@/features/auth/authService"
+import { isAdmin, isPjProdi } from "@/features/auth/access"
 import type { CourseFiltersReturn } from "@/features/course-finder/hooks/useCourseFilters"
 import { getProdiAbbreviation } from "@/shared/domain/course"
 import { cn } from "@/shared/utils"
@@ -72,9 +73,7 @@ export default function CourseFilterBar({
   } = filters
 
   const isProdiScoped =
-    currentUser?.role === "student" ||
-    (currentUser?.role === "lecturer" &&
-      currentUser?.is_program_coordinator === true)
+    currentUser?.role === "student" || isPjProdi(currentUser)
 
   const scopedProdi =
     currentUser?.student_profile?.study_program ??
@@ -96,7 +95,7 @@ export default function CourseFilterBar({
             onChange={(e) => setSearchQuery(e.target.value)}
           />
         </div>
-        {currentUser?.role === "admin" && (
+        {isAdmin(currentUser) && (
           <button
             type="button"
             onClick={onCreateCourse}

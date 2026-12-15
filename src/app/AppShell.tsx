@@ -45,11 +45,13 @@ import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import ErrorBoundary from "@/app/components/ErrorBoundary"
 import AppNavbar from "@/app/components/AppNavbar"
 import { useSession } from "@/features/auth/session"
+import { isAdmin, isLecturer } from "@/features/auth/access"
 import { useCatalog } from "@/features/catalog/catalog"
 import { usePlanner } from "@/features/degree-planner/state/planner"
 import {
   isPage,
   pageFromLocation,
+  pageTitle,
   pageUrlWithContext,
   pathSegment,
   type Page,
@@ -333,46 +335,86 @@ export default function AppShell() {
 
     if (role === "lecturer") {
       return [
-        { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+        {
+          id: "dashboard",
+          label: pageTitle("dashboard", user?.role),
+          icon: LayoutDashboard,
+        },
         ...(canManageSchedule
           ? [
               {
                 id: "demand-recap",
-                label: "Rekap Peminatan",
+                label: pageTitle("demand-recap", user?.role),
                 icon: TrendingUp,
               },
               {
                 id: "course-management",
-                label: "Kelola MK",
+                label: pageTitle("course-management", user?.role),
                 icon: BookOpen,
               },
             ]
           : []),
-        { id: "scheduling", label: "Jadwal Bersama", icon: CalendarDays },
-        { id: "pjmk", label: "PJMK", icon: ClipboardList },
+        {
+          id: "scheduling",
+          label: pageTitle("scheduling", user?.role),
+          icon: CalendarDays,
+        },
+        {
+          id: "pjmk",
+          label: pageTitle("pjmk", user?.role),
+          icon: ClipboardList,
+        },
       ] as const
     }
 
     if (role === "admin") {
       return [
-        { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+        {
+          id: "dashboard",
+          label: pageTitle("dashboard", user?.role),
+          icon: LayoutDashboard,
+        },
 
-        { id: "course-finder", label: "Course Management", icon: BookOpen },
+        {
+          id: "course-finder",
+          label: pageTitle("course-finder", user?.role),
+          icon: BookOpen,
+        },
 
-        { id: "demand-recap", label: "Rekap Peminatan", icon: TrendingUp },
+        {
+          id: "demand-recap",
+          label: pageTitle("demand-recap", user?.role),
+          icon: TrendingUp,
+        },
 
-        { id: "course-management", label: "Kelola MK", icon: BookOpen },
+        {
+          id: "course-management",
+          label: pageTitle("course-management", user?.role),
+          icon: BookOpen,
+        },
 
-        { id: "admin-accounts", label: "Manajemen Akun", icon: Users },
+        {
+          id: "admin-accounts",
+          label: pageTitle("admin-accounts", user?.role),
+          icon: Users,
+        },
 
-        { id: "scheduling", label: "Jadwal Bersama", icon: CalendarDays },
+        {
+          id: "scheduling",
+          label: pageTitle("scheduling", user?.role),
+          icon: CalendarDays,
+        },
 
-        { id: "teaching-team", label: "Tim Pengajar", icon: Users },
+        {
+          id: "teaching-team",
+          label: pageTitle("teaching-team", user?.role),
+          icon: Users,
+        },
 
         {
           id: "class-assignment",
 
-          label: "Penugasan Kelas",
+          label: pageTitle("class-assignment", user?.role),
 
           icon: CalendarDays,
         },
@@ -381,28 +423,52 @@ export default function AppShell() {
 
     if (role !== "student") {
       return [
-        { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+        {
+          id: "dashboard",
+          label: pageTitle("dashboard", user?.role),
+          icon: LayoutDashboard,
+        },
 
-        { id: "course-finder", label: "Course Finder", icon: Search },
+        {
+          id: "course-finder",
+          label: pageTitle("course-finder", user?.role),
+          icon: Search,
+        },
       ] as const
     }
 
     return [
-      { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+      {
+        id: "dashboard",
+        label: pageTitle("dashboard", user?.role),
+        icon: LayoutDashboard,
+      },
 
-      { id: "course-finder", label: "Course Finder", icon: Search },
+      {
+        id: "course-finder",
+        label: pageTitle("course-finder", user?.role),
+        icon: Search,
+      },
 
-      { id: "degree-planner", label: "Degree Planner", icon: Map },
+      {
+        id: "degree-planner",
+        label: pageTitle("degree-planner", user?.role),
+        icon: Map,
+      },
 
       {
         id: "schedule-builder",
 
-        label: "Schedule Builder",
+        label: pageTitle("schedule-builder", user?.role),
 
         icon: CalendarClock,
       },
 
-      { id: "chatbot", label: "Compass AI", icon: MessageSquare },
+      {
+        id: "chatbot",
+        label: pageTitle("chatbot", user?.role),
+        icon: MessageSquare,
+      },
     ] as const
   }, [user?.role, user?.is_program_coordinator, canManageSchedule])
 
@@ -457,11 +523,9 @@ export default function AppShell() {
               )}
               {visiblePage === "demand-recap" && <DemandRecapPage />}
               {visiblePage === "course-management" && <CourseManagementPage />}
-              {visiblePage === "pjmk" && user?.role === "lecturer" && (
-                <PjmkPage />
-              )}
+              {visiblePage === "pjmk" && isLecturer(user) && <PjmkPage />}
               {visiblePage === "scheduling" &&
-                (user?.role === "admin" || user?.role === "lecturer") && (
+                (isAdmin(user) || isLecturer(user)) && (
                   <SchedulingPage onOpenPanel={openSchedulingPanel} />
                 )}
               {visiblePage === "teaching-team" && canManageSchedule && (
@@ -520,7 +584,7 @@ export default function AppShell() {
                   }
                 />
               )}
-              {visiblePage === "preferences" && user?.role === "lecturer" && (
+              {visiblePage === "preferences" && isLecturer(user) && (
                 <PreferencePanel
                   onNavigate={handleNavigate}
                   registerGuard={registerPageGuard}
@@ -557,7 +621,7 @@ export default function AppShell() {
                   onRequestLogout={() => setIsLogoutModalOpen(true)}
                 />
               )}
-              {visiblePage === "admin-accounts" && user?.role === "admin" && (
+              {visiblePage === "admin-accounts" && isAdmin(user) && (
                 <AdminAccountsPage />
               )}
             </ErrorBoundary>

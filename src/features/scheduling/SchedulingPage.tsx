@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { AlertCircle } from "lucide-react"
 import { useSession } from "@/features/auth/session"
+import { canManageSchedule } from "@/features/auth/access"
 import ConfirmDialog, {
   type ConfirmDialogValues,
 } from "@/shared/ui/ConfirmDialog"
@@ -18,7 +19,6 @@ import RoomAdminPanel from "./components/RoomAdminPanel"
 import PreferenceDeadlinePanel from "./components/PreferenceDeadlinePanel"
 import AcademicPeriodPanel from "./components/AcademicPeriodPanel"
 import UnassignedDiagnosticDialog from "./components/UnassignedDiagnosticDialog"
-import { useSchedulingStatus } from "./hooks/useSchedulingStatus"
 import { useSchedulingBoard } from "./hooks/useSchedulingBoard"
 import { useSchedulingActions } from "./hooks/useSchedulingActions"
 import { buildSchedulingModel, type ClassScope } from "./boardModel"
@@ -38,13 +38,10 @@ interface SchedulingPageProps {
 export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
   const { user } = useSession()
 
-  const { isFinal, retry: refreshSchedulingStatus } = useSchedulingStatus()
+  const canOperateSchedule = canManageSchedule(user)
 
-  const { board, rooms, isLoading, loadError, loadBoard, reload } =
-    useSchedulingBoard(
-      user?.role === "admin" ||
-        (user?.role === "lecturer" && user.is_program_coordinator === true),
-    )
+  const { board, rooms, isLoading, loadError, loadBoard, reload, isFinal } =
+    useSchedulingBoard(canOperateSchedule)
 
   const [selectedProgramId, setSelectedProgramId] = useState("")
 
@@ -89,8 +86,6 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
     canEditClass: model.canEditClass,
 
     loadBoard,
-
-    refreshSchedulingStatus,
   })
 
   useEffect(() => {

@@ -30,11 +30,6 @@ export interface RoomUpdateRequest {
   is_active?: boolean | null
 }
 
-export interface RoomListResponse {
-  data: RoomResponse[]
-  meta: Record<string, unknown>
-}
-
 export interface InstructorReferenceResponse {
   reference_id: string
   instructor_name: string
@@ -572,8 +567,11 @@ async function fetchSchedulingList<T>(
 }
 
 export const schedulingService = {
-  getBoard(): Promise<BoardResponse> {
-    return apiFetch<BoardResponse>(`${SCHEDULING_BASE}/board`, { auth: true })
+  getBoard(signal?: AbortSignal): Promise<BoardResponse> {
+    return apiFetch<BoardResponse>(`${SCHEDULING_BASE}/board`, {
+      auth: true,
+      signal,
+    })
   },
 
   generate(request: GenerateRequest): Promise<GenerateResponse> {

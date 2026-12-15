@@ -1,5 +1,9 @@
 import type { AuthUser } from "@/features/auth/authService"
-import { canManageSchedule } from "@/features/auth/access"
+import {
+  canManageSchedule,
+  isAdmin as userIsAdmin,
+  isLecturer,
+} from "@/features/auth/access"
 import { LINTAS_PRODI_FILTER } from "./components/BoardGrid"
 import type {
   BoardClassItem,
@@ -11,6 +15,13 @@ import type {
 
 export const IN_PROGRESS_LABEL = "Jadwal masih dalam proses"
 export const FINAL_LABEL = "Jadwal final"
+
+export function isFinalFromPrograms(programs: BoardProgramStatus[]): boolean {
+  return (
+    programs.length > 0 &&
+    programs.every((program) => program.state === "final")
+  )
+}
 
 export type ClassScope = "all" | "mine"
 
@@ -116,10 +127,10 @@ export function buildSchedulingModel({
   classScope,
   isFinal,
 }: SchedulingModelInput): SchedulingModel {
-  const isAdmin = user?.role === "admin"
+  const isAdmin = userIsAdmin(user)
   const isPjProdi = canManageSchedule(user) && !isAdmin
   const canOperateSchedule = isAdmin || isPjProdi
-  const isOrdinaryLecturer = user?.role === "lecturer" && !isPjProdi
+  const isOrdinaryLecturer = isLecturer(user) && !isPjProdi
 
   const data = board?.data
   const programs = data?.programs ?? []

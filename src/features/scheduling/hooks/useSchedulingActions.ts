@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { apiErrorMessage, apiFieldErrors } from "@/shared/api/client"
 import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
+import { SCHEDULING_STATUS_CHANGED_EVENT } from "../events"
 import {
   schedulingService,
   type BoardClassItem,
@@ -34,7 +35,6 @@ interface UseSchedulingActionsArgs {
   periodId: string
   canEditClass: (item: BoardClassItem) => boolean
   loadBoard: (options?: { silent?: boolean }) => Promise<void>
-  refreshSchedulingStatus: () => void
 }
 
 export function useSchedulingActions({
@@ -46,7 +46,6 @@ export function useSchedulingActions({
   periodId,
   canEditClass,
   loadBoard,
-  refreshSchedulingStatus,
 }: UseSchedulingActionsArgs) {
   const [actionError, setActionError] = useState<string | null>(null)
   const [actionNotice, setActionNotice] = useState<string | null>(null)
@@ -144,8 +143,7 @@ export function useSchedulingActions({
           : "Jadwal program studi telah difinalisasi.",
       )
       await loadBoard()
-      refreshSchedulingStatus()
-      window.dispatchEvent(new CustomEvent("scheduling-status-changed"))
+      window.dispatchEvent(new CustomEvent(SCHEDULING_STATUS_CHANGED_EVENT))
     } catch (cause) {
       setActionError(apiErrorMessage(cause, "Finalisasi jadwal gagal."))
     } finally {
@@ -170,8 +168,7 @@ export function useSchedulingActions({
         `${result.unlocked_count} jadwal dibuka. ${result.audit_count} catatan audit dibuat.`,
       )
       await loadBoard()
-      refreshSchedulingStatus()
-      window.dispatchEvent(new CustomEvent("scheduling-status-changed"))
+      window.dispatchEvent(new CustomEvent(SCHEDULING_STATUS_CHANGED_EVENT))
     } catch (cause) {
       setActionError(apiErrorMessage(cause, "Kunci jadwal gagal dibuka."))
     } finally {

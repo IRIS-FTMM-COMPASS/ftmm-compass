@@ -58,6 +58,7 @@ import {
   type TimetableSelectionInput,
 } from "@/features/degree-planner/services/timetableService"
 import { useSchedulingStatus } from "@/features/scheduling/hooks/useSchedulingStatus"
+import { TIMETABLE_UPDATED_EVENT } from "@/features/scheduling/events"
 
 const EMPTY_SECTIONS: Record<string, ClassSection[]> = {}
 
@@ -853,7 +854,7 @@ export default function DegreePlanner({
 
           setTimetableSaveStatus("saved")
 
-          window.dispatchEvent(new Event("timetable-updated"))
+          window.dispatchEvent(new Event(TIMETABLE_UPDATED_EVENT))
         })
 
         .catch(() => {
