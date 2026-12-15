@@ -461,10 +461,10 @@ export default function Login({ onLogin }: LoginProps) {
 
   const heroSupport = (
     <div
-      className="login-enter hidden lg:flex w-[54%] shrink-0 flex-col px-12 pt-14"
+      className="login-enter hidden lg:flex w-[60%] shrink-0 flex-col px-12 pt-14"
       style={{ animationDelay: "160ms" }}
     >
-      <p className="max-w-xl text-foreground text-xl leading-relaxed">
+      <p className="max-w-2xl text-foreground text-lg leading-relaxed">
         Platform penasihat akademik terpadu untuk mahasiswa Fakultas Teknologi
         Maju dan Multidisiplin Universitas Airlangga. Susun rencana studi, atur
         jadwal, dan capai target kelulusanmu.
@@ -480,7 +480,7 @@ export default function Login({ onLogin }: LoginProps) {
           {heroSupport}
           <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
             <div
-              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-40"
+              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-70 xl:-mt-[21.5rem]"
               style={{ animationDelay: "220ms" }}
             >
               <BrandLogo variant="login-form" className="lg:hidden mb-8" />
@@ -513,7 +513,7 @@ export default function Login({ onLogin }: LoginProps) {
           {heroSupport}
           <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
             <div
-              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-40"
+              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-70 xl:-mt-[21.5rem]"
               style={{ animationDelay: "220ms" }}
             >
               <BrandLogo variant="login-form" className="lg:hidden mb-8" />
@@ -550,7 +550,7 @@ export default function Login({ onLogin }: LoginProps) {
         {heroSupport}
         <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-12 lg:py-0">
           <div
-            className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-40"
+            className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-70 xl:-mt-[21.5rem]"
             style={{ animationDelay: "220ms" }}
           >
             <div
