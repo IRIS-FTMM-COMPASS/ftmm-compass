@@ -244,6 +244,10 @@ async def _curriculum_program_id(db: AsyncSession, curriculum_course_id: UUID) -
     ).scalar_one()
 
 
+def _is_pjmk_unique_violation(error: IntegrityError) -> bool:
+    return "uq_course_instructor_pjmk" in str(error.orig)
+
+
 def _pjmk_conflict() -> ServiceError:
     message = "Mata kuliah ini sudah memiliki PJ MK."
     return ServiceError(409, "pjmk_exists", message)
@@ -593,6 +597,8 @@ async def _set_pjmk_first(
         before = _reference_snapshot(reference)
         reference.position = None
         changes.append((reference, before, None))
+    if pjmk_reference is not None:
+        pjmk_reference.position = None
     await db.flush()
     if pjmk_reference is not None:
         pjmk_reference.position = 1
@@ -794,9 +800,9 @@ async def create_reference(
         if payload.instructor_role == _PJMK_ROLE and user_id is not None:
             label = await _course_label(db, curriculum_course_id)
             await _notify_pjmk(db, user_id, assigned=True, label=label)
-    except IntegrityError:
+    except IntegrityError as error:
         await db.rollback()
-        if payload.instructor_role == _PJMK_ROLE:
+        if payload.instructor_role == _PJMK_ROLE and _is_pjmk_unique_violation(error):
             return _pjmk_conflict()
         return _position_conflict()
     row = await _find_reference(db, reference.instructor_reference_id, scope, period_id)
@@ -981,9 +987,9 @@ async def map_reference(
         ):
             await _notify_pjmk(db, UUID(before_user), assigned=False, label=label)
             await _notify_pjmk(db, user_id, assigned=True, label=label)
-    except IntegrityError:
+    except IntegrityError as error:
         await db.rollback()
-        if target_role == _PJMK_ROLE:
+        if target_role == _PJMK_ROLE and _is_pjmk_unique_violation(error):
             return _pjmk_conflict()
         return _position_conflict()
     updated = await _find_reference(db, reference_id, scope, period_id)
