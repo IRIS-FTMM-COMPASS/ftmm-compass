@@ -480,7 +480,7 @@ export default function Login({ onLogin }: LoginProps) {
           {heroSupport}
           <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-16 lg:py-0 lg:justify-end xl:pr-20">
             <div
-              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-[18rem] xl:-mt-[22rem]"
+              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 shadow-2xl shadow-navy/25 lg:-mt-[18rem] xl:-mt-[22rem]"
               style={{ animationDelay: "220ms" }}
             >
               <BrandLogo variant="login-form" className="lg:hidden mb-8" />
@@ -513,7 +513,7 @@ export default function Login({ onLogin }: LoginProps) {
           {heroSupport}
           <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-16 lg:py-0 lg:justify-end xl:pr-20">
             <div
-              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-[18rem] xl:-mt-[22rem]"
+              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 shadow-2xl shadow-navy/25 lg:-mt-[18rem] xl:-mt-[22rem]"
               style={{ animationDelay: "220ms" }}
             >
               <BrandLogo variant="login-form" className="lg:hidden mb-8" />
@@ -550,7 +550,7 @@ export default function Login({ onLogin }: LoginProps) {
         {heroSupport}
         <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-16 lg:py-0 lg:justify-end xl:pr-20">
           <div
-            className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 lg:-mt-[18rem] xl:-mt-[22rem]"
+            className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 shadow-2xl shadow-navy/25 lg:-mt-[18rem] xl:-mt-[22rem]"
             style={{ animationDelay: "220ms" }}
           >
             <div
