@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.errors import error_response
 from auth import get_current_user
+from authz import actor_scope, is_admin
 from database import get_db
 from models import User
 from schemas import (
@@ -47,21 +48,14 @@ def _reject(error: ServiceError) -> JSONResponse:
 
 def _actor_program_id(current_user: User) -> UUID | None | ServiceError:
     """None berarti admin; UUID berarti PJ prodi; sisanya penolakan."""
-    if current_user.role == "admin":
-        return None
-    profile = current_user.lecturer_profile
-    if (
-        current_user.role != "lecturer"
-        or profile is None
-        or not profile.is_program_coordinator
-        or profile.study_program_id is None
-    ):
+    actor = actor_scope(current_user)
+    if actor is None:
         return ServiceError(
             status.HTTP_403_FORBIDDEN,
             "forbidden",
             "Perubahan jadwal hanya tersedia untuk admin dan PJ Prodi.",
         )
-    return profile.study_program_id
+    return actor.program_id
 
 
 @router.patch("/scheduling/classes/{section_id}", response_model=ClassMoveResponse)
@@ -119,7 +113,7 @@ async def unlock_period(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    if current_user.role != "admin":
+    if not is_admin(current_user):
         return _reject(
             ServiceError(
                 status.HTTP_403_FORBIDDEN,

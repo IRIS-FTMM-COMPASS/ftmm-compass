@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.errors import error_response
 from auth import get_current_user
+from authz import actor_scope
 from database import get_db
 from models import LecturerProfile, StudyProgram, User
 from notification_service import notify_role, notify_user, period_label
@@ -38,34 +39,26 @@ def _failure(error: ServiceError) -> JSONResponse:
 def _preference_admin_scope(
     current_user: User, requested_program_id: UUID | None
 ) -> UUID | None | JSONResponse:
-    if current_user.role == "admin":
-        return requested_program_id
-    profile = current_user.lecturer_profile
-    if (
-        current_user.role == "lecturer"
-        and profile is not None
-        and profile.is_program_coordinator
-        and profile.study_program_id is not None
-    ):
-        if (
-            requested_program_id is not None
-            and requested_program_id != profile.study_program_id
-        ):
-            return _failure(
-                ServiceError(
-                    status.HTTP_403_FORBIDDEN,
-                    "forbidden",
-                    "PJ Prodi hanya dapat mengelola preferensi pada prodinya sendiri.",
-                )
+    actor = actor_scope(current_user)
+    if actor is None:
+        return _failure(
+            ServiceError(
+                status.HTTP_403_FORBIDDEN,
+                "forbidden",
+                "Pengaturan preferensi hanya tersedia untuk admin dan PJ Prodi.",
             )
-        return profile.study_program_id
-    return _failure(
-        ServiceError(
-            status.HTTP_403_FORBIDDEN,
-            "forbidden",
-            "Pengaturan preferensi hanya tersedia untuk admin dan PJ Prodi.",
         )
-    )
+    if actor.is_admin:
+        return requested_program_id
+    if requested_program_id is not None and requested_program_id != actor.program_id:
+        return _failure(
+            ServiceError(
+                status.HTTP_403_FORBIDDEN,
+                "forbidden",
+                "PJ Prodi hanya dapat mengelola preferensi pada prodinya sendiri.",
+            )
+        )
+    return actor.program_id
 
 
 async def _resolve_study_program(
@@ -112,13 +105,12 @@ async def put_period_settings(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    profile = current_user.lecturer_profile
+    actor = actor_scope(current_user)
     if (
-        current_user.role == "lecturer"
-        and profile is not None
-        and profile.is_program_coordinator
+        actor is not None
+        and not actor.is_admin
         and "study_program_id" in payload.model_fields_set
-        and payload.study_program_id != profile.study_program_id
+        and payload.study_program_id != actor.program_id
     ):
         return _failure(
             ServiceError(

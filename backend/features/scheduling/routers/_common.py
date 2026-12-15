@@ -7,8 +7,9 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from models import AcademicPeriod
-from scheduling_common import current_period_id
+
 from ..services.errors import ServiceError
+from ..services.periods import resolve_period as resolve_period_service
 
 
 async def resolve_period(
@@ -16,18 +17,11 @@ async def resolve_period(
     requested_period_id: UUID | None,
     failure: Callable[[ServiceError], JSONResponse],
 ) -> AcademicPeriod | JSONResponse:
-    period_id = requested_period_id or await current_period_id(db)
-    if period_id is None:
-        return failure(
-            ServiceError(
-                404,
-                "period_not_found",
-                "Periode akademik aktif tidak ditemukan.",
-            )
-        )
-    period = await db.get(AcademicPeriod, period_id)
-    if period is None:
-        return failure(
-            ServiceError(404, "period_not_found", "Periode akademik tidak ditemukan.")
-        )
-    return period
+    result = await resolve_period_service(
+        db,
+        requested_period_id,
+        active_not_found_message="Periode akademik aktif tidak ditemukan.",
+    )
+    if isinstance(result, ServiceError):
+        return failure(result)
+    return result

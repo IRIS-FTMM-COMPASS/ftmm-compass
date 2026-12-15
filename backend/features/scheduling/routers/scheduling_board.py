@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.errors import error_response
 from auth import get_current_user
+from authz import actor_scope
 from database import get_db
 from models import User
 from schemas import BoardData, BoardResponse, ConflictListResponse
@@ -28,22 +29,12 @@ def _reject(error: ServiceError) -> JSONResponse:
 
 def _scope(user: User) -> tuple[bool, str | None, bool]:
     """Kembali: izin edit admin, prodi PJ, izin edit pada metadata."""
-    profile = user.lecturer_profile
-    actor = (
-        str(profile.study_program_id)
-        if (
-            user.role == "lecturer"
-            and profile is not None
-            and profile.is_program_coordinator
-            and profile.study_program_id
-        )
-        else None
-    )
-    return (
-        user.role == "admin" and user.is_active,
-        actor,
-        user.role == "admin" or actor is not None,
-    )
+    actor = actor_scope(user)
+    if actor is None:
+        return False, None, False
+    if actor.is_admin:
+        return True, None, True
+    return False, str(actor.program_id), True
 
 
 @router.get("/scheduling/board", response_model=BoardResponse)

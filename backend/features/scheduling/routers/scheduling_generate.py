@@ -1,7 +1,6 @@
 """Endpoint pembangkit jadwal dan diagnosis kelas yang belum terjadwal."""
 
 from typing import Any
-from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
@@ -10,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.errors import error_response
 from auth import get_current_user
+from authz import ActorScope, actor_scope
 from database import get_db
 from models import User
 from schemas import GenerateRequest, GenerateResponse
@@ -57,26 +57,14 @@ def _field_error(
     return _reject(generation_service.field_failure(field, message, code))
 
 
-def _require_scheduler(current_user: User) -> JSONResponse | None:
+def _scheduler(current_user: User) -> ActorScope | JSONResponse:
     """Admin dan PJ Prodi boleh membangkitkan jadwal."""
-    if current_user.role == "admin":
-        return None
-    profile = current_user.lecturer_profile
-    if (
-        current_user.role == "lecturer"
-        and profile is not None
-        and profile.is_program_coordinator
-        and profile.study_program is not None
-    ):
-        return None
-    return _forbidden(
-        "forbidden", "Pembangkitan jadwal hanya tersedia untuk admin dan PJ Prodi."
-    )
-
-
-def _actor_scope(current_user: User) -> UUID | None:
-    profile = current_user.lecturer_profile
-    return profile.study_program_id if profile is not None else None
+    actor = actor_scope(current_user)
+    if actor is None:
+        return _forbidden(
+            "forbidden", "Pembangkitan jadwal hanya tersedia untuk admin dan PJ Prodi."
+        )
+    return actor
 
 
 def _generate_payload(result: GenerateResponse) -> dict[str, Any]:
@@ -94,12 +82,12 @@ async def generate(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    denied = _require_scheduler(current_user)
-    if denied is not None:
-        return denied
+    actor = _scheduler(current_user)
+    if isinstance(actor, JSONResponse):
+        return actor
 
     if payload.mode == "full_reset":
-        if current_user.role != "admin":
+        if not actor.is_admin:
             return _forbidden("forbidden", "Mode full_reset hanya tersedia untuk admin.")
         if not payload.confirm_full_reset:
             return _field_error(
@@ -112,8 +100,8 @@ async def generate(
         db,
         payload,
         current_user.user_id,
-        current_user.role == "admin",
-        _actor_scope(current_user),
+        actor.is_admin,
+        actor.program_id,
     )
     if isinstance(result, ServiceError):
         return _reject(result)
@@ -128,15 +116,15 @@ async def put_class_count_override(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    denied = _require_scheduler(current_user)
-    if denied is not None:
-        return denied
+    actor = _scheduler(current_user)
+    if isinstance(actor, JSONResponse):
+        return actor
 
     result = await generation_service.put_class_count_override(
         db,
         payload,
-        current_user.role == "admin",
-        _actor_scope(current_user),
+        actor.is_admin,
+        actor.program_id,
     )
     if isinstance(result, ServiceError):
         return _reject(result)
@@ -158,9 +146,9 @@ async def list_unassigned(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    denied = _require_scheduler(current_user)
-    if denied is not None:
-        return denied
+    actor = _scheduler(current_user)
+    if isinstance(actor, JSONResponse):
+        return actor
 
     requested = None
     if study_program_id is not None:
@@ -168,12 +156,10 @@ async def list_unassigned(
         if isinstance(requested, ServiceError):
             return _reject(requested)
 
-    if current_user.role == "admin":
+    if actor.is_admin:
         scope = requested
     else:
-        scope = _actor_scope(current_user)
-        if scope is None:
-            return _forbidden("forbidden", "PJ Prodi belum memiliki program studi.")
+        scope = actor.program_id
         if requested is not None and requested != scope:
             return _forbidden(
                 "akses_prodi_ditolak",

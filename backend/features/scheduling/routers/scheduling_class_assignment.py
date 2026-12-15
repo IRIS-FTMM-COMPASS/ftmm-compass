@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.errors import error_response
 from auth import get_current_user
+from authz import actor_scope
 from database import get_db
 from models import User
 from schemas import AssignmentUpsertRequest
@@ -50,23 +51,16 @@ def _failure(error: ServiceError) -> JSONResponse:
 
 
 def _scheduler_scope(current_user: User) -> UUID | None | JSONResponse:
-    if current_user.role == "admin":
-        return None
-    profile = current_user.lecturer_profile
-    if (
-        current_user.role == "lecturer"
-        and profile is not None
-        and profile.is_program_coordinator
-        and profile.study_program_id is not None
-    ):
-        return profile.study_program_id
-    return _failure(
-        ServiceError(
-            status.HTTP_403_FORBIDDEN,
-            "forbidden",
-            "Assignment pengajar hanya tersedia untuk admin dan PJ Prodi.",
+    actor = actor_scope(current_user)
+    if actor is None:
+        return _failure(
+            ServiceError(
+                status.HTTP_403_FORBIDDEN,
+                "forbidden",
+                "Assignment pengajar hanya tersedia untuk admin dan PJ Prodi.",
+            )
         )
-    )
+    return actor.program_id
 
 
 @router.get(

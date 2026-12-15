@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.errors import error_response
 from auth import get_current_user
+from authz import actor_scope, is_admin
 from database import get_db
 from models import Room, User
 from schemas import RoomCreateRequest, RoomListResponse, RoomResponse, RoomUpdateRequest
@@ -35,25 +36,17 @@ def _deny(code: str, message: str) -> JSONResponse:
 
 
 def _require_admin(current_user: User) -> JSONResponse | None:
-    if current_user.role != "admin":
+    if not is_admin(current_user):
         return _deny("forbidden", "Manajemen master ruang hanya tersedia untuk admin.")
     return None
 
 
 def _read_scope(current_user: User) -> uuid.UUID | None | JSONResponse:
     """None berartikan admin (tanpa filter), UUID membatasi PJ pada prodinya."""
-    if current_user.role == "admin":
-        return None
-
-    profile = current_user.lecturer_profile
-    if (
-        current_user.role != "lecturer"
-        or profile is None
-        or not profile.is_program_coordinator
-        or profile.study_program_id is None
-    ):
+    actor = actor_scope(current_user)
+    if actor is None:
         return _deny("forbidden", "Ruangan hanya dapat dilihat oleh admin dan PJ Prodi.")
-    return profile.study_program_id
+    return actor.program_id
 
 
 def _room_response(room: Room) -> RoomResponse:
