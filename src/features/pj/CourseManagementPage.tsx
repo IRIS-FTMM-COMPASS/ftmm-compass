@@ -1,15 +1,315 @@
+import { useEffect, useMemo, useState } from "react"
+import { RefreshCw, Search } from "lucide-react"
+import { apiErrorMessage } from "@/shared/api/client"
+import { cn } from "@/shared/utils"
+import StatusLabel from "@/shared/ui/StatusLabel"
+import {
+  pjService,
+  type PjAvailabilityItem,
+  type PjAvailabilityMeta,
+} from "@/features/polling/pollingService"
+import { schedulingService } from "@/features/scheduling/schedulingService"
+import PjCourseManageModal from "@/features/pj/components/PjCourseManageModal"
+
+type TypeFilter = "all" | "Wajib" | "Pilihan"
+type SemesterFilter = "all" | "ganjil" | "genap"
+type CreditsFilter = "all" | "2" | "3" | "4" | "gt4"
+type StatusFilter = "all" | "open" | "closed"
+
+const toggleClass = (active: boolean) =>
+  cn(
+    "inline-flex min-h-9 items-center justify-center rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
+    active
+      ? "brand-gradient text-white"
+      : "text-muted hover:bg-accent hover:text-navy",
+  )
+
+const selectClass =
+  "min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto"
+
 export default function CourseManagementPage() {
+  const [items, setItems] = useState<PjAvailabilityItem[]>([])
+  const [meta, setMeta] = useState<PjAvailabilityMeta | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const [manageItem, setManageItem] = useState<PjAvailabilityItem | null>(null)
+  const [academicPeriodId, setAcademicPeriodId] = useState("")
+  const [query, setQuery] = useState("")
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>("all")
+  const [semesterFilter, setSemesterFilter] = useState<SemesterFilter>("all")
+  const [creditsFilter, setCreditsFilter] = useState<CreditsFilter>("all")
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
+
+  useEffect(() => {
+    let active = true
+    schedulingService
+      .listPreferencePeriods()
+      .then((response) => {
+        if (active)
+          setAcademicPeriodId(response.meta.current_academic_period_id ?? "")
+      })
+      .catch(() => {
+        if (active) setAcademicPeriodId("")
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    setIsLoading(true)
+    setLoadError(null)
+    pjService
+      .getAvailability()
+      .then((result) => {
+        if (!active) return
+        setItems(result.data)
+        setMeta(result.meta)
+      })
+      .catch((cause) => {
+        if (active)
+          setLoadError(
+            apiErrorMessage(cause, "Daftar mata kuliah tidak dapat dimuat."),
+          )
+      })
+      .finally(() => {
+        if (active) setIsLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [reloadKey])
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    return items.filter((item) => {
+      if (needle) {
+        const haystack = `${item.course_code} ${item.course_name}`.toLowerCase()
+        if (!haystack.includes(needle)) return false
+      }
+      if (typeFilter !== "all" && item.type !== typeFilter) return false
+      if (semesterFilter !== "all") {
+        if (item.semester === null || item.semester === undefined) return false
+        const odd = item.semester % 2 === 1
+        if (semesterFilter === "ganjil" && !odd) return false
+        if (semesterFilter === "genap" && odd) return false
+      }
+      if (creditsFilter !== "all") {
+        const credits = item.credits ?? 0
+        if (creditsFilter === "gt4") {
+          if (credits <= 4) return false
+        } else if (credits !== Number(creditsFilter)) return false
+      }
+      if (statusFilter === "open" && !item.is_active) return false
+      if (statusFilter === "closed" && item.is_active) return false
+      return true
+    })
+  }, [items, query, typeFilter, semesterFilter, creditsFilter, statusFilter])
+
+  const handleSaved = (updated: PjAvailabilityItem) => {
+    setItems((previous) =>
+      previous.map((item) =>
+        item.curriculum_course_id === updated.curriculum_course_id
+          ? updated
+          : item,
+      ),
+    )
+    setManageItem(null)
+  }
+
   return (
-    <section aria-labelledby="kelola-mk-title">
-      <h1
-        id="kelola-mk-title"
-        className="font-heading text-2xl font-bold text-foreground md:text-3xl"
-      >
-        Kelola MK
-      </h1>
-      <div className="mt-6 rounded-xl border border-dashed border-border bg-card px-6 py-10 text-center text-sm text-muted">
-        Kelola mata kuliah belum tersedia.
+    <section aria-labelledby="kelola-mk-title" className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1
+            id="kelola-mk-title"
+            className="font-heading text-2xl font-bold text-foreground md:text-3xl"
+          >
+            Kelola MK
+          </h1>
+          {meta && (
+            <p className="mt-1 text-sm text-muted">
+              {meta.study_program ?? "Semua program studi"}, {meta.total} mata
+              kuliah
+            </p>
+          )}
+        </div>
+        <p className="text-sm text-muted">{filtered.length} mata kuliah</p>
       </div>
+
+      <div className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div
+            role="group"
+            aria-label="Filter tipe mata kuliah"
+            className="inline-flex rounded-xl border border-border bg-background p-1"
+          >
+            {(
+              [
+                ["all", "Semua"],
+                ["Wajib", "Wajib"],
+                ["Pilihan", "Pilihan"],
+              ] as [TypeFilter, string][]
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={typeFilter === value}
+                onClick={() => setTypeFilter(value)}
+                className={toggleClass(typeFilter === value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div
+            role="group"
+            aria-label="Filter semester"
+            className="inline-flex rounded-xl border border-border bg-background p-1"
+          >
+            {(
+              [
+                ["all", "Semua"],
+                ["ganjil", "Ganjil"],
+                ["genap", "Genap"],
+              ] as [SemesterFilter, string][]
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={semesterFilter === value}
+                onClick={() => setSemesterFilter(value)}
+                className={toggleClass(semesterFilter === value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <label className="sr-only" htmlFor="kelola-mk-credits">
+            Bobot SKS
+          </label>
+          <select
+            id="kelola-mk-credits"
+            value={creditsFilter}
+            onChange={(event) =>
+              setCreditsFilter(event.target.value as CreditsFilter)
+            }
+            className={selectClass}
+          >
+            <option value="all">Semua SKS</option>
+            <option value="2">2 SKS</option>
+            <option value="3">3 SKS</option>
+            <option value="4">4 SKS</option>
+            <option value="gt4">&gt;4 SKS</option>
+          </select>
+          <label className="sr-only" htmlFor="kelola-mk-status">
+            Status mata kuliah
+          </label>
+          <select
+            id="kelola-mk-status"
+            value={statusFilter}
+            onChange={(event) =>
+              setStatusFilter(event.target.value as StatusFilter)
+            }
+            className={selectClass}
+          >
+            <option value="all">Semua status</option>
+            <option value="open">Dibuka semester ini</option>
+            <option value="closed">Tidak dibuka semester ini</option>
+          </select>
+        </div>
+        <div className="relative max-w-md">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          />
+          <label className="sr-only" htmlFor="kelola-mk-search">
+            Cari mata kuliah
+          </label>
+          <input
+            id="kelola-mk-search"
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="Cari kode atau nama mata kuliah"
+            className="min-h-11 w-full rounded-xl border border-border bg-surface pl-9 pr-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        </div>
+      </div>
+
+      {isLoading ? (
+        <div
+          role="status"
+          className="flex items-center justify-center gap-3 rounded-xl border border-border bg-surface py-12 text-sm text-muted"
+        >
+          <span className="h-6 w-6 animate-spin rounded-full border-2 border-teal-500/40 border-t-teal-500" />
+          Memuat daftar mata kuliah...
+        </div>
+      ) : loadError ? (
+        <div
+          role="alert"
+          className="flex flex-col gap-3 rounded-xl border border-orange/30 bg-orange/10 p-4 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <span className="text-sm text-navy">{loadError}</span>
+          <button
+            type="button"
+            onClick={() => setReloadKey((key) => key + 1)}
+            className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full border border-orange bg-surface px-4 text-sm font-semibold text-orange transition-colors hover:bg-orange/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+          >
+            <RefreshCw className="h-4 w-4" aria-hidden="true" /> Coba lagi
+          </button>
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border bg-card px-6 py-10 text-center text-sm text-muted">
+          Tidak ada mata kuliah yang cocok dengan filter.
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {filtered.map((item) => (
+            <button
+              key={item.curriculum_course_id}
+              type="button"
+              onClick={() => setManageItem(item)}
+              aria-label={`Kelola ${item.course_code}, ${item.course_name}`}
+              className="flex min-h-36 flex-col gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-navy/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+            >
+              <span className="flex items-start justify-between gap-2">
+                <span className="min-w-0">
+                  <span className="block font-mono text-sm font-bold text-navy">
+                    {item.course_code}
+                  </span>
+                  <span className="mt-1 block text-sm font-semibold text-foreground line-clamp-2">
+                    {item.course_name}
+                  </span>
+                </span>
+                <StatusLabel
+                  variant={item.is_active ? "success" : "neutral"}
+                  className="shrink-0"
+                >
+                  {item.is_active ? "Aktif" : "Nonaktif"}
+                </StatusLabel>
+              </span>
+              <span className="mt-auto block text-sm text-muted">
+                Semester {item.semester ?? "-"}, {item.credits} SKS
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {manageItem && (
+        <PjCourseManageModal
+          key={manageItem.curriculum_course_id}
+          item={manageItem}
+          studyProgram={meta?.study_program ?? null}
+          currentTerm={meta?.current_term ?? null}
+          academicPeriodId={academicPeriodId}
+          onClose={() => setManageItem(null)}
+          onSaved={handleSaved}
+        />
+      )}
     </section>
   )
 }

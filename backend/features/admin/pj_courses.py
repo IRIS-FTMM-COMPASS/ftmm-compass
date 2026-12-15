@@ -54,11 +54,11 @@ def _deny(status_code: int, code: str, message: str) -> JSONResponse:
 
 def _require_pj(current_user: User, db: AsyncSession):
     """Kembalikan prodi PJ canonical atau envelope penolakan."""
-    if current_user.role != "lecturer":
+    if current_user.role not in ("lecturer", "admin"):
         return None, _deny(
             status.HTTP_403_FORBIDDEN,
             "forbidden",
-            "Kelola ketersediaan MK hanya tersedia untuk PJ prodi.",
+            "Kelola ketersediaan MK hanya tersedia untuk PJ prodi dan admin.",
         )
     scope = require_pj_scope(current_user, db, None)
     if isinstance(scope, JSONResponse):
@@ -256,25 +256,12 @@ def _item(
     semester = row["recommended_semester"]
     is_active = bool(row["is_active"])
     own_program = scope is None or _is_own_program(row, scope)
-    can_toggle = (
-        own_program
-        and course_type == "Pilihan"
-        and (semester is None or semester >= target_semester)
-    )
+    can_toggle = own_program
     quota = quota or {}
     class_count = int(quota.get("class_count", 1))
     capacity_per_class = int(quota.get("capacity_per_class", 40))
 
-    if not own_program:
-        lock_reason: Optional[str] = "prodi_lain"
-    elif semester is not None and semester < target_semester:
-        lock_reason = "semester_berjalan"
-    elif course_type != "Pilihan":
-        lock_reason = "bukan_pilihan"
-    elif not is_active:
-        lock_reason = "dinonaktifkan"
-    else:
-        lock_reason = None
+    lock_reason: Optional[str] = None if own_program else "prodi_lain"
 
     return {
         "curriculum_course_id": str(row["curriculum_course_id"]),
@@ -311,6 +298,8 @@ async def _resolve_period(db: AsyncSession, period_id: Optional[str] = None):
 
 
 def _is_own_program(row: Any, scope: Optional[str]) -> bool:
+    if scope is None:
+        return True
     row_program = normalize_prodi(row["program_name"]) or row["program_name"]
     own_program = normalize_prodi(scope) or scope
     return row_program == own_program
@@ -337,12 +326,9 @@ async def get_course_availability(
 
     target_semester = semester if semester is not None else int(period.target_semester)
     curriculum_id = await authoritative_curriculum_id(db, scope or "")
-    stmt = _availability_select().where(
-        or_(
-            CurriculumCourse.curriculum_id == curriculum_id,
-            CurriculumCourse.course_scope.in_(SHARED_SCOPES),
-        )
-    )
+    stmt = _availability_select()
+    if scope is not None:
+        stmt = stmt.where(CurriculumCourse.curriculum_id == curriculum_id)
     order = []
     if curriculum_id is not None:
         order.append(
@@ -374,6 +360,7 @@ async def get_course_availability(
             _item(row, target_semester, scope, quota_by_course.get(course_id))
         )
 
+    current_academic = await _resolve_academic_period(db, None)
     return {
         "data": items,
         "meta": {
@@ -381,6 +368,10 @@ async def get_course_availability(
             "target_semester": target_semester,
             "study_program": scope,
             "total": len(items),
+            "current_term": current_academic.term if current_academic else None,
+            "current_semester_number": (
+                current_academic.semester_number if current_academic else None
+            ),
         },
     }
 
@@ -428,20 +419,6 @@ async def update_course_availability(
             "PJ hanya dapat mengubah MK prodinya sendiri.",
         )
 
-    semester = row["recommended_semester"]
-    if semester is not None and semester < int(period.target_semester):
-        return _deny(
-            status.HTTP_409_CONFLICT,
-            "semester_not_eligible",
-            "MK semester berjalan tidak dapat diubah.",
-        )
-
-    if normalize_course_type(row["course_type"]) != "Pilihan":
-        return _deny(
-            422,
-            "not_elective",
-            "Hanya MK Pilihan yang dapat diatur ketersediaannya.",
-        )
     active_period_id = await current_period_id(db)
     locked = await _krs_lock_error(db, active_period_id)
     if locked is not None:

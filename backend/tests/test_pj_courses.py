@@ -478,7 +478,7 @@ def _own_course_ids(client, db_session, curriculum_course_ids):
     return client.portal.call(query)
 
 
-def test_pj_sees_only_own_and_shared_courses(client, db_session, pj_headers):
+def test_pj_sees_only_own_courses(client, db_session, pj_headers):
     _, target = _active_period(client, db_session)
     own_id = _prepare_own_course(client, db_session, target=target)
     foreign_id, _ = _create_scoped_course(client, db_session, scope="program_studi")
@@ -496,9 +496,8 @@ def test_pj_sees_only_own_and_shared_courses(client, db_session, pj_headers):
 
     items = body["data"]
     assert own_id in {item["curriculum_course_id"] for item in items}
-    assert shared_id in {item["curriculum_course_id"] for item in items}
+    assert shared_id not in {item["curriculum_course_id"] for item in items}
     assert foreign_id not in {item["curriculum_course_id"] for item in items}
-    assert any(item["course_id"] == shared_course_id for item in items)
     assert all(set(item) == ITEM_KEYS for item in items)
     own_ids = _own_course_ids(
         client,
@@ -507,24 +506,9 @@ def test_pj_sees_only_own_and_shared_courses(client, db_session, pj_headers):
     )
 
     for item in items:
-        semester = item["semester"]
         is_foreign = item["curriculum_course_id"] not in own_ids
-        assert item["can_toggle"] == (
-            not is_foreign
-            and item["type"] == "Pilihan"
-            and (semester is None or semester >= target)
-        )
-        if is_foreign:
-            expected_reason = "prodi_lain"
-        elif semester is not None and semester < target:
-            expected_reason = "semester_berjalan"
-        elif item["type"] != "Pilihan":
-            expected_reason = "bukan_pilihan"
-        elif not item["is_active"]:
-            expected_reason = "dinonaktifkan"
-        else:
-            expected_reason = None
-        assert item["lock_reason"] == expected_reason, item
+        assert item["can_toggle"] == (not is_foreign)
+        assert item["lock_reason"] == ("prodi_lain" if is_foreign else None), item
 
 
 def test_get_supports_explicit_period_and_semester(client, db_session, pj_headers):
@@ -555,8 +539,8 @@ def test_get_supports_explicit_period_and_semester(client, db_session, pj_header
             for row in explicit.json()["data"]
             if row["curriculum_course_id"] == course_cc_id
         )
-        assert item["lock_reason"] == "semester_berjalan"
-        assert item["can_toggle"] is False
+        assert item["lock_reason"] is None
+        assert item["can_toggle"] is True
 
 
 def test_toggle_updates_curriculum_and_writes_audit(
@@ -577,7 +561,7 @@ def test_toggle_updates_curriculum_and_writes_audit(
     assert item["curriculum_course_id"] == cc_id
     assert item["is_active"] is False
     assert item["can_toggle"] is True
-    assert item["lock_reason"] == "dinonaktifkan"
+    assert item["lock_reason"] is None
     assert _is_active(client, db_session, cc_id) is False
 
     listed = client.get(f"{V1}/pj/course-availability", headers=pj_headers).json()
@@ -655,20 +639,14 @@ def test_cross_prodi_shared_scope_patch_is_denied(client, db_session, pj_headers
         assert _is_active(client, db_session, foreign_id) is True
 
 
-def test_foreign_shared_scope_course_is_locked(client, db_session, pj_headers):
+def test_foreign_shared_scope_course_is_not_listed(client, db_session, pj_headers):
     for scope in ("fakultas", "universitas"):
         foreign_id, _ = _create_scoped_course(client, db_session, scope=scope)
         listed = client.get(f"{V1}/pj/course-availability", headers=pj_headers)
         assert listed.status_code == 200, listed.text
-        item = next(
-            row
-            for row in listed.json()["data"]
-            if row["curriculum_course_id"] == foreign_id
-        )
-        assert item["course_scope"] == scope
-        assert item["can_toggle"] is False
-        assert isinstance(item["lock_reason"], str) and item["lock_reason"]
-        assert item["lock_reason"] == "prodi_lain"
+        assert foreign_id not in {
+            row["curriculum_course_id"] for row in listed.json()["data"]
+        }
 
 
 def test_own_shared_scope_course_can_be_toggled(
@@ -696,7 +674,7 @@ def test_own_shared_scope_course_can_be_toggled(
         )
         assert changed.status_code == 200, changed.text
         assert changed.json()["is_active"] is False
-        assert changed.json()["lock_reason"] == "dinonaktifkan"
+        assert changed.json()["lock_reason"] is None
         assert _is_active(client, db_session, cc_id) is False
 
         traces = client.get(
@@ -715,7 +693,7 @@ def test_own_shared_scope_course_can_be_toggled(
         ), traces.json()
 
 
-def test_running_semester_patch_is_denied(client, db_session, pj_headers):
+def test_running_semester_patch_is_allowed(client, db_session, pj_headers):
     target = max(2, _active_period(client, db_session)[1])
     _set_active_target(client, db_session, target)
     cc_id = _prepare_own_course(
@@ -726,10 +704,11 @@ def test_running_semester_patch_is_denied(client, db_session, pj_headers):
         headers=pj_headers,
         json={"is_active": False},
     )
-    _assert_error(response, 409, "semester_not_eligible")
+    assert response.status_code == 200, response.text
+    assert response.json()["is_active"] is False
 
 
-def test_wajib_patch_is_denied(client, db_session, pj_headers):
+def test_wajib_patch_is_allowed(client, db_session, pj_headers):
     _, target = _active_period(client, db_session)
     cc_id = _prepare_own_course(client, db_session, target=target, course_type="Wajib")
     response = client.patch(
@@ -737,7 +716,8 @@ def test_wajib_patch_is_denied(client, db_session, pj_headers):
         headers=pj_headers,
         json={"is_active": False},
     )
-    _assert_error(response, 422, "not_elective")
+    assert response.status_code == 200, response.text
+    assert response.json()["is_active"] is False
 
 
 def test_unknown_and_invalid_payload_are_denied(client, db_session, pj_headers):
@@ -771,7 +751,6 @@ def test_non_pj_callers_are_denied(
     for headers, code in (
         (student_headers, "forbidden"),
         (lecturer_headers, "not_program_coordinator"),
-        (admin_headers, "forbidden"),
     ):
         listed = client.get(f"{V1}/pj/course-availability", headers=headers)
         _assert_error(listed, 403, code)
@@ -781,6 +760,17 @@ def test_non_pj_callers_are_denied(
             json={"is_active": False},
         )
         _assert_error(changed, 403, code)
+
+    admin_listed = client.get(
+        f"{V1}/pj/course-availability", headers=admin_headers
+    )
+    assert admin_listed.status_code == 200, admin_listed.text
+    admin_changed = client.patch(
+        f"{V1}/pj/course-availability/{cc_id}",
+        headers=admin_headers,
+        json={"is_active": False},
+    )
+    assert admin_changed.status_code == 200, admin_changed.text
 
     unauthenticated = client.get(f"{V1}/pj/course-availability")
     _assert_error(unauthenticated, 401, "unauthorized")

@@ -318,6 +318,7 @@ export interface InstructorReferenceCreateRequest {
 
 export interface InstructorReferenceUpdateRequest {
   instructor_name?: string
+  instructor_role?: InstructorReferenceRole
   user_id?: string | null
   academic_period_id: string
   position?: number

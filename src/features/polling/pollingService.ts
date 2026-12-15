@@ -76,6 +76,8 @@ export interface PjAvailabilityMeta {
   target_semester: number
   study_program: string
   total: number
+  current_term?: string | null
+  current_semester_number?: number | null
 }
 
 export interface PjAvailabilityResponse {
