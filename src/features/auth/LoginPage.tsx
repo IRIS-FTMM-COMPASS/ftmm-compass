@@ -678,10 +678,7 @@ export default function Login({ onLogin }: LoginProps) {
                   {isLoading ? (
                     <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                   ) : (
-                    <>
-                      {MODE_COPY.login.submit}{" "}
-                      <ArrowRight className="w-5 h-5" />
-                    </>
+                    <>{MODE_COPY.login.submit}</>
                   )}
                 </button>
               </form>
