@@ -25,6 +25,7 @@ import {
 import { useTableControls } from "@/shared/hooks/useTableControls"
 import { apiErrorMessage } from "@/shared/api/client"
 import { cn } from "@/shared/utils"
+import StatusLabel from "@/shared/ui/StatusLabel"
 
 interface PjCoursesPageProps {
   onNavigate: (page: string) => void
@@ -491,22 +492,18 @@ export default function PjCoursesPage({ onNavigate }: PjCoursesPageProps) {
                               {item.semester ?? "—"}
                             </td>
                             <td className="px-3 py-3">
-                              <span
-                                className={cn(
-                                  "inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider",
-
-                                  item.is_active
-                                    ? "border-teal-500/40 bg-teal-100 text-navy"
-                                    : "border-border bg-secondary text-muted",
-                                )}
+                              <StatusLabel
+                                variant={item.is_active ? "success" : "neutral"}
                               >
-                                {item.is_active ? (
-                                  <CheckCircle2 className="h-3 w-3" />
-                                ) : (
-                                  <Lock className="h-3 w-3" />
-                                )}
-                                {item.is_active ? "Aktif" : "Nonaktif"}
-                              </span>
+                                <span className="inline-flex items-center gap-1">
+                                  {item.is_active ? (
+                                    <CheckCircle2 className="h-3 w-3" />
+                                  ) : (
+                                    <Lock className="h-3 w-3" />
+                                  )}
+                                  {item.is_active ? "Aktif" : "Nonaktif"}
+                                </span>
+                              </StatusLabel>
                             </td>
                             <td
                               id={reasonId}
