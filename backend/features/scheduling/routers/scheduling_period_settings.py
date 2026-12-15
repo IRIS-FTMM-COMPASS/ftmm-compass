@@ -4,12 +4,14 @@ from uuid import UUID
 
 from fastapi import APIRouter, Body, Depends, Query, status
 from fastapi.responses import JSONResponse
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.errors import error_response
 from auth import get_current_user
 from database import get_db
-from models import StudyProgram, User
+from models import LecturerProfile, StudyProgram, User
+from notification_service import notify_role, notify_user, period_label
 from schemas import (
     PeriodSettingsRequest,
     PeriodSettingsResponse,
@@ -145,6 +147,43 @@ async def put_period_settings(
     )
     if isinstance(result, ServiceError):
         return _failure(result)
+    if payload.preference_deadline is not None:
+        deadline = payload.preference_deadline
+        label = period_label(period)
+        message = (
+            f"Silahkan mengisi preferensi jadwal untuk periode akademik "
+            f"{label} dengan deadline pengisian paling lambat "
+            f"{deadline.strftime('%d %B %Y %H:%M')}."
+        )
+        title = f"Pengisian preferensi dibuka: {label}"
+        if scope is None:
+            await notify_role(
+                db,
+                "lecturer",
+                type="info",
+                title=title,
+                message=message,
+                action_url="/preferences",
+                commit=True,
+            )
+        else:
+            user_ids = (
+                await db.execute(
+                    select(LecturerProfile.user_id).where(
+                        LecturerProfile.study_program_id == scope
+                    )
+                )
+            ).scalars().all()
+            for user_id in user_ids:
+                await notify_user(
+                    db,
+                    user_id,
+                    type="info",
+                    title=title,
+                    message=message,
+                    action_url="/preferences",
+                )
+            await db.commit()
     return PeriodSettingsResponse.model_validate(result)
 
 

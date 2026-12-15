@@ -16,6 +16,7 @@ import SchedulingPageHeader, {
 } from "./components/SchedulingPageHeader"
 import RoomAdminPanel from "./components/RoomAdminPanel"
 import PreferenceDeadlinePanel from "./components/PreferenceDeadlinePanel"
+import AcademicPeriodPanel from "./components/AcademicPeriodPanel"
 import UnassignedDiagnosticDialog from "./components/UnassignedDiagnosticDialog"
 import { useSchedulingStatus } from "./hooks/useSchedulingStatus"
 import { useSchedulingBoard } from "./hooks/useSchedulingBoard"
@@ -371,7 +372,13 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
         hidden={activeTab !== "deadlines"}
         className="rounded-xl border border-border bg-surface p-4"
       >
-        {activeTab === "deadlines" && (model.isAdmin || model.isPjProdi) && (
+        {activeTab === "deadlines" && model.isAdmin && (
+          <div className="space-y-8">
+            <AcademicPeriodPanel />
+            <PreferenceDeadlinePanel />
+          </div>
+        )}
+        {activeTab === "deadlines" && model.isPjProdi && !model.isAdmin && (
           <PreferenceDeadlinePanel />
         )}
       </div>

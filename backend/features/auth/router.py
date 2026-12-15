@@ -38,6 +38,7 @@ from schemas import (
     ResetPasswordResponse,
 )
 from database import get_db
+from notification_service import materialize_deadline_reminders
 from models import (
     User,
     StudentProfile as StudentProfileModel,
@@ -716,6 +717,7 @@ async def get_my_notifications(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    await materialize_deadline_reminders(db, current_user)
     stmt = (
         select(UserNotification)
         .where(_visible_notification_filter(current_user))

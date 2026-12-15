@@ -41,6 +41,7 @@ from catalog import (
     prodi_code,
 )
 from academics import parity_of
+from notification_service import notify_role
 from prodi_access import require_pj_scope
 
 logger = logging.getLogger("ftmm_compass.polling")
@@ -156,6 +157,19 @@ async def create_polling_period(
     db.add(period)
     await db.flush()
     await db.refresh(period)
+    if period.status == "open":
+        await notify_role(
+            db,
+            "student",
+            type="info",
+            title=f"Polling MK pilihan dibuka: {period.title}",
+            message=(
+                f"Periode polling {period.title} "
+                f"({period.academic_year} {period.target_term}) telah dibuka. "
+                "Silahkan memilih mata kuliah pilihan Anda."
+            ),
+            action_url="/course-finder",
+        )
     return _to_polling_period_response(period)
 
 

@@ -332,6 +332,16 @@ export interface CurriculumCourseOption {
   course_name: string
 }
 
+export interface AdminAcademicPeriodItem {
+  academic_period_id: string
+  academic_year_start: number
+  semester_number: number | null
+  term: string
+  start_date: string | null
+  end_date: string | null
+  is_active: boolean
+}
+
 export interface MyPjmkItem {
   curriculum_course_id: string
   course_id: string
@@ -617,6 +627,22 @@ export const schedulingService = {
     return apiFetch<RoomResponse>(
       `${SCHEDULING_BASE}/rooms/${encodeURIComponent(roomId)}`,
       { method: "PATCH", body: request, auth: true },
+    )
+  },
+
+  listAdminAcademicPeriods(): Promise<{
+    data: AdminAcademicPeriodItem[]
+    meta: { total: number }
+  }> {
+    return apiFetch("/api/v1/admin/academic-periods", { auth: true })
+  },
+
+  activateAcademicPeriod(
+    periodId: string,
+  ): Promise<{ data: AdminAcademicPeriodItem }> {
+    return apiFetch(
+      `/api/v1/admin/academic-periods/${encodeURIComponent(periodId)}/activate`,
+      { method: "PATCH", auth: true },
     )
   },
 
