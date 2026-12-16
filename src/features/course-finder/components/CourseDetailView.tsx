@@ -62,7 +62,7 @@ export default function CourseDetailView({
 
   return (
     <div className="h-full flex flex-col animate-in fade-in duration-300">
-      <div className="mb-4 flex min-h-14 flex-shrink-0 items-center gap-3 rounded-xl border border-border bg-surface px-4 py-2">
+      <div className="mb-4 flex min-h-14 flex-shrink-0 items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 sm:gap-3 sm:px-4">
         <button
           onClick={handleBack}
           aria-label={
@@ -72,24 +72,40 @@ export default function CourseDetailView({
                 }${lastHistoryCourse.name}`
               : "Kembali ke Daftar Matkul"
           }
-          className="flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-navy"
+          title={
+            lastHistoryCourse
+              ? `Kembali ke ${
+                  lastHistoryCourse.code ? `[${lastHistoryCourse.code}] ` : ""
+                }${lastHistoryCourse.name}`
+              : "Kembali ke Daftar Matkul"
+          }
+          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-navy"
         >
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-          <span className="hidden min-[420px]:inline">Kembali</span>
         </button>
         <div className="min-w-0 flex-1">
-          <h2
-            title={currentCourse.name}
-            className="truncate font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
-          >
-            {currentCourse.name}
-          </h2>
-          <p className="truncate text-[11px] text-muted">
-            <span className="font-mono font-bold text-navy">
-              {currentCourse.code}
-            </span>
-            {`, ${currentCourse.type}, ${currentCourse.credits} SKS, Semester ${currentCourse.semester}`}
+          <p className="font-mono text-[11px] font-bold text-navy">
+            {currentCourse.code}
           </p>
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h2
+              title={currentCourse.name}
+              className="min-w-0 flex-1 truncate font-heading text-base font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
+            >
+              {currentCourse.name}
+            </h2>
+            <div className="hidden shrink-0 flex-wrap items-center gap-1.5 min-[560px]:flex">
+              <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy">
+                {currentCourse.type}
+              </span>
+              <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy">
+                {currentCourse.credits} SKS
+              </span>
+              <span className="hidden rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy md:inline-block">
+                Semester {currentCourse.semester}
+              </span>
+            </div>
+          </div>
         </div>
         {currentUser?.role === "student" && (
           <button
