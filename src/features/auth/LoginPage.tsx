@@ -450,7 +450,7 @@ export default function Login({ onLogin }: LoginProps) {
         className="login-enter relative z-10 mt-10 max-w-6xl"
         style={{ animationDelay: "80ms" }}
       >
-        <h2 className="text-white font-heading font-extrabold text-4xl md:text-[2.75rem] lg:text-6xl xl:text-[5rem] leading-[1.15] tracking-[-0.03em]">
+        <h2 className="text-white font-heading font-extrabold text-[2.125rem] md:text-[2.5rem] lg:text-[3.25rem] xl:text-[4.25rem] leading-[1.15] tracking-[-0.03em]">
           <span className="block">Navigasi Perjalanan</span>
           <span className="block">Akademikmu</span>
           <span className="block">Bersama FTMM</span>
@@ -478,9 +478,9 @@ export default function Login({ onLogin }: LoginProps) {
         {hero}
         <div className="flex flex-1 flex-col lg:flex-row lg:bg-surface">
           {heroSupport}
-          <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-16 lg:py-0 lg:justify-end xl:pr-20">
+          <div className="w-full lg:flex-1 flex items-start justify-center px-4 pt-8 pb-16 lg:px-0 lg:pr-16 lg:pt-0 lg:pb-16 lg:justify-end xl:pr-20">
             <div
-              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 shadow-2xl shadow-navy/25 lg:-mt-[18rem] xl:-mt-[22rem]"
+              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 shadow-2xl shadow-navy/25 lg:-mt-[16.28rem] xl:-mt-[19.41rem]"
               style={{ animationDelay: "220ms" }}
             >
               <BrandLogo variant="login-form" className="lg:hidden mb-8" />
@@ -511,9 +511,9 @@ export default function Login({ onLogin }: LoginProps) {
         {hero}
         <div className="flex flex-1 flex-col lg:flex-row lg:bg-surface">
           {heroSupport}
-          <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-16 lg:py-0 lg:justify-end xl:pr-20">
+          <div className="w-full lg:flex-1 flex items-start justify-center px-4 pt-8 pb-16 lg:px-0 lg:pr-16 lg:pt-0 lg:pb-16 lg:justify-end xl:pr-20">
             <div
-              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 shadow-2xl shadow-navy/25 lg:-mt-[18rem] xl:-mt-[22rem]"
+              className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 shadow-2xl shadow-navy/25 lg:-mt-[16.28rem] xl:-mt-[19.41rem]"
               style={{ animationDelay: "220ms" }}
             >
               <BrandLogo variant="login-form" className="lg:hidden mb-8" />
@@ -548,9 +548,9 @@ export default function Login({ onLogin }: LoginProps) {
       {hero}
       <div className="flex flex-1 flex-col lg:flex-row lg:bg-surface">
         {heroSupport}
-        <div className="w-full lg:flex-1 flex items-start justify-center px-4 py-8 lg:px-0 lg:pr-16 lg:py-0 lg:justify-end xl:pr-20">
+        <div className="w-full lg:flex-1 flex items-start justify-center px-4 pt-8 pb-16 lg:px-0 lg:pr-16 lg:pt-0 lg:pb-16 lg:justify-end xl:pr-20">
           <div
-            className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 shadow-2xl shadow-navy/25 lg:-mt-[18rem] xl:-mt-[22rem]"
+            className="login-enter relative z-10 max-w-md w-full bg-surface border border-border rounded-[20px] px-8 py-8 shadow-2xl shadow-navy/25 lg:-mt-[16.28rem] xl:-mt-[19.41rem]"
             style={{ animationDelay: "220ms" }}
           >
             <div
