@@ -84,9 +84,6 @@ export default function CourseDetailView({
           <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         </button>
         <div className="min-w-0 flex-1">
-          <p className="font-mono text-[11px] font-bold text-navy">
-            {currentCourse.code}
-          </p>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h2
               title={currentCourse.name}
@@ -95,6 +92,9 @@ export default function CourseDetailView({
               {currentCourse.name}
             </h2>
             <div className="hidden shrink-0 flex-wrap items-center gap-1.5 min-[560px]:flex">
+              <span className="rounded-full bg-accent px-2.5 py-1 font-mono text-[11px] font-bold text-navy">
+                {currentCourse.code}
+              </span>
               <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy">
                 {currentCourse.type}
               </span>
