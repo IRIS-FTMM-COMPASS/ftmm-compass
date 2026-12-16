@@ -19,13 +19,11 @@ export interface StudentVote {
   course_id: string
   course_code?: string
   course_name?: string
-  priority: 1 | 2 | 3
   created_at: string
 }
 
 export interface SubmitVotePayload {
   course_id: string
-  priority: 1 | 2 | 3
 }
 
 export interface SurveyTexts {
@@ -47,9 +45,6 @@ export interface CourseDemandItem {
   credits: number
   semester: number
   total_votes: number
-  priority_1_votes: number
-  priority_2_votes: number
-  priority_3_votes: number
   min_quorum: number
   status: "QUALIFIED" | "UNQUALIFIED"
   projected_classes: number

@@ -214,7 +214,6 @@ class ElectiveCourseVote(Base):
     course_code: Mapped[str] = mapped_column(String(30), nullable=False)
     course_name: Mapped[str] = mapped_column(String(200), nullable=False)
     credits: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=3)
-    priority: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

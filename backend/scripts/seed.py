@@ -1845,7 +1845,7 @@ async def seed_data():
                 end_date=datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=30),
                 status="open",
                 min_quota_threshold=15,
-                max_votes_per_student=3,
+                max_votes_per_student=5,
                 description=polling_description,
             )
             session.add(polling_period)
@@ -1857,6 +1857,7 @@ async def seed_data():
             polling_period.target_term = polling_target_term
             polling_period.target_semester = polling_target_semester
             polling_period.description = polling_description
+            polling_period.max_votes_per_student = 5
             await session.flush()
             print(f"  [EXISTS] Active Polling Period: {polling_period.title}")
 
@@ -1949,7 +1950,7 @@ async def seed_data():
                 continue
             take = min(max_votes, len(candidates))
             offset = index % len(candidates)
-            for priority, step in enumerate(range(take), start=1):
+            for step in range(take):
                 course = candidates[(offset + step) % len(candidates)]
                 session.add(
                     ElectiveCourseVote(
@@ -1959,12 +1960,11 @@ async def seed_data():
                         course_code=course.code or course.id,
                         course_name=course.name,
                         credits=course.credits,
-                        priority=priority,
                     )
                 )
 
         mhs_candidates = elective_by_prodi["TSD"]
-        for priority, course in enumerate(mhs_candidates[:max_votes], start=1):
+        for course in mhs_candidates[:max_votes]:
             session.add(
                 ElectiveCourseVote(
                     polling_period_id=polling_period.polling_period_id,
@@ -1973,7 +1973,6 @@ async def seed_data():
                     course_code=course.code or course.id,
                     course_name=course.name,
                     credits=course.credits,
-                    priority=priority,
                 )
             )
 

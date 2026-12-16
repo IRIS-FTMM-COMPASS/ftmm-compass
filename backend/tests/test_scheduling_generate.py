@@ -386,7 +386,6 @@ def _make_case(
                         course_code=code,
                         course_name=course.course_name,
                         credits=3,
-                        priority=index % 3 + 1,
                     )
                 )
 

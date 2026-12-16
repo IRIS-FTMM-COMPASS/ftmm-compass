@@ -426,7 +426,6 @@ class CreatePollingPeriodRequest(BaseModel):
 
 class ElectiveVoteRequest(BaseModel):
     course_id: str
-    priority: int = Field(..., ge=1, le=3)
 
 
 class ElectiveVoteResponse(BaseModel):
@@ -434,7 +433,6 @@ class ElectiveVoteResponse(BaseModel):
     course_id: str
     course_code: Optional[str] = None
     course_name: Optional[str] = None
-    priority: int
     created_at: str
 
 
@@ -457,9 +455,6 @@ class CourseDemandItem(BaseModel):
     credits: int = 3
     semester: int = 1
     total_votes: int = 0
-    priority_1_votes: int = 0
-    priority_2_votes: int = 0
-    priority_3_votes: int = 0
     min_quorum: int = 15
     status: Literal["QUALIFIED", "UNQUALIFIED"]
     projected_classes: int = 0

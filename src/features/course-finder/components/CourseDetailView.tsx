@@ -11,6 +11,7 @@ export interface CourseDetailViewProps {
   course: Course
   catalog: Course[]
   onBack: () => void
+  backLabel?: string
   onAdd: (c: Course) => void
   addedCourseIds: Set<string>
   currentUser?: AuthUser | null
@@ -22,6 +23,8 @@ export default function CourseDetailView({
   catalog,
 
   onBack,
+
+  backLabel,
 
   onAdd,
 
@@ -70,14 +73,14 @@ export default function CourseDetailView({
               ? `Kembali ke ${
                   lastHistoryCourse.code ? `[${lastHistoryCourse.code}] ` : ""
                 }${lastHistoryCourse.name}`
-              : "Kembali ke Daftar Matkul"
+              : (backLabel ?? "Kembali ke Daftar Matkul")
           }
           title={
             lastHistoryCourse
               ? `Kembali ke ${
                   lastHistoryCourse.code ? `[${lastHistoryCourse.code}] ` : ""
                 }${lastHistoryCourse.name}`
-              : "Kembali ke Daftar Matkul"
+              : (backLabel ?? "Kembali ke Daftar Matkul")
           }
           className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-navy"
         >

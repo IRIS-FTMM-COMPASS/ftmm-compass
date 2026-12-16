@@ -434,18 +434,21 @@ jam ke dengan baris slot seragam dan sel rel terpusat seperti tabel BoardGrid
 - Header mengikuti pola Preferensi Jadwal (judul besar di kiri, deskripsi di
   bawahnya, tombol pill `Kembali ke Dashboard` di kanan atas), dilanjutkan
   kotak notice periode dan deadline pengisian dari periode polling aktif.
-- Isi halaman dua kartu pertanyaan putih `rounded-xl`: multicheck MK Pilihan
+- Isi halaman satu kartu pertanyaan putih `rounded-xl`: multicheck MK Pilihan
   berpeluang dibuka pada semester target (paritas periode, prodi mahasiswa
   atau cakupan fakultas/universitas, MK aktif) dengan baris `Other:` plus
-  input teks, lalu textarea MK yang ingin diulang beserta contoh jawaban.
-- Batas centang multicheck adalah `min(max_votes_per_student, 3)`; urutan
-  mencentang menjadi prioritas vote 1 sampai N. Counter `X dari N dipilih`
-  tampil sebagai status. Checkbox memakai pola `h-4 w-4 accent-blue-700`;
-  field form tetap minimum 44px.
+  input teks. Nama MK pada tiap baris adalah tombol yang membuka halaman
+  detail mata kuliah; tombol back pada detail kembali ke halaman survei.
+- Batas centang multicheck adalah `max_votes_per_student` dari periode
+  polling aktif yang diatur PJ/admin (seed demo 5). Vote tidak memiliki
+  konsep prioritas. Counter `X dari N dipilih` tampil sebagai status.
+  Checkbox memakai pola `h-4 w-4 accent-blue-700`; field form tetap
+  minimum 44px.
 - Satu tombol primer `Simpan` di bawah halaman menyimpan sekaligus daftar
-  pilihan (vote prioritas) dan teks Other/ulang lewat
+  pilihan (vote) dan teks Other lewat
   `PUT /api/v1/polling/my-survey-texts`. Perubahan belum tersimpan dijaga
   `useDiscardGuard` dengan dialog `Buang perubahan?` pada tombol kembali.
+  Blok survei pada dashboard menampilkan ringkasan nama MK terpilih.
 
 ## 6. Ikon dan logo
 

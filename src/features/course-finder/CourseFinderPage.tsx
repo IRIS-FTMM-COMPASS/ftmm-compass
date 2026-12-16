@@ -14,6 +14,7 @@ export interface CourseFinderProps {
   addedCourseIds: Set<string>
   initialCourse?: Course | null
   onClearInitialCourse?: () => void
+  onDetailBack?: () => void
 }
 
 export default function CourseFinder({
@@ -21,6 +22,7 @@ export default function CourseFinder({
   addedCourseIds,
   initialCourse,
   onClearInitialCourse,
+  onDetailBack,
 }: CourseFinderProps) {
   const { user: currentUser } = useSession()
   const {
@@ -77,9 +79,14 @@ export default function CourseFinder({
         course={detailCourse}
         catalog={courses}
         onBack={() => {
+          if (onDetailBack) {
+            onDetailBack()
+            return
+          }
           setDetailCourse(null)
           onClearInitialCourse?.()
         }}
+        backLabel={onDetailBack ? "Kembali ke Survei" : undefined}
         onAdd={handleAddToPlanner}
         addedCourseIds={addedCourseIds}
         currentUser={currentUser}

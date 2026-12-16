@@ -1,6 +1,5 @@
 import { useState } from "react"
 import {
-  AlertTriangle,
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
@@ -55,7 +54,7 @@ export default function PollingPanel({
   const isProgramCoordinator =
     user?.role === "lecturer" && Boolean(user?.is_program_coordinator)
 
-  type SortKey = "semester" | "total_votes" | "priority_1_votes"
+  type SortKey = "semester" | "total_votes"
   const [sortKey, setSortKey] = useState<SortKey | null>(null)
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc")
   const sortedItems = sortKey
@@ -127,6 +126,30 @@ export default function PollingPanel({
           <div className="my-4 border-t border-border/70" />
           <p className="text-xs text-muted">Deadline pengisian</p>
           <p className="mt-0.5 text-sm text-foreground">{surveiDeadlineText}</p>
+          {surveiFilled && (
+            <div className="mt-4">
+              <p className="text-xs text-muted">MK Pilihan Terpilih</p>
+              <ul className="mt-1.5 space-y-1">
+                {studentVotes.slice(0, 5).map((vote) => (
+                  <li
+                    key={vote.vote_id}
+                    className="truncate text-sm text-foreground"
+                    title={vote.course_name ?? vote.course_code}
+                  >
+                    {vote.course_name ?? vote.course_code}
+                    {vote.course_code && vote.course_name ? (
+                      <span className="text-muted"> ({vote.course_code})</span>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+              {studentVotes.length > 5 && (
+                <p className="mt-1 text-xs text-muted">
+                  +{studentVotes.length - 5} mata kuliah lainnya
+                </p>
+              )}
+            </div>
+          )}
           <button
             type="button"
             onClick={() => onNavigate("survei")}
@@ -258,18 +281,6 @@ export default function PollingPanel({
                   >
                     {sortButton("total_votes", "Total Peminat")}
                   </th>
-                  <th
-                    className="px-3.5 py-3 font-semibold text-center"
-                    aria-sort={
-                      sortKey === "priority_1_votes"
-                        ? sortDir === "asc"
-                          ? "ascending"
-                          : "descending"
-                        : undefined
-                    }
-                  >
-                    {sortButton("priority_1_votes", "Prioritas 1")}
-                  </th>
                   <th className="px-3.5 py-3 font-semibold text-center">
                     Status
                   </th>
@@ -282,7 +293,7 @@ export default function PollingPanel({
                 {items.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={8}
+                      colSpan={7}
                       className="px-4 py-8 text-center text-muted"
                     >
                       Tidak ada data analitik untuk filter prodi ini.
@@ -315,17 +326,6 @@ export default function PollingPanel({
                             />
                           )}
                           {row.total_votes}
-                        </span>
-                      </td>
-                      <td className="px-3.5 py-3 text-center font-mono font-semibold text-navy">
-                        <span className="inline-flex items-center gap-1">
-                          {row.priority_1_votes >= 15 && (
-                            <AlertTriangle
-                              className="h-3.5 w-3.5 text-success"
-                              aria-label="Dipilih sebagai prioritas pertama oleh 15 mahasiswa atau lebih"
-                            />
-                          )}
-                          {row.priority_1_votes}
                         </span>
                       </td>
                       <td className="px-3.5 py-3 text-center">

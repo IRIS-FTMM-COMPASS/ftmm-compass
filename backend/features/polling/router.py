@@ -11,7 +11,7 @@ import logging
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse
-from sqlalchemy import select, func, case, or_
+from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from schemas import (
     PollingPeriodResponse,
@@ -193,7 +193,7 @@ async def get_my_votes(
     stmt = select(ElectiveCourseVote).where(ElectiveCourseVote.user_id == current_user.user_id)
     if active_period:
         stmt = stmt.where(ElectiveCourseVote.polling_period_id == active_period.polling_period_id)
-    stmt = stmt.order_by(ElectiveCourseVote.priority.asc(), ElectiveCourseVote.created_at.asc())
+    stmt = stmt.order_by(ElectiveCourseVote.created_at.asc())
 
     result = await db.execute(stmt)
     votes = result.scalars().all()
@@ -204,7 +204,6 @@ async def get_my_votes(
             course_id=v.course_id,
             course_code=v.course_code,
             course_name=v.course_name,
-            priority=v.priority,
             created_at=v.created_at.isoformat(),
         )
         for v in votes
@@ -412,33 +411,12 @@ async def submit_vote(
     )
     existing_vote = (await db.execute(stmt_existing)).scalars().first()
 
-    stmt_duplicate = select(func.count(ElectiveCourseVote.vote_id)).where(
-        ElectiveCourseVote.polling_period_id == active_period.polling_period_id,
-        ElectiveCourseVote.user_id == current_user.user_id,
-        ElectiveCourseVote.priority == payload.priority,
-    )
     if existing_vote is not None:
-        stmt_duplicate = stmt_duplicate.where(
-            ElectiveCourseVote.vote_id != existing_vote.vote_id
-        )
-    duplicate_count = (await db.execute(stmt_duplicate)).scalar() or 0
-    if duplicate_count:
-        return _reject(
-            422,
-            "duplicate_priority",
-            "Prioritas ini sudah dipakai untuk vote lain pada periode aktif.",
-        )
-
-    if existing_vote is not None:
-        existing_vote.priority = payload.priority
-        await db.flush()
-        await db.refresh(existing_vote)
         return ElectiveVoteResponse(
             vote_id=str(existing_vote.vote_id),
             course_id=existing_vote.course_id,
             course_code=existing_vote.course_code,
             course_name=existing_vote.course_name,
-            priority=existing_vote.priority,
             created_at=existing_vote.created_at.isoformat(),
         )
 
@@ -461,7 +439,6 @@ async def submit_vote(
         course_code=course_code,
         course_name=matched_course.name,
         credits=matched_course.credits,
-        priority=payload.priority,
     )
     db.add(new_vote)
     await db.flush()
@@ -472,7 +449,6 @@ async def submit_vote(
         course_id=new_vote.course_id,
         course_code=new_vote.course_code,
         course_name=new_vote.course_name,
-        priority=new_vote.priority,
         created_at=new_vote.created_at.isoformat(),
     )
 
@@ -571,9 +547,6 @@ async def _fetch_demand_analytics(
             ElectiveCourseVote.course_name,
             ElectiveCourseVote.credits,
             func.count(ElectiveCourseVote.vote_id).label("total_votes"),
-            func.count(case((ElectiveCourseVote.priority == 1, 1))).label("priority_1_votes"),
-            func.count(case((ElectiveCourseVote.priority == 2, 1))).label("priority_2_votes"),
-            func.count(case((ElectiveCourseVote.priority == 3, 1))).label("priority_3_votes"),
         )
         .where(ElectiveCourseVote.polling_period_id == active_period.polling_period_id)
         .group_by(
@@ -611,9 +584,6 @@ async def _fetch_demand_analytics(
         ):
             continue
         tot = row.total_votes
-        p1 = row.priority_1_votes
-        p2 = row.priority_2_votes
-        p3 = row.priority_3_votes
 
         if tot >= min_q:
             c_status = "QUALIFIED"
@@ -639,16 +609,13 @@ async def _fetch_demand_analytics(
                 credits=row.credits,
                 semester=int(course_semester),
                 total_votes=tot,
-                priority_1_votes=p1,
-                priority_2_votes=p2,
-                priority_3_votes=p3,
                 min_quorum=min_q,
                 status=c_status,
                 projected_classes=proj_classes,
             )
         )
 
-    items.sort(key=lambda it: (it.total_votes, it.priority_1_votes), reverse=True)
+    items.sort(key=lambda it: it.total_votes, reverse=True)
 
     return DemandAnalyticsResponse(
         period=_to_polling_period_response(active_period),

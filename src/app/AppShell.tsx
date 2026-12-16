@@ -79,6 +79,8 @@ export default function AppShell() {
     null,
   )
 
+  const [finderReturnTo, setFinderReturnTo] = useState<Page | null>(null)
+
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(
     INITIAL_CHAT_MESSAGES,
   )
@@ -276,6 +278,8 @@ export default function AppShell() {
       tab?: "roadmap" | "timetable"
 
       course?: Course
+
+      returnTo?: Page
     },
   ) => {
     const validPage = isPage(page) ? page : "dashboard"
@@ -283,6 +287,8 @@ export default function AppShell() {
     setPlannerInitialTab(options?.tab || "roadmap")
 
     setFinderInitialCourse(options?.course || null)
+
+    setFinderReturnTo(options?.returnTo ?? null)
 
     navigate(validPage)
   }
@@ -449,7 +455,15 @@ export default function AppShell() {
                 <Dashboard onNavigate={handleNavigate} />
               )}
               {visiblePage === "survei" && (
-                <SurveiMataKuliahPilihanPage onNavigate={handleNavigate} />
+                <SurveiMataKuliahPilihanPage
+                  onNavigate={handleNavigate}
+                  onOpenCourse={(course) =>
+                    handleNavigate("course-finder", {
+                      course,
+                      returnTo: "survei",
+                    })
+                  }
+                />
               )}
               {visiblePage === "course-finder" && (
                 <CourseFinder
@@ -457,6 +471,11 @@ export default function AppShell() {
                   addedCourseIds={addedCourseIds}
                   initialCourse={finderInitialCourse}
                   onClearInitialCourse={() => setFinderInitialCourse(null)}
+                  onDetailBack={
+                    finderReturnTo
+                      ? () => handleNavigate(finderReturnTo)
+                      : undefined
+                  }
                 />
               )}
               {visiblePage === "demand-recap" && <DemandRecapPage />}

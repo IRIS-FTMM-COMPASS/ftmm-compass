@@ -18,14 +18,12 @@ interface SurveyDraft {
   selectedCodes: string[]
   otherEnabled: boolean
   otherText: string
-  retakeText: string
 }
 
 const emptyDraft: SurveyDraft = {
   selectedCodes: [],
   otherEnabled: false,
   otherText: "",
-  retakeText: "",
 }
 
 function courseKey(course: Course): string {
@@ -70,8 +68,10 @@ function isEligibleElective(
 
 export default function SurveiMataKuliahPilihanPage({
   onNavigate,
+  onOpenCourse,
 }: {
   onNavigate: (page: Page) => void
+  onOpenCourse?: (course: Course) => void
 }) {
   const { period, isLoading, error, myVotes, submitVote, removeVote } =
     usePolling()
@@ -124,7 +124,6 @@ export default function SurveiMataKuliahPilihanPage({
           ...prev,
           otherEnabled: Boolean(texts.other_course_text?.trim()),
           otherText: texts.other_course_text ?? "",
-          retakeText: texts.retake_text ?? "",
         }))
         setTextsLoaded(true)
       })
@@ -188,8 +187,7 @@ export default function SurveiMataKuliahPilihanPage({
     if (!period) return
 
     const eligibleKeys = new Set(eligibleCourses.map(courseKey))
-    const votedCodes = [...myVotes]
-      .sort((a, b) => a.priority - b.priority)
+    const votedCodes = myVotes
       .map((vote) => vote.course_code ?? vote.course_id)
       .filter((code) => eligibleKeys.has(code))
 
@@ -198,7 +196,6 @@ export default function SurveiMataKuliahPilihanPage({
       selectedCodes: votedCodes,
       otherEnabled: draft.otherEnabled,
       otherText: draft.otherText,
-      retakeText: draft.retakeText,
     }
     setDraft(initialDraft)
     setSnapshot(initialDraft)
@@ -210,15 +207,14 @@ export default function SurveiMataKuliahPilihanPage({
     snapshot !== null &&
     (draft.selectedCodes.join(",") !== snapshot.selectedCodes.join(",") ||
       draft.otherEnabled !== snapshot.otherEnabled ||
-      draft.otherText !== snapshot.otherText ||
-      draft.retakeText !== snapshot.retakeText)
+      draft.otherText !== snapshot.otherText)
 
   const { requestDispose, discardDialog } = useDiscardGuard({
     dirty,
     onClose: () => onNavigate("dashboard"),
   })
 
-  const maxSelectable = period ? Math.min(period.max_votes_per_student, 3) : 3
+  const maxSelectable = period?.max_votes_per_student ?? 5
 
   const toggleCourse = (course: Course, checked: boolean) => {
     const key = courseKey(course)
@@ -256,24 +252,22 @@ export default function SurveiMataKuliahPilihanPage({
       for (const vote of current) {
         await removeVote(vote.course_id)
       }
-      for (let index = 0; index < draft.selectedCodes.length; index += 1) {
-        await submitVote(draft.selectedCodes[index], (index + 1) as 1 | 2 | 3)
+      for (const code of draft.selectedCodes) {
+        await submitVote(code)
       }
       await pollingService.saveMySurveyTexts({
         other_course_text: draft.otherEnabled ? otherText : null,
-        retake_text: draft.retakeText.trim() || null,
+        retake_text: null,
       })
 
       setSnapshot({
         selectedCodes: [...draft.selectedCodes],
         otherEnabled: draft.otherEnabled,
         otherText: draft.otherEnabled ? otherText : "",
-        retakeText: draft.retakeText.trim(),
       })
       setDraft((prev) => ({
         ...prev,
         otherText: prev.otherEnabled ? otherText : prev.otherText,
-        retakeText: prev.retakeText.trim(),
       }))
       setSaveSuccess(true)
     } catch (cause) {
@@ -396,12 +390,11 @@ export default function SurveiMataKuliahPilihanPage({
                       const disabled =
                         !checked && draft.selectedCodes.length >= maxSelectable
                       return (
-                        <label
+                        <div
                           key={`${key}-${course.id}`}
                           className={cn(
-                            "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-accent",
-                            disabled &&
-                              "cursor-not-allowed opacity-50 hover:bg-transparent",
+                            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-foreground transition-colors hover:bg-accent",
+                            disabled && "opacity-50 hover:bg-transparent",
                           )}
                         >
                           <input
@@ -411,12 +404,24 @@ export default function SurveiMataKuliahPilihanPage({
                             onChange={(event) =>
                               toggleCourse(course, event.target.checked)
                             }
+                            aria-label={`Pilih ${course.name}`}
                             className="h-4 w-4 shrink-0 cursor-pointer accent-blue-700 disabled:cursor-not-allowed"
                           />
-                          <span>
-                            {course.name} ({course.credits} sks)
-                          </span>
-                        </label>
+                          {onOpenCourse ? (
+                            <button
+                              type="button"
+                              onClick={() => onOpenCourse(course)}
+                              aria-label={`Lihat detail ${course.name}`}
+                              className="min-w-0 flex-1 cursor-pointer text-left transition-colors hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
+                            >
+                              {course.name} ({course.credits} sks)
+                            </button>
+                          ) : (
+                            <span>
+                              {course.name} ({course.credits} sks)
+                            </span>
+                          )}
+                        </div>
                       )
                     })}
                     <div className="flex flex-wrap items-center gap-3 px-3 py-2.5">
@@ -454,46 +459,6 @@ export default function SurveiMataKuliahPilihanPage({
                   </div>
                 </>
               )}
-            </section>
-
-            <section
-              aria-labelledby="survei-ulang-title"
-              className="rounded-xl border border-border bg-surface p-5"
-            >
-              <h2
-                id="survei-ulang-title"
-                className="text-sm leading-relaxed text-foreground"
-              >
-                Adakah <strong>Mata Kuliah (MK) Wajib / Pilihan</strong> yang
-                ingin Anda <strong>ulang</strong> pada{" "}
-                <strong>
-                  SEMESTER {termWord} {period.academic_year}
-                </strong>
-                ? Jika ya, tuliskan nama MK dan alasannya.
-              </h2>
-              <p className="mt-3 text-sm text-muted">
-                Contoh: MK Metode Statistika karena dapat nilai E sehingga wajib
-                mengulang.
-              </p>
-              <label className="mt-4 block">
-                <span className="text-sm font-medium text-foreground">
-                  Nama MK yang ingin diulang beserta alasannya
-                </span>
-                <textarea
-                  value={draft.retakeText}
-                  onChange={(event) => {
-                    setSaveSuccess(false)
-                    setDraft((prev) => ({
-                      ...prev,
-                      retakeText: event.target.value,
-                    }))
-                  }}
-                  placeholder="Tuliskan jawaban Anda di sini"
-                  maxLength={2000}
-                  rows={3}
-                  className="mt-2 min-h-11 w-full rounded-xl border border-input bg-surface px-4 py-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                />
-              </label>
             </section>
 
             <div className="flex flex-wrap items-center justify-end gap-3">
