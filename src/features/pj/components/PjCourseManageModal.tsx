@@ -786,7 +786,7 @@ export default function PjCourseManageModal({
                   ) : (
                     <Lock className="h-3 w-3" />
                   )}
-                  {item.is_active ? "Aktif" : "Nonaktif"}
+                  {item.is_active ? "Dibuka" : "Ditutup"}
                 </span>
               </StatusLabel>
               <button

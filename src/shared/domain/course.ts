@@ -282,7 +282,7 @@ export function isCourseLocked(
 /**
  * MK dibuka pada semester berjalan bila tidak terkunci dan, untuk MK Pilihan,
  * votenya mencapai kuorum minimum periode polling. Dipakai bersama oleh label
- * Aktif/Nonaktif kartu Course Finder dan filter status kelas.
+ * Dibuka/Ditutup kartu Course Finder dan filter status kelas.
  */
 export function isCourseOpenThisSemester(
   course: Course,

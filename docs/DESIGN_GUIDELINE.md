@@ -333,7 +333,7 @@ permintaan produk, lihat §11.
     Kelas Degree Planner — permukaan putih, kode mata kuliah bold, pill tipe di
     kanan atas, nama `muted`, meta mono 11px di bawahnya.
   - **Kartu Course Finder:** mengikuti pola kartu Kelola MK — kode mono navy bold,
-    nama semibold foreground, pill status Aktif/Nonaktif di kanan atas, pill
+    nama semibold foreground, pill status Dibuka/Ditutup di kanan atas, pill
     tipe netral lembut (`StatusLabel` neutral) disertai label cakupan (§5.5),
     footer terbagi `Semester X` dan `X SKS`; tidak menampilkan paritas dan terkunci.
   - **Kartu keranjang Schedule Builder (pastel):** tiap item berwarna pastel bergilir dari
@@ -363,8 +363,9 @@ permintaan produk, lihat §11.
 - Warna prodi hanya untuk chip identitas prodi (§2.9). Pill status Survei Mata
 Kuliah Pilihan memakai kapital penuh; `Belum Diisi` memakai pasangan error
 lembut (`danger-bg`/`danger`) dan `Sudah Diisi` pasangan success lembut. Pada
-kartu mata kuliah, `Aktif` memakai success lembut dan `Nonaktif` neutral
-abu-abu.
+kartu mata kuliah, `Dibuka` memakai success lembut dan `Ditutup` neutral
+abu-abu. Label status MK di seluruh website memakai pasangan kata
+Dibuka/Ditutup, bukan Aktif/Nonaktif.
 
 ### 5.6 Navbar atas
 

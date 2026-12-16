@@ -287,7 +287,7 @@ export default function CourseManagementPage() {
                   variant={item.is_active ? "success" : "neutral"}
                   className="shrink-0"
                 >
-                  {item.is_active ? "Aktif" : "Nonaktif"}
+                  {item.is_active ? "Dibuka" : "Ditutup"}
                 </StatusLabel>
               </span>
               <span className="flex flex-wrap items-center gap-2">

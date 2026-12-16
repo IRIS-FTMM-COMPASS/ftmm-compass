@@ -241,7 +241,7 @@ export default function PrerequisiteDiagram({
           )}
           <span className="flex items-center gap-1.5 font-medium">
             <span className="w-3 h-3 rounded bg-blue-600 border border-blue-600" />
-            Matkul Aktif
+            Mata Kuliah Ini
           </span>
           {hasOutbound && (
             <span className="flex items-center gap-1.5 font-medium">
