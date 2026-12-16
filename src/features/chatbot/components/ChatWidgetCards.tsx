@@ -28,7 +28,13 @@ interface WidgetShellProps {
   children: ReactNode
 }
 
-function WidgetShell({ icon, title, subtitle, badge, children }: WidgetShellProps) {
+function WidgetShell({
+  icon,
+  title,
+  subtitle,
+  badge,
+  children,
+}: WidgetShellProps) {
   return (
     <section className="bg-surface border-2 border-teal-500/40 rounded-2xl p-5 shadow-md flex flex-col gap-4 animate-in zoom-in-95 duration-300">
       <div className="flex items-start justify-between gap-3 border-b border-border/70 pb-3">
@@ -171,7 +177,10 @@ function WeeklyScheduleCard({ data }: { data: WeeklyScheduleWidgetData }) {
                       </p>
                       <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                         <span className="inline-flex items-center gap-1 break-words">
-                          <MapPin className="w-3 h-3 flex-shrink-0" aria-hidden="true" />
+                          <MapPin
+                            className="w-3 h-3 flex-shrink-0"
+                            aria-hidden="true"
+                          />
                           {item.room || "Ruangan belum ditentukan"}
                         </span>
                         {item.lecturer && (
@@ -285,7 +294,9 @@ function ActivePlanCard({
         <>
           <div className="grid grid-cols-3 gap-2 rounded-xl border border-border/50 bg-background/60 p-3 text-xs">
             <div>
-              <span className="block text-[10px] text-muted">Program Studi</span>
+              <span className="block text-[10px] text-muted">
+                Program Studi
+              </span>
               <span className="font-bold text-navy break-words">
                 {plan.program_studi}
               </span>
@@ -360,7 +371,10 @@ function ActivePlanCard({
   )
 }
 
-export default function ChatWidgetCard({ widget, onNavigate }: ChatWidgetProps) {
+export default function ChatWidgetCard({
+  widget,
+  onNavigate,
+}: ChatWidgetProps) {
   if (widget.type === "sks_summary") {
     return <SksSummaryCard data={widget.data} />
   }
