@@ -447,7 +447,7 @@ export default function Login({ onLogin }: LoginProps) {
       </div>
 
       <div
-        className="login-enter relative z-10 mt-10 max-w-6xl"
+        className="login-enter relative z-10 mt-14 max-w-6xl"
         style={{ animationDelay: "80ms" }}
       >
         <h2 className="text-white font-heading font-extrabold text-[2.125rem] md:text-[2.5rem] lg:text-[3.25rem] xl:text-[4.25rem] leading-[1.15] tracking-[-0.03em]">
