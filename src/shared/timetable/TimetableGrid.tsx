@@ -8,6 +8,7 @@ import {
   Sparkles,
 } from "lucide-react"
 import { cn } from "@/shared/utils"
+import SectionLabel from "@/shared/ui/SectionLabel"
 import type { ScheduleItem } from "@/shared/domain/models"
 import {
   copyTimetableShareUrl,
@@ -390,9 +391,7 @@ export default function TimetableGrid({
                             {item.code}
                           </span>
                           {item.sectionCode && (
-                            <span className="rounded bg-navy/10 px-1.5 py-0.5 text-[9px] font-bold text-navy">
-                              {item.sectionCode}
-                            </span>
+                            <SectionLabel>{item.sectionCode}</SectionLabel>
                           )}
                           {item.conflict && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-danger">
@@ -626,15 +625,13 @@ export default function TimetableGrid({
                               {item.code}
                             </span>
                             {item.sectionCode && (
-                              <span
-                                className={cn(
-                                  "font-bold px-1 py-0.2 rounded bg-navy/10 text-navy",
-
-                                  compact ? "text-[8px]" : "text-[9px]",
-                                )}
+                              <SectionLabel
+                                className={
+                                  compact ? "px-1 text-[8px]" : "text-[9px]"
+                                }
                               >
                                 {item.sectionCode}
-                              </span>
+                              </SectionLabel>
                             )}
                           </div>
                           <span

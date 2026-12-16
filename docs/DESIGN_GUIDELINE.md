@@ -343,7 +343,13 @@ permintaan produk, lihat §11.
 
 ### 5.5 Badge dan chip
 
-- Bentuk: pil kecil radius penuh/rounded, teks 10–12px bold.
+- Bentuk: pil kecil radius penuh (`rounded-full`), Plus Jakarta Sans
+  (`font-sans`), teks kapital, bold (`uppercase`, `tracking-wide`). Semua
+  label di seluruh website mengikuti gaya penulisan ini, termasuk label
+  nama kelas/kode section pada papan jadwal (`SD-A1`, lewat komponen
+  `SectionLabel` di `src/shared/ui/`). Teks label 10–12px bold, kecuali
+  label section di kartu jadwal padat yang memakai ukuran lebih kecil
+  (8–10px) dengan bentuk dan tipografi yang sama.
 - Pemetaan: Terpilih/Qualified → **solid Teal 700 dengan teks putih** (state pilihan pengguna,
   paling menonjol di antara label status); Tersedia → success lembut (success-bg/success);
   Peringatan/Borderline → warning; Informasi → info-bg/Blue 800; Netral → neutral-bg.
