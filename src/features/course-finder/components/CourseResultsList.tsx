@@ -148,7 +148,7 @@ export default function CourseResultsList({
                   {course.category === "prodi" && course.program && (
                     <StatusLabel
                       variant="neutral"
-                      className="border border-primary/50 text-primary"
+                      className="border border-blue-600 bg-blue-600 text-white"
                     >
                       {course.program}
                     </StatusLabel>
