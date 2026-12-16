@@ -149,6 +149,7 @@ Aturan: status selalu pasangan background lembut + teks gelapnya. Warna solid st
 | Header Compass AI | `.brand-gradient` + grain | Putih | — |
 | Kartu keranjang Schedule Builder | Pastel per item (`BUILDER_COLOR_PALETTE`) | Navy | Border pastel senada |
 | Toggle/tab/filter aktif | `.brand-gradient` | Putih | Transparan |
+| Diagram alur prasyarat | cyan-100 (prasyarat), solid blue-600 (aktif), blue-50 (lanjutan) | `#263746`, putih, `#263746` | `#3B8FC8` |
 
 ### 2.6 Sistem gradient
 
@@ -355,6 +356,10 @@ permintaan produk, lihat §11.
   memakai tint biru 600 yang lembut dengan teks biru 600. Warna label program
   studi adalah biru solid yang dilembutkan menjadi teks di atas tint senada;
   warna identitas prodi (§2.9) tidak dipakai untuk label cakupan.
+- Diagram alur prasyarat pada detail mata kuliah memakai keluarga biru-cyan
+  palette tanpa warna teal/hijau: node prasyarat cyan-100 berborder blue-500
+  dengan kode navy, node aktif solid blue-600 berteks putih, dan node lanjutan
+  blue-50 berborder blue-500; panah antar-node memakai blue-500.
 - Warna prodi hanya untuk chip identitas prodi (§2.9). Pill status Survei Mata
 Kuliah Pilihan memakai kapital penuh; `Belum Diisi` memakai pasangan error
 lembut (`danger-bg`/`danger`) dan `Sudah Diisi` pasangan success lembut. Pada

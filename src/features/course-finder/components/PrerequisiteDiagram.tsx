@@ -31,23 +31,23 @@ const NODE_STYLE: Record<
   }
 > = {
   inbound: {
-    fill: "var(--color-card)",
-    stroke: "var(--color-border)",
+    fill: "var(--color-cyan-100)",
+    stroke: "var(--color-blue-500)",
     codeFill: "var(--color-navy)",
     nameFill: "var(--color-foreground)",
-    subFill: "var(--color-muted)",
+    subFill: "var(--color-gray-600)",
   },
   current: {
-    fill: "var(--color-primary)",
-    stroke: "var(--color-primary)",
+    fill: "var(--color-blue-600)",
+    stroke: "var(--color-blue-600)",
     codeFill: "var(--color-cyan-100)",
     nameFill: "var(--color-primary-foreground)",
-    subFill: "var(--color-cyan-200)",
+    subFill: "var(--color-cyan-100)",
   },
   outbound: {
-    fill: "var(--color-teal-100)",
-    stroke: "var(--color-teal-500)",
-    codeFill: "var(--color-teal-700)",
+    fill: "var(--color-blue-50)",
+    stroke: "var(--color-blue-500)",
+    codeFill: "var(--color-navy)",
     nameFill: "var(--color-foreground)",
     subFill: "var(--color-gray-600)",
   },
@@ -103,7 +103,7 @@ export default function PrerequisiteDiagram({
             {adminPrereqs.map((a) => (
               <span
                 key={a.id}
-                className="px-3 py-1 bg-teal-100 text-navy font-semibold text-xs rounded-full border border-teal-500/40"
+                className="px-3 py-1 bg-info-bg text-navy font-semibold text-xs rounded-full border border-blue-500/40"
               >
                 {a.name}
               </span>
@@ -115,8 +115,8 @@ export default function PrerequisiteDiagram({
 
     return (
       <div className="bg-card border border-border rounded-xl p-6 text-center">
-        <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center mx-auto mb-3">
-          <CheckCircle2 className="w-6 h-6 text-teal-700" />
+        <div className="w-12 h-12 rounded-full bg-info-bg flex items-center justify-center mx-auto mb-3">
+          <CheckCircle2 className="w-6 h-6 text-navy" />
         </div>
         <p className="text-base font-bold text-navy">Mata Kuliah Mandiri</p>
         <p className="text-sm text-muted mt-1">
@@ -235,17 +235,17 @@ export default function PrerequisiteDiagram({
         <div className="flex flex-wrap items-center gap-3">
           {hasInbound && (
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-3 h-3 rounded bg-card border border-border" />
+              <span className="w-3 h-3 rounded bg-cyan-100 border border-blue-500" />
               Prasyarat Diperlukan
             </span>
           )}
           <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-3 h-3 rounded bg-primary border border-primary" />
+            <span className="w-3 h-3 rounded bg-blue-600 border border-blue-600" />
             Matkul Aktif
           </span>
           {hasOutbound && (
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-3 h-3 rounded bg-teal-100 border border-teal-500" />
+              <span className="w-3 h-3 rounded bg-blue-50 border border-blue-500" />
               Membuka Matkul Lanjutan
             </span>
           )}
@@ -274,7 +274,7 @@ export default function PrerequisiteDiagram({
               refY="3"
               orient="auto"
             >
-              <polygon points="0 0, 7 3, 0 6" fill="var(--color-muted)" />
+              <polygon points="0 0, 7 3, 0 6" fill="var(--color-blue-500)" />
             </marker>
           </defs>
 
@@ -289,7 +289,7 @@ export default function PrerequisiteDiagram({
                 <path
                   key={`edge-inbound-${node.id}`}
                   d={`M${x1},${y1} C${x1 + CTRL},${y1} ${x2 - CTRL},${y2} ${x2},${y2}`}
-                  stroke="var(--color-muted)"
+                  stroke="var(--color-blue-500)"
                   strokeWidth="2"
                   fill="none"
                   markerEnd={`url(#arrow-right-${course.id})`}
@@ -308,7 +308,7 @@ export default function PrerequisiteDiagram({
                 <path
                   key={`edge-outbound-${node.id}`}
                   d={`M${x1},${y1} C${x1 + CTRL},${y1} ${x2 - CTRL},${y2} ${x2},${y2}`}
-                  stroke="var(--color-muted)"
+                  stroke="var(--color-blue-500)"
                   strokeWidth="2"
                   fill="none"
                   markerEnd={`url(#arrow-right-${course.id})`}
