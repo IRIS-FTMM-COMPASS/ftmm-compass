@@ -89,8 +89,8 @@ export default function PrerequisiteDiagram({
     if (adminPrereqs.length > 0) {
       return (
         <div className="bg-card rounded-xl p-6 text-center border border-border">
-          <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center mx-auto mb-3">
-            <Clock className="w-6 h-6 text-teal-700" />
+          <div className="w-12 h-12 rounded-full bg-info-bg flex items-center justify-center mx-auto mb-3">
+            <Clock className="w-6 h-6 text-navy" />
           </div>
           <p className="text-base font-bold text-navy">
             Syarat Akademik Administratif
