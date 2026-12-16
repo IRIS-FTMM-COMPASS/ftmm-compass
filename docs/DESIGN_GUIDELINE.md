@@ -348,10 +348,12 @@ permintaan produk, lihat §11.
   Terpilih dan Tersedia wajib dibedakan tegas: yang pertama pejal teal gelap, yang kedua
   hijau sukses lembut — jangan keduanya hijau lembut yang mirip.
 - Label cakupan mata kuliah pada kartu Course Finder memakai penulisan yang sama
-  dengan pill tipe (`StatusLabel`): PDB Universitas memakai info lembut (varian
-  `info`: bg info-bg, teks navy), PDB Saintek memakai teal lembut (varian `teal`:
-  bg teal-100, teks teal-700), dan label program studi memakai neutral dengan teks
-  warna identitas prodi (§2.9, token `--color-prodi-*`).
+  dengan pill tipe (`StatusLabel`) dan border berwarna senada teksnya: PDB
+  Universitas memakai info lembut (varian `info`: bg info-bg, teks dan border
+  navy), PDB Saintek memakai teal lembut (varian `teal`: bg teal-100, teks teal-700,
+  border teal-500), dan label program studi memakai bg neutral dengan teks dan
+  border biru primary. Warna identitas prodi (§2.9) tidak dipakai untuk label
+  cakupan.
 - Warna prodi hanya untuk chip identitas prodi (§2.9). Pill status Survei Mata
 Kuliah Pilihan memakai kapital penuh; `Belum Diisi` memakai pasangan error
 lembut (`danger-bg`/`danger`) dan `Sudah Diisi` pasangan success lembut. Pada
