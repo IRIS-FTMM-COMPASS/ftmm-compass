@@ -6,7 +6,6 @@ from fastapi import APIRouter, Depends, Query, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.errors import error_response
 from auth import get_current_user
 from database import get_db
 from models import User
@@ -18,7 +17,7 @@ from schemas import (
 )
 from authz import actor_scope
 from ..services.errors import ServiceError
-from ._common import resolve_period
+from ._common import resolve_period, service_error_response as _failure
 from ..services.lecturer_assignments import (
     AssignmentDecision,
     build_preview,
@@ -30,14 +29,6 @@ router = APIRouter()
 
 
 
-def _failure(error: ServiceError) -> JSONResponse:
-    return error_response(
-        error.status_code,
-        error.code,
-        error.message,
-        detail=error.message,
-        details=error.details,
-    )
 
 
 def _scope(current_user: User) -> UUID | None | JSONResponse:

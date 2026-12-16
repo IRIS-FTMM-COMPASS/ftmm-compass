@@ -11,7 +11,6 @@ from fastapi import APIRouter, Depends, Request, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.errors import error_response
 from auth import get_current_user
 from authz import actor_scope, is_admin
 from database import get_db
@@ -20,15 +19,11 @@ from schemas import RoomCreateRequest, RoomListResponse, RoomResponse, RoomUpdat
 
 from ..services import rooms as room_service
 from ..services.errors import ServiceError
+from ._common import service_error_response as _reject
 
 router = APIRouter()
 
 
-def _reject(error: ServiceError) -> JSONResponse:
-    return error_response(
-        error.status_code, error.code, error.message,
-        detail=error.message, details=error.details,
-    )
 
 
 def _deny(code: str, message: str) -> JSONResponse:

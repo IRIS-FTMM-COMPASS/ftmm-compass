@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from api.errors import error_response
 from models import AcademicPeriod
 
 from ..services.errors import ServiceError
@@ -25,3 +26,17 @@ async def resolve_period(
     if isinstance(result, ServiceError):
         return failure(result)
     return result
+
+
+def service_error_response(
+    error: ServiceError,
+    *,
+    no_detail_codes: frozenset[str] = frozenset(),
+) -> JSONResponse:
+    extra: dict[str, object] = {}
+    if error.code == "conflicts_exist" and error.code in no_detail_codes:
+        extra["conflicts"] = error.details
+    kwargs: dict[str, object] = {"details": error.details, **extra}
+    if error.code not in no_detail_codes:
+        kwargs["detail"] = error.message
+    return error_response(error.status_code, error.code, error.message, **kwargs)

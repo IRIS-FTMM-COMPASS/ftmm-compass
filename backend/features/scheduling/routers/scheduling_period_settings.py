@@ -7,7 +7,6 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.errors import error_response
 from auth import get_current_user
 from authz import actor_scope
 from database import get_db
@@ -21,19 +20,11 @@ from schemas import (
 from ..services.errors import ServiceError
 from ..services.period_settings import get_settings, put_settings
 from ..services.preferences import preference_summary
-from ._common import resolve_period
+from ._common import resolve_period, service_error_response as _failure
 
 router = APIRouter()
 
 
-def _failure(error: ServiceError) -> JSONResponse:
-    return error_response(
-        error.status_code,
-        error.code,
-        error.message,
-        detail=error.message,
-        details=error.details,
-    )
 
 
 def _preference_admin_scope(

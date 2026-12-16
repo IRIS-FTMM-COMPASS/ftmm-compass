@@ -17,6 +17,7 @@ from schemas import GenerateRequest, GenerateResponse
 from ..scheduler import reason_code, reason_label
 from ..services import generation as generation_service
 from ..services.errors import ServiceError
+from ._common import service_error_response as _reject
 
 router = APIRouter()
 
@@ -37,14 +38,6 @@ class ClassCountOverrideResponse(BaseModel):
     created: bool
 
 
-def _reject(error: ServiceError) -> JSONResponse:
-    return error_response(
-        error.status_code,
-        error.code,
-        error.message,
-        detail=error.message,
-        details=error.details,
-    )
 
 
 def _forbidden(code: str, message: str) -> JSONResponse:

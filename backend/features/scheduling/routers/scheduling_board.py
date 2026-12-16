@@ -4,7 +4,6 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.errors import error_response
 from auth import get_current_user
 from authz import actor_scope
 from database import get_db
@@ -13,18 +12,11 @@ from schemas import BoardData, BoardResponse, ConflictListResponse
 
 from ..services import schedule_reads as reads
 from ..services.errors import ServiceError
+from ._common import service_error_response as _reject
 
 router = APIRouter()
 
 
-def _reject(error: ServiceError) -> JSONResponse:
-    return error_response(
-        error.status_code,
-        error.code,
-        error.message,
-        detail=error.message,
-        details=error.details,
-    )
 
 
 def _scope(user: User) -> tuple[bool, str | None, bool]:

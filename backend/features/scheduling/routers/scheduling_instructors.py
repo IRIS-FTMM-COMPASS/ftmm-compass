@@ -8,7 +8,6 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.errors import error_response
 from auth import get_current_user
 from authz import actor_scope
 from database import get_db
@@ -35,15 +34,11 @@ from ..schemas import (
 )
 from ..services import instructor_catalog, instructor_references
 from ..services.errors import ServiceError
+from ._common import service_error_response as _failure
 
 router = APIRouter()
 
 
-def _failure(error: ServiceError) -> JSONResponse:
-    return error_response(
-        error.status_code, error.code, error.message,
-        detail=error.message, details=error.details
-    )
 
 
 async def _present_keys(request: Request) -> set[str]:
