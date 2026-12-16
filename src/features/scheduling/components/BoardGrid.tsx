@@ -259,13 +259,13 @@ export default function BoardGrid({
                   <tr className="bg-background">
                     <th
                       scope="col"
-                      className="border-b border-r border-border px-2 py-2 text-center font-semibold text-muted"
+                      className="w-16 border-b border-r border-border px-2 py-2 text-center font-semibold text-muted"
                     >
                       Jam ke
                     </th>
                     <th
                       scope="col"
-                      className="border-b border-r border-border px-2 py-2 text-center font-semibold text-muted"
+                      className="w-28 border-b border-r border-border px-2 py-2 text-center font-semibold text-muted"
                     >
                       Pukul
                     </th>
@@ -285,11 +285,11 @@ export default function BoardGrid({
                     <tr key={hour}>
                       <th
                         scope="row"
-                        className="border-b border-r border-border px-2 py-1 text-center font-mono text-[11px] font-semibold text-muted"
+                        className="w-16 border-b border-r border-border px-2 py-1 text-center font-mono text-[11px] font-semibold text-muted"
                       >
                         {hour - START_HOUR + 1}
                       </th>
-                      <td className="h-12 whitespace-nowrap border-b border-r border-border px-2 py-1 text-center font-mono text-[11px] text-muted">
+                      <td className="h-12 w-28 whitespace-nowrap border-b border-r border-border px-2 py-1 text-center font-mono text-[11px] text-muted">
                         {slotLabel(hour)}
                       </td>
                       {roomKeys.map((roomKey) => {

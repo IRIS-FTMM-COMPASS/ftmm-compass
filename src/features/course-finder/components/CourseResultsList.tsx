@@ -103,48 +103,44 @@ export default function CourseResultsList({
                       {course.name}
                     </h3>
                   </div>
-                  {currentUser?.role === "admin" && (
-                    <button
-                      type="button"
-                      title="Edit Mata Kuliah"
-                      onClick={(e) => {
-                        e.stopPropagation()
-
-                        onEditCourse(course)
-                      }}
-                      className="min-h-9 min-w-11 flex items-center justify-center rounded-full text-muted hover:text-navy hover:bg-background border border-border/60 transition-colors cursor-pointer flex-shrink-0"
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <StatusLabel
+                      variant={
+                        course.is_active === false ? "neutral" : "success"
+                      }
                     >
-                      <Edit3 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
+                      {course.is_active === false ? "Nonaktif" : "Aktif"}
+                    </StatusLabel>
+                    {currentUser?.role === "admin" && (
+                      <button
+                        type="button"
+                        title="Edit Mata Kuliah"
+                        onClick={(e) => {
+                          e.stopPropagation()
+
+                          onEditCourse(course)
+                        }}
+                        className="min-h-9 min-w-11 flex items-center justify-center rounded-full text-muted hover:text-navy hover:bg-background border border-border/60 transition-colors cursor-pointer flex-shrink-0"
+                      >
+                        <Edit3 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusLabel variant="neutral">{course.type}</StatusLabel>
-                  {lock.locked ? (
+                  {course.type === "Pilihan" && (
                     <span
-                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-background border border-border text-muted"
-                      title={lockReason}
-                    >
-                      <Lock
-                        className="w-3 h-3 flex-shrink-0"
-                        aria-hidden="true"
-                      />
-                      MK Terkunci
-                    </span>
-                  ) : (
-                    course.type === "Pilihan" && (
-                      <span
-                        className={cn(
-                          "px-1.5 py-0.5 rounded text-[9px] font-bold",
+                      className={cn(
+                        "px-1.5 py-0.5 rounded text-[9px] font-bold",
 
-                          isElectiveOpen
-                            ? "bg-teal/10 text-navy border border-teal/30"
-                            : "bg-background text-muted border border-border",
-                        )}
-                      >
-                        {isElectiveOpen ? "Dibuka" : "Ditutup"}
-                      </span>
-                    )
+                        isElectiveOpen
+                          ? "bg-teal/10 text-navy border border-teal/30"
+                          : "bg-background text-muted border border-border",
+                      )}
+                    >
+                      {isElectiveOpen ? "Dibuka" : "Ditutup"}
+                    </span>
                   )}
                 </div>
                 {course.type === "Pilihan" && (

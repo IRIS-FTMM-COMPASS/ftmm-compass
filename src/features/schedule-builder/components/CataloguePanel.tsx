@@ -109,7 +109,7 @@ export default function CataloguePanel({
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Cari kode atau nama mata kuliah"
+          placeholder="Cari kode atau nama MK"
           aria-label="Cari mata kuliah di katalog"
           className="min-h-11 w-full rounded-xl border border-input bg-surface py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
         />

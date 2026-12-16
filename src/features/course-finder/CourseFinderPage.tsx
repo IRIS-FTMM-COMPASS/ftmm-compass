@@ -4,7 +4,6 @@ import { useCatalog } from "@/features/catalog/catalog"
 import CourseDetailView from "@/features/course-finder/components/CourseDetailView"
 import CourseFilterBar from "@/features/course-finder/components/CourseFilterBar"
 import CourseFormModal from "@/features/course-finder/components/CourseFormModal"
-import CourseQuickModal from "@/features/course-finder/components/CourseQuickModal"
 import CourseResultsList from "@/features/course-finder/components/CourseResultsList"
 import { useCourseFilters } from "@/features/course-finder/hooks/useCourseFilters"
 import { usePolling } from "@/features/polling/polling"
@@ -36,7 +35,6 @@ export default function CourseFinder({
     error: pollingError,
     loadDemand,
   } = usePolling()
-  const [selectedCourse, setSelectedCourse] = useState<Course | null>(null)
   const [detailCourse, setDetailCourse] = useState<Course | null>(null)
   const [isCourseFormOpen, setIsCourseFormOpen] = useState(false)
   const [editingCourse, setEditingCourse] = useState<Course | null>(null)
@@ -71,7 +69,6 @@ export default function CourseFinder({
     demandStats[course.code || course.id] ?? 0
   const handleAddToPlanner = (course: Course) => {
     onAddToPlanner(course)
-    setSelectedCourse(null)
   }
 
   if (detailCourse) {
@@ -111,7 +108,7 @@ export default function CourseFinder({
       <CourseResultsList
         filtered={filters.filtered}
         catalogLoading={catalogLoading}
-        onSelectCourse={setSelectedCourse}
+        onSelectCourse={(course) => setDetailCourse(course)}
         currentUser={currentUser}
         onEditCourse={(course) => {
           setEditingCourse(course)
@@ -120,20 +117,6 @@ export default function CourseFinder({
         votesFor={votesFor}
         pollingPeriod={pollingPeriod}
         addedCourseIds={addedCourseIds}
-      />
-      <CourseQuickModal
-        course={selectedCourse}
-        catalog={courses}
-        addedCourseIds={addedCourseIds}
-        onClose={() => setSelectedCourse(null)}
-        onAddToPlanner={handleAddToPlanner}
-        onOpenDetail={(course) => {
-          setDetailCourse(course)
-          setSelectedCourse(null)
-        }}
-        currentUser={currentUser}
-        demandStats={demandStats}
-        minQuorum={pollingPeriod?.min_quorum ?? 0}
       />
       <CourseFormModal
         isOpen={isCourseFormOpen}

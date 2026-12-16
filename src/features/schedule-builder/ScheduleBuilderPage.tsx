@@ -309,7 +309,7 @@ export default function ScheduleBuilderPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors hover:bg-lavender print:hidden"
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary hover:text-navy print:hidden"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 Unduh Jadwal

@@ -116,19 +116,11 @@ export default function CourseDescriptionView({
           {intro}:
         </p>
       )}
-      <ul className="space-y-2 pl-0.5">
+      <ol className="list-decimal space-y-1.5 pl-5 text-sm leading-relaxed text-foreground marker:font-semibold marker:text-navy">
         {items.map((item, idx) => (
-          <li
-            key={idx}
-            className="flex items-start gap-2.5 text-sm text-foreground leading-relaxed group"
-          >
-            <span className="font-mono text-xs font-bold text-navy bg-navy/8 border border-navy/15 px-1.5 py-0.5 rounded-md flex-shrink-0 mt-0.5 select-none">
-              {item.marker}
-            </span>
-            <span className="flex-1">{item.content}</span>
-          </li>
+          <li key={idx}>{item.content}</li>
         ))}
-      </ul>
+      </ol>
     </div>
   )
 }

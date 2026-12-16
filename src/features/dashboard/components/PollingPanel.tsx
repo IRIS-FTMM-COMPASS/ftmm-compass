@@ -114,14 +114,14 @@ export default function PollingPanel({
             </h3>
             <span
               className={cn(
-                "shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold",
+                "shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide",
 
                 surveiFilled
                   ? "bg-success-bg text-success"
-                  : "bg-warning-bg text-warning",
+                  : "bg-danger-bg text-danger",
               )}
             >
-              {surveiFilled ? "Sudah Diisi" : "Belum Diisi"}
+              {surveiFilled ? "SUDAH DIISI" : "BELUM DIISI"}
             </span>
           </div>
           <div className="my-4 border-t border-border/70" />

@@ -115,7 +115,6 @@ Cyan tidak dipakai berlebihan dalam satu komponen yang sama.
 | `--color-scrollbar-thumb-hover` | `#2B54C8` | Thumb scrollbar saat hover (§5.9) |
 | `--color-muted-foreground` | `#647789` | Teks muted |
 | `--color-destructive` | `#DC2626` | Aksi destruktif |
-| `--color-lavender` | `#EDE9FE` | Hover ungu soft tombol Unduh Jadwal (§5.1, pengecualian §11) |
 
 ### 2.4 Warna status
 
@@ -292,8 +291,9 @@ Field form bukan tombol: input/select/textarea tetap minimum 44px (§5.3).
 Transisi bernama (bukan `transition-all` murni bila dapat dihindari), focus-visible ring 2px
 biru dengan offset, keadaan `disabled:opacity-60/70` dan `cursor-not-allowed`
 (lihat `ACTION_CLASS` pada `LoginPage.tsx`). Pengecualian: tombol Unduh Jadwal di
-Schedule Builder berlatar putih (`bg-surface` + border) dan berubah
-`--color-lavender` (ungu soft) saat hover — permintaan produk, lihat §11.
+Schedule Builder lebih kecil dari standar tombol (`h-8`, teks xs), berlatar
+putih (`bg-surface` + border), dan berubah `bg-secondary` saat hover —
+permintaan produk, lihat §11.
 
 ### 5.2 Tautan dan teks aksi
 
@@ -331,9 +331,9 @@ Schedule Builder berlatar putih (`bg-surface` + border) dan berubah
     Kelas Degree Planner — permukaan putih, kode mata kuliah bold, pill tipe di
     kanan atas, nama `muted`, meta mono 11px di bawahnya.
   - **Kartu Course Finder:** mengikuti pola kartu Kelola MK — kode mono navy bold,
-    nama semibold foreground, pill tipe netral lembut (`StatusLabel` neutral),
-    footer terbagi `Semester X` dan `X SKS`; tidak menampilkan label program
-    studi dan label paritas.
+    nama semibold foreground, pill status Aktif/Nonaktif di kanan atas, pill
+    tipe netral lembut (`StatusLabel` neutral), footer terbagi `Semester X` dan
+    `X SKS`; tidak menampilkan label program studi, paritas, dan terkunci.
   - **Kartu keranjang Schedule Builder (pastel):** tiap item berwarna pastel bergilir dari
     `BUILDER_COLOR_PALETTE`/`BUILDER_COLOR_DOTS` (`src/features/schedule-builder/builder.ts`)
     lengkap dengan dot warna; blok mata kuliah pada grid jadwal mingguan memakai warna
@@ -347,7 +347,11 @@ Schedule Builder berlatar putih (`bg-surface` + border) dan berubah
   Peringatan/Borderline → warning; Informasi → info-bg/Blue 800; Netral → neutral-bg.
   Terpilih dan Tersedia wajib dibedakan tegas: yang pertama pejal teal gelap, yang kedua
   hijau sukses lembut — jangan keduanya hijau lembut yang mirip.
-- Warna prodi hanya untuk chip identitas prodi (§2.9).
+- Warna prodi hanya untuk chip identitas prodi (§2.9). Pill status Survei Mata
+Kuliah Pilihan memakai kapital penuh; `Belum Diisi` memakai pasangan error
+lembut (`danger-bg`/`danger`) dan `Sudah Diisi` pasangan success lembut. Pada
+kartu mata kuliah, `Aktif` memakai success lembut dan `Nonaktif` neutral
+abu-abu.
 
 ### 5.6 Navbar atas
 
@@ -407,7 +411,7 @@ sendiri.
 
 Partisi tabel jadwal mengikuti jam kuliah FTMM 50 menit (12 slot, 07.00-18.20;
 slot 6 berakhir 12.20 dan slot 7 mulai 13.00 setelah jeda makan siang).
-`TimetableGrid` dan `BoardGrid` memakai rel dua kolom Jam ke | Pukul per slot
+`TimetableGrid` dan `BoardGrid` memakai rel dua kolom Jam ke | Pukul yang lebar per slot
 jam ke (label mulai slot diletakkan di dalam slot, tidak menabrak garis).
 
 ## 6. Ikon dan logo
@@ -513,9 +517,9 @@ palette baru — jangan menambah makna baru pada slot lama.
 - Warna kategori prodi (§2.9) dipertahankan sebagai pengecualian identitas.
 - Tinggi tombol klik 36px (di bawah standar sentuh 44px) adalah keputusan produk saat ini
   untuk densitas desktop; field form tetap 44px.
-- Tombol Unduh Jadwal (Schedule Builder) putih dengan hover ungu soft
-  (`--color-lavender` `#EDE9FE`) — pengecualian dari tombol primer gradasi brand
-  atas permintaan produk.
+- Tombol Unduh Jadwal (Schedule Builder) lebih kecil dari standar tombol
+  (`h-8`, teks xs), putih dengan hover `bg-secondary` — pengecualian dari tombol
+  primer gradasi brand atas permintaan produk.
 
 ---
 

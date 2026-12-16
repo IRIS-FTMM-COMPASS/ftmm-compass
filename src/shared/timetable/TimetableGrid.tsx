@@ -456,14 +456,14 @@ export default function TimetableGrid({
               className={cn(
                 "flex flex-shrink-0 border-r border-border",
 
-                compact ? "w-[116px]" : "w-[136px]",
+                compact ? "w-[132px]" : "w-[156px]",
               )}
             >
               <span
                 className={cn(
-                  "flex items-center justify-center text-center text-xs font-semibold text-muted",
+                  "flex items-center justify-center border-r border-border/70 text-center text-xs font-semibold text-muted",
 
-                  compact ? "w-8" : "w-10",
+                  compact ? "w-10" : "w-12",
                 )}
               >
                 Jam ke
@@ -491,17 +491,22 @@ export default function TimetableGrid({
               className={cn(
                 "border-r border-border flex-shrink-0 bg-background/50 sticky left-0 z-10",
 
-                compact ? "w-[116px]" : "w-[136px]",
+                compact ? "w-[132px]" : "w-[156px]",
               )}
               style={{ height: `${totalHeight}px` }}
             >
+              <div
+                aria-hidden="true"
+                className="absolute inset-y-0 border-r border-border/70"
+                style={{ left: compact ? 40 : 48 }}
+              />
               {JAM_KE.map((slot) => (
                 <span
                   key={`ke-${slot.ke}`}
                   className={cn(
                     "absolute left-0 text-center font-mono text-muted",
 
-                    compact ? "w-8 text-[10px]" : "w-10 text-xs",
+                    compact ? "w-10 text-[10px]" : "w-12 text-xs",
                   )}
                   style={{
                     top: `${(slot.startMin - GRID_START_MIN) * pxPerMin + 3}px`,
@@ -516,7 +521,7 @@ export default function TimetableGrid({
                   className={cn(
                     "absolute whitespace-nowrap font-mono text-muted",
 
-                    compact ? "left-8 text-[10px]" : "left-10 text-xs",
+                    compact ? "left-10 text-[10px]" : "left-12 text-xs",
                   )}
                   style={{
                     top: `${(slot.startMin - GRID_START_MIN) * pxPerMin + 3}px`,
