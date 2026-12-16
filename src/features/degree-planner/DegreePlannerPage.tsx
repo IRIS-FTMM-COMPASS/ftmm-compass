@@ -547,148 +547,142 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
       <PlannerHeader
+        appliedSummary={appliedSummary}
+        onResetPlan={resetPlan}
+        dragging={dragging}
+        currentUser={user}
+        drafts={drafts}
+        activeDraftId={activeDraftId}
+        onSwitchDraft={switchDraft}
+        onCreateDraft={(name) => void createDraft(name)}
+        onDuplicateDraft={duplicateCurrentDraft}
+        onDeleteDraft={setPendingDeleteDraftId}
+        onResetDraft={resetCurrentDraft}
+        isSaving={isSaving}
+        lastSaved={lastSaved}
+        saveError={saveError}
+        onRetrySave={retrySave}
+      />
 
-            appliedSummary={appliedSummary}
-            onResetPlan={resetPlan}
-            dragging={dragging}
-            currentUser={user}
-            drafts={drafts}
-            activeDraftId={activeDraftId}
-            onSwitchDraft={switchDraft}
-            onCreateDraft={(name) => void createDraft(name)}
-            onDuplicateDraft={duplicateCurrentDraft}
-            onDeleteDraft={setPendingDeleteDraftId}
-            onResetDraft={resetCurrentDraft}
-            isSaving={isSaving}
-            lastSaved={lastSaved}
-            saveError={saveError}
-            onRetrySave={retrySave}
-          />
+      {recordError && (
+        <div className="mb-3 rounded-xl border border-orange/40 bg-orange/10 px-3.5 py-2.5 text-xs font-medium text-orange">
+          {recordError}
+        </div>
+      )}
 
-          {recordError && (
-            <div className="mb-3 rounded-xl border border-orange/40 bg-orange/10 px-3.5 py-2.5 text-xs font-medium text-orange">
-              {recordError}
-            </div>
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+        <button
+          type="button"
+          onClick={() => void handleValidatePlan()}
+          disabled={planValidationPending}
+          className="min-h-9 px-4 rounded-full brand-gradient text-white text-xs font-semibold cursor-pointer hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:opacity-60"
+        >
+          {planValidationPending
+            ? "Memvalidasi rencana..."
+            : "Validasi Rencana Studi"}
+        </button>
+        <div aria-live="polite" className="text-xs text-navy">
+          {planValidation && (
+            <p className="font-semibold">
+              Hasil validasi gateway:{" "}
+              {planValidation.isValid
+                ? `rencana valid, ${planValidation.totalCredits} SKS terencana`
+                : "rencana belum valid"}
+            </p>
           )}
+          {planValidation?.errors.map((message, index) => (
+            <p key={`${message}-${index}`} className="mt-0.5 text-danger">
+              {message}
+            </p>
+          ))}
+          {planValidation?.warnings.map((message, index) => (
+            <p key={`${message}-${index}`} className="mt-0.5 text-foreground">
+              {message}
+            </p>
+          ))}
+          {planValidationError && (
+            <p role="alert" className="mt-0.5 font-semibold text-danger">
+              {planValidationError}
+            </p>
+          )}
+        </div>
+      </div>
 
-          <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
-            <button
-              type="button"
-              onClick={() => void handleValidatePlan()}
-              disabled={planValidationPending}
-              className="min-h-9 px-4 rounded-full brand-gradient text-white text-xs font-semibold cursor-pointer hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:opacity-60"
-            >
-              {planValidationPending
-                ? "Memvalidasi rencana..."
-                : "Validasi Rencana Studi"}
-            </button>
-            <div aria-live="polite" className="text-xs text-navy">
-              {planValidation && (
-                <p className="font-semibold">
-                  Hasil validasi gateway:{" "}
-                  {planValidation.isValid
-                    ? `rencana valid, ${planValidation.totalCredits} SKS terencana`
-                    : "rencana belum valid"}
-                </p>
-              )}
-              {planValidation?.errors.map((message, index) => (
-                <p key={`${message}-${index}`} className="mt-0.5 text-danger">
-                  {message}
-                </p>
-              ))}
-              {planValidation?.warnings.map((message, index) => (
-                <p
-                  key={`${message}-${index}`}
-                  className="mt-0.5 text-foreground"
-                >
-                  {message}
-                </p>
-              ))}
-              {planValidationError && (
-                <p role="alert" className="mt-0.5 font-semibold text-danger">
-                  {planValidationError}
-                </p>
-              )}
-            </div>
-          </div>
+      <SemesterSwitcher
+        id="roadmap-semester"
+        value={activeRoadmapSem}
+        counts={Object.fromEntries(
+          SEMESTERS.map((sem) => [sem, (plan[sem] || []).length]),
+        )}
+        onChange={setActiveRoadmapSem}
+      />
 
-          <SemesterSwitcher
-            id="roadmap-semester"
-            value={activeRoadmapSem}
-            counts={Object.fromEntries(
-              SEMESTERS.map((sem) => [sem, (plan[sem] || []).length]),
-            )}
-            onChange={setActiveRoadmapSem}
-          />
+      <div className="hidden md:block overflow-x-auto pb-1">
+        <div className="flex gap-4 min-w-max">
+          {SEMESTERS.map((sem) => renderSemesterColumn(sem))}
+        </div>
+      </div>
 
-          <div className="hidden md:block overflow-x-auto pb-1">
-            <div className="flex gap-4 min-w-max">
-              {SEMESTERS.map((sem) => renderSemesterColumn(sem))}
-            </div>
-          </div>
+      <div className="md:hidden pb-2">
+        {renderSemesterColumn(activeRoadmapSem)}
+      </div>
 
-          <div className="md:hidden pb-2">
-            {renderSemesterColumn(activeRoadmapSem)}
-          </div>
+      <ElectiveCourseBank
+        pendingCourses={pendingCourses}
+        onDragStartBank={(e, course) => handleDragStart(e, course, "bank")}
+        onDragEnd={handleDragEnd}
+        onSelectCourse={(c) =>
+          setInspectCourse({ course: c, sem: c.semester || 5 })
+        }
+      />
 
-          <ElectiveCourseBank
-            pendingCourses={pendingCourses}
-            onDragStartBank={(e, course) => handleDragStart(e, course, "bank")}
-            onDragEnd={handleDragEnd}
-            onSelectCourse={(c) =>
-              setInspectCourse({ course: c, sem: c.semester || 5 })
-            }
-          />
+      <CoursePickerModal
+        pickerSem={pickerSem}
+        pickerSearch={pickerSearch}
+        setPickerSearch={setPickerSearch}
+        currentProgram={currentProgram}
+        pickerType={pickerType}
+        setPickerType={setPickerType}
+        catalog={catalog}
+        placedMap={placedMap}
+        completedKeys={completedKeys}
+        onClose={() => setPickerSem(null)}
+        onAddCourse={handleAddCourseFromModal}
+        currentSemesterCourses={pickerSem !== null ? plan[pickerSem] || [] : []}
+        activeReligion={activeReligion}
+      />
 
-          <CoursePickerModal
-            pickerSem={pickerSem}
-            pickerSearch={pickerSearch}
-            setPickerSearch={setPickerSearch}
-            currentProgram={currentProgram}
-            pickerType={pickerType}
-            setPickerType={setPickerType}
-            catalog={catalog}
-            placedMap={placedMap}
-            completedKeys={completedKeys}
-            onClose={() => setPickerSem(null)}
-            onAddCourse={handleAddCourseFromModal}
-            currentSemesterCourses={
-              pickerSem !== null ? plan[pickerSem] || [] : []
-            }
-            activeReligion={activeReligion}
-          />
+      <CourseInspectModal
+        course={inspectCourse ? inspectCourse.course : null}
+        currentSem={inspectCourse ? inspectCourse.sem : 1}
+        allPlan={displayPlan}
+        onClose={() => setInspectCourse(null)}
+        onDeleteCourse={deleteCourse}
+        onMarkPassed={async (course, grade) => {
+          const ok = await markPassed(course.code || course.id, grade)
 
-          <CourseInspectModal
-            course={inspectCourse ? inspectCourse.course : null}
-            currentSem={inspectCourse ? inspectCourse.sem : 1}
-            allPlan={displayPlan}
-            onClose={() => setInspectCourse(null)}
-            onDeleteCourse={deleteCourse}
-            onMarkPassed={async (course, grade) => {
-              const ok = await markPassed(course.code || course.id, grade)
+          if (ok) setInspectCourse(null)
 
-              if (ok) setInspectCourse(null)
+          return ok
+        }}
+        onUnmarkPassed={async (recordId) => {
+          const ok = await unmarkPassed(recordId)
 
-              return ok
-            }}
-            onUnmarkPassed={async (recordId) => {
-              const ok = await unmarkPassed(recordId)
+          if (ok) setInspectCourse(null)
 
-              if (ok) setInspectCourse(null)
-
-              return ok
-            }}
-            isMutatingRecord={isMutatingRecord}
-            completedGrade={
-              inspectCourse
-                ? (completedByKey.get(courseKey(inspectCourse.course))
-                    ?.final_grade ?? null)
-                : null
-            }
-            onOpenInCourseFinder={(c) => {
-              onNavigate?.("course-finder", { course: c })
-            }}
-          />
+          return ok
+        }}
+        isMutatingRecord={isMutatingRecord}
+        completedGrade={
+          inspectCourse
+            ? (completedByKey.get(courseKey(inspectCourse.course))
+                ?.final_grade ?? null)
+            : null
+        }
+        onOpenInCourseFinder={(c) => {
+          onNavigate?.("course-finder", { course: c })
+        }}
+      />
 
       {pendingDeleteDraftId && (
         <ConfirmDialog

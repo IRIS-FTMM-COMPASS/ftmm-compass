@@ -287,37 +287,11 @@ export default function PlannerHeader({
         </div>
       )}
 
-      <div className="mb-4 flex flex-col md:flex-row md:items-end justify-between gap-3 flex-shrink-0">
-        <div>
-          <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent mb-1">
-            Rencana Studi (Roadmap)
-          </h3>
-          <p className="hidden text-sm text-muted sm:block">
-            Matkul <span className="font-medium text-navy">Wajib</span> otomatis
-            terkunci di semesternya. Matkul{" "}
-            <span className="font-medium text-navy">Pilihan</span> dapat
-            dipindah-pindah. Matkul yang sudah lulus di transkrip tampil{" "}
-            <span className="font-medium text-navy">terkunci</span> dan tidak
-            ikut disimpan ulang ke skenario.
-          </p>
-        </div>
-        <div className="hidden flex-wrap gap-2.5 items-center md:flex">
-          {LEGEND_ITEMS.map((item) => (
-            <div
-              key={item.label}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface border border-border text-xs shadow-2xs"
-            >
-              {item.icon}
-              <span className="font-semibold text-navy">{item.label}</span>
-              <span
-                className={`text-[9px] font-mono px-1.5 py-0.5 rounded border leading-none font-medium ${item.badgeStyle}`}
-              >
-                {item.badge}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
+      <p className="mb-4 flex-shrink-0 text-sm leading-relaxed text-muted">
+        Mata kuliah wajib terkunci di semesternya, sedangkan mata kuliah pilihan
+        bisa dipindah. Mata kuliah yang sudah lulus terkunci dan tidak disimpan
+        ulang ke skenario.
+      </p>
 
       {dragging && (
         <div className="mb-3 p-3 bg-navy/5 border border-navy/15 rounded-lg flex items-center gap-3 text-sm flex-shrink-0 animate-in fade-in duration-150">
