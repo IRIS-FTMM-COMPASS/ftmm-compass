@@ -343,7 +343,7 @@ export function SemesterColumn({
         </div>
       )}
 
-      <div className="flex-1 p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 md:flex md:flex-col overflow-y-auto min-h-[200px]">
+      <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 md:flex md:flex-col">
         {completedCourses.map((course) => (
           <PlannerCourseCard
             key={course.id}

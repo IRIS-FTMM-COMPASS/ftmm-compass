@@ -206,7 +206,7 @@ export default function ScheduleBuilderPage() {
   }
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div>
       <div className="mx-auto w-full max-w-[1600px] space-y-4">
         {sectionsError && (
           <p

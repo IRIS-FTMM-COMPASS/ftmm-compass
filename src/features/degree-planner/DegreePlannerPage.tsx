@@ -1114,7 +1114,7 @@ export default function DegreePlanner({
   )
 
   return (
-    <div className="h-full flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       <div className="flex gap-1 mb-4 bg-background p-1 rounded-xl border border-border w-fit flex-shrink-0">
         {(
           [
@@ -1221,13 +1221,13 @@ export default function DegreePlanner({
             onChange={setActiveRoadmapSem}
           />
 
-          <div className="hidden md:block flex-1 overflow-x-auto pb-1 min-h-0">
-            <div className="flex gap-4 min-w-max h-full">
+          <div className="hidden md:block overflow-x-auto pb-1">
+            <div className="flex gap-4 min-w-max">
               {SEMESTERS.map((sem) => renderSemesterColumn(sem))}
             </div>
           </div>
 
-          <div className="md:hidden flex-1 min-h-0 overflow-y-auto pb-2">
+          <div className="md:hidden pb-2">
             {renderSemesterColumn(activeRoadmapSem)}
           </div>
 
@@ -1293,7 +1293,7 @@ export default function DegreePlanner({
       )}
 
       {activeTab === "timetable" && (
-        <div className="flex-1 flex flex-col min-h-0">
+        <div className="flex flex-col">
           <div className="mb-4 flex flex-col md:flex-row md:flex-wrap md:justify-between md:items-center gap-3 flex-shrink-0">
             <div>
               <div className="flex items-center gap-2">
@@ -1386,8 +1386,8 @@ export default function DegreePlanner({
             days={TIMETABLE_DAYS}
           />
 
-          <div className="hidden md:flex flex-1 flex-col lg:grid lg:grid-cols-12 gap-4 min-h-0 overflow-y-auto lg:overflow-hidden pb-1 print:flex">
-            <div className="lg:col-span-4 min-h-[380px] lg:h-full min-h-0 flex flex-col">
+          <div className="hidden md:flex flex-col lg:grid lg:grid-cols-12 gap-4 pb-1 print:flex">
+            <div className="lg:col-span-4 flex flex-col">
               <ClassSelectorPanel
                 activeSemester={activeTimetableSem}
                 scheduleIsFinal={isFinal}
@@ -1404,7 +1404,7 @@ export default function DegreePlanner({
               />
             </div>
 
-            <div className="lg:col-span-8 flex flex-col min-h-0 h-full">
+            <div className="lg:col-span-8 flex flex-col">
               <TimetableGrid
                 schedule={dynamicSchedule}
                 days={TIMETABLE_DAYS}

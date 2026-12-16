@@ -83,7 +83,7 @@ export default function ClassSelectorPanel({
   ).length
 
   return (
-    <div className="bg-surface rounded-2xl border border-border p-4 sm:p-5 flex flex-col h-full">
+    <div className="bg-surface rounded-2xl border border-border p-4 sm:p-5 flex flex-col">
       <div className="pb-4 border-b border-border/70 flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
@@ -233,7 +233,7 @@ export default function ClassSelectorPanel({
         </section>
       )}
 
-      <div className="flex-1 overflow-y-auto py-3 space-y-3.5 pr-0.5">
+      <div className="py-3 space-y-3.5">
         {!scheduleIsFinal && (
           <div
             role="status"
