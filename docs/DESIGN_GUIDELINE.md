@@ -362,7 +362,9 @@ dengan tabular figures bila tersedia. Warna status sel memakai pasangan §2.4.
 ### 5.8 Modal, dropdown, popover
 
 Permukaan putih di atas scrim; shadow hanya di sini (elemen melayang). Radius mengikuti
-token; tombol tutup mengikuti standar tombol 36px (§5.1) dengan `aria-label`.
+token; tombol tutup mengikuti standar tombol 36px (§5.1) dengan `aria-label`. Header
+dialog konfirmasi (`ConfirmDialog` — judul dan teks body, mis. Konfirmasi Keluar dan
+Buang Perubahan) rata tengah; tombol aksi di bawahnya tetap dua kolom.
 
 ### 5.9 Scrollbar global
 

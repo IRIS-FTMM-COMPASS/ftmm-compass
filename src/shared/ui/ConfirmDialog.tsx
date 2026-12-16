@@ -147,7 +147,7 @@ export default function ConfirmDialog({
     >
       {icon && <div className="flex justify-center">{icon}</div>}
 
-      <div className="space-y-1">
+      <div className="space-y-1 text-center">
         <h2
           id={labelledBy}
           className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
