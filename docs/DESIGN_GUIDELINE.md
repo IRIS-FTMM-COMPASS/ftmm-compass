@@ -62,7 +62,7 @@ grain texture halus pada momen brand, tipografi Plus Jakarta Sans yang bersahaba
 | Primary Blue | Blue 800 `#245A91` | `--color-navy`, `--color-blue-800` | Teks di atas cyan muda, state aktif, teks display pendukung |
 | | Blue 700 `#286CB0` | `--color-navy-light`, `--color-blue-700`, `--color-primary` | Link, focus ring, ikon interaktif, teks hover |
 | | Blue 500 `#3B8FC8` | `--color-blue-500`, slot `--color-teal` | Aksen terang, ikon, indikator progres |
-| | Blue 600 `#376EE0` | `--color-blue-600` | Fill solid label cakupan program studi (§5.5) |
+| | Blue 600 `#3365D4` | `--color-blue-600` | Teks dan tint lembut label cakupan program studi (§5.5) |
 | | Sky 450 `#438FCA` | `--color-sky-450` | Stop tengah gradient brand |
 | Accent Bright Cyan | Cyan 100 `#DDF1F9` | `--color-cyan-100`, `--color-blue-100`, `--color-teal-light` | Aksen terang: surface lembut, active navigation, badge informasi |
 | | Cyan 200 `#A9E5EB` | `--color-cyan-200` | Stop lembut gradient soft |
@@ -348,13 +348,13 @@ permintaan produk, lihat §11.
   Peringatan/Borderline → warning; Informasi → info-bg/Blue 800; Netral → neutral-bg.
   Terpilih dan Tersedia wajib dibedakan tegas: yang pertama pejal teal gelap, yang kedua
   hijau sukses lembut — jangan keduanya hijau lembut yang mirip.
-- Label cakupan mata kuliah pada kartu Course Finder memakai penulisan yang sama
-  dengan pill tipe (`StatusLabel`) dan border berwarna senada teksnya: PDB
-  Universitas memakai info lembut (varian `info`: bg info-bg, teks dan border
-  navy), PDB Saintek memakai teal lembut (varian `teal`: bg teal-100, teks teal-700,
-  border teal-500), dan label program studi memakai fill solid biru 600 dengan
-  teks putih dan border biru 600. Warna identitas prodi (§2.9) tidak dipakai
-  untuk label cakupan.
+- Label cakupan mata kuliah pada kartu Course Finder memakai penulisan, bentuk,
+  dan tanpa border yang sama dengan pill tipe (`StatusLabel`): PDB Universitas
+  memakai info lembut (varian `info`: bg info-bg, teks navy), PDB Saintek memakai
+  teal lembut (varian `teal`: bg teal-100, teks teal-700), dan label program studi
+  memakai tint biru 600 yang lembut dengan teks biru 600. Warna label program
+  studi adalah biru solid yang dilembutkan menjadi teks di atas tint senada;
+  warna identitas prodi (§2.9) tidak dipakai untuk label cakupan.
 - Warna prodi hanya untuk chip identitas prodi (§2.9). Pill status Survei Mata
 Kuliah Pilihan memakai kapital penuh; `Belum Diisi` memakai pasangan error
 lembut (`danger-bg`/`danger`) dan `Sudah Diisi` pasangan success lembut. Pada

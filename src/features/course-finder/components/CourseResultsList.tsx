@@ -130,25 +130,15 @@ export default function CourseResultsList({
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusLabel variant="neutral">{course.type}</StatusLabel>
                   {course.category === "pdb_univ" && (
-                    <StatusLabel
-                      variant="info"
-                      className="border border-navy/40"
-                    >
-                      PDB Universitas
-                    </StatusLabel>
+                    <StatusLabel variant="info">PDB Universitas</StatusLabel>
                   )}
                   {course.category === "pdb_saintek" && (
-                    <StatusLabel
-                      variant="teal"
-                      className="border border-teal-500/50"
-                    >
-                      PDB Saintek
-                    </StatusLabel>
+                    <StatusLabel variant="teal">PDB Saintek</StatusLabel>
                   )}
                   {course.category === "prodi" && course.program && (
                     <StatusLabel
                       variant="neutral"
-                      className="border border-blue-600 bg-blue-600 text-white"
+                      className="bg-blue-600/10 text-blue-600"
                     >
                       {course.program}
                     </StatusLabel>
