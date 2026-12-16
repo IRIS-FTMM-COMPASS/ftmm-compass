@@ -87,12 +87,12 @@ export default function CourseDetailView({
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <h2
               title={currentCourse.name}
-              className="min-w-0 flex-1 truncate font-heading text-base font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
+              className="min-w-0 truncate font-heading text-base font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
             >
               {currentCourse.name}
             </h2>
             <div className="hidden shrink-0 flex-wrap items-center gap-1.5 min-[560px]:flex">
-              <span className="rounded-full bg-accent px-2.5 py-1 font-mono text-[11px] font-bold text-navy">
+              <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy">
                 {currentCourse.code}
               </span>
               <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy">
