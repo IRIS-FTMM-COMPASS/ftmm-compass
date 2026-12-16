@@ -12,7 +12,6 @@ from api.errors import error_response
 from auth import get_current_user
 from database import get_db
 from models import (
-    AcademicPeriod,
     ClassSchedule,
     ClassSection,
     Course,
@@ -20,7 +19,7 @@ from models import (
     OfferingComponent,
     User,
 )
-from scheduling_common import university_course_ids
+from scheduling_common import current_period_id, university_course_ids
 
 router = APIRouter()
 
@@ -91,13 +90,7 @@ async def _resolve_period_id(
 ) -> UUID | None:
     if requested is not None:
         return requested
-    period_id = (
-        await db.execute(
-            select(AcademicPeriod.academic_period_id).where(
-                AcademicPeriod.is_active.is_(True)
-            )
-        )
-    ).scalars().first()
+    period_id = await current_period_id(db)
     if period_id is None and required:
         raise HTTPException(
             status_code=getattr(

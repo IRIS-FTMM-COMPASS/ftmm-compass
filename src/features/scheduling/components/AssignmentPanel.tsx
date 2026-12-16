@@ -3,6 +3,7 @@ import { AlertCircle, Pin, RefreshCw, Save, Trash2 } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
 import { useSession } from "@/features/auth/session"
 import { canManageSchedule } from "@/features/auth/access"
+import { useSchedulingPeriods } from "@/features/scheduling/hooks/useSchedulingPeriods"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import SearchableCombobox from "@/shared/ui/SearchableCombobox"
 import { TablePager } from "@/shared/ui/TableControls"
@@ -14,7 +15,6 @@ import {
   type AssignmentPreviewGroup,
   type AssignmentPreviewResponse,
   type EligibleCurriculumContext,
-  type PreferencePeriod,
   type SchedulingProgramIdentity,
 } from "../schedulingService"
 
@@ -195,15 +195,18 @@ export default function AssignmentPanel({
 
   const canManage = canManageSchedule(user)
 
-  const [periods, setPeriods] = useState<PreferencePeriod[]>([])
-
-  const [periodId, setPeriodId] = useState("")
-
-  const [periodsLoading, setPeriodsLoading] = useState(true)
-
-  const [periodsError, setPeriodsError] = useState<string | null>(null)
-
-  const [periodReloadKey, setPeriodReloadKey] = useState(0)
+  const {
+    periods,
+    periodId,
+    setPeriodId,
+    isLoading: periodsLoading,
+    error: periodsError,
+    reload: reloadPeriods,
+  } = useSchedulingPeriods({
+    enabled: canManage,
+    load: () => schedulingService.listPreferencePeriods(),
+    initialPeriodId: initialAcademicPeriodId,
+  })
 
   const [selectedContexts, setSelectedContexts] = useState<ContextSelections>(
     {},
@@ -242,61 +245,6 @@ export default function AssignmentPanel({
   const requestSequence = useRef(0)
 
   const consumedBootstrapKey = useRef(0)
-
-  useEffect(() => {
-    if (!canManage) return
-
-    let active = true
-
-    setPeriodsLoading(true)
-
-    setPeriodsError(null)
-
-    schedulingService
-
-      .listPreferencePeriods()
-
-      .then((response) => {
-        if (!active) return
-
-        setPeriods(response.data)
-
-        setPeriodId((current) => {
-          const requestedPeriod = response.data.some(
-            (period) => period.academic_period_id === initialAcademicPeriodId,
-          )
-            ? initialAcademicPeriodId
-            : null
-
-          return (
-            requestedPeriod ||
-            current ||
-            response.meta.current_academic_period_id ||
-            response.data[0]?.academic_period_id ||
-            ""
-          )
-        })
-      })
-
-      .catch((cause) => {
-        if (active)
-          setPeriodsError(
-            apiErrorMessage(
-              cause,
-
-              "Daftar periode akademik tidak dapat dimuat.",
-            ),
-          )
-      })
-
-      .finally(() => {
-        if (active) setPeriodsLoading(false)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [canManage, periodReloadKey, initialAcademicPeriodId])
 
   const applyPreview = (response: AssignmentPreviewResponse) => {
     const selections = selectionsFromPreview(
@@ -837,7 +785,7 @@ export default function AssignmentPanel({
           <span className="text-sm text-navy">{periodsError}</span>
           <button
             type="button"
-            onClick={() => setPeriodReloadKey((key) => key + 1)}
+            onClick={reloadPeriods}
             className={cn(
               buttonClass,
 

@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
 import { AlertCircle, Pencil, Plus, RefreshCw } from "lucide-react"
 import { useSession } from "@/features/auth/session"
-import { canManageSchedule } from "@/features/auth/access"
+import {
+  canManageSchedule,
+  isAdmin as userIsAdmin,
+  isPjProdi as userIsPjProdi,
+} from "@/features/auth/access"
 import { authService } from "@/features/auth/authService"
 import {
   schedulingService,
@@ -113,9 +117,8 @@ function RoleNotice() {
 
 export default function RoomAdminPanel() {
   const { user } = useSession()
-  const isAdmin = user?.role === "admin"
-  const isPjProdi =
-    user?.role === "lecturer" && user.is_program_coordinator === true
+  const isAdmin = userIsAdmin(user)
+  const isPjProdi = userIsPjProdi(user)
   const canView = canManageSchedule(user)
 
   const [rooms, setRooms] = useState<RoomResponse[]>([])

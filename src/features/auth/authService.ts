@@ -1,4 +1,10 @@
-import { ApiError, apiFetch, authHeaders } from "@/shared/api/client"
+import {
+  ApiError,
+  apiErrorMessage,
+  apiFetch,
+  apiFieldErrors,
+  authHeaders,
+} from "@/shared/api/client"
 import {
   clearSession,
   readToken,
@@ -156,25 +162,6 @@ export interface ResetPasswordResponse {
   temporary_password: string
 }
 
-export interface FieldIssue {
-  field: string
-  message: string
-  code?: string
-}
-
-export class AuthApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-    readonly code: string | null,
-    readonly details: FieldIssue[],
-    readonly retryAfter: number | null,
-  ) {
-    super(message)
-    this.name = "AuthApiError"
-  }
-}
-
 type TokenRenewedListener = (expiresInSeconds: number) => void
 
 const tokenRenewedListeners = new Set<TokenRenewedListener>()
@@ -188,49 +175,15 @@ function notifyTokenRenewed(expiresInSeconds: number): void {
   tokenRenewedListeners.forEach((listener) => listener(expiresInSeconds))
 }
 
-function normalizeDetails(raw: unknown): FieldIssue[] {
-  if (!Array.isArray(raw)) return []
-  const issues: FieldIssue[] = []
-  for (const entry of raw) {
-    if (!entry || typeof entry !== "object") continue
-    const item = entry as Record<string, unknown>
-    let field = ""
-    if (typeof item.field === "string") {
-      field = item.field
-    } else if (Array.isArray(item.loc)) {
-      const parts = item.loc.filter(
-        (part) => part !== "body" && part !== "query" && part !== "path",
-      )
-      field = String(parts[parts.length - 1] ?? "")
-    }
-    const message =
-      typeof item.message === "string"
-        ? item.message
-        : typeof item.msg === "string"
-          ? item.msg
-          : ""
-    if (!field || !message) continue
-    issues.push({
-      field,
-      message,
-      code: typeof item.code === "string" ? item.code : undefined,
-    })
-  }
-  return issues
-}
-
 export function authErrorMessage(error: unknown, fallback: string): string {
-  if (error instanceof AuthApiError || error instanceof ApiError) {
-    return error.message || fallback
-  }
+  if (error instanceof ApiError) return apiErrorMessage(error, fallback)
   if (error instanceof Error && error.message) return error.message
   return fallback
 }
 
 export function fieldErrors(error: unknown): Record<string, string> {
-  if (!(error instanceof AuthApiError)) return {}
   return Object.fromEntries(
-    error.details.map((issue) => [issue.field, issue.message]),
+    apiFieldErrors(error).map((issue) => [issue.field, issue.message]),
   )
 }
 
@@ -255,21 +208,10 @@ async function request<T>(
       auth: options.auth !== false,
     })
   } catch (error) {
-    if (error instanceof ApiError) {
-      throw new AuthApiError(
-        error.message,
-        error.status,
-        error.code ?? null,
-        normalizeDetails(error.details),
-        error.retryAfter,
-      )
-    }
-    throw new AuthApiError(
+    if (error instanceof ApiError) throw error
+    throw new ApiError(
       "Tidak dapat terhubung ke layanan. Silakan coba lagi.",
       0,
-      null,
-      [],
-      null,
     )
   }
 }

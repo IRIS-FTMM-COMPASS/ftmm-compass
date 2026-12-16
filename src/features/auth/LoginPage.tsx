@@ -13,8 +13,8 @@ import {
   Mail,
   User,
 } from "lucide-react"
+import { ApiError } from "@/shared/api/client"
 import {
-  AuthApiError,
   authService,
   authErrorMessage,
   copyToClipboard,
@@ -76,7 +76,7 @@ const MODE_COPY: Record<
 const INACTIVE_ACCOUNT_MESSAGE = "Akun Anda dinonaktifkan oleh admin"
 
 function isInactiveAccountError(error: unknown): boolean {
-  if (!(error instanceof AuthApiError)) return false
+  if (!(error instanceof ApiError)) return false
 
   return (
     error.code === "account_inactive" ||

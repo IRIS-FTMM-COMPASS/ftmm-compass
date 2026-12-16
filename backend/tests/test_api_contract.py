@@ -1,5 +1,6 @@
 """Regresi kontrak API dua tier antara jalur kanonik dan jalur lawas."""
 
+import json
 import uuid
 from contextlib import contextmanager
 from unittest.mock import patch
@@ -10,6 +11,9 @@ from fastapi import HTTPException, Request
 from fastapi.testclient import TestClient
 from pytest import fixture, mark
 from rate_limit import limiter
+
+from features.scheduling.routers._common import service_error_response
+from features.scheduling.services.errors import ServiceError
 
 OFFLINE_CHATBOT_URL = "http://127.0.0.1:59999"
 INTERNAL_SECRET = "kontrak-rahasia-9f3a"
@@ -202,6 +206,32 @@ def assert_sprint9_parity(canonical, legacy, expected_status):
         return result
 
     assert shape(canonical) == shape(legacy)
+
+
+def test_service_error_response_standard_envelope():
+    response = service_error_response(
+        ServiceError(403, "forbidden", "Ditolak.", [{"field": "x", "code": "y"}])
+    )
+    assert response.status_code == 403
+    body = json.loads(response.body)
+    assert body["detail"] == "Ditolak."
+    assert body["error"] == {
+        "code": "forbidden",
+        "message": "Ditolak.",
+        "details": [{"field": "x", "code": "y"}],
+    }
+
+
+def test_service_error_response_conflicts_bare_envelope():
+    details = [{"course_code": "II4042"}]
+    response = service_error_response(
+        ServiceError(409, "conflicts_exist", "Bentrok.", details),
+        no_detail_codes=frozenset({"conflicts_exist"}),
+    )
+    body = json.loads(response.body)
+    assert "detail" not in body
+    assert body["error"]["conflicts"] == details
+    assert body["error"]["details"] == details
 
 
 @mark.parametrize(

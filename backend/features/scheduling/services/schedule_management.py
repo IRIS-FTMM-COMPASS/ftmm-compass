@@ -1,23 +1,19 @@
 """Edit manual, finalisasi, pembukaan kunci, dan catatan perubahan jadwal."""
 
-import math
 from collections import defaultdict
-from dataclasses import dataclass, field
 from datetime import datetime, time as time_value, timezone
 from typing import Any
 from uuid import UUID
 
 from fastapi import status
-from sqlalchemy import and_, or_, select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from notification_service import notify_role, period_label
 from models import (
     AcademicPeriod,
-    ClassInstructorAssignment,
     ClassSchedule,
     ClassSection,
-    Course,
     CourseOffering,
     CourseOfferingEligibility,
     Curriculum,
@@ -34,7 +30,6 @@ from models import (
 )
 from schemas import (
     BoardClassItem,
-    BoardConflictItem,
     ClassMoveRequest,
     ClassMoveResponse,
     EditLogEntry,
@@ -47,39 +42,14 @@ from schemas import (
 )
 from scheduling_common import all_study_program_ids, hour_end, is_valid_block
 
-from ..conflicts import ConflictBlock, detect_conflicts
-from ..scheduler import current_input_revision, latest_completed_run
+from ..scheduler import (
+    DEFAULT_SECTION_CAPACITY,
+    current_input_revision,
+    latest_completed_run,
+)
+from .blocks import Block, detect_block_conflicts, load_blocks
 from . import UNPROCESSABLE
 from .errors import ServiceError
-
-
-@dataclass
-class _Block:
-    section_id: UUID
-    section_code: str
-    course_code: str
-    course_name: str
-    credits: int
-    schedule_id: UUID | None
-    program_id: UUID | None
-    program_code: str
-    program_ids: set[UUID] = field(default_factory=set)
-    day: int = 0
-    start: int = 0
-    end: int = 0
-    room_id: UUID | None = None
-    room_label: str = ""
-    curriculum_course_ids: set[UUID] = field(default_factory=set)
-    lecturer_keys: set[str] = field(default_factory=set)
-    lecturer_names: list[str] = field(default_factory=list)
-
-    @property
-    def room_key(self) -> str:
-        if self.room_id is not None:
-            return f"id:{self.room_id}"
-        if self.room_label:
-            return f"name:{self.room_label.strip().casefold()}"
-        return ""
 
 
 def _failure(
@@ -95,13 +65,6 @@ def field_failure(field_name: str, message: str, code: str) -> ServiceError:
         message,
         [{"field": field_name, "message": message, "code": code}],
     )
-
-
-def _hour(value: time_value | None, *, ceiling: bool = False) -> int:
-    if value is None:
-        return 0
-    minutes = value.hour * 60 + value.minute
-    return math.ceil(minutes / 60) if ceiling else minutes // 60
 
 
 async def _section_period(
@@ -133,148 +96,7 @@ async def _section_period(
     return row.ClassSection, row.AcademicPeriod
 
 
-async def _load_blocks(db: AsyncSession, period_id: UUID) -> list[_Block]:
-    rows = (
-        await db.execute(
-            select(
-                ClassSection.class_section_id.label("section_id"),
-                ClassSection.section_code.label("section_code"),
-                Course.course_code.label("course_code"),
-                Course.course_name.label("course_name"),
-                CurriculumCourse.credits_total.label("credits"),
-                StudyProgram.study_program_id.label("program_id"),
-                StudyProgram.program_code.label("program_code"),
-                ClassSchedule.class_schedule_id.label("schedule_id"),
-                ClassSchedule.day_of_week.label("day"),
-                ClassSchedule.start_time.label("start_time"),
-                ClassSchedule.end_time.label("end_time"),
-                ClassSchedule.room_id.label("room_id"),
-                ClassSchedule.room_name.label("room_name"),
-                Room.room_code.label("room_code"),
-                CurriculumCourse.curriculum_course_id.label("curriculum_course_id"),
-                ClassInstructorAssignment.user_id.label("assigned_user_id"),
-                User.full_name.label("assigned_name"),
-            )
-            .join(
-                OfferingComponent,
-                ClassSection.offering_component_id
-                == OfferingComponent.offering_component_id,
-            )
-            .join(
-                CourseOffering,
-                CourseOffering.course_offering_id
-                == OfferingComponent.course_offering_id,
-            )
-            .join(Course, CourseOffering.course_id == Course.course_id)
-            .outerjoin(
-                CourseOfferingEligibility,
-                CourseOfferingEligibility.course_offering_id
-                == CourseOffering.course_offering_id,
-            )
-            .outerjoin(
-                CurriculumCourse,
-                CurriculumCourse.curriculum_course_id
-                == CourseOfferingEligibility.curriculum_course_id,
-            )
-            .outerjoin(
-                Curriculum,
-                Curriculum.curriculum_id == CurriculumCourse.curriculum_id,
-            )
-            .outerjoin(
-                StudyProgram,
-                StudyProgram.study_program_id == Curriculum.study_program_id,
-            )
-            .outerjoin(
-                ClassSchedule,
-                ClassSchedule.class_section_id == ClassSection.class_section_id,
-            )
-            .outerjoin(Room, Room.room_id == ClassSchedule.room_id)
-            .outerjoin(
-                ClassInstructorAssignment,
-                and_(
-                    ClassInstructorAssignment.class_section_id
-                    == ClassSection.class_section_id,
-                    ClassInstructorAssignment.academic_period_id == period_id,
-                    ClassInstructorAssignment.is_active.is_(True),
-                ),
-            )
-            .outerjoin(
-                User,
-                and_(
-                    User.user_id == ClassInstructorAssignment.user_id,
-                    User.is_active.is_(True),
-                    User.role == "lecturer",
-                ),
-            )
-            .where(CourseOffering.academic_period_id == period_id)
-            .order_by(
-                StudyProgram.program_code,
-                Course.course_code,
-                ClassSection.section_code,
-                ClassSchedule.day_of_week,
-                ClassSchedule.start_time,
-            )
-        )
-    ).all()
-
-    blocks: dict[tuple[UUID, UUID | None], _Block] = {}
-    for row in rows:
-        key = (row.section_id, row.schedule_id)
-        block = blocks.get(key)
-        if block is None:
-            block = _Block(
-                section_id=row.section_id,
-                section_code=row.section_code,
-                course_code=row.course_code,
-                course_name=row.course_name,
-                credits=row.credits or 0,
-                schedule_id=row.schedule_id,
-                program_id=row.program_id,
-                program_code=row.program_code or "",
-                day=row.day or 0,
-                start=_hour(row.start_time),
-                end=_hour(row.end_time, ceiling=True),
-                room_id=row.room_id,
-                room_label=row.room_code or row.room_name or "",
-                lecturer_keys=(
-                    {str(row.assigned_user_id)}
-                    if row.assigned_user_id is not None and row.assigned_name
-                    else set()
-                ),
-                lecturer_names=(
-                    [row.assigned_name]
-                    if row.assigned_user_id is not None and row.assigned_name
-                    else []
-                ),
-            )
-            blocks[key] = block
-        if row.program_id is not None:
-            block.program_ids.add(row.program_id)
-        if row.curriculum_course_id is not None:
-            block.curriculum_course_ids.add(row.curriculum_course_id)
-
-    return list(blocks.values())
-
-
-def _conflicts(blocks: list[_Block]) -> list[BoardConflictItem]:
-    return detect_conflicts(
-        [
-            ConflictBlock(
-                section_id=block.section_id,
-                day=block.day,
-                start=block.start,
-                end=block.end,
-                room_id=block.room_id,
-                room_code=block.room_label,
-                lecturer_ids=frozenset(UUID(key) for key in block.lecturer_keys),
-                detailed=False,
-            )
-            for block in blocks
-        ]
-    )
-
-
-def _class_item(block: _Block, state: str) -> BoardClassItem:
+def _class_item(block: Block, state: str) -> BoardClassItem:
     return BoardClassItem(
         class_section_id=str(block.section_id),
         section_code=block.section_code,
@@ -304,7 +126,7 @@ def _class_item(block: _Block, state: str) -> BoardClassItem:
     )
 
 
-def _snapshot(block: _Block) -> dict[str, object]:
+def _snapshot(block: Block) -> dict[str, object]:
     return {
         "day_of_week": block.day,
         "start_hour": block.start,
@@ -327,7 +149,7 @@ async def _program_states(
     return {row.study_program_id: row for row in rows}
 
 
-def _has_valid_schedule(block: _Block) -> bool:
+def _has_valid_schedule(block: Block) -> bool:
     return (
         block.day > 0
         and block.end > block.start
@@ -337,9 +159,9 @@ def _has_valid_schedule(block: _Block) -> bool:
 
 
 def _unassigned_details(
-    blocks: list[_Block], study_program_id: UUID
+    blocks: list[Block], study_program_id: UUID
 ) -> list[dict[str, object]]:
-    grouped: dict[UUID, list[_Block]] = defaultdict(list)
+    grouped: dict[UUID, list[Block]] = defaultdict(list)
     for block in blocks:
         if study_program_id in block.program_ids:
             grouped.setdefault(block.section_id, []).append(block)
@@ -368,9 +190,9 @@ async def _preference_assessment(
     db: AsyncSession,
     period_id: UUID,
     study_program_id: UUID,
-    blocks: list[_Block],
+    blocks: list[Block],
 ) -> tuple[list[FinalizeWarning], FinalizeCompleteness]:
-    valid_by_section: dict[UUID, _Block] = {}
+    valid_by_section: dict[UUID, Block] = {}
     for block in blocks:
         if (
             study_program_id in block.program_ids
@@ -490,7 +312,7 @@ async def move_class(
         )
     section, period = section_context
 
-    blocks = await _load_blocks(db, period.academic_period_id)
+    blocks = await load_blocks(db, period.academic_period_id, active_lecturer_only=True)
     block = next((item for item in blocks if item.section_id == section_id), None)
     if block is None:
         return _failure(
@@ -543,7 +365,7 @@ async def move_class(
             "invalid_room_owner",
             "Ruang kuliah tidak dimiliki oleh program studi ini.",
         )
-    capacity = section.capacity or 40
+    capacity = section.capacity or DEFAULT_SECTION_CAPACITY
     if room.capacity < capacity:
         return field_failure(
             "room_id",
@@ -578,9 +400,9 @@ async def move_class(
     schedule.room_name = room.room_code
     await db.flush()
 
-    block.day = payload.day_of_week
-    block.start = payload.start_hour
-    block.end = end_hour
+    block.day_of_week = payload.day_of_week
+    block.start_hour = payload.start_hour
+    block.end_hour = end_hour
     block.room_id = room.room_id
     block.room_label = room.room_code
     after = _snapshot(block)
@@ -597,15 +419,11 @@ async def move_class(
     )
     conflicts = [
         conflict
-        for conflict in _conflicts(blocks)
+        for conflict in detect_block_conflicts(blocks, detailed=False)
         if section_id
         in {UUID(conflict.class_section_a_id), UUID(conflict.class_section_b_id)}
     ]
-    state = "final" if any(
-        states[program_id].state == "final"
-        for program_id in block.program_ids
-        if program_id in states
-    ) else "in_progress"
+    state = "in_progress"
     item = _class_item(block, state)
     input_revision = await current_input_revision(
         db, period.academic_period_id, actor_program
@@ -632,11 +450,11 @@ async def finalize_period(
     if status_row is not None and status_row.state == "final":
         return _failure(409, "schedule_final", "Jadwal prodi sudah final.")
 
-    blocks = await _load_blocks(db, period_id)
+    blocks = await load_blocks(db, period_id, active_lecturer_only=True)
     blocks_by_section = {block.section_id: block for block in blocks}
     hard_conflicts = [
         conflict
-        for conflict in _conflicts(blocks)
+        for conflict in detect_block_conflicts(blocks, detailed=False)
         if actor_program
         in (
             blocks_by_section[UUID(conflict.class_section_a_id)].program_ids
@@ -831,7 +649,7 @@ async def unlock_period(
             .where(CourseOffering.academic_period_id == period_id)
         )
     ).scalars().all()
-    blocks = await _load_blocks(db, period_id)
+    blocks = await load_blocks(db, period_id, active_lecturer_only=True)
     state_by_section = {block.section_id: block.program_id for block in blocks}
     for section_id in section_ids:
         db.add(

@@ -4,46 +4,29 @@ from fastapi import APIRouter, Depends, Query
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.errors import error_response
 from auth import get_current_user
+from authz import actor_scope
 from database import get_db
 from models import User
 from schemas import BoardData, BoardResponse, ConflictListResponse
 
 from ..services import schedule_reads as reads
 from ..services.errors import ServiceError
+from ._common import service_error_response as _reject
 
 router = APIRouter()
 
 
-def _reject(error: ServiceError) -> JSONResponse:
-    return error_response(
-        error.status_code,
-        error.code,
-        error.message,
-        detail=error.message,
-        details=error.details,
-    )
 
 
 def _scope(user: User) -> tuple[bool, str | None, bool]:
     """Kembali: izin edit admin, prodi PJ, izin edit pada metadata."""
-    profile = user.lecturer_profile
-    actor = (
-        str(profile.study_program_id)
-        if (
-            user.role == "lecturer"
-            and profile is not None
-            and profile.is_program_coordinator
-            and profile.study_program_id
-        )
-        else None
-    )
-    return (
-        user.role == "admin" and user.is_active,
-        actor,
-        user.role == "admin" or actor is not None,
-    )
+    actor = actor_scope(user)
+    if actor is None:
+        return False, None, False
+    if actor.is_admin:
+        return True, None, True
+    return False, str(actor.program_id), True
 
 
 @router.get("/scheduling/board", response_model=BoardResponse)

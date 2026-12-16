@@ -4,6 +4,7 @@ import {
   type AuthUser,
   type ProfileUpdatePayload,
 } from "@/features/auth/authService"
+import { isPjProdi } from "@/features/auth/access"
 import { useSession } from "@/features/auth/session"
 
 const ROLE_LABEL_MAP: Record<string, string> = {
@@ -104,7 +105,7 @@ export function useProfileEditor() {
   }
 
   const roleLabel = user?.role
-    ? user.role === "lecturer" && user.is_program_coordinator
+    ? isPjProdi(user)
       ? "PJ Prodi"
       : ROLE_LABEL_MAP[user.role] || user.role
     : "Mahasiswa Aktif"

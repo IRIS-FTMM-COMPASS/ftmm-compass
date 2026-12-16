@@ -5,12 +5,13 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
 from fastapi.responses import JSONResponse
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from academics import current_period, period_payload
 from api.errors import error_response
 from auth import get_current_user
+from authz import is_admin
 from database import get_db
 from models import AcademicPeriod, User
 from schemas import AcademicPeriodResponse
@@ -31,7 +32,7 @@ def _period_item(period: AcademicPeriod) -> dict:
 
 
 def _require_admin(current_user: User) -> JSONResponse | None:
-    if current_user.role != "admin":
+    if not is_admin(current_user):
         return error_response(
             status.HTTP_403_FORBIDDEN,
             "forbidden",
@@ -79,9 +80,11 @@ async def activate_academic_period(
             "Periode akademik tidak ditemukan.",
             detail="Periode akademik tidak ditemukan.",
         )
-    rows = (await db.execute(select(AcademicPeriod))).scalars().all()
-    for period in rows:
-        period.is_active = period.academic_period_id == period_id
+    await db.execute(
+        update(AcademicPeriod).values(
+            is_active=AcademicPeriod.academic_period_id == period_id
+        )
+    )
     await db.commit()
     await db.refresh(target)
     return {"data": _period_item(target)}

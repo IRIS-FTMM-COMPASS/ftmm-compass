@@ -18,6 +18,7 @@ import {
 } from "lucide-react"
 import { useSession } from "@/features/auth/session"
 import { canManageSchedule } from "@/features/auth/access"
+import { useSchedulingPeriods } from "@/features/scheduling/hooks/useSchedulingPeriods"
 import {
   apiErrorMessage,
   apiFieldErrors,
@@ -320,15 +321,19 @@ export default function InstructorMappingPanel({
 
   const formOpenerRef = useRef<HTMLElement | null>(null)
 
-  const [periods, setPeriods] = useState<InstructorPeriod[]>([])
-
-  const [periodId, setPeriodId] = useState("")
-
-  const [periodsLoading, setPeriodsLoading] = useState(true)
-
-  const [periodsError, setPeriodsError] = useState<string | null>(null)
-
-  const [periodReloadKey, setPeriodReloadKey] = useState(0)
+  const {
+    periods,
+    periodId,
+    setPeriodId,
+    isLoading: periodsLoading,
+    error: periodsError,
+    reload: reloadPeriods,
+  } = useSchedulingPeriods({
+    enabled: canManage,
+    load: () => schedulingService.listInstructorPeriods(),
+    initialPeriodId: initialAcademicPeriodId,
+    preferActive: true,
+  })
 
   const [references, setReferences] = useState<InstructorReferenceResponse[]>(
     [],
@@ -388,62 +393,6 @@ export default function InstructorMappingPanel({
   const [copying, setCopying] = useState(false)
 
   const [copyError, setCopyError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!canManage) return
-
-    let active = true
-
-    setPeriodsLoading(true)
-
-    setPeriodsError(null)
-
-    schedulingService
-
-      .listInstructorPeriods()
-
-      .then((response) => {
-        if (!active) return
-
-        setPeriods(response.data)
-
-        setPeriodId((current) => {
-          const requestedPeriod = response.data.some(
-            (period) => period.academic_period_id === initialAcademicPeriodId,
-          )
-            ? initialAcademicPeriodId
-            : null
-
-          return (
-            requestedPeriod ||
-            current ||
-            response.data.find((period) => period.is_active)
-              ?.academic_period_id ||
-            response.data[0]?.academic_period_id ||
-            ""
-          )
-        })
-      })
-
-      .catch((cause) => {
-        if (active)
-          setPeriodsError(
-            apiErrorMessage(
-              cause,
-
-              "Daftar periode akademik tidak dapat dimuat.",
-            ),
-          )
-      })
-
-      .finally(() => {
-        if (active) setPeriodsLoading(false)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [canManage, periodReloadKey, initialAcademicPeriodId])
 
   useEffect(() => {
     if (!canManage || !periodId) return
@@ -1207,7 +1156,7 @@ export default function InstructorMappingPanel({
               <span className="text-sm text-orange">{periodsError}</span>
               <button
                 type="button"
-                onClick={() => setPeriodReloadKey((key) => key + 1)}
+                onClick={reloadPeriods}
                 className={cn(buttonClass, "border border-border text-navy")}
               >
                 <RefreshCw className="h-4 w-4" aria-hidden="true" /> Coba lagi
