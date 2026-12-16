@@ -112,7 +112,6 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         user={user}
         dashboardData={dashboardData}
         adminStats={adminStats}
-        period={period}
         displayedSchedule={displayedSchedule}
         hasConflict={hasConflict}
         onNavigate={onNavigate}

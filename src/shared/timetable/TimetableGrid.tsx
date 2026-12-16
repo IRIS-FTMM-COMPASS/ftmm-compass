@@ -470,14 +470,22 @@ export default function TimetableGrid({
             >
               <span
                 className={cn(
-                  "flex items-center justify-center whitespace-nowrap border-r border-border/70 text-center text-xs font-semibold text-muted",
+                  "flex items-center justify-center whitespace-nowrap border-r border-border/70 text-center font-heading font-semibold text-foreground",
 
-                  compact ? "w-10" : "w-12",
+                  compact
+                    ? "w-10 p-2.5 text-xs"
+                    : "w-12 p-2.5 text-xs lg:p-3 lg:text-sm",
                 )}
               >
                 Jam ke
               </span>
-              <span className="flex flex-1 items-center px-2 text-xs font-semibold text-muted">
+              <span
+                className={cn(
+                  "flex flex-1 items-center justify-center text-center font-heading font-semibold text-foreground",
+
+                  compact ? "p-2.5 text-xs" : "p-2.5 text-xs lg:p-3 lg:text-sm",
+                )}
+              >
                 Pukul
               </span>
             </div>

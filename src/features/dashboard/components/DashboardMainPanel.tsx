@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   BookOpen,
   CheckCircle2,
-  ChevronRight,
   Database,
   Server,
 } from "lucide-react"
@@ -14,13 +13,11 @@ import type {
 } from "@/features/dashboard/dashboardService"
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
 import { TIMETABLE_DAYS, type ScheduleItem } from "@/shared/domain/models"
-import type { AcademicPeriod } from "@/shared/academic-period/academicService"
 
 interface DashboardMainPanelProps {
   user: AuthUser | null
   dashboardData: DashboardMeResponse | null
   adminStats: AdminDashboardStats | null
-  period: AcademicPeriod | null
   displayedSchedule: ScheduleItem[]
   hasConflict: boolean
   onNavigate: (page: string) => void
@@ -33,20 +30,12 @@ export default function DashboardMainPanel({
 
   adminStats,
 
-  period,
-
   displayedSchedule,
 
   hasConflict,
 
   onNavigate,
 }: DashboardMainPanelProps) {
-  const scheduleStatus =
-    dashboardData?.schedule_status &&
-    dashboardData.schedule_status !== "Jadwal final"
-      ? dashboardData.schedule_status
-      : null
-
   return (
     <>
       {user?.role === "admin" ? (
@@ -133,35 +122,12 @@ export default function DashboardMainPanel({
                   ? "Jadwal Mengajar Dosen Minggu Ini"
                   : "Jadwal Perkuliahan Minggu Ini"}
               </h3>
-              {scheduleStatus && (
-                <span
-                  role="status"
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 px-2 py-0.5 rounded-full text-xs font-medium text-navy bg-teal-100 border border-teal-500/40"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="h-1.5 w-1.5 rounded-full bg-teal-500"
-                  />
-                  {scheduleStatus}
-                </span>
-              )}
-              <span className="text-xs font-mono text-muted bg-background border border-border px-2 py-0.5 rounded">
-                {period?.label ?? "—"}, {period?.week_label ?? ""}
-              </span>
               {hasConflict && (
                 <span className="flex items-center gap-1 text-xs font-medium text-danger bg-danger/8 px-2 py-0.5 rounded-full border border-danger/20">
                   <AlertTriangle className="w-3 h-3" /> Bentrok
                 </span>
               )}
             </div>
-            {user?.role === "student" && (
-              <button
-                onClick={() => onNavigate("degree-planner")}
-                className="min-h-9 min-w-11 px-4 whitespace-nowrap shrink-0 text-sm font-medium brand-gradient bg-clip-text text-transparent hover:brightness-110 transition flex items-center gap-1 cursor-pointer"
-              >
-                Buka di Degree Planner <ChevronRight className="w-4 h-4" />
-              </button>
-            )}
           </div>
 
           <div className="p-4">
