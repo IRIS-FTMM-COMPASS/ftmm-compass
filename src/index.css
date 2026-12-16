@@ -54,6 +54,8 @@
   --color-border: #dfe8ef;
   --color-input: #dfe8ef;
   --color-ring: #286cb0;
+  --color-scrollbar-thumb: #3365d4;
+  --color-scrollbar-thumb-hover: #2b54c8;
 
   /* shadcn/ui semantic tokens mapped to the palette */
   --color-primary: #286cb0;
@@ -159,6 +161,33 @@
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar-thumb) transparent;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-scrollbar-thumb);
+    border-radius: 999px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-scrollbar-thumb-hover);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
   }
 
   h1,
