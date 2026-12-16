@@ -429,6 +429,24 @@ slot 6 berakhir 12.20 dan slot 7 mulai 13.00 setelah jeda makan siang).
 jam ke dengan baris slot seragam dan sel rel terpusat seperti tabel BoardGrid
 (label mulai slot diletakkan di dalam slot, tidak menabrak garis).
 
+### 5.11 Halaman Survei Mata Kuliah Pilihan
+
+- Header mengikuti pola Preferensi Jadwal (judul besar di kiri, deskripsi di
+  bawahnya, tombol pill `Kembali ke Dashboard` di kanan atas), dilanjutkan
+  kotak notice periode dan deadline pengisian dari periode polling aktif.
+- Isi halaman dua kartu pertanyaan putih `rounded-xl`: multicheck MK Pilihan
+  berpeluang dibuka pada semester target (paritas periode, prodi mahasiswa
+  atau cakupan fakultas/universitas, MK aktif) dengan baris `Other:` plus
+  input teks, lalu textarea MK yang ingin diulang beserta contoh jawaban.
+- Batas centang multicheck adalah `min(max_votes_per_student, 3)`; urutan
+  mencentang menjadi prioritas vote 1 sampai N. Counter `X dari N dipilih`
+  tampil sebagai status. Checkbox memakai pola `h-4 w-4 accent-blue-700`;
+  field form tetap minimum 44px.
+- Satu tombol primer `Simpan` di bawah halaman menyimpan sekaligus daftar
+  pilihan (vote prioritas) dan teks Other/ulang lewat
+  `PUT /api/v1/polling/my-survey-texts`. Perubahan belum tersimpan dijaga
+  `useDiscardGuard` dengan dialog `Buang perubahan?` pada tombol kembali.
+
 ## 6. Ikon dan logo
 
 ### 6.1 Ikon UI

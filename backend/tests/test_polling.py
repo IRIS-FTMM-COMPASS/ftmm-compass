@@ -582,3 +582,54 @@ def test_delete_vote_leaves_old_periods_untouched(client, db_session):
     assert uuid.UUID(period["period_id"]) not in remaining_periods
     assert len(remaining_periods) == 1
 
+
+def test_survey_texts_roundtrip_and_upsert(client, db_session):
+    period = _active_period(client, None)
+    headers = _create_user(
+        client,
+        db_session,
+        role="student",
+        semester=_voter_semester(period["term"]),
+    )
+
+    initial = client.get("/api/v1/polling/my-survey-texts", headers=headers)
+    assert initial.status_code == 200, initial.text
+    assert initial.json() == {"other_course_text": None, "retake_text": None}
+
+    saved = client.put(
+        "/api/v1/polling/my-survey-texts",
+        headers=headers,
+        json={
+            "other_course_text": "  MK Pilihan Luar Biasa ",
+            "retake_text": "MK Metode Statistika karena nilai E",
+        },
+    )
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["other_course_text"] == "MK Pilihan Luar Biasa"
+    assert saved.json()["retake_text"] == "MK Metode Statistika karena nilai E"
+
+    updated = client.put(
+        "/api/v1/polling/my-survey-texts",
+        headers=headers,
+        json={"other_course_text": "   ", "retake_text": "MK Kalkulus, mengulang"},
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["other_course_text"] is None
+    assert updated.json()["retake_text"] == "MK Kalkulus, mengulang"
+
+    fetched = client.get("/api/v1/polling/my-survey-texts", headers=headers)
+    assert fetched.status_code == 200, fetched.text
+    assert fetched.json() == updated.json()
+
+
+def test_survey_texts_reject_non_student(client, pj_headers):
+    response = client.get("/api/v1/polling/my-survey-texts", headers=pj_headers)
+    assert response.status_code == 403, response.text
+
+    denied = client.put(
+        "/api/v1/polling/my-survey-texts",
+        headers=pj_headers,
+        json={"other_course_text": "X", "retake_text": "Y"},
+    )
+    _assert_error(denied, 403, "forbidden")
+

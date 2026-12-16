@@ -28,6 +28,16 @@ export interface SubmitVotePayload {
   priority: 1 | 2 | 3
 }
 
+export interface SurveyTexts {
+  other_course_text: string | null
+  retake_text: string | null
+}
+
+export interface SurveyTextsPayload {
+  other_course_text: string | null
+  retake_text: string | null
+}
+
 export interface CourseDemandItem {
   course_id: string
   course_code: string
@@ -128,6 +138,20 @@ export const pollingService = {
       `/api/v1/polling/votes/${encodeURIComponent(courseId)}`,
       { method: "DELETE", auth: true },
     )
+  },
+
+  getMySurveyTexts(): Promise<SurveyTexts> {
+    return apiFetch<SurveyTexts>("/api/v1/polling/my-survey-texts", {
+      auth: true,
+    })
+  },
+
+  saveMySurveyTexts(payload: SurveyTextsPayload): Promise<SurveyTexts> {
+    return apiFetch<SurveyTexts>("/api/v1/polling/my-survey-texts", {
+      method: "PUT",
+      body: payload,
+      auth: true,
+    })
   },
 
   getDemandAnalytics(studyProgram?: string): Promise<DemandAnalyticsResponse> {

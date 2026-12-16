@@ -14,6 +14,7 @@ from sqlalchemy import (
     String,
     Text,
     Time,
+    UniqueConstraint,
     func,
     text,
 )
@@ -230,6 +231,46 @@ class ElectiveCourseVote(Base):
     polling_period: Mapped["ElectivePollingPeriod"] = relationship(
         "ElectivePollingPeriod",
         back_populates="votes",
+    )
+
+
+class ElectiveSurveyResponse(Base):
+    __tablename__ = "elective_survey_responses"
+    __table_args__ = (
+        UniqueConstraint(
+            "polling_period_id",
+            "user_id",
+            name="uq_elective_survey_responses_period_user",
+        ),
+    )
+
+    response_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+    polling_period_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("elective_polling_periods.polling_period_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.user_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    other_course_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    retake_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
     )
 
 

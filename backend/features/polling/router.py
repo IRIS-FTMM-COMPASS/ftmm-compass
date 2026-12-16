@@ -18,6 +18,8 @@ from schemas import (
     CreatePollingPeriodRequest,
     ElectiveVoteRequest,
     ElectiveVoteResponse,
+    SurveyTextRequest,
+    SurveyTextResponse,
     CourseDemandItem,
     DemandAnalyticsResponse,
 )
@@ -27,6 +29,7 @@ from models import (
     User,
     ElectivePollingPeriod,
     ElectiveCourseVote,
+    ElectiveSurveyResponse,
     StudentProfile,
     StudyProgram,
     Course,
@@ -206,6 +209,85 @@ async def get_my_votes(
         )
         for v in votes
     ]
+
+
+@router.get("/polling/my-survey-texts", response_model=SurveyTextResponse)
+async def get_my_survey_texts(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if current_user.role != "student":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Akses ditolak: Hanya mahasiswa yang memiliki jawaban survei.",
+        )
+
+    active_period = (await db.execute(_active_period_query())).scalars().first()
+    if not active_period:
+        return SurveyTextResponse()
+
+    stmt = select(ElectiveSurveyResponse).where(
+        ElectiveSurveyResponse.polling_period_id == active_period.polling_period_id,
+        ElectiveSurveyResponse.user_id == current_user.user_id,
+    )
+    response = (await db.execute(stmt)).scalars().first()
+    if not response:
+        return SurveyTextResponse()
+
+    return SurveyTextResponse(
+        other_course_text=response.other_course_text,
+        retake_text=response.retake_text,
+    )
+
+
+@router.put("/polling/my-survey-texts", response_model=SurveyTextResponse)
+async def save_my_survey_texts(
+    payload: SurveyTextRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if current_user.role != "student":
+        return _reject(
+            status.HTTP_403_FORBIDDEN,
+            "forbidden",
+            "Hanya mahasiswa yang dapat mengisi survei mata kuliah pilihan.",
+        )
+
+    active_period = (await db.execute(_active_period_query())).scalars().first()
+    if not active_period:
+        return _reject(
+            status.HTTP_400_BAD_REQUEST,
+            "no_active_period",
+            "Tidak ada periode polling pra-KRS yang sedang aktif.",
+        )
+
+    other_text = (payload.other_course_text or "").strip() or None
+    retake_text = (payload.retake_text or "").strip() or None
+
+    stmt = select(ElectiveSurveyResponse).where(
+        ElectiveSurveyResponse.polling_period_id == active_period.polling_period_id,
+        ElectiveSurveyResponse.user_id == current_user.user_id,
+    )
+    existing = (await db.execute(stmt)).scalars().first()
+    if existing is None:
+        existing = ElectiveSurveyResponse(
+            polling_period_id=active_period.polling_period_id,
+            user_id=current_user.user_id,
+            other_course_text=other_text,
+            retake_text=retake_text,
+        )
+        db.add(existing)
+    else:
+        existing.other_course_text = other_text
+        existing.retake_text = retake_text
+
+    await db.flush()
+    await db.refresh(existing)
+
+    return SurveyTextResponse(
+        other_course_text=existing.other_course_text,
+        retake_text=existing.retake_text,
+    )
 
 
 @router.post("/polling/votes", response_model=ElectiveVoteResponse)

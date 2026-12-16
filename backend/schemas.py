@@ -438,6 +438,16 @@ class ElectiveVoteResponse(BaseModel):
     created_at: str
 
 
+class SurveyTextRequest(BaseModel):
+    other_course_text: Optional[str] = Field(default=None, max_length=500)
+    retake_text: Optional[str] = Field(default=None, max_length=2000)
+
+
+class SurveyTextResponse(BaseModel):
+    other_course_text: Optional[str] = None
+    retake_text: Optional[str] = None
+
+
 class CourseDemandItem(BaseModel):
     course_id: str
     course_code: str
