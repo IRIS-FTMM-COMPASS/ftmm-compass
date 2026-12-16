@@ -250,6 +250,7 @@ class ChatResponse(BaseModel):
     reply: str
     updated_profile: StudentProfile
     plan_payload: Optional[DegreePlanPayload] = None
+    widget_payload: Optional[Dict[str, Any]] = None
     action_type: Optional[str] = None
     missing_slots: List[str] = Field(default_factory=list)
     routing_mode: Optional[str] = None

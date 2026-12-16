@@ -32,6 +32,7 @@ from models import (
     SchedulePeriodSettings,
     ScheduleProgramStatus,
     StudentCourseRecord,
+    StudentCurriculumAssignment,
     StudentProfile as StudentProfileModel,
     StudyProgram,
     Timetable,
@@ -469,21 +470,53 @@ async def _student_schedule(db: AsyncSession, user_id) -> list[DashboardSchedule
     if timetable is None:
         return []
 
+    curriculum_id = (
+        select(StudentCurriculumAssignment.curriculum_id)
+        .where(
+            StudentCurriculumAssignment.student_curriculum_assignment_id
+            == timetable.student_curriculum_assignment_id
+        )
+        .scalar_subquery()
+    )
+    credits_subquery = (
+        select(CurriculumCourse.credits_total)
+        .where(
+            CurriculumCourse.curriculum_id == curriculum_id,
+            CurriculumCourse.course_id == Course.course_id,
+        )
+        .limit(1)
+        .scalar_subquery()
+    )
     rows = (
         await db.execute(
-            select(ClassSchedule, ClassSection, OfferingComponent, CourseOffering, Course)
+            select(
+                ClassSchedule,
+                ClassSection,
+                OfferingComponent,
+                CourseOffering,
+                Course,
+                credits_subquery.label("credits"),
+            )
             .join(ClassSection, ClassSection.class_section_id == ClassSchedule.class_section_id)
             .join(TimetableItem, TimetableItem.class_section_id == ClassSection.class_section_id)
             .join(OfferingComponent, OfferingComponent.offering_component_id == ClassSection.offering_component_id)
             .join(CourseOffering, CourseOffering.course_offering_id == OfferingComponent.course_offering_id)
             .join(Course, Course.course_id == CourseOffering.course_id)
+            .options(selectinload(ClassSchedule.room))
             .where(TimetableItem.timetable_id == timetable.timetable_id)
             .order_by(ClassSchedule.day_of_week, ClassSchedule.start_time)
         )
     ).all()
     return [
-        _schedule_item(index, schedule, section, course)
-        for index, (schedule, section, _component, _offering, course) in enumerate(rows)
+        _schedule_item(
+            index,
+            schedule,
+            section,
+            course,
+            credits=int(credits or 0),
+            room=schedule.room,
+        )
+        for index, (schedule, section, _component, _offering, course, credits) in enumerate(rows)
     ]
 
 
