@@ -71,10 +71,6 @@ export default function AppShell() {
 
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false)
 
-  const [plannerInitialTab, setPlannerInitialTab] = useState<
-    "roadmap" | "timetable"
-  >("roadmap")
-
   const [finderInitialCourse, setFinderInitialCourse] = useState<Course | null>(
     null,
   )
@@ -275,16 +271,12 @@ export default function AppShell() {
     page: string,
 
     options?: {
-      tab?: "roadmap" | "timetable"
-
       course?: Course
 
       returnTo?: Page
     },
   ) => {
     const validPage = isPage(page) ? page : "dashboard"
-
-    setPlannerInitialTab(options?.tab || "roadmap")
 
     setFinderInitialCourse(options?.course || null)
 
@@ -550,10 +542,7 @@ export default function AppShell() {
                 />
               )}
               {visiblePage === "degree-planner" && (
-                <DegreePlanner
-                  onNavigate={handleNavigate}
-                  initialTab={plannerInitialTab}
-                />
+                <DegreePlanner onNavigate={handleNavigate} />
               )}
               {visiblePage === "schedule-builder" && <ScheduleBuilderPage />}
               {visiblePage === "chatbot" && (

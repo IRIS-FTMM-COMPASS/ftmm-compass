@@ -1,10 +1,10 @@
 import { AlertTriangle, X } from "lucide-react"
 import type { ClassSection } from "@/shared/domain/models"
 import { cn } from "@/shared/utils"
+import StatusLabel from "@/shared/ui/StatusLabel"
 import {
   BUILDER_COLOR_DOTS,
   BUILDER_COLOR_PALETTE,
-  parityLabel,
   sectionOptionLabel,
   type BuilderCartItem,
 } from "../builder"
@@ -14,6 +14,7 @@ interface CartItemCardProps {
   sections: ClassSection[] | undefined
   loading: boolean
   conflict: boolean
+  isOpen: boolean
   onToggleEnabled: (enabled: boolean) => void
   onRemove: () => void
   onSectionChange: (sectionId: string) => void
@@ -27,6 +28,8 @@ export default function CartItemCard({
   loading,
 
   conflict,
+
+  isOpen,
 
   onToggleEnabled,
 
@@ -84,11 +87,16 @@ export default function CartItemCard({
         </button>
       </div>
 
-      <p className="font-mono text-[11px] opacity-80">
-        {item.credits} SKS • Semester {item.semester} •{" "}
-        {parityLabel(item.parity)}
-        {item.prodiAbbr ? ` • ${item.prodiAbbr}` : ""}
-      </p>
+      <div className="flex flex-wrap items-center gap-2">
+        <StatusLabel variant="neutral">{item.type}</StatusLabel>
+        <StatusLabel variant={isOpen ? "success" : "neutral"}>
+          {isOpen ? "Dibuka" : "Ditutup"}
+        </StatusLabel>
+      </div>
+      <div className="flex items-center justify-between text-xs text-muted">
+        <span>{item.credits} SKS</span>
+        <span>Semester {item.semester}</span>
+      </div>
 
       <div className="space-y-1">
         <label

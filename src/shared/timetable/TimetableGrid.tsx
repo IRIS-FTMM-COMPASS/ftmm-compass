@@ -56,7 +56,6 @@ interface TimetableGridProps {
   onNavigate?: (
     page: string,
     options?: {
-      tab?: "roadmap" | "timetable"
       course?: unknown
     },
   ) => void
@@ -459,7 +458,12 @@ export default function TimetableGrid({
             !compact && internalScroll && "h-full",
           )}
         >
-          <div className="flex border-b border-border bg-background/50 sticky top-0 z-20">
+          <div
+            className={cn(
+              "flex border-b border-border bg-background/50",
+              internalScroll && "sticky top-0 z-20",
+            )}
+          >
             <div
               className={cn(
                 "flex flex-shrink-0 border-r border-border",
@@ -686,9 +690,7 @@ export default function TimetableGrid({
               </p>
             </div>
             <button
-              onClick={() =>
-                onNavigate?.("degree-planner", { tab: "timetable" })
-              }
+              onClick={() => onNavigate?.("schedule-builder")}
               className="min-h-9 px-2 text-xs font-medium text-danger hover:underline flex-shrink-0 whitespace-nowrap cursor-pointer"
             >
               Perbaiki &rarr;

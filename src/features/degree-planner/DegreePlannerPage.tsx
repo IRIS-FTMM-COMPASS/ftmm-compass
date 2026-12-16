@@ -1,23 +1,10 @@
 import { useState, useEffect, useMemo, useRef } from "react"
-import { BookOpen, Calendar } from "lucide-react"
-import { cn } from "@/shared/utils"
-import {
-  Course,
-  type CourseOffering,
-  type ClassSection,
-  formatTime,
-  getOfferingForCourse,
-  ScheduleItem,
-  TIMETABLE_DAYS,
-} from "@/shared/domain/models"
+import { Course } from "@/shared/domain/models"
 import { SEMESTERS } from "@/shared/domain/academics"
 import { courseReligion } from "@/shared/domain/course"
-import TimetableGrid from "@/shared/timetable/TimetableGrid"
-import DailyScheduleAccordion from "@/shared/timetable/DailyScheduleAccordion"
 import {
   PlacedCourse,
   SemesterState,
-  Tab,
   DegreePlannerProps,
   canDrop,
   courseKey,
@@ -31,106 +18,20 @@ import {
 import CoursePickerModal from "@/features/degree-planner/components/CoursePickerModal"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import CourseInspectModal from "@/features/degree-planner/components/CourseInspectModal"
-import ClassSelectorPanel from "@/features/degree-planner/components/ClassSelectorPanel"
-import {
-  markConflicts,
-  type ScheduleConflictDetail,
-  type ScheduleValidationResult,
-  type SectionAlternative,
-  type TimetableConflict,
-} from "@/shared/domain/timetable"
 import { usePlanner } from "@/features/degree-planner/state/planner"
 import { useSession } from "@/features/auth/session"
-import { useAcademicPeriod } from "@/shared/academic-period/academic"
-import { ApiError, apiErrorMessage } from "@/shared/api/client"
-import {
-  classSectionService,
-  mapClassSection,
-  type SectionSelectionInput,
-} from "@/features/degree-planner/services/classSectionService"
+import { apiErrorMessage } from "@/shared/api/client"
 import {
   planValidationService,
   type PlanValidationResult,
 } from "@/features/degree-planner/services/planValidationService"
-import { useReloadableFetch } from "@/features/degree-planner/state/useReloadableFetch"
-import {
-  timetableService,
-  type TimetableSelectionInput,
-} from "@/features/degree-planner/services/timetableService"
-import { useSchedulingStatus } from "@/features/scheduling/hooks/useSchedulingStatus"
-
-const EMPTY_SECTIONS: Record<string, ClassSection[]> = {}
-
-function buildTimetableSelections(
-  codes: string[],
-
-  offerings: CourseOffering[],
-
-  selectedSections: Record<string, string>,
-): TimetableSelectionInput[] {
-  return codes.flatMap((code) => {
-    const offering = offerings.find((item) => item.courseCode === code)
-
-    const sectionId = offering
-      ? (selectedSections[offering.courseId] ??
-        selectedSections[code] ??
-        offering.sections[0]?.sectionId)
-      : selectedSections[code]
-
-    return sectionId ? [{ course_code: code, section_id: sectionId }] : []
-  })
-}
-
-function selectionSignature(selections: TimetableSelectionInput[]): string {
-  return selections
-
-    .map((selection) => `${selection.course_code}:${selection.section_id}`)
-
-    .sort()
-
-    .join("|")
-}
 
 export type { PlacedCourse } from "@/features/degree-planner/types"
 
-function toConflictDetail(conflict: TimetableConflict): ScheduleConflictDetail {
-  return {
-    courseACode: conflict.codeA,
-
-    courseAName: conflict.courseA,
-
-    sectionAId: "",
-
-    sectionACode: conflict.sectionA,
-
-    courseBCode: conflict.codeB,
-
-    courseBName: conflict.courseB,
-
-    sectionBId: "",
-
-    sectionBCode: conflict.sectionB,
-
-    day: conflict.day,
-
-    start: formatTime(conflict.start),
-
-    end: formatTime(conflict.end),
-  }
-}
-
-export default function DegreePlanner({
-  onNavigate,
-
-  initialTab,
-}: DegreePlannerProps) {
-  const { period } = useAcademicPeriod()
-
+export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
   const planner = usePlanner()
 
   const { user } = useSession()
-
-  const { isFinal } = useSchedulingStatus()
 
   const currentProgram = user?.student_profile?.study_program ?? null
 
@@ -142,8 +43,6 @@ export default function DegreePlanner({
     activeDraftId,
 
     plan,
-
-    isLoading,
 
     setPlan,
 
@@ -173,8 +72,6 @@ export default function DegreePlanner({
 
     resetPlan,
 
-    setSchedule,
-
     completedBySemester,
 
     completedByKey,
@@ -188,8 +85,6 @@ export default function DegreePlanner({
     error: recordError,
   } = planner
 
-  const [activeTab, setActiveTab] = useState<Tab>(initialTab || "roadmap")
-
   const [pendingDeleteDraftId, setPendingDeleteDraftId] = useState<
     string | null
   >(null)
@@ -197,10 +92,6 @@ export default function DegreePlanner({
   const [activeRoadmapSem, setActiveRoadmapSem] = useState<number>(() =>
     Math.min(8, Math.max(1, user?.student_profile?.current_semester ?? 1)),
   )
-
-  useEffect(() => {
-    setActiveTab(initialTab || "roadmap")
-  }, [initialTab])
 
   const [pickerSem, setPickerSem] = useState<number | null>(null)
 
@@ -216,55 +107,6 @@ export default function DegreePlanner({
     sem: number
   } | null>(null)
 
-  const [activeTimetableSem, setActiveTimetableSem] = useState<number>(() =>
-    Math.min(8, Math.max(1, user?.student_profile?.current_semester ?? 1)),
-  )
-
-  const [timetableSemesterResolved, setTimetableSemesterResolved] =
-    useState(false)
-
-  const timetableSemesterResolvedRef = useRef(false)
-
-  useEffect(() => {
-    if (timetableSemesterResolvedRef.current || isLoading) return
-
-    // The plan is only meaningful once drafts have been loaded from the
-
-    // server. While the session is still resolving the drafts are empty, so
-
-    // resolving here would be one-shot and skip the semester switch below.
-
-    if (drafts.length === 0 && !activeDraftId) return
-
-    timetableSemesterResolvedRef.current = true
-
-    // A saved plan can place courses outside the student's current semester.
-
-    const firstPopulated = SEMESTERS.find((sem) => (plan[sem]?.length ?? 0) > 0)
-
-    if (firstPopulated === undefined) {
-      // Every loaded draft is empty. Keep the current semester, but seed the
-
-      // saved signature so hydration cannot send a destructive empty PUT that
-
-      // would wipe a previously saved timetable.
-
-      timetableSavedSignatureRef.current = effectiveSignature
-    } else if ((plan[activeTimetableSem]?.length ?? 0) === 0) {
-      // Switch before hydration/autosave are enabled so saved sections are
-
-      // restored for the populated semester instead of an empty one.
-
-      setActiveTimetableSem(firstPopulated)
-    }
-
-    setTimetableSemesterResolved(true)
-  }, [isLoading, plan, activeTimetableSem, drafts.length, activeDraftId])
-
-  const [selectedSections, setSelectedSections] = useState<
-    Record<string, string>
-  >({})
-
   const [planValidation, setPlanValidation] =
     useState<PlanValidationResult | null>(null)
 
@@ -275,20 +117,6 @@ export default function DegreePlanner({
   )
 
   const planValidationController = useRef<AbortController | null>(null)
-
-  const [timetableSaveStatus, setTimetableSaveStatus] = useState<
-    "idle" | "saving" | "saved" | "error"
-  >("idle")
-
-  const timetableHydratedRef = useRef(false)
-
-  const [timetableHydrated, setTimetableHydrated] = useState(false)
-
-  const timetableSavedSignatureRef = useRef<string | null>(null)
-
-  const timetableTouchedRef = useRef(false)
-
-  const timetableMountedRef = useRef(true)
 
   const activeReligion = useMemo(() => {
     const completed = Object.values(completedBySemester).flat()
@@ -645,403 +473,6 @@ export default function DegreePlanner({
     }))
   }
 
-  const currentTimetableCourses = useMemo(
-    () => plan[activeTimetableSem] || [],
-
-    [plan, activeTimetableSem],
-  )
-
-  const timetableCodes = useMemo(
-    () => [
-      ...new Set(
-        currentTimetableCourses.map((course) => course.code || course.id),
-      ),
-    ],
-
-    [currentTimetableCourses],
-  )
-
-  const timetableCodeKey = timetableCodes.join("|")
-
-  const sectionsState = useReloadableFetch<Record<string, ClassSection[]>>(
-    (signal) => {
-      if (timetableCodes.length === 0) return null
-
-      return Promise.all(
-        timetableCodes.map(async (code) => {
-          try {
-            const dtos = await classSectionService.list(code, signal)
-
-            return [code, dtos.map(mapClassSection)] as const
-          } catch (error) {
-            if (signal.aborted) throw error
-
-            if (error instanceof ApiError && error.status === 404) {
-              return [code, []] as const
-            }
-
-            throw error
-          }
-        }),
-      ).then((entries) => Object.fromEntries(entries))
-    },
-
-    [timetableCodeKey],
-
-    "Jadwal kelas tidak dapat dimuat.",
-
-    EMPTY_SECTIONS,
-  )
-
-  const sectionsByCourse = sectionsState.data ?? EMPTY_SECTIONS
-
-  const offerings = useMemo(
-    () =>
-      currentTimetableCourses.map((course) =>
-        getOfferingForCourse(
-          course,
-
-          sectionsByCourse[course.code || course.id] ?? [],
-        ),
-      ),
-
-    [currentTimetableCourses, sectionsByCourse],
-  )
-
-  const effectiveSelections = useMemo(
-    () => buildTimetableSelections(timetableCodes, offerings, selectedSections),
-
-    [timetableCodes, offerings, selectedSections],
-  )
-
-  const effectiveSignature = useMemo(
-    () => selectionSignature(effectiveSelections),
-
-    [effectiveSelections],
-  )
-
-  useEffect(() => {
-    timetableMountedRef.current = true
-
-    return () => {
-      timetableMountedRef.current = false
-    }
-  }, [])
-
-  useEffect(() => {
-    if (!timetableSemesterResolved || timetableHydratedRef.current) return
-
-    // The initial empty fetch leaves stale section data; wait for the
-
-    // resolved semester's sections before hydrating saved selections.
-
-    if (
-      sectionsState.status !== "ready" ||
-      !timetableCodes.every((code) => sectionsByCourse[code] !== undefined)
-    ) {
-      return
-    }
-
-    // Nothing to hydrate from the API. Mark hydration complete so an empty
-
-    // selection set can still be persisted to clear a stale timetable.
-
-    if (
-      timetableCodes.length === 0 ||
-      !offerings.some((offering) => offering.sections.length > 0)
-    ) {
-      timetableHydratedRef.current = true
-
-      setTimetableHydrated(true)
-
-      return
-    }
-
-    timetableHydratedRef.current = true
-
-    if (timetableTouchedRef.current) {
-      setTimetableHydrated(true)
-
-      return
-    }
-
-    timetableService
-
-      .get()
-
-      .then((response) => {
-        if (!timetableMountedRef.current || timetableTouchedRef.current) {
-          return
-        }
-
-        const savedByCode = new Map(
-          response.selections
-
-            .filter((item) => timetableCodes.includes(item.course_code))
-
-            .map((item) => [item.course_code, item.section_id] as const),
-        )
-
-        if (savedByCode.size > 0) {
-          const restoredEntries: Record<string, string> = {}
-
-          offerings.forEach((offering) => {
-            const sectionId = savedByCode.get(offering.courseCode)
-
-            if (sectionId) restoredEntries[offering.courseId] = sectionId
-          })
-
-          timetableSavedSignatureRef.current = selectionSignature(
-            buildTimetableSelections(timetableCodes, offerings, {
-              ...selectedSections,
-
-              ...restoredEntries,
-            }),
-          )
-
-          setSelectedSections((prev) => {
-            if (timetableTouchedRef.current) return prev
-
-            return { ...prev, ...restoredEntries }
-          })
-        }
-      })
-
-      .catch(() => {})
-
-      .finally(() => {
-        if (timetableMountedRef.current) setTimetableHydrated(true)
-      })
-  }, [
-    timetableSemesterResolved,
-
-    sectionsState.status,
-
-    timetableCodes,
-
-    offerings,
-
-    selectedSections,
-
-    sectionsByCourse,
-  ])
-
-  useEffect(() => {
-    if (!timetableSemesterResolved || !timetableHydrated) return
-
-    if (effectiveSignature === timetableSavedSignatureRef.current) return
-
-    // shortcut: empty selections never clear the timetable; the backend
-
-    // replaces all rows, so add a scoped clear endpoint before allowing it.
-
-    if (effectiveSelections.length === 0) return
-
-    const controller = new AbortController()
-
-    setTimetableSaveStatus("saving")
-
-    const timer = window.setTimeout(() => {
-      timetableService
-
-        .replace(effectiveSelections, controller.signal)
-
-        .then(() => {
-          if (controller.signal.aborted) return
-
-          timetableSavedSignatureRef.current = effectiveSignature
-
-          setTimetableSaveStatus("saved")
-
-          window.dispatchEvent(new Event("timetable-updated"))
-        })
-
-        .catch(() => {
-          if (!controller.signal.aborted) setTimetableSaveStatus("error")
-        })
-    }, 500)
-
-    return () => {
-      window.clearTimeout(timer)
-
-      controller.abort()
-    }
-  }, [
-    timetableSemesterResolved,
-
-    timetableHydrated,
-
-    effectiveSignature,
-
-    effectiveSelections,
-  ])
-
-  const validationState = useReloadableFetch<ScheduleValidationResult>(
-    (signal) => {
-      if (sectionsState.status !== "ready") return null
-
-      const selections: SectionSelectionInput[] = offerings.flatMap(
-        (offering) => {
-          const sectionId =
-            selectedSections[offering.courseId] ??
-            offering.sections[0]?.sectionId
-
-          return sectionId
-            ? [{ courseCode: offering.courseCode, sectionId }]
-            : []
-        },
-      )
-
-      if (selections.length === 0) return null
-
-      return classSectionService.validate(selections, signal)
-    },
-
-    [offerings, selectedSections, sectionsState.status],
-
-    "Validasi bentrok tidak dapat dimuat.",
-  )
-
-  const validation = validationState.data
-
-  const { dynamicSchedule, conflicts } = useMemo(() => {
-    const COLOR_PALETTE = [
-      "bg-teal/20 text-navy border-teal/50",
-
-      "bg-sky-100 text-navy border-sky-400/40",
-
-      "bg-navy/10 text-navy border-navy/30",
-
-      "bg-teal-100 text-teal-700 border-teal-500/40",
-
-      "bg-cyan-100 text-navy border-cyan-400/50",
-
-      "bg-success-bg text-success border-success/30",
-    ]
-
-    const items: ScheduleItem[] = []
-
-    offerings.forEach((offering, index) => {
-      const section =
-        offering.sections.find(
-          (candidate) =>
-            candidate.sectionId === selectedSections[offering.courseId],
-        ) ?? offering.sections[0]
-
-      if (!section) return
-
-      section.schedules.forEach((slot) => {
-        items.push({
-          id: `${offering.courseId}-${section.sectionId}-${slot.dayOfWeek}-${slot.start}`,
-
-          course: offering.courseName,
-
-          code: offering.courseCode,
-
-          sectionCode: section.sectionCode,
-
-          day: slot.day,
-
-          start: slot.start,
-
-          duration: slot.end - slot.start,
-
-          color: COLOR_PALETTE[index % COLOR_PALETTE.length],
-
-          room: slot.room,
-
-          lecturer: section.lecturer,
-        })
-      })
-    })
-
-    const localConflicts = markConflicts(items)
-
-    const displayedConflicts: ScheduleConflictDetail[] = validation
-      ? validation.conflicts
-      : localConflicts.map(toConflictDetail)
-
-    if (validation) {
-      const conflictingSections = new Set<string>()
-
-      validation.conflicts.forEach((conflict) => {
-        conflictingSections.add(
-          `${conflict.courseACode}:${conflict.sectionACode}`,
-        )
-
-        conflictingSections.add(
-          `${conflict.courseBCode}:${conflict.sectionBCode}`,
-        )
-      })
-
-      items.forEach((item) => {
-        item.conflict = conflictingSections.has(
-          `${item.code}:${item.sectionCode}`,
-        )
-      })
-    }
-
-    return { dynamicSchedule: items, conflicts: displayedConflicts }
-  }, [offerings, selectedSections, validation])
-
-  // Jadwal semester aktif menjadi sumber untuk widget dashboard.
-
-  useEffect(() => {
-    setSchedule(dynamicSchedule)
-  }, [dynamicSchedule, setSchedule])
-
-  const handleSelectSection = (courseId: string, sectionId: string) => {
-    timetableTouchedRef.current = true
-
-    setSelectedSections((prev) => ({
-      ...prev,
-
-      [courseId]: sectionId,
-    }))
-  }
-
-  const handleApplyAlternative = (alternative: SectionAlternative) => {
-    const offering = offerings.find(
-      (candidate) => candidate.courseCode === alternative.courseCode,
-    )
-
-    if (!offering) return
-
-    timetableTouchedRef.current = true
-
-    sectionsState.update((prev) => {
-      const current = prev?.[alternative.courseCode] ?? []
-
-      if (current.some((s) => s.sectionId === alternative.section.sectionId)) {
-        return prev
-      }
-
-      return {
-        ...(prev ?? EMPTY_SECTIONS),
-
-        [alternative.courseCode]: [...current, alternative.section],
-      }
-    })
-
-    setSelectedSections((prev) => ({
-      ...prev,
-
-      [offering.courseId]: alternative.section.sectionId,
-    }))
-  }
-
-  const handleAutoResolveConflicts = () => {
-    const applied = new Set<string>()
-
-    validation?.alternatives.forEach((alternative) => {
-      if (applied.has(alternative.courseCode)) return
-
-      applied.add(alternative.courseCode)
-
-      handleApplyAlternative(alternative)
-    })
-  }
-
   useEffect(() => () => planValidationController.current?.abort(), [])
 
   const handleValidatePlan = async () => {
@@ -1115,39 +546,8 @@ export default function DegreePlanner({
 
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
-      <div className="flex gap-1 mb-4 bg-background p-1 rounded-xl border border-border w-fit flex-shrink-0">
-        {(
-          [
-            { key: "roadmap", label: "Roadmap Studi", icon: BookOpen },
+      <PlannerHeader
 
-            { key: "timetable", label: "Jadwal Aktif", icon: Calendar },
-          ] as const
-        ).map((tab) => {
-          const Icon = tab.icon
-
-          return (
-            <button
-              key={tab.key}
-              onClick={() => setActiveTab(tab.key)}
-              aria-pressed={activeTab === tab.key}
-              className={cn(
-                "flex items-center gap-2 px-4 min-h-9 rounded-lg text-sm font-medium transition-all cursor-pointer",
-
-                activeTab === tab.key
-                  ? "brand-gradient text-white shadow-sm"
-                  : "text-muted hover:text-navy",
-              )}
-            >
-              <Icon className="w-4 h-4" />
-              {tab.label}
-            </button>
-          )
-        })}
-      </div>
-
-      {activeTab === "roadmap" && (
-        <>
-          <PlannerHeader
             appliedSummary={appliedSummary}
             onResetPlan={resetPlan}
             dragging={dragging}
@@ -1289,131 +689,6 @@ export default function DegreePlanner({
               onNavigate?.("course-finder", { course: c })
             }}
           />
-        </>
-      )}
-
-      {activeTab === "timetable" && (
-        <div className="flex flex-col">
-          <div className="mb-4 flex flex-col md:flex-row md:flex-wrap md:justify-between md:items-center gap-3 flex-shrink-0">
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
-                  Jadwal Kuliah Aktif
-                </h3>
-                <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded-md bg-teal-100 text-navy border border-teal-500/40">
-                  {period?.label ?? "—"}
-                </span>
-              </div>
-              <p className="text-xs text-muted mt-0.5">
-                Konfigurasikan kelas perkuliahan mahasiswa untuk melihat jadwal
-                mingguan dan menyelesaikan bentrok waktu.
-              </p>
-              {timetableSaveStatus !== "idle" && (
-                <p
-                  role="status"
-                  aria-live="polite"
-                  className={cn(
-                    "mt-1 text-xs font-medium",
-
-                    timetableSaveStatus === "saving" && "text-muted",
-
-                    timetableSaveStatus === "saved" && "text-navy",
-
-                    timetableSaveStatus === "error" && "text-orange",
-                  )}
-                >
-                  {timetableSaveStatus === "saving"
-                    ? "Menyimpan jadwal…"
-                    : timetableSaveStatus === "saved"
-                      ? "Jadwal tersimpan"
-                      : "Gagal menyimpan jadwal"}
-                </p>
-              )}
-            </div>
-            <SemesterSwitcher
-              id="timetable-semester"
-              value={activeTimetableSem}
-              counts={Object.fromEntries(
-                SEMESTERS.map((sem) => [sem, (plan[sem] || []).length]),
-              )}
-              onChange={setActiveTimetableSem}
-            />
-
-            <div className="hidden md:flex items-center gap-1.5 bg-background p-1 rounded-xl border border-border">
-              <span className="text-xs text-muted font-medium px-2">
-                Tampilkan Semester:
-              </span>
-              {SEMESTERS.map((sem) => {
-                const count = (plan[sem] || []).length
-
-                const isActive = activeTimetableSem === sem
-
-                return (
-                  <button
-                    key={sem}
-                    type="button"
-                    onClick={() => setActiveTimetableSem(sem)}
-                    className={cn(
-                      "min-h-9 min-w-11 px-2 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center gap-1",
-
-                      isActive
-                        ? "brand-gradient text-white shadow-2xs"
-                        : "text-muted hover:text-navy hover:bg-navy/5",
-                    )}
-                  >
-                    <span>Sem {sem}</span>
-                    {count > 0 && (
-                      <span
-                        className={cn(
-                          "text-[9px] font-mono px-1 rounded-full",
-
-                          isActive
-                            ? "bg-white/20 text-white"
-                            : "bg-surface text-muted border border-border",
-                        )}
-                      >
-                        {count}
-                      </span>
-                    )}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <DailyScheduleAccordion
-            schedule={dynamicSchedule}
-            days={TIMETABLE_DAYS}
-          />
-
-          <div className="hidden md:flex flex-col lg:grid lg:grid-cols-12 gap-4 pb-1 print:flex">
-            <div className="lg:col-span-4 flex flex-col">
-              <ClassSelectorPanel
-                activeSemester={activeTimetableSem}
-                scheduleIsFinal={isFinal}
-                semesterCourses={currentTimetableCourses}
-                offerings={offerings}
-                selectedSections={selectedSections}
-                onSelectSection={handleSelectSection}
-                conflicts={conflicts}
-                onAutoResolveConflicts={handleAutoResolveConflicts}
-                periodLabel={period?.label ?? "periode akademik aktif"}
-                sectionsState={sectionsState}
-                validationState={validationState}
-                onApplyAlternative={handleApplyAlternative}
-              />
-            </div>
-
-            <div className="lg:col-span-8 flex flex-col">
-              <TimetableGrid
-                schedule={dynamicSchedule}
-                days={TIMETABLE_DAYS}
-                semester={activeTimetableSem}
-              />
-            </div>
-          </div>
-        </div>
-      )}
 
       {pendingDeleteDraftId && (
         <ConfirmDialog

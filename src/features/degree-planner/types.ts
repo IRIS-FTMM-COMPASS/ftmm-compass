@@ -33,15 +33,11 @@ export const canDrop = (
 }
 export type SemesterState = "idle" | "valid-hover" | "invalid" | "invalid-hover"
 
-export type Tab = "roadmap" | "timetable"
-
 export interface DegreePlannerProps {
   onNavigate?: (
     page: string,
     options?: {
-      tab?: Tab
       course?: Course
     },
   ) => void
-  initialTab?: Tab
 }

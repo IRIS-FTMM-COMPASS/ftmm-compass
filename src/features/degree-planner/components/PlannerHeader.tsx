@@ -3,13 +3,12 @@ import {
   Sparkles,
   RotateCcw,
   CheckCircle2,
-  Lock,
   Clock,
   GripVertical,
-  FolderGit2,
   Copy,
   Plus,
   Trash2,
+  ChevronDown,
 } from "lucide-react"
 import { PlacedCourse, isSemLocked } from "@/features/degree-planner/types"
 import type { DegreePlanDraft } from "@/shared/domain/plan"
@@ -44,38 +43,6 @@ interface PlannerHeaderProps {
   lastSaved?: Date | null
 }
 
-const LEGEND_ITEMS = [
-  {
-    icon: <CheckCircle2 className="w-3.5 h-3.5 text-teal" />,
-
-    label: "Selesai",
-
-    badge: "Lulus (Terkunci)",
-
-    badgeStyle: "bg-teal/10 text-navy border-teal/30",
-  },
-
-  {
-    icon: <Lock className="w-3.5 h-3.5 text-muted/70" />,
-
-    label: "Wajib",
-
-    badge: "Urutan Atas/Bawah (Tetap di Sem)",
-
-    badgeStyle: "bg-navy/8 text-navy border-navy/20",
-  },
-
-  {
-    icon: <Clock className="w-3.5 h-3.5 text-teal-700" />,
-
-    label: "Direncanakan",
-
-    badge: "Geser Sem & Atas/Bawah ⋮⋮",
-
-    badgeStyle: "bg-teal-100 text-navy border-teal-500/40",
-  },
-] as const
-
 export default function PlannerHeader({
   appliedSummary,
 
@@ -107,8 +74,6 @@ export default function PlannerHeader({
 
   onRetrySave,
 }: PlannerHeaderProps) {
-  const activeDraft = drafts?.find((d) => d.id === activeDraftId)
-
   return (
     <>
       {appliedSummary && (
@@ -177,137 +142,128 @@ export default function PlannerHeader({
       )}
 
       {drafts && drafts.length > 0 && (
-        <div className="mb-4 p-3.5 bg-surface border border-border rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-2xs">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-            <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-navy/10 text-navy">
-                <FolderGit2 className="w-4 h-4" />
-              </div>
-              <div>
-                <label
-                  htmlFor="draft-selector"
-                  className="text-xs font-semibold text-navy block"
-                >
-                  Skenario Rencana Studi
-                </label>
-                <span className="text-[11px] text-muted">
-                  {activeDraft?.status === "active"
-                    ? "Skenario aktif, tersimpan di server"
-                    : "Tersimpan di server"}
-                </span>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <select
-                id="draft-selector"
-                value={activeDraftId}
-                onChange={(e) => onSwitchDraft?.(e.target.value)}
-                className="min-h-11 text-xs font-medium px-4 rounded-full bg-background border border-border text-navy cursor-pointer"
+        <div className="mb-4 rounded-xl border border-border bg-surface p-4">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+              <label
+                htmlFor="draft-selector"
+                className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
               >
-                {drafts.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
-                  </option>
-                ))}
-              </select>
+                Skenario Rencana Studi
+              </label>
+              <div className="relative w-full sm:w-56">
+                <select
+                  id="draft-selector"
+                  value={activeDraftId}
+                  onChange={(e) => onSwitchDraft?.(e.target.value)}
+                  className="h-9 min-h-9 w-full cursor-pointer appearance-none rounded-full border border-border bg-surface py-0 pl-4 pr-9 text-xs font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+                >
+                  {drafts.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              className="flex items-center gap-1.5 text-[11px] font-mono mr-1"
-              role="status"
-              aria-live="polite"
-            >
-              {isSaving ? (
-                <span className="text-warning flex items-center gap-1">
-                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                  Menyimpan ke server...
-                </span>
-              ) : saveError ? (
-                <span className="text-orange flex items-center gap-1">
-                  Gagal menyimpan
-                </span>
-              ) : (
-                <span className="text-muted flex items-center gap-1">
-                  <CheckCircle2
-                    className="w-3.5 h-3.5 text-teal-dark"
-                    aria-hidden="true"
-                  />
-                  {lastSaved
-                    ? `Tersimpan ${lastSaved.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`
-                    : "Tersimpan di server"}
-                </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                className="mr-1 flex items-center gap-1.5 text-xs font-medium"
+                role="status"
+                aria-live="polite"
+              >
+                {isSaving ? (
+                  <span className="flex items-center gap-1 text-warning">
+                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                    Menyimpan ke server...
+                  </span>
+                ) : saveError ? (
+                  <span className="text-orange">Gagal menyimpan</span>
+                ) : (
+                  <span className="flex items-center gap-1 text-muted">
+                    <CheckCircle2
+                      className="w-3.5 h-3.5 text-teal-dark"
+                      aria-hidden="true"
+                    />
+                    {lastSaved
+                      ? `Tersimpan ${lastSaved.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`
+                      : "Tersimpan di server"}
+                  </span>
+                )}
+              </div>
+
+              {onResetDraft && (
+                <button
+                  type="button"
+                  onClick={onResetDraft}
+                  title="Muat ulang skenario ini dari server"
+                  aria-label="Muat ulang skenario dari server"
+                  className="flex min-h-9 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Reset</span>
+                </button>
+              )}
+
+              {onDeleteDraft && activeDraftId && (
+                <button
+                  type="button"
+                  onClick={() => onDeleteDraft(activeDraftId)}
+                  disabled={(drafts?.length ?? 0) <= 1}
+                  title={
+                    (drafts?.length ?? 0) <= 1
+                      ? "Minimal satu skenario harus tersimpan"
+                      : "Hapus skenario aktif"
+                  }
+                  aria-label="Hapus skenario aktif"
+                  className="flex min-h-9 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-navy transition-colors hover:border-danger/30 hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-border disabled:hover:bg-surface disabled:hover:text-navy"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Hapus</span>
+                </button>
+              )}
+
+              {onDuplicateDraft && (
+                <button
+                  type="button"
+                  onClick={onDuplicateDraft}
+                  title="Salin skenario aktif sebagai draft baru"
+                  aria-label="Salin skenario aktif sebagai draft baru"
+                  className="flex min-h-9 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Salin Skenario</span>
+                </button>
+              )}
+
+              {onCreateDraft && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const name = window.prompt(
+                      "Nama skenario / draft baru:",
+
+                      `Draft ${(drafts?.length || 0) + 1}`,
+                    )
+
+                    if (name && name.trim()) {
+                      onCreateDraft(name.trim())
+                    }
+                  }}
+                  title="Buat skenario rencana studi baru"
+                  aria-label="Buat skenario rencana studi baru"
+                  className="flex min-h-9 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full brand-gradient px-3 text-xs font-semibold text-white transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Skenario Baru</span>
+                </button>
               )}
             </div>
-
-            {onResetDraft && (
-              <button
-                type="button"
-                onClick={onResetDraft}
-                title="Muat ulang skenario ini dari server"
-                aria-label="Muat ulang skenario dari server"
-                className="min-h-9 min-w-11 px-2.5 text-xs font-medium text-navy hover:bg-navy/5 rounded-full border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors"
-              >
-                <RotateCcw className="w-3 h-3 text-muted" />
-                <span className="hidden sm:inline">Reset</span>
-              </button>
-            )}
-
-            {onDeleteDraft && activeDraftId && (
-              <button
-                type="button"
-                onClick={() => onDeleteDraft(activeDraftId)}
-                disabled={(drafts?.length ?? 0) <= 1}
-                title={
-                  (drafts?.length ?? 0) <= 1
-                    ? "Minimal satu skenario harus tersimpan"
-                    : "Hapus skenario aktif"
-                }
-                aria-label="Hapus skenario aktif"
-                className="min-h-9 min-w-11 px-2.5 text-xs font-medium text-orange hover:bg-orange/10 rounded-full border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <Trash2 className="w-3 h-3" />
-                <span className="hidden sm:inline">Hapus</span>
-              </button>
-            )}
-
-            {onDuplicateDraft && (
-              <button
-                type="button"
-                onClick={onDuplicateDraft}
-                title="Salin skenario aktif sebagai draft baru"
-                aria-label="Salin skenario aktif sebagai draft baru"
-                className="min-h-9 min-w-11 px-2.5 text-xs font-medium text-navy hover:bg-navy/5 rounded-full border border-border flex items-center justify-center gap-1 cursor-pointer transition-colors"
-              >
-                <Copy className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Salin Skenario</span>
-              </button>
-            )}
-
-            {onCreateDraft && (
-              <button
-                type="button"
-                onClick={() => {
-                  const name = window.prompt(
-                    "Nama skenario / draft baru:",
-
-                    `Draft ${(drafts?.length || 0) + 1}`,
-                  )
-
-                  if (name && name.trim()) {
-                    onCreateDraft(name.trim())
-                  }
-                }}
-                title="Buat skenario rencana studi baru"
-                aria-label="Buat skenario rencana studi baru"
-                className="min-h-9 min-w-11 px-2.5 text-xs font-semibold text-white brand-gradient hover:brightness-105 rounded-full flex items-center justify-center gap-1 cursor-pointer transition shadow-2xs"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Skenario Baru</span>
-              </button>
-            )}
           </div>
         </div>
       )}

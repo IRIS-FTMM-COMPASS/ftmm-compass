@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react"
-import { Bell, Check, Clock, AlertTriangle, BookOpen } from "lucide-react"
+import { Bell } from "lucide-react"
 import { cn } from "@/shared/utils"
 import { apiFetch, apiErrorMessage } from "@/shared/api/client"
 import { type AuthUser } from "@/features/auth/authService"
@@ -153,9 +153,9 @@ export default function NotificationDropdown({
         aria-haspopup="true"
         aria-label={`Notifikasi akademik (${unreadCount} belum dibaca)`}
         className={cn(
-          "min-h-9 min-w-11 flex items-center justify-center p-2 text-muted hover:text-navy hover:bg-background rounded-full transition-colors relative focus-visible:ring-2 focus-visible:ring-blue-700",
+          "min-h-9 min-w-11 flex items-center justify-center p-2 text-muted hover:text-blue-700 hover:bg-background rounded-full transition-colors relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700",
 
-          isOpen && "bg-background text-navy",
+          isOpen && "bg-background text-blue-700",
         )}
       >
         <Bell className="w-5 h-5" />
@@ -168,13 +168,13 @@ export default function NotificationDropdown({
 
       {isOpen && (
         <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface border border-border rounded-xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          <div className="px-4 py-3 bg-navy text-white flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2 border-b border-border bg-surface px-4 py-3">
             <div className="flex items-center gap-2">
-              <span className="font-heading font-semibold text-sm">
+              <span className="font-heading font-semibold text-sm text-foreground">
                 Notifikasi Akademik
               </span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded-full brand-gradient text-white">
+                <span className="inline-flex min-h-6 items-center justify-center rounded-full bg-info-bg px-2.5 py-1 font-sans text-[10px] font-bold uppercase leading-none tracking-wide text-navy">
                   {unreadCount} baru
                 </span>
               )}
@@ -183,22 +183,24 @@ export default function NotificationDropdown({
               <button
                 type="button"
                 onClick={markAllAsRead}
-                className="text-xs text-teal-light hover:text-white flex items-center gap-1 transition-colors"
+                className="min-h-9 cursor-pointer rounded-full px-3 text-xs font-semibold text-blue-700 transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
               >
-                <Check className="w-3.5 h-3.5" />
-                <span>Tandai terbaca</span>
+                Tandai terbaca
               </button>
             )}
           </div>
 
           <div className="max-h-80 overflow-y-auto divide-y divide-border/60">
             {error ? (
-              <div role="alert" className="p-5 text-center text-sm text-navy">
+              <div
+                role="alert"
+                className="p-5 text-center text-sm text-foreground"
+              >
                 <p className="mb-3">{error}</p>
                 <button
                   type="button"
                   onClick={() => setAttempt((value) => value + 1)}
-                  className="min-h-9 px-4 rounded-full bg-navy-light text-white font-medium hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+                  className="min-h-9 cursor-pointer rounded-full brand-gradient px-4 font-medium text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
                 >
                   Coba lagi
                 </button>
@@ -208,65 +210,44 @@ export default function NotificationDropdown({
                 Tidak ada notifikasi saat ini.
               </div>
             ) : (
-              notifications.map((item) => {
-                const isWarning = item.type === "warning"
-
-                const isDeadline = item.type === "deadline"
-
-                return (
-                  <div
-                    key={item.id}
-                    onClick={() => markAsRead(item.id)}
-                    className={cn(
-                      "p-3.5 hover:bg-background/80 transition-colors cursor-pointer flex gap-3 text-left",
-
-                      !item.isRead && "bg-teal-100",
-                    )}
-                  >
-                    <div className="mt-0.5 flex-shrink-0">
-                      {isWarning ? (
-                        <div className="w-7 h-7 rounded-full bg-orange/15 text-orange flex items-center justify-center">
-                          <AlertTriangle className="w-4 h-4" />
-                        </div>
-                      ) : isDeadline ? (
-                        <div className="w-7 h-7 rounded-full bg-danger/15 text-danger flex items-center justify-center">
-                          <Clock className="w-4 h-4" />
-                        </div>
-                      ) : (
-                        <div className="w-7 h-7 rounded-full bg-teal/20 text-navy flex items-center justify-center">
-                          <BookOpen className="w-4 h-4" />
-                        </div>
+              notifications.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => void markAsRead(item.id)}
+                  className={cn(
+                    "block w-full cursor-pointer px-4 py-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-700",
+                    !item.isRead && "bg-info-bg/50",
+                  )}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <p
+                      className={cn(
+                        "text-sm leading-snug line-clamp-2",
+                        !item.isRead
+                          ? "font-semibold text-foreground"
+                          : "text-muted",
                       )}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between gap-1 mb-0.5">
-                        <p
-                          className={cn(
-                            "text-xs font-semibold truncate",
-
-                            !item.isRead
-                              ? "text-navy"
-                              : "text-muted-foreground",
-                          )}
-                        >
-                          {item.title}
-                        </p>
-                        <span className="text-[10px] text-muted whitespace-nowrap font-mono">
-                          {item.timestamp}
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted leading-relaxed line-clamp-2">
-                        {item.message}
-                      </p>
-                    </div>
+                    >
+                      {!item.isRead && (
+                        <span className="sr-only">Belum dibaca. </span>
+                      )}
+                      {item.title}
+                    </p>
+                    <span className="shrink-0 whitespace-nowrap font-mono text-[11px] text-muted">
+                      {item.timestamp}
+                    </span>
                   </div>
-                )
-              })
+                  <p className="mt-1 text-xs leading-relaxed text-muted line-clamp-2">
+                    {item.message}
+                  </p>
+                </button>
+              ))
             )}
           </div>
 
-          <div className="p-2.5 bg-background/50 border-t border-border text-center">
-            <span className="text-[11px] text-muted">
+          <div className="border-t border-border bg-background px-4 py-2.5 text-center">
+            <span className="text-xs text-muted">
               Terhubung dengan Kalender Akademik FTMM UNAIR
             </span>
           </div>

@@ -295,7 +295,12 @@ biru dengan offset, keadaan `disabled:opacity-60/70` dan `cursor-not-allowed`
 (lihat `ACTION_CLASS` pada `LoginPage.tsx`). Pengecualian: tombol Unduh Jadwal di
 Schedule Builder lebih kecil dari standar tombol (`h-8`, teks xs), berlatar
 putih (`bg-surface` + border), dan berubah `bg-secondary` saat hover —
-permintaan produk, lihat §11.
+permintaan produk, lihat §11. Tombol aksi toolbar panel (mis. `Reset`, `Hapus`,
+`Salin` pada skenario Degree Planner) memakai permukaan putih `bg-surface` dengan
+border `border-border` dan warna teks navy yang sama; hover netral memakai
+`bg-accent`, sedangkan tombol `Hapus` berubah ke merah pudar
+(`hover:bg-danger/10 hover:text-danger hover:border-danger/30`) dan tetap tidak
+solid sampai dialog konfirmasi final.
 
 ### 5.2 Tautan dan teks aksi
 
@@ -328,10 +333,14 @@ permintaan produk, lihat §11.
   accent badge turquoise solid (Teal 700, teks putih) — bukan hijau emerald Tailwind mentah.
  - Tanpa garis aksen dekoratif di bawah judul kartu; aksen hanya untuk badge status dan
    penanda kecil. Hindari kartu bertumpuk berbingkai ganda.
-- Dua varian kartu mata kuliah yang dipakai aktual:
-  - **Kartu katalog & pilihan kelas (putih):** katalog Schedule Builder dan panel Pilihan
-    Kelas Degree Planner — permukaan putih, kode mata kuliah bold, pill tipe di
-    kanan atas, nama `muted`, meta mono 11px di bawahnya.
+- Varian kartu mata kuliah yang dipakai aktual:
+  - **Kartu katalog, pilihan kelas, Degree Planner, dan Schedule Builder (putih):**
+    permukaan putih dengan border Gray 200; kode MK mono navy bold, nama MK
+    semibold foreground, label tipe memakai `StatusLabel` netral (`Wajib`/`Pilihan`),
+    label status `Dibuka`/`Ditutup` memakai `StatusLabel` success/neutral di kanan
+    atas, dan footer meta terpisah border tipis berisi `Semester X` serta `X SKS`.
+    Kartu mata kuliah di kolom semester Degree Planner menambahkan handle drag,
+    tombol hapus ikon, serta label `Lulus` success untuk MK yang sudah lulus.
   - **Kartu Course Finder:** mengikuti pola kartu Kelola MK — kode mono navy bold,
     nama semibold foreground, pill status Dibuka/Ditutup di kanan atas, pill
     tipe netral lembut (`StatusLabel` neutral) disertai label cakupan (§5.5),
@@ -439,9 +448,11 @@ hari (font-heading semibold foreground, rata tengah, padding dan ukuran
 teks mengikuti header hari pada mode compact/non-compact). Lebar rel
 216px non-compact (180px compact) dengan kolom Jam ke 64px (48px compact)
 diambil dari kolom hari yang `flex-1` sehingga kelima kolom hari menyempit
-merata. Papan jadwal di dashboard memakai `internalScroll={false}`:
-tinggi papan mengikuti konten penuh dan yang bergeser hanya scrollbar
-halaman, bukan scrollbar internal papan.
+merata. Papan jadwal di dashboard dan Schedule Builder memakai
+`internalScroll={false}`: tinggi papan mengikuti konten penuh dan yang bergeser
+hanya scrollbar halaman, bukan scrollbar internal papan. Header tabel jadwal
+hanya `sticky top-0` saat `internalScroll` aktif; pada papan dengan scroll
+halaman, header ikut ter-scroll bersama konten.
 
 ### 5.11 Halaman Survei Mata Kuliah Pilihan
 
@@ -464,6 +475,39 @@ halaman, bukan scrollbar internal papan.
   Perubahan belum tersimpan dijaga
   `useDiscardGuard` dengan dialog `Buang perubahan?` pada tombol kembali.
   Blok survei pada dashboard menampilkan ringkasan nama MK terpilih.
+
+### 5.12 Degree Planner dan Schedule Builder
+
+- Degree Planner hanya menampilkan papan rencana studi; tab `Jadwal Aktif` dan
+  toggle `Roadmap Studi`/`Jadwal Aktif` sudah dihapus. Panel skenario putih
+  memuat judul `Skenario Rencana Studi` setara header detail mata kuliah
+  (`text-base md:text-xl` gradasi brand), dropdown skenario tinggi 36px
+  (`h-9`), keterangan waktu simpan berukuran 12px, dan tombol aksi putih
+  seragam (`Reset`, `Hapus`, `Salin`) dengan hover hapus merah pudar.
+- Tidak ada legenda `Selesai`/`Wajib`/`Direncanakan` di kanan atas; aturan
+  rencana ditulis sebagai satu paragraf muted tanpa bold. Kolom semester tidak
+  menampilkan label ganjil/genap; total SKS memakai `StatusLabel` netral.
+  Kolom kosong tidak memakai kotak putus-putus, hanya tombol
+  `Tambah Mata Kuliah`.
+- Schedule Builder tidak menampilkan filter Program Studi; katalog memakai
+  paritas sebagai filter (Semua/Ganjil/Genap) dan pagination berupa dua tombol
+  ikon panah dengan `aria-label`. Kartu katalog dan kartu `Mata Kuliah Dipilih`
+  tidak menampilkan program studi maupun paritas; keduanya menampilkan label
+  tipe `Wajib`/`Pilihan` dan status `Dibuka`/`Ditutup`. Header panel kiri
+  berjudul `Mata Kuliah Dipilih` dengan `StatusLabel` total SKS; tombol daftar
+  berlabel `Sudah Dipilih`.
+
+### 5.13 Panel notifikasi
+
+- Panel dropdown notifikasi memakai permukaan putih dengan header putih
+  bergaris bawah `border-border` (bukan blok navy), judul Plus Jakarta Sans
+  semibold foreground, badge jumlah belum dibaca `bg-info-bg` teks navy, dan
+  aksi `Tandai terbaca` berupa teks biru 700.
+- Baris notifikasi tidak memakai ikon jenis notifikasi. Seluruh baris adalah
+  `<button>` penuh; judul memakai foreground semibold untuk item belum dibaca
+  dan muted untuk yang sudah dibaca, latar belum dibaca `bg-info-bg/50`,
+  timestamp mono 11px muted, dan pesan 12px muted. Ikon lonceng hanya ada pada
+  tombol pemicu di navbar.
 
 ## 6. Ikon dan logo
 

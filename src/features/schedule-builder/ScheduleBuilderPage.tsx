@@ -6,9 +6,12 @@ import {
   classSectionService,
   mapClassSection,
 } from "@/features/degree-planner/services/classSectionService"
+import { usePolling } from "@/features/polling/polling"
 import { ApiError } from "@/shared/api/client"
 import type { ClassSection, Course } from "@/shared/domain/models"
 import { formatTime, TIMETABLE_DAYS } from "@/shared/domain/models"
+import { isCourseOpenThisSemester } from "@/shared/domain/course"
+import StatusLabel from "@/shared/ui/StatusLabel"
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
 import {
   buildBuilderSchedule,
@@ -29,7 +32,7 @@ export default function ScheduleBuilderPage() {
 
   const userId = user?.user_id ?? "anon"
 
-  const preferredProgram = user?.student_profile?.study_program
+  const { period: pollingPeriod, demand, loadDemand } = usePolling()
 
   const [cart, setCart] = useState<BuilderCartItem[]>(() =>
     loadBuilderCart(userId),
@@ -44,13 +47,61 @@ export default function ScheduleBuilderPage() {
 
   const [courses, setCourses] = useState<Course[]>([])
 
-  const [programs, setPrograms] = useState<string[]>([])
-
   const [catalogLoading, setCatalogLoading] = useState(true)
 
   const [catalogError, setCatalogError] = useState<string | null>(null)
 
   const [catalogRetry, setCatalogRetry] = useState(0)
+
+  useEffect(() => {
+    if (!demand.all) void loadDemand("all")
+  }, [demand.all, loadDemand])
+
+  const demandStats = useMemo(() => {
+    const stats: Record<string, number> = {}
+    for (const item of demand.all?.items ?? []) {
+      if (item.course_code) stats[item.course_code] = item.total_votes
+    }
+    return stats
+  }, [demand])
+
+  const courseByCode = useMemo(
+    () =>
+      new Map(
+        courses.map((course) => [course.code || course.id, course] as const),
+      ),
+    [courses],
+  )
+
+  useEffect(() => {
+    if (courseByCode.size === 0) return
+    setCart((prev) => {
+      let changed = false
+      const next = prev.map((item) => {
+        const course = courseByCode.get(item.code)
+        if (!course || course.type === item.type) return item
+        changed = true
+        return { ...item, type: course.type }
+      })
+      return changed ? next : prev
+    })
+  }, [courseByCode])
+
+  const openCodes = useMemo(
+    () =>
+      new Set(
+        courses
+          .filter((course) =>
+            isCourseOpenThisSemester(
+              course,
+              pollingPeriod,
+              demandStats[course.code || course.id] ?? 0,
+            ),
+          )
+          .map((course) => course.code || course.id),
+      ),
+    [courses, pollingPeriod, demandStats],
+  )
 
   useEffect(() => {
     const controller = new AbortController()
@@ -64,8 +115,6 @@ export default function ScheduleBuilderPage() {
         if (controller.signal.aborted) return
 
         setCourses(result.courses)
-
-        setPrograms(result.programs)
       })
 
       .catch((error: unknown) => {
@@ -159,6 +208,11 @@ export default function ScheduleBuilderPage() {
     )
   }, [sectionsByCode])
 
+  const totalSks = useMemo(
+    () => cart.reduce((sum, item) => sum + item.credits, 0),
+    [cart],
+  )
+
   const { schedule, conflicts } = useMemo(
     () => buildBuilderSchedule(cart, sectionsByCode),
 
@@ -249,17 +303,15 @@ export default function ScheduleBuilderPage() {
                 id="sb-cart-title"
                 className="flex items-center gap-2 font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
               >
-                Kelas Dipilih
+                Mata Kuliah Dipilih
               </h3>
-              <span className="rounded-full bg-accent px-2.5 py-0.5 font-mono text-[11px] font-semibold text-navy">
-                {cart.length} MATA KULIAH
-              </span>
+              <StatusLabel variant="neutral">{totalSks} SKS</StatusLabel>
             </div>
 
             {cart.length === 0 ? (
               <div className="rounded-xl border border-dashed border-border px-4 py-8 text-center">
                 <p className="text-sm font-medium text-foreground">
-                  Belum ada kelas yang dipilih
+                  Belum ada mata kuliah yang dipilih
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
                   Tambahkan mata kuliah dari katalog, lalu pilih kelas yang
@@ -277,6 +329,7 @@ export default function ScheduleBuilderPage() {
                       sectionsLoading && sectionsByCode[item.code] === undefined
                     }
                     conflict={conflictedCodes.has(item.code)}
+                    isOpen={openCodes.has(item.code)}
                     onToggleEnabled={(enabled) =>
                       handleToggle(item.courseId, enabled)
                     }
@@ -347,8 +400,7 @@ export default function ScheduleBuilderPage() {
             ) : (
               <CataloguePanel
                 courses={courses}
-                programs={programs}
-                preferredProgram={preferredProgram}
+                openCodes={openCodes}
                 inCartCodes={inCartCodes}
                 onAdd={handleAdd}
               />

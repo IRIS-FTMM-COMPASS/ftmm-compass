@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { Check, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react"
 import type { Course } from "@/shared/domain/models"
 import { cn } from "@/shared/utils"
-import { parityLabel } from "../builder"
+import StatusLabel from "@/shared/ui/StatusLabel"
 
 const PAGE_SIZE = 6
 
@@ -23,8 +23,7 @@ const PARITY_OPTIONS: ParityOption[] = [
 
 interface CataloguePanelProps {
   courses: Course[]
-  programs: string[]
-  preferredProgram?: string
+  openCodes: ReadonlySet<string>
   inCartCodes: ReadonlySet<string>
   onAdd: (course: Course) => void
 }
@@ -32,9 +31,7 @@ interface CataloguePanelProps {
 export default function CataloguePanel({
   courses,
 
-  programs,
-
-  preferredProgram,
+  openCodes,
 
   inCartCodes,
 
@@ -44,31 +41,17 @@ export default function CataloguePanel({
 
   const [parity, setParity] = useState<ParityFilter>("all")
 
-  const [program, setProgram] = useState("all")
-
   const [page, setPage] = useState(1)
 
   useEffect(() => {
-    if (
-      preferredProgram &&
-      programs.length > 0 &&
-      programs.includes(preferredProgram)
-    ) {
-      setProgram(preferredProgram)
-    }
-  }, [preferredProgram, programs])
-
-  useEffect(() => {
     setPage(1)
-  }, [query, parity, program])
+  }, [query, parity])
 
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase()
 
     return courses.filter((course) => {
       if (parity !== "all" && course.parity !== parity) return false
-
-      if (program !== "all" && course.program !== program) return false
 
       if (
         keyword &&
@@ -80,7 +63,7 @@ export default function CataloguePanel({
 
       return true
     })
-  }, [courses, query, parity, program])
+  }, [courses, query, parity])
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
 
@@ -139,28 +122,6 @@ export default function CataloguePanel({
         ))}
       </div>
 
-      <div className="space-y-1">
-        <label
-          htmlFor="sb-program-filter"
-          className="text-[10px] font-bold uppercase tracking-wider text-muted"
-        >
-          Program Studi
-        </label>
-        <select
-          id="sb-program-filter"
-          value={program}
-          onChange={(event) => setProgram(event.target.value)}
-          className="min-h-11 w-full cursor-pointer rounded-xl border border-input bg-surface px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
-        >
-          <option value="all">Semua Prodi</option>
-          {programs.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </div>
-
       <div className="space-y-2.5">
         {visible.length === 0 ? (
           <p className="rounded-xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted">
@@ -172,32 +133,42 @@ export default function CataloguePanel({
 
             const added = inCartCodes.has(code)
 
+            const isOpen = openCodes.has(code)
+
             return (
               <article
                 key={course.id}
-                className="rounded-xl border border-border bg-surface p-3.5"
+                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-heading text-sm font-bold text-foreground">
-                    {code}
-                  </p>
-                  <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-navy">
-                    {parityLabel(course.parity)}
-                  </span>
+                  <div className="min-w-0">
+                    <p className="font-mono text-sm font-bold text-navy">
+                      {code}
+                    </p>
+                    <p className="mt-1 text-sm font-semibold leading-snug text-foreground line-clamp-2">
+                      {course.name}
+                    </p>
+                  </div>
+                  <StatusLabel
+                    variant={isOpen ? "success" : "neutral"}
+                    className="shrink-0"
+                  >
+                    {isOpen ? "Dibuka" : "Ditutup"}
+                  </StatusLabel>
                 </div>
-                <p className="mt-0.5 text-sm text-muted line-clamp-2">
-                  {course.name}
-                </p>
-                <p className="mt-1.5 font-mono text-[11px] text-muted">
-                  {course.prodiAbbr ?? "—"} • Semester {course.semester} •{" "}
-                  {course.credits} SKS • {course.type}
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusLabel variant="neutral">{course.type}</StatusLabel>
+                </div>
+                <div className="flex items-baseline justify-between gap-2 border-t border-border pt-2 text-xs text-muted">
+                  <span>Semester {course.semester}</span>
+                  <span>{course.credits} SKS</span>
+                </div>
                 <button
                   type="button"
                   disabled={added}
                   onClick={() => onAdd(course)}
                   className={cn(
-                    "mt-3 inline-flex min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition",
+                    "inline-flex min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition",
 
                     added
                       ? "cursor-not-allowed border border-border bg-background text-muted"
@@ -207,7 +178,7 @@ export default function CataloguePanel({
                   {added ? (
                     <>
                       <Check className="h-4 w-4" aria-hidden="true" />
-                      Sudah di Keranjang
+                      Sudah Dipilih
                     </>
                   ) : (
                     <>
@@ -227,10 +198,11 @@ export default function CataloguePanel({
           type="button"
           disabled={safePage <= 1}
           onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+          aria-label="Halaman sebelumnya"
+          title="Halaman sebelumnya"
+          className="inline-flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          Sebelumnya
         </button>
         <span className="font-mono text-xs text-muted">
           {safePage}/{pageCount}
@@ -239,9 +211,10 @@ export default function CataloguePanel({
           type="button"
           disabled={safePage >= pageCount}
           onClick={() => setPage((prev) => Math.min(pageCount, prev + 1))}
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+          aria-label="Halaman berikutnya"
+          title="Halaman berikutnya"
+          className="inline-flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Berikutnya
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>

@@ -11,9 +11,7 @@ export interface BuilderCartItem {
   name: string
   credits: number
   semester: number
-  parity: "odd" | "even"
-  program?: string
-  prodiAbbr?: string
+  type: Course["type"]
   colorIndex: number
   enabled: boolean
   sectionId: string | null
@@ -59,10 +57,6 @@ const DAY_SHORT: Record<string, string> = {
   Jumat: "Jum",
 }
 
-export function parityLabel(parity: "odd" | "even"): string {
-  return parity === "odd" ? "Ganjil" : "Genap"
-}
-
 export function cartItemFromCourse(
   course: Course,
 
@@ -79,11 +73,7 @@ export function cartItemFromCourse(
 
     semester: course.semester,
 
-    parity: course.parity,
-
-    program: course.program,
-
-    prodiAbbr: course.prodiAbbr,
+    type: course.type,
 
     colorIndex,
 
@@ -201,7 +191,11 @@ function storageKey(userId: string): string {
   return `${STORAGE_PREFIX}${userId}`
 }
 
-function isCartItem(value: unknown): value is BuilderCartItem {
+type StoredCartItem = Omit<BuilderCartItem, "type"> & {
+  type?: BuilderCartItem["type"]
+}
+
+function isCartItem(value: unknown): value is StoredCartItem {
   if (!value || typeof value !== "object") return false
 
   const item = value as Record<string, unknown>
@@ -212,7 +206,9 @@ function isCartItem(value: unknown): value is BuilderCartItem {
     typeof item.name === "string" &&
     typeof item.credits === "number" &&
     typeof item.semester === "number" &&
-    (item.parity === "odd" || item.parity === "even") &&
+    (item.type === undefined ||
+      item.type === "Wajib" ||
+      item.type === "Pilihan") &&
     typeof item.colorIndex === "number" &&
     typeof item.enabled === "boolean" &&
     (item.sectionId === null || typeof item.sectionId === "string")
@@ -229,7 +225,10 @@ export function loadBuilderCart(userId: string): BuilderCartItem[] {
 
     if (!Array.isArray(parsed)) return []
 
-    return parsed.filter(isCartItem)
+    return parsed.filter(isCartItem).map((item) => ({
+      ...item,
+      type: item.type === "Wajib" ? "Wajib" : "Pilihan",
+    }))
   } catch {
     return []
   }

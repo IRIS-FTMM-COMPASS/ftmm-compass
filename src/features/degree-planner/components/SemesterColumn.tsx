@@ -1,9 +1,7 @@
 import React from "react"
 import {
   GripVertical,
-  CheckCircle2,
   Lock,
-  Clock,
   X,
   Plus,
   AlertTriangle,
@@ -11,7 +9,7 @@ import {
 } from "lucide-react"
 import { cn } from "@/shared/utils"
 import { Course } from "@/shared/domain/models"
-import { isOddSemester } from "@/shared/domain/academics"
+import StatusLabel from "@/shared/ui/StatusLabel"
 import {
   PlacedCourse,
   SemesterState,
@@ -61,8 +59,6 @@ export function PlannerCourseCard({
 }: PlannerCourseCardProps) {
   const completed = isCompleted(course)
 
-  const semLocked = isSemLocked(course)
-
   return (
     <div
       role="button"
@@ -79,23 +75,17 @@ export function PlannerCourseCard({
       onDragOver={(e) => onDragOver(e, sem, idx)}
       onDrop={(e) => onDrop(e, sem, idx)}
       className={cn(
-        "p-3 rounded-lg border bg-surface flex flex-col group transition-all select-none relative focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-700/60",
+        "group relative flex cursor-pointer select-none flex-col gap-2 rounded-xl border bg-surface p-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700/60",
 
         completed
-          ? "cursor-pointer opacity-85 hover:shadow-md"
-          : "cursor-pointer hover:shadow-md",
+          ? "border-border bg-background"
+          : "border-border hover:border-navy/40",
 
-        course.status === "completed" && "border-teal-light/50",
-
-        course.status === "planned" && !semLocked && "border-teal-500/40",
-
-        course.status === "planned" && semLocked && "border-navy/20",
-
-        isDropTargetTop && "border-t-2 border-t-teal shadow-md",
+        isDropTargetTop && "border-t-2 border-t-teal ring-2 ring-teal/20",
       )}
     >
-      <div className="flex items-center justify-between gap-2 mb-1.5 pb-1 border-b border-border/40">
-        <div className="flex items-center gap-1.5 min-w-0">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-1.5">
           <div
             draggable={!completed}
             onDragStart={
@@ -114,11 +104,11 @@ export function PlannerCourseCard({
             }}
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              "flex-shrink-0 min-h-11 min-w-11 -ml-2 rounded flex items-center justify-center transition-all",
+              "-ml-1 inline-flex min-h-7 min-w-7 flex-shrink-0 items-center justify-center rounded-full transition-colors",
 
               completed
-                ? "cursor-default text-teal"
-                : "cursor-grab active:cursor-grabbing hover:bg-navy/10 text-muted/60 hover:text-navy",
+                ? "cursor-default text-muted"
+                : "cursor-grab text-muted hover:bg-accent hover:text-navy active:cursor-grabbing",
             )}
             title={
               completed
@@ -127,78 +117,44 @@ export function PlannerCourseCard({
             }
           >
             {completed ? (
-              <CheckCircle2 className="w-3.5 h-3.5 text-teal" />
+              <Lock className="h-3.5 w-3.5" />
             ) : (
-              <GripVertical className="w-4 h-4" />
+              <GripVertical className="h-4 w-4" />
             )}
           </div>
-          <span className="font-mono text-[11px] font-bold text-navy leading-none tracking-tight">
+          <span className="font-mono text-xs font-bold tracking-tight text-navy">
             {course.code || course.id}
           </span>
         </div>
 
-        <div
-          className={cn(
-            "flex items-center gap-1.5 flex-shrink-0 transition-opacity duration-150",
+        {!completed && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation()
 
-            !completed &&
-              "mr-11 md:mr-0 md:group-hover:opacity-0 md:pointer-events-none",
-          )}
-        >
-          <span
-            className={cn(
-              "text-[8px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded leading-none flex items-center gap-1",
-
-              course.type === "Wajib"
-                ? "bg-navy/8 text-navy"
-                : "bg-teal-100 text-navy",
-            )}
+              onDelete(course.id, sem)
+            }}
+            title="Hapus dari rencana semester"
+            aria-label={`Hapus ${course.name} dari semester ${sem}`}
+            className="-mr-1 -mt-1 z-10 inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100"
           >
-            {course.type === "Wajib" && (
-              <Lock className="w-2.5 h-2.5 text-navy/70" />
-            )}
-            {course.type}
-          </span>
-
-          {course.status === "completed" && (
-            <span className="text-[8px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded bg-teal/15 text-navy leading-none flex items-center gap-1 font-medium">
-              Lulus
-            </span>
-          )}
-          {course.status === "planned" && !completed && (
-            <Clock className="w-3.5 h-3.5 text-teal-700 flex-shrink-0" />
-          )}
-        </div>
-      </div>
-
-      <h5 className="font-medium text-xs leading-snug text-foreground mb-1.5 line-clamp-2">
-        {course.name}
-      </h5>
-
-      <div className="flex items-center justify-between text-[10px] text-muted font-mono">
-        <span>{course.credits} SKS</span>
-        {course.program && (
-          <span className="text-[9px] text-muted/70 truncate max-w-[120px]">
-            {course.program}
-          </span>
+            <X className="h-3.5 w-3.5" />
+          </button>
         )}
       </div>
 
-      {/* Delete button — available for all non-completed courses, zero overlap with status icon */}
-      {!completed && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation()
+      <h5 className="text-sm font-semibold leading-snug text-foreground line-clamp-2">
+        {course.name}
+      </h5>
 
-            onDelete(course.id, sem)
-          }}
-          title="Hapus dari rencana semester"
-          className="absolute top-2 right-2 min-h-9 min-w-11 flex items-center justify-center rounded-full bg-background border border-border text-muted hover:bg-danger/10 hover:text-danger hover:border-danger/30 opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-all z-10 cursor-pointer shadow-2xs"
-        >
-          <X className="w-3 h-3" />
-        </button>
-      )}
+      <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-2">
+        <StatusLabel variant="neutral">{course.type}</StatusLabel>
+        {completed && <StatusLabel variant="success">Lulus</StatusLabel>}
+        <span className="ml-auto font-mono text-[11px] font-medium text-muted">
+          {course.credits} SKS
+        </span>
+      </div>
     </div>
   )
 }
@@ -276,8 +232,6 @@ export function SemesterColumn({
     0,
   )
 
-  const odd = isOddSemester(sem)
-
   return (
     <div
       className={cn(
@@ -298,30 +252,17 @@ export function SemesterColumn({
     >
       <div
         className={cn(
-          "p-3 border-b rounded-t-xl flex justify-between items-center transition-colors",
+          "p-3 border-b rounded-t-xl flex justify-between items-center gap-2 transition-colors",
 
           state === "valid-hover"
             ? "bg-teal/10 border-teal/30"
             : "bg-surface border-border",
         )}
       >
-        <div className="flex items-center gap-2">
-          <h4 className="font-heading font-bold brand-gradient bg-clip-text text-transparent text-sm">
-            Semester {sem}
-          </h4>
-          <span
-            className={cn(
-              "text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full",
-
-              odd ? "bg-teal/10 text-navy" : "bg-teal-100 text-navy",
-            )}
-          >
-            {odd ? "Ganjil" : "Genap"}
-          </span>
-        </div>
-        <span className="text-[10px] font-mono font-bold text-muted bg-background px-2 py-0.5 rounded">
-          {totalSKS} SKS
-        </span>
+        <h4 className="font-heading font-bold brand-gradient bg-clip-text text-transparent text-sm">
+          Semester {sem}
+        </h4>
+        <StatusLabel variant="neutral">{totalSKS} SKS</StatusLabel>
       </div>
 
       {(state === "invalid" || state === "invalid-hover") && dragging && (
@@ -343,68 +284,52 @@ export function SemesterColumn({
         </div>
       )}
 
-      <div className="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 md:flex md:flex-col">
-        {completedCourses.map((course) => (
-          <PlannerCourseCard
-            key={course.id}
-            course={course}
-            sem={sem}
-            idx={0}
-            isDropTargetTop={false}
-            onDragStart={onCardDragStart}
-            onDragOver={onCardDragOver}
-            onDrop={onCardDrop}
-            onDragEnd={onDragEnd}
-            onDelete={onDeleteCourse}
-            onSelect={onSelectCourse}
-          />
-        ))}
+      {(completedCourses.length > 0 || courses.length > 0) && (
+        <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2 md:flex md:flex-col">
+          {completedCourses.map((course) => (
+            <PlannerCourseCard
+              key={course.id}
+              course={course}
+              sem={sem}
+              idx={0}
+              isDropTargetTop={false}
+              onDragStart={onCardDragStart}
+              onDragOver={onCardDragOver}
+              onDrop={onCardDrop}
+              onDragEnd={onDragEnd}
+              onDelete={onDeleteCourse}
+              onSelect={onSelectCourse}
+            />
+          ))}
 
-        {courses.map((course, idx) => (
-          <PlannerCourseCard
-            key={course.id}
-            course={course}
-            sem={sem}
-            idx={idx}
-            isDropTargetTop={
-              dropTarget?.sem === sem && dropTarget?.index === idx
-            }
-            onDragStart={onCardDragStart}
-            onDragOver={onCardDragOver}
-            onDrop={onCardDrop}
-            onDragEnd={onDragEnd}
-            onDelete={onDeleteCourse}
-            onSelect={onSelectCourse}
-          />
-        ))}
+          {courses.map((course, idx) => (
+            <PlannerCourseCard
+              key={course.id}
+              course={course}
+              sem={sem}
+              idx={idx}
+              isDropTargetTop={
+                dropTarget?.sem === sem && dropTarget?.index === idx
+              }
+              onDragStart={onCardDragStart}
+              onDragOver={onCardDragOver}
+              onDrop={onCardDrop}
+              onDragEnd={onDragEnd}
+              onDelete={onDeleteCourse}
+              onSelect={onSelectCourse}
+            />
+          ))}
+        </div>
+      )}
 
-        {courses.length === 0 && completedCourses.length === 0 && (
-          <div
-            className={cn(
-              "sm:col-span-2 md:col-span-1 h-[160px] flex flex-col items-center justify-center border-2 border-dashed rounded-lg p-3 text-center transition-colors",
-
-              state === "valid-hover"
-                ? "border-teal/50 bg-teal/5 text-navy"
-                : "border-border text-muted",
-            )}
-          >
-            <p className="text-xs">
-              {state === "valid-hover"
-                ? "Lepaskan di sini"
-                : "Tarik matkul ke sini"}
-            </p>
-          </div>
-        )}
-      </div>
-
-      <div className="p-3 border-t border-border bg-surface rounded-b-xl flex-shrink-0">
+      <div className="flex-shrink-0 rounded-b-xl border-t border-border bg-surface p-3">
         <button
           type="button"
           onClick={() => onOpenManualPicker(sem)}
-          className="w-full min-h-9 text-xs font-semibold text-navy bg-navy/5 hover:bg-navy/10 rounded-full border border-dashed border-navy/20 transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+          className="flex min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
         >
-          <Plus className="w-3.5 h-3.5" />
-          Tambah Manual
+          <Plus className="h-3.5 w-3.5" />
+          Tambah Mata Kuliah
         </button>
       </div>
     </div>
