@@ -135,6 +135,7 @@ export default function DashboardMainPanel({
               schedule={displayedSchedule}
               days={TIMETABLE_DAYS}
               showActions={false}
+              internalScroll={false}
               onNavigate={onNavigate}
             />
           </div>

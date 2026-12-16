@@ -465,7 +465,7 @@ export default function TimetableGrid({
               className={cn(
                 "flex flex-shrink-0 border-r border-border",
 
-                compact ? "w-[132px]" : "w-[156px]",
+                compact ? "w-[180px]" : "w-[216px]",
               )}
             >
               <span
@@ -473,8 +473,8 @@ export default function TimetableGrid({
                   "flex items-center justify-center whitespace-nowrap border-r border-border/70 text-center font-heading font-semibold text-foreground",
 
                   compact
-                    ? "w-10 p-2.5 text-xs"
-                    : "w-12 p-2.5 text-xs lg:p-3 lg:text-sm",
+                    ? "w-12 p-2.5 text-xs"
+                    : "w-16 p-2.5 text-xs lg:p-3 lg:text-sm",
                 )}
               >
                 Jam ke
@@ -508,7 +508,7 @@ export default function TimetableGrid({
               className={cn(
                 "flex flex-shrink-0 border-r border-border bg-background/50 sticky left-0 z-10",
 
-                compact ? "w-[132px]" : "w-[156px]",
+                compact ? "w-[180px]" : "w-[216px]",
               )}
               style={{ height: `${totalHeight}px` }}
             >
@@ -516,7 +516,7 @@ export default function TimetableGrid({
                 className={cn(
                   "flex flex-col border-r border-border/70",
 
-                  compact ? "w-10" : "w-12",
+                  compact ? "w-12" : "w-16",
                 )}
               >
                 {JAM_KE.map((slot) => (

@@ -430,7 +430,12 @@ jam ke dengan baris slot seragam dan sel rel terpusat seperti tabel BoardGrid
 (label mulai slot diletakkan di dalam slot, tidak menabrak garis). Header
 kolom rel `Jam ke` dan `Pukul` memakai gaya yang sama dengan header kolom
 hari (font-heading semibold foreground, rata tengah, padding dan ukuran
-teks mengikuti header hari pada mode compact/non-compact).
+teks mengikuti header hari pada mode compact/non-compact). Lebar rel
+216px non-compact (180px compact) dengan kolom Jam ke 64px (48px compact)
+diambil dari kolom hari yang `flex-1` sehingga kelima kolom hari menyempit
+merata. Papan jadwal di dashboard memakai `internalScroll={false}`:
+tinggi papan mengikuti konten penuh dan yang bergeser hanya scrollbar
+halaman, bukan scrollbar internal papan.
 
 ### 5.11 Halaman Survei Mata Kuliah Pilihan
 
