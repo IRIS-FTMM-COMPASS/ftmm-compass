@@ -1,5 +1,7 @@
 import { BookOpen, CheckCircle2, Edit3 } from "lucide-react"
 import type { AuthUser } from "@/features/auth/authService"
+import type { PollingPeriod } from "@/features/polling/pollingService"
+import { isCourseOpenThisSemester } from "@/shared/domain/course"
 import type { Course } from "@/shared/domain/models"
 import StatusLabel from "@/shared/ui/StatusLabel"
 
@@ -9,6 +11,8 @@ interface CourseResultsListProps {
   onSelectCourse: (course: Course) => void
   currentUser: AuthUser | null
   onEditCourse: (course: Course) => void
+  votesFor: (course: Course) => number
+  pollingPeriod: PollingPeriod | null
   addedCourseIds: Set<string>
 }
 
@@ -22,6 +26,10 @@ export default function CourseResultsList({
   currentUser,
 
   onEditCourse,
+
+  votesFor,
+
+  pollingPeriod,
 
   addedCourseIds,
 }: CourseResultsListProps) {
@@ -39,6 +47,12 @@ export default function CourseResultsList({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 pb-4">
           {filtered.map((course) => {
+            const isOpen = isCourseOpenThisSemester(
+              course,
+              pollingPeriod,
+              votesFor(course),
+            )
+
             return (
               <div
                 key={course.id}
@@ -67,12 +81,8 @@ export default function CourseResultsList({
                     </h3>
                   </div>
                   <div className="flex shrink-0 flex-col items-end gap-2">
-                    <StatusLabel
-                      variant={
-                        course.is_active === false ? "neutral" : "success"
-                      }
-                    >
-                      {course.is_active === false ? "Nonaktif" : "Aktif"}
+                    <StatusLabel variant={isOpen ? "success" : "neutral"}>
+                      {isOpen ? "Aktif" : "Nonaktif"}
                     </StatusLabel>
                     {currentUser?.role === "admin" && (
                       <button

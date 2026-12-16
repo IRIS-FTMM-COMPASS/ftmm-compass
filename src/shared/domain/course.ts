@@ -279,6 +279,20 @@ export function isCourseLocked(
   return { locked: false, reason: null }
 }
 
+/**
+ * MK dibuka pada semester berjalan bila tidak terkunci dan, untuk MK Pilihan,
+ * votenya mencapai kuorum minimum periode polling. Dipakai bersama oleh label
+ * Aktif/Nonaktif kartu Course Finder dan filter status kelas.
+ */
+export function isCourseOpenThisSemester(
+  course: Course,
+  pollingPeriod: PollingPeriod | null | undefined,
+  votes: number,
+): boolean {
+  if (isCourseLocked(course, pollingPeriod).locked) return false
+  return course.type === "Wajib" || votes >= (pollingPeriod?.min_quorum ?? 0)
+}
+
 /** Mencari Course resmi berdasarkan nama atau kode, mengutamakan prodi pemilik. */
 export function findCourseByNameOrCode(
   nameOrCode: string,

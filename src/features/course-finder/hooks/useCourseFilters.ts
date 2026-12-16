@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react"
-import { getProdiAbbreviation, isCourseLocked } from "@/shared/domain/course"
+import {
+  getProdiAbbreviation,
+  isCourseOpenThisSemester,
+} from "@/shared/domain/course"
 import type { Course } from "@/shared/domain/models"
 import type { PollingPeriod } from "@/features/polling/pollingService"
 
@@ -77,7 +80,6 @@ export function useCourseFilters({
   const votesFor = (course: Course) => demandStats[voteKey(course)] ?? 0
 
   const filtered = useMemo(() => {
-    const minQ = pollingPeriod?.min_quorum ?? 0
     const list = courses.filter((c) => {
       const q = searchQuery.toLowerCase().trim()
       const matchesSearch =
@@ -97,9 +99,11 @@ export function useCourseFilters({
 
       const matchesType = selectedType === "all" || c.type === selectedType
 
-      const votes = votesFor(c)
-      const { locked } = isCourseLocked(c, pollingPeriod)
-      const isCourseOpen = !locked && (c.type === "Wajib" || votes >= minQ)
+      const isCourseOpen = isCourseOpenThisSemester(
+        c,
+        pollingPeriod,
+        votesFor(c),
+      )
 
       const matchesAvailability =
         selectedAvailability === "all" ||
