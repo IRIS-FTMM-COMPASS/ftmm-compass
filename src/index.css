@@ -54,8 +54,8 @@
   --color-border: #dfe8ef;
   --color-input: #dfe8ef;
   --color-ring: #286cb0;
-  --color-scrollbar-thumb: #6498d8;
-  --color-scrollbar-thumb-hover: #4a7fc4;
+  --color-scrollbar-thumb: #3d7bea;
+  --color-scrollbar-thumb-hover: #3365d4;
 
   /* shadcn/ui semantic tokens mapped to the palette */
   --color-primary: #286cb0;
@@ -173,10 +173,20 @@
     height: 12px;
   }
 
-  ::-webkit-scrollbar-button {
-    display: none;
+  ::-webkit-scrollbar-button,
+  ::-webkit-scrollbar-button:single-button,
+  ::-webkit-scrollbar-button:double-button,
+  ::-webkit-scrollbar-button:no-button,
+  ::-webkit-scrollbar-button:vertical,
+  ::-webkit-scrollbar-button:horizontal,
+  ::-webkit-scrollbar-button:decrement,
+  ::-webkit-scrollbar-button:increment,
+  ::-webkit-scrollbar-button:start,
+  ::-webkit-scrollbar-button:end {
+    display: none !important;
     width: 0;
     height: 0;
+    background: transparent;
   }
 
   ::-webkit-scrollbar-track {
