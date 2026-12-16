@@ -639,6 +639,7 @@ export default function AppShell() {
                 {visiblePage === "schedule-builder" && <ScheduleBuilderPage />}
                 {visiblePage === "chatbot" && (
                   <Chatbot
+                    onNavigate={handleNavigate}
                     messages={chatMessages}
                     onMessagesChange={setChatMessages}
                     profile={chatProfile}

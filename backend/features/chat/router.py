@@ -47,6 +47,7 @@ import logging
 
 from features.planning.router import normalize_plan_payload
 from features.planning.planner import generate_study_plan
+from features.chat.personal_context import build_personal_context
 
 logger = logging.getLogger("ftmm_compass.gateway")
 
@@ -232,6 +233,7 @@ async def handle_chat(
     )
     if is_scoped:
         request.student_profile.program_studi = scoped_prodi
+    personal_context = await build_personal_context(user)
 
     try:
         async with httpx.AsyncClient(timeout=settings.CHATBOT_TIMEOUT_SECONDS) as client:
@@ -240,6 +242,7 @@ async def handle_chat(
                 "session_id": session_id,
                 "history": [{"role": m.role, "content": m.content} for m in request.history],
                 "student_profile": request.student_profile.model_dump() if request.student_profile else {},
+                "personal_context": personal_context,
             }
             resp = await client.post(f"{settings.CHATBOT_SERVICE_URL}/api/chat", json=payload)
             if resp.status_code == 200:
@@ -278,6 +281,7 @@ async def handle_chat(
                     reply=reply,
                     updated_profile=updated_profile,
                     plan_payload=plan_payload,
+                    widget_payload=data.get("widget_payload"),
                     action_type=action_type,
                     missing_slots=[],
                     routing_mode=routing_mode,
@@ -330,12 +334,14 @@ async def handle_chat_stream(
     )
     if is_scoped:
         request.student_profile.program_studi = scoped_prodi
+    personal_context = await build_personal_context(user)
 
     payload = {
         "message": request.message,
         "session_id": session_id,
         "history": [{"role": m.role, "content": m.content} for m in request.history],
         "student_profile": request.student_profile.model_dump() if request.student_profile else {},
+        "personal_context": personal_context,
     }
     if not await stream_tracker.acquire():
         raise HTTPException(

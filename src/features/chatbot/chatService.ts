@@ -11,11 +11,96 @@ export interface StudentProfileState {
   is_confirmed_by_user?: boolean
 }
 
+export interface SksSummaryWidgetData {
+  sks_completed: number
+  sks_target: number
+  completion_percentage: number
+  sks_planned: number
+  courses_planned: number
+  current_semester: number
+  gpa: number
+  predicate: string
+}
+
+export interface WeeklyScheduleWidgetItem {
+  course_code: string
+  course_name: string
+  credits: number
+  day: string
+  day_of_week: number
+  start_time: string
+  end_time: string
+  room: string
+  lecturer?: string | null
+  class_name?: string | null
+  schedule_state: string
+}
+
+export interface WeeklyScheduleWidgetData {
+  schedule_status: string
+  items: WeeklyScheduleWidgetItem[]
+}
+
+export interface PollingPeriodWidget {
+  period_id: string
+  title: string
+  academic_year: string
+  term: string
+  target_semester_type: string
+  end_date: string
+  max_votes_per_student: number
+}
+
+export interface PollingVoteWidget {
+  course_code: string
+  course_name: string
+  priority: number
+  credits: number
+}
+
+export interface PollingVotesWidgetData {
+  period: PollingPeriodWidget | null
+  votes: PollingVoteWidget[]
+}
+
+export interface ActivePlanWidgetItem {
+  code: string
+  name: string
+  credits: number
+  semester: number
+  type: string
+  parity: string
+  planning_status: string
+}
+
+export interface ActivePlanWidgetInfo {
+  id: string
+  name: string
+  status: string
+  program_studi: string
+  current_semester: number
+  target_semester: number
+  total_credits: number
+  focus_tracks: string[]
+  items: ActivePlanWidgetItem[]
+}
+
+export interface ActivePlanWidgetData {
+  plan: ActivePlanWidgetInfo | null
+}
+
+export type ChatWidgetPayload =
+  | { type: "sks_summary"; data: SksSummaryWidgetData }
+  | { type: "weekly_schedule"; data: WeeklyScheduleWidgetData }
+  | { type: "polling_votes"; data: PollingVotesWidgetData }
+  | { type: "active_plan"; data: ActivePlanWidgetData }
+
 export interface ChatMessage {
   id: string
   role: "user" | "assistant"
   content: string
   plan_payload?: DegreePlanPayload | null
+  widget_payload?: ChatWidgetPayload | null
   action_type?: string
   applied?: boolean
   routing_mode?: string
@@ -26,6 +111,7 @@ export interface ChatResponse {
   reply: string
   updated_profile?: StudentProfileState
   plan_payload?: DegreePlanPayload | null
+  widget_payload?: ChatWidgetPayload | null
   action_type?: string
   routing_mode?: string
   latency_ms?: number
