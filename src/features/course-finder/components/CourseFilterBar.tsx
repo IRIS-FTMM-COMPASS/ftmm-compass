@@ -72,7 +72,7 @@ export default function CourseFilterBar({
   const [filtersOpen, setFiltersOpen] = useState(false)
 
   return (
-    <div className="sticky top-0 z-20 space-y-3.5 rounded-xl border border-border bg-surface p-4 mb-4 flex-shrink-0">
+    <div className="space-y-3.5 rounded-xl border border-border bg-surface p-4 mb-4 flex-shrink-0">
       <div className="flex items-center gap-3">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
@@ -241,7 +241,7 @@ export default function CourseFilterBar({
                 className="h-9 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
                 aria-label="Filter Bobot SKS"
               >
-                <option value="all">Semua</option>
+                <option value="all">Semua SKS</option>
                 <option value="2">2 SKS</option>
                 <option value="3">3 SKS</option>
                 <option value="4">4 SKS</option>

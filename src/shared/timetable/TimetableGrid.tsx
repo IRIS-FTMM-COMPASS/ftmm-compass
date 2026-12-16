@@ -20,18 +20,18 @@ import {
 import { useAcademicPeriod } from "@/shared/academic-period/academic"
 
 const JAM_KE = [
-  { ke: 1, label: "07.00", startMin: 420 },
-  { ke: 2, label: "07.50", startMin: 470 },
-  { ke: 3, label: "08.50", startMin: 530 },
-  { ke: 4, label: "09.40", startMin: 580 },
-  { ke: 5, label: "10.40", startMin: 640 },
-  { ke: 6, label: "11.30", startMin: 690 },
-  { ke: 7, label: "13.00", startMin: 780 },
-  { ke: 8, label: "13.50", startMin: 830 },
-  { ke: 9, label: "14.50", startMin: 890 },
-  { ke: 10, label: "15.40", startMin: 940 },
-  { ke: 11, label: "16.40", startMin: 1000 },
-  { ke: 12, label: "17.30", startMin: 1050 },
+  { ke: 1, label: "07.00", pukul: "07.00-07.50", startMin: 420 },
+  { ke: 2, label: "07.50", pukul: "07.50-08.40", startMin: 470 },
+  { ke: 3, label: "08.50", pukul: "08.50-09.40", startMin: 530 },
+  { ke: 4, label: "09.40", pukul: "09.40-10.30", startMin: 580 },
+  { ke: 5, label: "10.40", pukul: "10.40-11.30", startMin: 640 },
+  { ke: 6, label: "11.30", pukul: "11.30-12.20", startMin: 690 },
+  { ke: 7, label: "13.00", pukul: "13.00-13.50", startMin: 780 },
+  { ke: 8, label: "13.50", pukul: "13.50-14.40", startMin: 830 },
+  { ke: 9, label: "14.50", pukul: "14.50-15.40", startMin: 890 },
+  { ke: 10, label: "15.40", pukul: "15.40-16.30", startMin: 940 },
+  { ke: 11, label: "16.40", pukul: "16.40-17.30", startMin: 1000 },
+  { ke: 12, label: "17.30", pukul: "17.30-18.20", startMin: 1050 },
 ] as const
 
 const GRID_START_MIN = 420
@@ -67,6 +67,7 @@ interface TimetableGridProps {
   onItemClick?: (item: ScheduleItem) => void
   onLoadSharedSchedule?: (items: ScheduleItem[], semester?: number) => void
   showActions?: boolean
+  internalScroll?: boolean
 }
 
 export default function TimetableGrid({
@@ -85,6 +86,7 @@ export default function TimetableGrid({
   onLoadSharedSchedule,
 
   showActions = true,
+  internalScroll = true,
 }: TimetableGridProps) {
   const { period } = useAcademicPeriod()
 
@@ -433,7 +435,9 @@ export default function TimetableGrid({
 
       <div
         className={cn(
-          "hidden md:block overflow-auto print-timetable-surface print:block",
+          "hidden md:block print-timetable-surface print:block",
+
+          internalScroll ? "overflow-auto" : "overflow-visible",
 
           !compact
             ? "flex-1 bg-surface border border-border rounded-xl relative"
@@ -441,16 +445,33 @@ export default function TimetableGrid({
         )}
       >
         <div
-          className={cn("flex flex-col w-full min-w-0", !compact && "h-full")}
+          className={cn(
+            "flex flex-col w-full min-w-0",
+
+            !compact && internalScroll && "h-full",
+          )}
         >
           <div className="flex border-b border-border bg-background/50 sticky top-0 z-20">
             <div
               className={cn(
-                "border-r border-border flex-shrink-0",
+                "flex flex-shrink-0 border-r border-border",
 
-                compact ? "w-14" : "w-16",
+                compact ? "w-[116px]" : "w-[136px]",
               )}
-            />
+            >
+              <span
+                className={cn(
+                  "flex items-center justify-center text-center text-xs font-semibold text-muted",
+
+                  compact ? "w-8" : "w-10",
+                )}
+              >
+                Jam ke
+              </span>
+              <span className="flex flex-1 items-center px-2 text-xs font-semibold text-muted">
+                Pukul
+              </span>
+            </div>
             {days.map((day) => (
               <div
                 key={day}
@@ -470,23 +491,38 @@ export default function TimetableGrid({
               className={cn(
                 "border-r border-border flex-shrink-0 bg-background/50 sticky left-0 z-10",
 
-                compact ? "w-14" : "w-16",
+                compact ? "w-[116px]" : "w-[136px]",
               )}
               style={{ height: `${totalHeight}px` }}
             >
               {JAM_KE.map((slot) => (
                 <span
-                  key={slot.ke}
+                  key={`ke-${slot.ke}`}
                   className={cn(
-                    "absolute right-2 font-mono text-muted",
+                    "absolute left-0 text-center font-mono text-muted",
 
-                    compact ? "text-[10px]" : "text-xs",
+                    compact ? "w-8 text-[10px]" : "w-10 text-xs",
                   )}
                   style={{
                     top: `${(slot.startMin - GRID_START_MIN) * pxPerMin + 3}px`,
                   }}
                 >
-                  {slot.label}
+                  {slot.ke}
+                </span>
+              ))}
+              {JAM_KE.map((slot) => (
+                <span
+                  key={`pukul-${slot.ke}`}
+                  className={cn(
+                    "absolute whitespace-nowrap font-mono text-muted",
+
+                    compact ? "left-8 text-[10px]" : "left-10 text-xs",
+                  )}
+                  style={{
+                    top: `${(slot.startMin - GRID_START_MIN) * pxPerMin + 3}px`,
+                  }}
+                >
+                  {slot.pukul}
                 </span>
               ))}
             </div>

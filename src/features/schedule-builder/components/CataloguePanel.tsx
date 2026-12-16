@@ -98,9 +98,6 @@ export default function CataloguePanel({
         <h3 className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent">
           Katalog Mata Kuliah
         </h3>
-        <p className="mt-0.5 text-xs text-muted">
-          Tambahkan mata kuliah, lalu atur kelasnya di keranjang.
-        </p>
       </div>
 
       <div className="relative">

@@ -115,6 +115,7 @@ Cyan tidak dipakai berlebihan dalam satu komponen yang sama.
 | `--color-scrollbar-thumb-hover` | `#2B54C8` | Thumb scrollbar saat hover (§5.9) |
 | `--color-muted-foreground` | `#647789` | Teks muted |
 | `--color-destructive` | `#DC2626` | Aksi destruktif |
+| `--color-lavender` | `#EDE9FE` | Hover ungu soft tombol Unduh Jadwal (§5.1, pengecualian §11) |
 
 ### 2.4 Warna status
 
@@ -290,7 +291,9 @@ Satu baris kontrol (toggle, dropdown, tombol aksi) selalu diseragamkan ke tinggi
 Field form bukan tombol: input/select/textarea tetap minimum 44px (§5.3).
 Transisi bernama (bukan `transition-all` murni bila dapat dihindari), focus-visible ring 2px
 biru dengan offset, keadaan `disabled:opacity-60/70` dan `cursor-not-allowed`
-(lihat `ACTION_CLASS` pada `LoginPage.tsx`).
+(lihat `ACTION_CLASS` pada `LoginPage.tsx`). Pengecualian: tombol Unduh Jadwal di
+Schedule Builder berlatar putih (`bg-surface` + border) dan berubah
+`--color-lavender` (ungu soft) saat hover — permintaan produk, lihat §11.
 
 ### 5.2 Tautan dan teks aksi
 
@@ -327,6 +330,10 @@ biru dengan offset, keadaan `disabled:opacity-60/70` dan `cursor-not-allowed`
   - **Kartu katalog & pilihan kelas (putih):** katalog Schedule Builder dan panel Pilihan
     Kelas Degree Planner — permukaan putih, kode mata kuliah bold, pill tipe di
     kanan atas, nama `muted`, meta mono 11px di bawahnya.
+  - **Kartu Course Finder:** mengikuti pola kartu Kelola MK — kode mono navy bold,
+    nama semibold foreground, pill tipe netral lembut (`StatusLabel` neutral),
+    footer terbagi `Semester X` dan `X SKS`; tidak menampilkan label program
+    studi dan label paritas.
   - **Kartu keranjang Schedule Builder (pastel):** tiap item berwarna pastel bergilir dari
     `BUILDER_COLOR_PALETTE`/`BUILDER_COLOR_DOTS` (`src/features/schedule-builder/builder.ts`)
     lengkap dengan dot warna; blok mata kuliah pada grid jadwal mingguan memakai warna
@@ -400,9 +407,8 @@ sendiri.
 
 Partisi tabel jadwal mengikuti jam kuliah FTMM 50 menit (12 slot, 07.00-18.20;
 slot 6 berakhir 12.20 dan slot 7 mulai 13.00 setelah jeda makan siang).
-`TimetableGrid` menggambar garis batas dan label per slot jam ke (label mulai
-slot diletakkan di dalam slot, tidak menabrak garis), dan `BoardGrid` memakai
-label pukul yang sama per baris jam ke.
+`TimetableGrid` dan `BoardGrid` memakai rel dua kolom Jam ke | Pukul per slot
+jam ke (label mulai slot diletakkan di dalam slot, tidak menabrak garis).
 
 ## 6. Ikon dan logo
 
@@ -507,6 +513,9 @@ palette baru — jangan menambah makna baru pada slot lama.
 - Warna kategori prodi (§2.9) dipertahankan sebagai pengecualian identitas.
 - Tinggi tombol klik 36px (di bawah standar sentuh 44px) adalah keputusan produk saat ini
   untuk densitas desktop; field form tetap 44px.
+- Tombol Unduh Jadwal (Schedule Builder) putih dengan hover ungu soft
+  (`--color-lavender` `#EDE9FE`) — pengecualian dari tombol primer gradasi brand
+  atas permintaan produk.
 
 ---
 

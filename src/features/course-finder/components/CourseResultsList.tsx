@@ -1,19 +1,8 @@
-import {
-  BookOpen,
-  CheckCircle2,
-  Clock,
-  Edit3,
-  Flame,
-  Lock,
-  Star,
-} from "lucide-react"
+import { BookOpen, CheckCircle2, Edit3, Lock } from "lucide-react"
 import type { AuthUser } from "@/features/auth/authService"
-import type {
-  PollingPeriod,
-  StudentVote,
-} from "@/features/polling/pollingService"
+import type { PollingPeriod } from "@/features/polling/pollingService"
 import type { Course } from "@/shared/domain/models"
-import CourseIdentityBadges from "@/shared/ui/course/CourseIdentityBadges"
+import StatusLabel from "@/shared/ui/StatusLabel"
 import { cn } from "@/shared/utils"
 import { isCourseLocked, type CourseLockStatus } from "@/shared/domain/course"
 
@@ -43,9 +32,6 @@ interface CourseResultsListProps {
   onEditCourse: (course: Course) => void
   votesFor: (course: Course) => number
   pollingPeriod: PollingPeriod | null
-  rankedCourseCodes: Record<string, number>
-  voteFor: (course: Course) => StudentVote | undefined
-  onOpenPriorityModal: (course: Course) => void
   addedCourseIds: Set<string>
 }
 
@@ -63,12 +49,6 @@ export default function CourseResultsList({
   votesFor,
 
   pollingPeriod,
-
-  rankedCourseCodes,
-
-  voteFor,
-
-  onOpenPriorityModal,
 
   addedCourseIds,
 }: CourseResultsListProps) {
@@ -94,8 +74,6 @@ export default function CourseResultsList({
 
             const minQ = pollingPeriod?.min_quorum ?? 0
 
-            const rank = rankedCourseCodes[course.code || course.id]
-
             const isElectiveOpen = !lock.locked && votes >= minQ
 
             return (
@@ -114,195 +92,93 @@ export default function CourseResultsList({
 
                   onSelectCourse(course)
                 }}
-                className="bg-surface rounded-xl border border-border p-4 cursor-pointer hover:border-cyan-500 hover:shadow-md transition-all flex flex-col gap-3 group focus-visible:outline-2 focus-visible:outline-navy focus-visible:outline-offset-2"
+                className="flex min-h-36 cursor-pointer flex-col gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-navy/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <div className="flex justify-between items-start gap-2">
-                  <div className="flex-1 min-w-0">
-                    <CourseIdentityBadges course={course} hideProdi />
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-heading font-semibold text-base brand-gradient bg-clip-text text-transparent mt-1.5 transition line-clamp-1">
-                        {course.name}
-                      </h3>
-                      {currentUser?.role === "admin" && (
-                        <button
-                          type="button"
-                          title="Edit Mata Kuliah"
-                          onClick={(e) => {
-                            e.stopPropagation()
-
-                            onEditCourse(course)
-                          }}
-                          className="min-h-9 min-w-11 flex items-center justify-center rounded-full text-muted hover:text-navy hover:bg-background border border-border/60 transition-colors cursor-pointer flex-shrink-0"
-                        >
-                          <Edit3 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-end gap-1 flex-shrink-0">
-                    <span
-                      className={cn(
-                        "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider",
-
-                        course.type === "Wajib"
-                          ? "bg-navy/8 text-navy"
-                          : "bg-teal-100 text-navy",
-                      )}
-                    >
-                      {course.type}
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <span className="block font-mono text-sm font-bold text-navy">
+                      {course.code}
                     </span>
-                    {lock.locked ? (
+                    <h3 className="mt-1 block text-sm font-semibold text-foreground line-clamp-2">
+                      {course.name}
+                    </h3>
+                  </div>
+                  {currentUser?.role === "admin" && (
+                    <button
+                      type="button"
+                      title="Edit Mata Kuliah"
+                      onClick={(e) => {
+                        e.stopPropagation()
+
+                        onEditCourse(course)
+                      }}
+                      className="min-h-9 min-w-11 flex items-center justify-center rounded-full text-muted hover:text-navy hover:bg-background border border-border/60 transition-colors cursor-pointer flex-shrink-0"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusLabel variant="neutral">{course.type}</StatusLabel>
+                  {lock.locked ? (
+                    <span
+                      className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-background border border-border text-muted"
+                      title={lockReason}
+                    >
+                      <Lock
+                        className="w-3 h-3 flex-shrink-0"
+                        aria-hidden="true"
+                      />
+                      MK Terkunci
+                    </span>
+                  ) : (
+                    course.type === "Pilihan" && (
                       <span
-                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-bold bg-background border border-border text-muted"
-                        title={lockReason}
+                        className={cn(
+                          "px-1.5 py-0.5 rounded text-[9px] font-bold",
+
+                          isElectiveOpen
+                            ? "bg-teal/10 text-navy border border-teal/30"
+                            : "bg-background text-muted border border-border",
+                        )}
                       >
+                        {isElectiveOpen ? "Dibuka" : "Ditutup"}
+                      </span>
+                    )
+                  )}
+                </div>
+                {course.type === "Pilihan" && (
+                  <p
+                    id={`lock-reason-${course.id}`}
+                    className={cn(
+                      "text-xs font-medium",
+
+                      lock.locked || !isElectiveOpen
+                        ? "text-muted"
+                        : "text-success",
+                    )}
+                  >
+                    {lock.locked ? (
+                      <span className="inline-flex items-center gap-1">
                         <Lock
                           className="w-3 h-3 flex-shrink-0"
                           aria-hidden="true"
                         />
-                        MK Terkunci
+                        {lockReason}
                       </span>
+                    ) : isElectiveOpen ? (
+                      "Tersedia Kelas Kuliah"
                     ) : (
-                      course.type === "Pilihan" && (
-                        <span
-                          className={cn(
-                            "px-1.5 py-0.5 rounded text-[9px] font-bold",
-
-                            isElectiveOpen
-                              ? "bg-teal/10 text-navy border border-teal/30"
-                              : "bg-background text-muted border border-border",
-                          )}
-                        >
-                          {isElectiveOpen ? "Dibuka" : "Ditutup"}
-                        </span>
-                      )
+                      "Ditutup Semester Ini"
                     )}
-                  </div>
-                </div>
-                {course.type === "Pilihan" && (
-                  <div className="flex flex-col gap-2 p-2.5 rounded-lg bg-background border border-border/70 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 font-medium text-[11px] text-muted">
-                        <Flame
-                          className={cn(
-                            "w-3.5 h-3.5 flex-shrink-0",
-
-                            votes > 0 ? "text-orange" : "text-muted",
-                          )}
-                        />
-                        <span>
-                          <strong className="text-navy font-mono font-bold">
-                            {votes}
-                          </strong>{" "}
-                          peminat
-                          {pollingPeriod ? ` / Min. ${minQ}` : ""}
-                        </span>
-                      </div>
-                      {rank && votes > 0 && (
-                        <span className="text-[10px] font-bold text-orange bg-orange/10 px-1.5 py-0.5 rounded border border-orange/20">
-                          #{rank} Paling Diminati
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-border/40 text-[11px]">
-                      <span
-                        id={`lock-reason-${course.id}`}
-                        className={cn(
-                          "font-medium",
-
-                          lock.locked || !isElectiveOpen
-                            ? "text-muted"
-                            : "text-success",
-                        )}
-                      >
-                        {lock.locked ? (
-                          <span className="inline-flex items-center gap-1">
-                            <Lock
-                              className="w-3 h-3 flex-shrink-0"
-                              aria-hidden="true"
-                            />
-                            {lockReason}
-                          </span>
-                        ) : isElectiveOpen ? (
-                          "Tersedia Kelas Kuliah"
-                        ) : (
-                          "Ditutup Semester Ini"
-                        )}
-                      </span>
-                      {currentUser?.role === "student" &&
-                        (() => {
-                          const vote = voteFor(course)
-
-                          const targetSem = course.semester || 6
-
-                          return (
-                            <button
-                              type="button"
-                              disabled={lock.locked}
-                              aria-disabled={lock.locked}
-                              aria-label={lock.locked ? lockReason : undefined}
-                              aria-describedby={
-                                lock.locked
-                                  ? `lock-reason-${course.id}`
-                                  : undefined
-                              }
-                              onClick={(e) => {
-                                if (lock.locked) return
-
-                                e.stopPropagation()
-
-                                onOpenPriorityModal(course)
-                              }}
-                              className={cn(
-                                "min-h-9 min-w-11 px-2 rounded-full text-[11px] font-bold flex items-center gap-1 transition-colors shadow-xs",
-
-                                lock.locked
-                                  ? "bg-background border border-border text-muted cursor-not-allowed"
-                                  : vote
-                                    ? "brand-gradient text-white hover:bg-teal-100 cursor-pointer"
-                                    : "bg-navy-light text-white hover:bg-navy cursor-pointer",
-                              )}
-                              title={
-                                lock.locked
-                                  ? lockReason
-                                  : vote
-                                    ? "Perbarui prioritas peminatan MK Pilihan"
-                                    : "Beri vote prioritas agar kelas dibuka di semester mendatang"
-                              }
-                            >
-                              <Star
-                                className={cn(
-                                  "w-3 h-3",
-
-                                  lock.locked
-                                    ? "text-muted"
-                                    : vote
-                                      ? "fill-navy text-navy"
-                                      : "text-teal-700",
-                                )}
-                              />
-                              <span>
-                                {vote
-                                  ? `Peminatan MK Pilihan P${vote.priority}`
-                                  : `Vote Sem ${targetSem}`}
-                              </span>
-                            </button>
-                          )
-                        })()}
-                    </div>
-                  </div>
+                  </p>
                 )}
                 <p className="text-xs text-muted line-clamp-2 leading-relaxed">
                   {course.desc}
                 </p>
-                <div className="flex items-center justify-between pt-2 border-t border-border/50 text-xs text-muted mt-auto">
-                  <div className="flex items-center gap-3">
-                    <span className="flex items-center gap-1 font-medium">
-                      <Clock className="w-3.5 h-3.5" /> {course.credits} SKS
-                    </span>
-                    <span>Sem {course.semester}</span>
-                  </div>
+                <div className="mt-auto flex items-baseline justify-between gap-2 border-t border-border pt-2 text-sm text-muted">
+                  <span>Semester {course.semester}</span>
+                  <span>{course.credits} SKS</span>
                 </div>
                 {currentUser?.role === "student" &&
                   addedCourseIds.has(course.id) && (

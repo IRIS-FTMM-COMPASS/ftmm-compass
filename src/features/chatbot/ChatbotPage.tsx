@@ -513,7 +513,7 @@ export default function Chatbot({
                 ) : (
                   <div
                     aria-hidden="true"
-                    className="h-5 aspect-[184/256] bg-white"
+                    className="h-3.5 aspect-[184/256] bg-white"
                     style={{
                       WebkitMaskImage: `url(${ftmmCompassLogo})`,
                       maskImage: `url(${ftmmCompassLogo})`,

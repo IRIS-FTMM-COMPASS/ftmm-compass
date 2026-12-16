@@ -33,7 +33,6 @@ export interface CourseFiltersReturn {
   selectedCategory: string
   setSelectedCategory: (value: string) => void
   filtered: Course[]
-  rankedCourseCodes: Record<string, number>
   hasActiveFilters: boolean
   handleResetFilters: () => void
 }
@@ -76,21 +75,6 @@ export function useCourseFilters({
 
   const voteKey = (course: Course) => course.code || course.id
   const votesFor = (course: Course) => demandStats[voteKey(course)] ?? 0
-
-  const rankedCourseCodes = useMemo(() => {
-    const list = courses
-      .map((c) => ({
-        key: c.code || c.id,
-        votes: votesFor(c),
-      }))
-      .filter((it) => it.votes > 0)
-      .sort((a, b) => b.votes - a.votes)
-    const map: Record<string, number> = {}
-    list.forEach((it, idx) => {
-      map[it.key] = idx + 1
-    })
-    return map
-  }, [courses, demandStats])
 
   const filtered = useMemo(() => {
     const minQ = pollingPeriod?.min_quorum ?? 0
@@ -201,6 +185,5 @@ export function useCourseFilters({
     filtered,
     hasActiveFilters,
     handleResetFilters,
-    rankedCourseCodes,
   }
 }

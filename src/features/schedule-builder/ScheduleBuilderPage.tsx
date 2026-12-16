@@ -309,7 +309,7 @@ export default function ScheduleBuilderPage() {
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="brand-gradient inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full px-4 text-sm font-semibold text-white transition hover:brightness-105 print:hidden"
+                className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-semibold text-foreground transition-colors hover:bg-lavender print:hidden"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 Unduh Jadwal
@@ -319,6 +319,7 @@ export default function ScheduleBuilderPage() {
               schedule={schedule}
               days={TIMETABLE_DAYS}
               showActions={false}
+              internalScroll={false}
             />
           </section>
 

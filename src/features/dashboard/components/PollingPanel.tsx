@@ -4,12 +4,12 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
-  ChevronRight,
   Download,
   Filter,
   Flame,
 } from "lucide-react"
 import StatusLabel from "@/shared/ui/StatusLabel"
+import { cn } from "@/shared/utils"
 import type { AuthUser } from "@/features/auth/authService"
 import type {
   CourseDemandItem,
@@ -94,41 +94,35 @@ export default function PollingPanel({
     </button>
   )
 
+  const surveiFilled = studentVotes.length > 0
+
+  const surveiDeadlineText = pollingPeriod?.end_date
+    ? new Date(pollingPeriod.end_date).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "Deadline belum ditetapkan."
+
   return (
     <>
       {user?.role === "student" ? (
-        <div className="bg-surface rounded-xl border border-border overflow-hidden space-y-4 p-5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-border/70 pb-4">
-            <div className="flex items-start gap-3">
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
-                    Status Partisipasi Polling Pre-KRS Saya
-                  </h3>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-teal-100 text-navy border border-teal-500/40">
-                    {pollingPeriod
-                      ? `Semester ${
-                          pollingPeriod.term === "genap" ? "Genap" : "Ganjil"
-                        } ${pollingPeriod.academic_year}`
-                      : "Periode belum tersedia"}
-                  </span>
-                </div>
-                <p className="text-xs text-muted mt-0.5">
-                  {pollingPeriod
-                    ? `Pilihlah hingga ${pollingPeriod.max_votes_per_student} mata kuliah pilihan untuk menentukan pembukaan kelas pada semester mendatang.`
-                    : "Periode polling belum tersedia."}
-                </p>
-              </div>
-            </div>
+        <div className="bg-surface rounded-xl border border-border p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
+              Survei Mata Kuliah Pilihan
+            </h3>
+            <span
+              className={cn(
+                "shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold",
 
-            <button
-              type="button"
-              onClick={() => onNavigate("course-finder")}
-              className="min-h-9 min-w-11 px-4 rounded-full bg-navy-light hover:bg-navy text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs self-start md:self-center"
+                surveiFilled
+                  ? "bg-success-bg text-success"
+                  : "bg-warning-bg text-warning",
+              )}
             >
-              <span>Pilih MK di Course Finder</span>
-              <ChevronRight className="w-4 h-4" />
-            </button>
+              {surveiFilled ? "Sudah Diisi" : "Belum Diisi"}
+            </span>
           </div>
 
           {studentVotes.length === 0 ? (

@@ -110,8 +110,6 @@ export default function CourseQuickModal({
               <p className="text-warning leading-relaxed">
                 Mata kuliah pilihan ini sedang tidak dibuka kelasnya pada
                 semester berjalan karena keterbatasan alokasi dosen/ruang.
-                Mahasiswa dapat memberikan vote Pra-KRS di Course Finder agar
-                dipertimbangkan untuk dibuka pada semester mendatang.
               </p>
             </div>
           </div>

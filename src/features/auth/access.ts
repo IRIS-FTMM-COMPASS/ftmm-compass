@@ -3,6 +3,7 @@ import type { AuthUser } from "@/features/auth/authService"
 const STUDENT_ONLY_PAGES: Record<string, true> = {
   "degree-planner": true,
   "schedule-builder": true,
+  survei: true,
   chatbot: true,
 }
 

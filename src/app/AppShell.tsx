@@ -26,6 +26,7 @@ import PjmkPage from "@/features/pj/PjmkPage"
 import CourseFinder from "@/features/course-finder/CourseFinderPage"
 import DegreePlanner from "@/features/degree-planner/DegreePlannerPage"
 import ScheduleBuilderPage from "@/features/schedule-builder/ScheduleBuilderPage"
+import SurveiMataKuliahPilihanPage from "@/features/polling/SurveiMataKuliahPilihanPage"
 import SchedulingPage from "@/features/scheduling/SchedulingPage"
 import PreferencePanel from "@/features/scheduling/components/PreferencePanel"
 import InstructorMappingPanel from "@/features/scheduling/components/InstructorMappingPanel"
@@ -446,6 +447,9 @@ export default function AppShell() {
             <ErrorBoundary key={visiblePage}>
               {visiblePage === "dashboard" && (
                 <Dashboard onNavigate={handleNavigate} />
+              )}
+              {visiblePage === "survei" && (
+                <SurveiMataKuliahPilihanPage onNavigate={handleNavigate} />
               )}
               {visiblePage === "course-finder" && (
                 <CourseFinder
