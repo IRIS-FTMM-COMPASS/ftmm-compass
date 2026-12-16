@@ -1,10 +1,5 @@
 import { useState, useEffect } from "react"
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Plus,
-  BookOpen,
-} from "lucide-react"
+import { ArrowLeft, CheckCircle2, Plus, BookOpen } from "lucide-react"
 import { cn } from "@/shared/utils"
 import { Course } from "@/shared/domain/models"
 import { type AuthUser } from "@/features/auth/authService"
@@ -204,7 +199,6 @@ export default function CourseDetailView({
             onSelectCourse={handleSelectCourse}
           />
         </div>
-
       </div>
     </div>
   )

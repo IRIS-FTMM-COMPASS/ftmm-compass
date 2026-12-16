@@ -18,6 +18,41 @@ interface DiagramNodeItem {
   courseObj?: Course
 }
 
+type NodeKind = "inbound" | "current" | "outbound"
+
+const NODE_STYLE: Record<
+  NodeKind,
+  {
+    fill: string
+    stroke: string
+    codeFill: string
+    nameFill: string
+    subFill: string
+  }
+> = {
+  inbound: {
+    fill: "var(--color-blue-50)",
+    stroke: "var(--color-navy-light)",
+    codeFill: "var(--color-navy)",
+    nameFill: "var(--color-foreground)",
+    subFill: "var(--color-muted)",
+  },
+  current: {
+    fill: "var(--color-navy-light)",
+    stroke: "var(--color-navy-light)",
+    codeFill: "var(--color-cyan-100)",
+    nameFill: "var(--color-surface)",
+    subFill: "var(--color-cyan-100)",
+  },
+  outbound: {
+    fill: "var(--color-teal-100)",
+    stroke: "var(--color-teal-700)",
+    codeFill: "var(--color-teal-700)",
+    nameFill: "var(--color-foreground)",
+    subFill: "var(--color-muted)",
+  },
+}
+
 export default function PrerequisiteDiagram({
   course,
   catalog,
@@ -106,9 +141,9 @@ export default function PrerequisiteDiagram({
 
   const maxPerCol = Math.max(inboundNodes.length, outboundNodes.length, 1)
 
-  const CTRL = 26
+  const svgWidth = numCols * NODE_W + (numCols - 1) * COL_GAP + PAD * 2
 
-  let numTiers = 1
+  const svgHeight = maxPerCol * NODE_H + (maxPerCol - 1) * ROW_GAP + PAD * 2
 
   const colX = (col: number): number => PAD + col * (NODE_W + COL_GAP)
 
@@ -122,8 +157,16 @@ export default function PrerequisiteDiagram({
   const currentY = rowY(0, 1)
   const currentCenterY = currentY + NODE_H / 2
 
-  const svgWidth = Math.max(
-    maxNodesPerRow * NODE_W + (maxNodesPerRow - 1) * H_GAP + 80,
+  const renderNode = (
+    node: DiagramNodeItem,
+    x: number,
+    y: number,
+    kind: NodeKind,
+    subLabel: string,
+  ) => {
+    const style = NODE_STYLE[kind]
+    const clickable =
+      kind !== "current" && Boolean(node.courseObj && onSelectCourse)
 
     return (
       <g
