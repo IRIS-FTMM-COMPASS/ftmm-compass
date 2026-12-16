@@ -412,7 +412,8 @@ sendiri.
 Partisi tabel jadwal mengikuti jam kuliah FTMM 50 menit (12 slot, 07.00-18.20;
 slot 6 berakhir 12.20 dan slot 7 mulai 13.00 setelah jeda makan siang).
 `TimetableGrid` dan `BoardGrid` memakai rel dua kolom Jam ke | Pukul yang lebar per slot
-jam ke (label mulai slot diletakkan di dalam slot, tidak menabrak garis).
+jam ke dengan baris slot seragam dan sel rel terpusat seperti tabel BoardGrid
+(label mulai slot diletakkan di dalam slot, tidak menabrak garis).
 
 ## 6. Ikon dan logo
 

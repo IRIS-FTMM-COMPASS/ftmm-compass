@@ -34,10 +34,6 @@ const JAM_KE = [
   { ke: 12, label: "17.30", pukul: "17.30-18.20", startMin: 1050 },
 ] as const
 
-const GRID_START_MIN = 420
-
-const GRID_END_MIN = 1100
-
 const EXPORT_ERROR_MESSAGES: Record<IcsExportFailure, string> = {
   "no-schedule":
     "Belum ada jadwal untuk diekspor. Pilih kelas pada panel pemilihan kelas, lalu coba ekspor lagi.",
@@ -120,9 +116,22 @@ export default function TimetableGrid({
 
   const rowHeight = compact ? 38 : 44
 
-  const pxPerMin = rowHeight / 60
+  const totalHeight = JAM_KE.length * rowHeight
 
-  const totalHeight = (GRID_END_MIN - GRID_START_MIN) * pxPerMin
+  const minuteToY = (min: number): number => {
+    for (let i = 0; i < JAM_KE.length; i++) {
+      const slot = JAM_KE[i]
+
+      if (min < slot.startMin) {
+        return i * rowHeight
+      }
+      if (min < slot.startMin + 50) {
+        return i * rowHeight + ((min - slot.startMin) / 50) * rowHeight
+      }
+    }
+
+    return totalHeight
+  }
 
   const mobileDays = days
 
@@ -461,7 +470,7 @@ export default function TimetableGrid({
             >
               <span
                 className={cn(
-                  "flex items-center justify-center border-r border-border/70 text-center text-xs font-semibold text-muted",
+                  "flex items-center justify-center whitespace-nowrap border-r border-border/70 text-center text-xs font-semibold text-muted",
 
                   compact ? "w-10" : "w-12",
                 )}
@@ -476,7 +485,7 @@ export default function TimetableGrid({
               <div
                 key={day}
                 className={cn(
-                  "flex-1 text-center border-r border-border font-heading font-bold text-navy last:border-r-0",
+                  "flex-1 text-center border-r border-border font-heading text-xs font-semibold text-foreground last:border-r-0",
 
                   compact ? "p-2.5 text-xs" : "p-2.5 text-xs lg:p-3 lg:text-sm",
                 )}
@@ -489,57 +498,56 @@ export default function TimetableGrid({
           <div className={cn("flex relative", !compact && "flex-1")}>
             <div
               className={cn(
-                "border-r border-border flex-shrink-0 bg-background/50 sticky left-0 z-10",
+                "flex flex-shrink-0 border-r border-border bg-background/50 sticky left-0 z-10",
 
                 compact ? "w-[132px]" : "w-[156px]",
               )}
               style={{ height: `${totalHeight}px` }}
             >
               <div
-                aria-hidden="true"
-                className="absolute inset-y-0 border-r border-border/70"
-                style={{ left: compact ? 40 : 48 }}
-              />
-              {JAM_KE.map((slot) => (
-                <span
-                  key={`ke-${slot.ke}`}
-                  className={cn(
-                    "absolute left-0 text-center font-mono text-muted",
+                className={cn(
+                  "flex flex-col border-r border-border/70",
 
-                    compact ? "w-10 text-[10px]" : "w-12 text-xs",
-                  )}
-                  style={{
-                    top: `${(slot.startMin - GRID_START_MIN) * pxPerMin + 3}px`,
-                  }}
-                >
-                  {slot.ke}
-                </span>
-              ))}
-              {JAM_KE.map((slot) => (
-                <span
-                  key={`pukul-${slot.ke}`}
-                  className={cn(
-                    "absolute whitespace-nowrap font-mono text-muted",
+                  compact ? "w-10" : "w-12",
+                )}
+              >
+                {JAM_KE.map((slot) => (
+                  <div
+                    key={slot.ke}
+                    style={{ height: `${rowHeight}px` }}
+                    className={cn(
+                      "flex items-center justify-center border-b border-border/50 font-mono font-semibold text-muted",
 
-                    compact ? "left-10 text-[10px]" : "left-12 text-xs",
-                  )}
-                  style={{
-                    top: `${(slot.startMin - GRID_START_MIN) * pxPerMin + 3}px`,
-                  }}
-                >
-                  {slot.pukul}
-                </span>
-              ))}
+                      compact ? "text-[10px]" : "text-xs",
+                    )}
+                  >
+                    {slot.ke}
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-1 flex-col">
+                {JAM_KE.map((slot) => (
+                  <div
+                    key={slot.pukul}
+                    style={{ height: `${rowHeight}px` }}
+                    className={cn(
+                      "flex items-center justify-center whitespace-nowrap border-b border-border/50 font-mono text-muted",
+
+                      compact ? "text-[10px]" : "text-xs",
+                    )}
+                  >
+                    {slot.pukul}
+                  </div>
+                ))}
+              </div>
             </div>
 
             <div className="flex-1 flex relative">
-              {JAM_KE.map((slot) => (
+              {JAM_KE.map((slot, slotIndex) => (
                 <div
                   key={slot.ke}
                   className="absolute left-0 right-0 border-t border-border/50 pointer-events-none"
-                  style={{
-                    top: `${(slot.startMin - GRID_START_MIN) * pxPerMin}px`,
-                  }}
+                  style={{ top: `${slotIndex * rowHeight}px` }}
                 />
               ))}
               <div
@@ -558,18 +566,20 @@ export default function TimetableGrid({
                     .map((item) => {
                       const minHeight = compact ? 44 : 56
 
+                      const startMin = Math.round(item.start * 60)
+
+                      const endMin = Math.round(
+                        (item.start + item.duration) * 60,
+                      )
+
                       const height = Math.max(
-                        item.duration * 60 * pxPerMin,
+                        minuteToY(endMin) - minuteToY(startMin),
 
                         minHeight,
                       )
 
                       const top = Math.min(
-                        Math.max(
-                          (Math.round(item.start * 60) - GRID_START_MIN) *
-                            pxPerMin,
-                          0,
-                        ),
+                        Math.max(minuteToY(startMin), 0),
 
                         totalHeight - minHeight,
                       )
