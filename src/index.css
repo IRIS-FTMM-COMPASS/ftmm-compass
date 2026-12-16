@@ -54,8 +54,8 @@
   --color-border: #dfe8ef;
   --color-input: #dfe8ef;
   --color-ring: #286cb0;
-  --color-scrollbar-thumb: #3365d4;
-  --color-scrollbar-thumb-hover: #2b54c8;
+  --color-scrollbar-thumb: #6498d8;
+  --color-scrollbar-thumb-hover: #4a7fc4;
 
   /* shadcn/ui semantic tokens mapped to the palette */
   --color-primary: #286cb0;
@@ -169,8 +169,14 @@
   }
 
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   ::-webkit-scrollbar-track {
