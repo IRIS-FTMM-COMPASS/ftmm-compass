@@ -65,8 +65,6 @@ export default function CourseFinder({
   })
   const { courses, availablePrograms } = filters
 
-  const votesFor = (course: Course) =>
-    demandStats[course.code || course.id] ?? 0
   const handleAddToPlanner = (course: Course) => {
     onAddToPlanner(course)
   }
@@ -114,8 +112,6 @@ export default function CourseFinder({
           setEditingCourse(course)
           setIsCourseFormOpen(true)
         }}
-        votesFor={votesFor}
-        pollingPeriod={pollingPeriod}
         addedCourseIds={addedCourseIds}
       />
       <CourseFormModal

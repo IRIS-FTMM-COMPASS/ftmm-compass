@@ -1,28 +1,7 @@
-import { BookOpen, CheckCircle2, Edit3, Lock } from "lucide-react"
+import { BookOpen, CheckCircle2, Edit3 } from "lucide-react"
 import type { AuthUser } from "@/features/auth/authService"
-import type { PollingPeriod } from "@/features/polling/pollingService"
 import type { Course } from "@/shared/domain/models"
 import StatusLabel from "@/shared/ui/StatusLabel"
-import { cn } from "@/shared/utils"
-import { isCourseLocked, type CourseLockStatus } from "@/shared/domain/course"
-
-function getLockReason(
-  reason: CourseLockStatus["reason"],
-
-  pollingPeriod: PollingPeriod | null,
-): string {
-  if (reason === "pj") return "MK Terkunci: dinonaktifkan oleh PJ Prodi"
-
-  if (reason === "parity") {
-    const term = pollingPeriod?.target_semester_type ?? pollingPeriod?.term
-
-    const termLabel = term === "genap" ? "genap" : "ganjil"
-
-    return `MK Terkunci: paritas MK tidak sesuai dengan semester ${termLabel} pada periode polling`
-  }
-
-  return ""
-}
 
 interface CourseResultsListProps {
   filtered: Course[]
@@ -30,8 +9,6 @@ interface CourseResultsListProps {
   onSelectCourse: (course: Course) => void
   currentUser: AuthUser | null
   onEditCourse: (course: Course) => void
-  votesFor: (course: Course) => number
-  pollingPeriod: PollingPeriod | null
   addedCourseIds: Set<string>
 }
 
@@ -45,10 +22,6 @@ export default function CourseResultsList({
   currentUser,
 
   onEditCourse,
-
-  votesFor,
-
-  pollingPeriod,
 
   addedCourseIds,
 }: CourseResultsListProps) {
@@ -66,16 +39,6 @@ export default function CourseResultsList({
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 pb-4">
           {filtered.map((course) => {
-            const lock = isCourseLocked(course, pollingPeriod)
-
-            const lockReason = getLockReason(lock.reason, pollingPeriod)
-
-            const votes = votesFor(course)
-
-            const minQ = pollingPeriod?.min_quorum ?? 0
-
-            const isElectiveOpen = !lock.locked && votes >= minQ
-
             return (
               <div
                 key={course.id}
@@ -143,46 +106,7 @@ export default function CourseResultsList({
                       {course.program}
                     </StatusLabel>
                   )}
-                  {course.type === "Pilihan" && (
-                    <span
-                      className={cn(
-                        "px-1.5 py-0.5 rounded text-[9px] font-bold",
-
-                        isElectiveOpen
-                          ? "bg-teal/10 text-navy border border-teal/30"
-                          : "bg-background text-muted border border-border",
-                      )}
-                    >
-                      {isElectiveOpen ? "Dibuka" : "Ditutup"}
-                    </span>
-                  )}
                 </div>
-                {course.type === "Pilihan" && (
-                  <p
-                    id={`lock-reason-${course.id}`}
-                    className={cn(
-                      "text-xs font-medium",
-
-                      lock.locked || !isElectiveOpen
-                        ? "text-muted"
-                        : "text-success",
-                    )}
-                  >
-                    {lock.locked ? (
-                      <span className="inline-flex items-center gap-1">
-                        <Lock
-                          className="w-3 h-3 flex-shrink-0"
-                          aria-hidden="true"
-                        />
-                        {lockReason}
-                      </span>
-                    ) : isElectiveOpen ? (
-                      "Tersedia Kelas Kuliah"
-                    ) : (
-                      "Ditutup Semester Ini"
-                    )}
-                  </p>
-                )}
                 <p className="text-xs text-muted line-clamp-2 leading-relaxed">
                   {course.desc}
                 </p>
