@@ -276,7 +276,7 @@ export default function SurveiMataKuliahPilihanPage({
     }
   }
 
-  const termWord = period?.term === "ganjil" ? "GASAL" : "GENAP"
+  const termWord = period?.term === "ganjil" ? "Ganjil" : "Genap"
 
   return (
     <div className="animate-in fade-in duration-500">
@@ -340,7 +340,7 @@ export default function SurveiMataKuliahPilihanPage({
                 Berikut adalah daftar <strong>Mata Kuliah (MK) Pilihan</strong>{" "}
                 yang berpeluang untuk dibuka di{" "}
                 <strong>
-                  SEMESTER {termWord} {period.academic_year}
+                  semester {termWord} {period.academic_year}
                 </strong>
                 <span className="text-danger" aria-hidden="true">
                   {" "}
