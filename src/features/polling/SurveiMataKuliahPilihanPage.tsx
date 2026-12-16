@@ -307,7 +307,7 @@ export default function SurveiMataKuliahPilihanPage({
         >
           {isLoading ? (
             <p role="status" className="text-sm text-muted">
-              Memuat periode polling...
+              Memuat periode survei...
             </p>
           ) : error ? (
             <p role="alert" className="text-sm text-orange">
@@ -315,7 +315,7 @@ export default function SurveiMataKuliahPilihanPage({
             </p>
           ) : !period || !periodLabel ? (
             <p className="text-sm text-muted">
-              Belum ada periode polling aktif. Hubungi admin untuk menyiapkan
+              Belum ada periode survei aktif. Hubungi admin untuk menyiapkan
               periode.
             </p>
           ) : (

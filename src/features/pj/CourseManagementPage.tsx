@@ -18,14 +18,14 @@ type StatusFilter = "all" | "open" | "closed"
 
 const toggleClass = (active: boolean) =>
   cn(
-    "inline-flex min-h-9 items-center justify-center rounded-lg px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
+    "inline-flex min-h-9 items-center justify-center rounded-md px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer",
     active
       ? "brand-gradient text-white"
       : "text-muted hover:bg-accent hover:text-navy",
   )
 
 const selectClass =
-  "min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-auto"
+  "h-9 cursor-pointer rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700"
 
 export default function CourseManagementPage() {
   const [items, setItems] = useState<PjAvailabilityItem[]>([])
@@ -120,26 +120,9 @@ export default function CourseManagementPage() {
   }
 
   return (
-    <section aria-labelledby="kelola-mk-title" className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1
-            id="kelola-mk-title"
-            className="font-heading text-2xl font-bold text-foreground md:text-3xl"
-          >
-            Kelola MK
-          </h1>
-          {meta && (
-            <p className="mt-1 text-sm text-muted">
-              {meta.study_program ?? "Semua program studi"}, {meta.total} mata
-              kuliah
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-3">
-        <div className="relative max-w-md">
+    <section aria-label="Kelola MK" className="space-y-6">
+      <div className="space-y-3 rounded-2xl border border-border bg-surface p-4">
+        <div className="relative">
           <Search
             aria-hidden
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
@@ -156,15 +139,15 @@ export default function CourseManagementPage() {
             className="min-h-11 w-full rounded-xl border border-border bg-surface pl-9 pr-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <div
             role="group"
             aria-label="Filter tipe mata kuliah"
-            className="inline-flex rounded-xl border border-border bg-background p-1"
+            className="inline-flex rounded-lg border border-border bg-background p-1"
           >
             {(
               [
-                ["all", "Semua"],
+                ["all", "Semua Tipe"],
                 ["Wajib", "Wajib"],
                 ["Pilihan", "Pilihan"],
               ] as [TypeFilter, string][]
@@ -180,29 +163,21 @@ export default function CourseManagementPage() {
               </button>
             ))}
           </div>
-          <div
-            role="group"
-            aria-label="Filter semester"
-            className="inline-flex rounded-xl border border-border bg-background p-1"
+          <label className="sr-only" htmlFor="kelola-mk-semester">
+            Semester
+          </label>
+          <select
+            id="kelola-mk-semester"
+            value={semesterFilter}
+            onChange={(event) =>
+              setSemesterFilter(event.target.value as SemesterFilter)
+            }
+            className={selectClass}
           >
-            {(
-              [
-                ["all", "Semua"],
-                ["ganjil", "Ganjil"],
-                ["genap", "Genap"],
-              ] as [SemesterFilter, string][]
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={semesterFilter === value}
-                onClick={() => setSemesterFilter(value)}
-                className={toggleClass(semesterFilter === value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+            <option value="all">Semua Semester</option>
+            <option value="ganjil">Ganjil</option>
+            <option value="genap">Genap</option>
+          </select>
           <label className="sr-only" htmlFor="kelola-mk-credits">
             Bobot SKS
           </label>
@@ -231,10 +206,13 @@ export default function CourseManagementPage() {
             }
             className={selectClass}
           >
-            <option value="all">Semua status</option>
+            <option value="all">Semua Status Kelas</option>
             <option value="open">Dibuka semester ini</option>
             <option value="closed">Tidak dibuka semester ini</option>
           </select>
+          <span className="ml-auto text-xs text-muted tabular-nums">
+            {filtered.length} dari {items.length} mata kuliah
+          </span>
         </div>
       </div>
 
@@ -316,7 +294,6 @@ export default function CourseManagementPage() {
         <PjCourseManageModal
           key={manageItem.curriculum_course_id}
           item={manageItem}
-          studyProgram={meta?.study_program ?? null}
           currentTerm={meta?.current_term ?? null}
           academicPeriodId={academicPeriodId}
           onClose={() => setManageItem(null)}

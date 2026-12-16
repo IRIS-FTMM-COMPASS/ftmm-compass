@@ -54,7 +54,7 @@ export default function PollingPanel({
   const isProgramCoordinator =
     user?.role === "lecturer" && Boolean(user?.is_program_coordinator)
 
-  type SortKey = "semester" | "total_votes"
+  type SortKey = "semester" | "credits" | "total_votes"
   const [sortKey, setSortKey] = useState<SortKey | null>(null)
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc")
   const sortedItems = sortKey
@@ -70,7 +70,7 @@ export default function PollingPanel({
       return
     }
     setSortKey(key)
-    setSortDir(key === "semester" ? "asc" : "desc")
+    setSortDir(key === "semester" || key === "credits" ? "asc" : "desc")
   }
 
   const sortButton = (key: SortKey, label: string) => (
@@ -165,20 +165,16 @@ export default function PollingPanel({
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
-                    Rekap Analitik Peminatan MK Pilihan (Pre-KRS)
+                    Rekap Hasil Survei Mata Kuliah Pilihan
                   </h3>
-                  <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-teal-100 text-navy border border-teal-500/40">
+                  <StatusLabel variant="info">
                     {pollingPeriod
                       ? `Semester ${
                           pollingPeriod.term === "genap" ? "Genap" : "Ganjil"
                         } ${pollingPeriod.academic_year}`
                       : "Periode belum tersedia"}
-                  </span>
+                  </StatusLabel>
                 </div>
-                <p className="text-xs text-muted mt-0.5">
-                  Monitoring kuota real-time dan proyeksi pembukaan kelas untuk
-                  PJ Prodi &amp; Admin FTMM UNAIR.
-                </p>
               </div>
             </div>
 
@@ -214,7 +210,7 @@ export default function PollingPanel({
                 type="button"
                 onClick={handleExportCSV}
                 disabled={!items.length || isLoadingAnalytics}
-                className="min-h-9 min-w-11 px-4.5 rounded-full bg-navy-light hover:bg-navy text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
+                className="inline-flex min-h-9 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Export CSV</span>
@@ -233,15 +229,15 @@ export default function PollingPanel({
             </div>
             <div className="p-3 rounded-xl bg-background border border-border">
               <span className="text-muted block text-xs">
-                Mata Kuliah Qualified (&ge; 15)
+                Mata Kuliah Qualified (&ge; 15 Peminat)
               </span>
-              <span className="text-xl font-heading font-bold text-success block mt-0.5">
+              <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent block mt-0.5">
                 {items.filter((i) => i.status === "QUALIFIED").length}
               </span>
             </div>
             <div className="p-3 rounded-xl bg-background border border-border">
               <span className="text-muted block text-xs">
-                Total Proyeksi Kelas
+                Total Proyeksi Kelas MK Pilihan
               </span>
               <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent block mt-0.5">
                 {items.reduce((acc, curr) => acc + curr.projected_classes, 0)}{" "}
@@ -268,7 +264,18 @@ export default function PollingPanel({
                   >
                     {sortButton("semester", "Semester")}
                   </th>
-                  <th className="px-3.5 py-3 font-semibold text-center">SKS</th>
+                  <th
+                    className="px-3.5 py-3 font-semibold text-center"
+                    aria-sort={
+                      sortKey === "credits"
+                        ? sortDir === "asc"
+                          ? "ascending"
+                          : "descending"
+                        : undefined
+                    }
+                  >
+                    {sortButton("credits", "SKS")}
+                  </th>
                   <th
                     className="px-3.5 py-3 font-semibold text-center"
                     aria-sort={

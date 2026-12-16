@@ -171,7 +171,7 @@ export default function CourseFilterBar({
           </div>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-border/50 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex h-9 items-stretch rounded-lg border border-border bg-background p-0.5">
               <button

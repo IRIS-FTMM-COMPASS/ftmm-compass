@@ -26,6 +26,7 @@ interface CataloguePanelProps {
   openCodes: ReadonlySet<string>
   inCartCodes: ReadonlySet<string>
   onAdd: (course: Course) => void
+  onOpenCourse?: (course: Course) => void
 }
 
 export default function CataloguePanel({
@@ -36,6 +37,7 @@ export default function CataloguePanel({
   inCartCodes,
 
   onAdd,
+  onOpenCourse,
 }: CataloguePanelProps) {
   const [query, setQuery] = useState("")
 
@@ -145,9 +147,19 @@ export default function CataloguePanel({
                     <p className="font-mono text-sm font-bold text-navy">
                       {code}
                     </p>
-                    <p className="mt-1 text-sm font-semibold leading-snug text-foreground line-clamp-2">
-                      {course.name}
-                    </p>
+                    {onOpenCourse ? (
+                      <button
+                        type="button"
+                        onClick={() => onOpenCourse(course)}
+                        className="mt-1 block text-left text-sm font-semibold leading-snug text-foreground line-clamp-2 hover:text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded"
+                      >
+                        {course.name}
+                      </button>
+                    ) : (
+                      <p className="mt-1 text-sm font-semibold leading-snug text-foreground line-clamp-2">
+                        {course.name}
+                      </p>
+                    )}
                   </div>
                   <StatusLabel
                     variant={isOpen ? "success" : "neutral"}
@@ -156,12 +168,14 @@ export default function CataloguePanel({
                     {isOpen ? "Dibuka" : "Ditutup"}
                   </StatusLabel>
                 </div>
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <StatusLabel variant="neutral">{course.type}</StatusLabel>
-                </div>
-                <div className="flex items-baseline justify-between gap-2 border-t border-border pt-2 text-xs text-muted">
-                  <span>Semester {course.semester}</span>
-                  <span>{course.credits} SKS</span>
+                  <StatusLabel variant="neutral">
+                    Semester {course.semester}
+                  </StatusLabel>
+                  <StatusLabel variant="neutral">
+                    {course.credits} SKS
+                  </StatusLabel>
                 </div>
                 <button
                   type="button"

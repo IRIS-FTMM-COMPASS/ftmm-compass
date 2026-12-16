@@ -118,7 +118,7 @@ async def get_active_polling_period(db: AsyncSession = Depends(get_db)):
     if not period:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Tidak ada periode polling pra-KRS yang sedang aktif.",
+            detail="Tidak ada periode survei mata kuliah pilihan pra-KRS yang sedang aktif.",
         )
     return _to_polling_period_response(period)
 
@@ -132,7 +132,7 @@ async def create_polling_period(
     if current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Akses ditolak: Hanya role admin yang dapat membuat periode polling.",
+            detail="Akses ditolak: Hanya role admin yang dapat membuat periode survei mata kuliah pilihan.",
         )
 
     try:
@@ -165,13 +165,13 @@ async def create_polling_period(
             db,
             "student",
             type="info",
-            title=f"Polling MK pilihan dibuka: {period.title}",
+            title=f"Survei mata kuliah pilihan dibuka: {period.title}",
             message=(
-                f"Periode polling {period.title} "
+                f"Periode survei mata kuliah pilihan {period.title} "
                 f"({period.academic_year} {period.target_term}) telah dibuka. "
                 "Silahkan memilih mata kuliah pilihan Anda."
             ),
-            action_url="/course-finder",
+            action_url="/survei",
         )
     return _to_polling_period_response(period)
 
@@ -257,7 +257,7 @@ async def save_my_survey_texts(
         return _reject(
             status.HTTP_400_BAD_REQUEST,
             "no_active_period",
-            "Tidak ada periode polling pra-KRS yang sedang aktif.",
+            "Tidak ada periode survei mata kuliah pilihan pra-KRS yang sedang aktif.",
         )
 
     other_text = (payload.other_course_text or "").strip() or None
@@ -307,7 +307,7 @@ async def submit_vote(
         return _reject(
             status.HTTP_400_BAD_REQUEST,
             "no_active_period",
-            "Tidak ada periode polling pra-KRS yang sedang aktif.",
+            "Tidak ada periode survei mata kuliah pilihan pra-KRS yang sedang aktif.",
         )
 
     student_profile = current_user.student_profile
@@ -325,7 +325,7 @@ async def submit_vote(
         return _reject(
             status.HTTP_400_BAD_REQUEST,
             "parity_mismatch",
-            f"Periode polling {active_period.target_term} untuk semester berikutnya. "
+            f"Periode survei mata kuliah pilihan {active_period.target_term} untuk semester berikutnya. "
             f"Semester {current_sem} berlanjut ke semester {next_sem} ({next_parity}).",
         )
 
@@ -397,7 +397,7 @@ async def submit_vote(
             status.HTTP_400_BAD_REQUEST,
             "parity_mismatch",
             f"Mata kuliah {course_code} ditawarkan pada semester {course_term} dan tidak dapat divote "
-            f"pada periode polling semester {period_term}.",
+            f"pada periode survei mata kuliah pilihan semester {period_term}.",
         )
 
     stmt_existing = select(ElectiveCourseVote).where(
@@ -504,7 +504,7 @@ async def _fetch_demand_analytics(
     if not active_period:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Belum ada periode polling yang terdaftar di sistem.",
+            detail="Belum ada periode survei mata kuliah pilihan yang terdaftar di sistem.",
         )
 
     filter_name = normalize_prodi(study_program) if study_program else None

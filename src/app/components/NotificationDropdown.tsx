@@ -168,18 +168,11 @@ export default function NotificationDropdown({
 
       {isOpen && (
         <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-surface border border-border rounded-xl shadow-2xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-          <div className="flex items-center justify-between gap-2 border-b border-border bg-surface px-4 py-3">
-            <div className="flex items-center gap-2">
-              <span className="font-heading font-semibold text-sm text-foreground">
-                Notifikasi Akademik
+          {unreadCount > 0 && (
+            <div className="flex items-center justify-between gap-2 border-b border-border bg-surface px-4 py-2.5">
+              <span className="inline-flex min-h-6 items-center justify-center rounded-full bg-info-bg px-2.5 py-1 font-sans text-[10px] font-bold uppercase leading-none tracking-wide text-navy">
+                {unreadCount} baru
               </span>
-              {unreadCount > 0 && (
-                <span className="inline-flex min-h-6 items-center justify-center rounded-full bg-info-bg px-2.5 py-1 font-sans text-[10px] font-bold uppercase leading-none tracking-wide text-navy">
-                  {unreadCount} baru
-                </span>
-              )}
-            </div>
-            {unreadCount > 0 && (
               <button
                 type="button"
                 onClick={markAllAsRead}
@@ -187,8 +180,8 @@ export default function NotificationDropdown({
               >
                 Tandai terbaca
               </button>
-            )}
-          </div>
+            </div>
+          )}
 
           <div className="max-h-80 overflow-y-auto divide-y divide-border/60">
             {error ? (
@@ -223,10 +216,8 @@ export default function NotificationDropdown({
                   <div className="flex items-start justify-between gap-2">
                     <p
                       className={cn(
-                        "text-sm leading-snug line-clamp-2",
-                        !item.isRead
-                          ? "font-semibold text-foreground"
-                          : "text-muted",
+                        "text-sm leading-snug line-clamp-2 text-foreground",
+                        !item.isRead ? "font-semibold" : "font-medium",
                       )}
                     >
                       {!item.isRead && (
@@ -234,22 +225,16 @@ export default function NotificationDropdown({
                       )}
                       {item.title}
                     </p>
-                    <span className="shrink-0 whitespace-nowrap font-mono text-[11px] text-muted">
+                    <span className="shrink-0 whitespace-nowrap font-mono text-[11px] text-gray-600">
                       {item.timestamp}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-muted line-clamp-2">
+                  <p className="mt-1 text-xs leading-relaxed text-gray-600 line-clamp-2">
                     {item.message}
                   </p>
                 </button>
               ))
             )}
-          </div>
-
-          <div className="border-t border-border bg-background px-4 py-2.5 text-center">
-            <span className="text-xs text-muted">
-              Terhubung dengan Kalender Akademik FTMM UNAIR
-            </span>
           </div>
         </div>
       )}

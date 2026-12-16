@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react"
+import { useCallback, useEffect, useMemo, useState } from "react"
 import { AlertTriangle, Download } from "lucide-react"
 import { useSession } from "@/features/auth/session"
 import { fetchCatalog } from "@/features/catalog/courseData"
@@ -6,51 +6,102 @@ import {
   classSectionService,
   mapClassSection,
 } from "@/features/degree-planner/services/classSectionService"
+import PlannerHeader from "@/features/degree-planner/components/PlannerHeader"
 import { usePolling } from "@/features/polling/polling"
 import { ApiError } from "@/shared/api/client"
 import type { ClassSection, Course } from "@/shared/domain/models"
 import { formatTime, TIMETABLE_DAYS } from "@/shared/domain/models"
 import { isCourseOpenThisSemester } from "@/shared/domain/course"
+import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
 import {
   buildBuilderSchedule,
   cartItemFromCourse,
   conflictingCodes,
-  loadBuilderCart,
+  createBuilderDraft,
+  loadBuilderWorkspace,
   resolveSectionId,
-  saveBuilderCart,
+  saveBuilderWorkspace,
   type BuilderCartItem,
+  type BuilderWorkspace,
 } from "./builder"
 import CartItemCard from "./components/CartItemCard"
 import CataloguePanel from "./components/CataloguePanel"
 
 const EMPTY_SECTIONS: Record<string, ClassSection[]> = {}
 
-export default function ScheduleBuilderPage() {
+interface ScheduleBuilderPageProps {
+  onOpenCourse?: (course: Course) => void
+}
+
+export default function ScheduleBuilderPage({
+  onOpenCourse,
+}: ScheduleBuilderPageProps) {
   const { user } = useSession()
-
   const userId = user?.user_id ?? "anon"
-
   const { period: pollingPeriod, demand, loadDemand } = usePolling()
 
-  const [cart, setCart] = useState<BuilderCartItem[]>(() =>
-    loadBuilderCart(userId),
+  const [workspace, setWorkspace] = useState<BuilderWorkspace>(() =>
+    loadBuilderWorkspace(userId),
+  )
+  const [pendingDeleteDraftId, setPendingDeleteDraftId] = useState<
+    string | null
+  >(null)
+  const [pendingResetDraft, setPendingResetDraft] = useState(false)
+
+  const { drafts, activeDraftId } = workspace
+  const activeDraft =
+    drafts.find((draft) => draft.id === activeDraftId) ?? drafts[0]
+  const cart = activeDraft?.items ?? []
+  const lastSaved = activeDraft?.updatedAt
+    ? new Date(activeDraft.updatedAt)
+    : null
+
+  const commitWorkspace = useCallback(
+    (updater: (prev: BuilderWorkspace) => BuilderWorkspace) => {
+      setWorkspace((prev) => {
+        const next = updater(prev)
+        saveBuilderWorkspace(userId, next)
+        return next
+      })
+    },
+    [userId],
+  )
+
+  const updateCart = useCallback(
+    (
+      updater:
+        | BuilderCartItem[]
+        | ((prev: BuilderCartItem[]) => BuilderCartItem[]),
+    ) => {
+      commitWorkspace((prev) => {
+        let changed = false
+        const drafts = prev.drafts.map((draft) => {
+          if (draft.id !== prev.activeDraftId) return draft
+          const nextItems =
+            typeof updater === "function" ? updater(draft.items) : updater
+          if (nextItems === draft.items) return draft
+          changed = true
+          return {
+            ...draft,
+            items: nextItems,
+            updatedAt: new Date().toISOString(),
+          }
+        })
+        return changed ? { ...prev, drafts } : prev
+      })
+    },
+    [commitWorkspace],
   )
 
   const [sectionsByCode, setSectionsByCode] =
     useState<Record<string, ClassSection[]>>(EMPTY_SECTIONS)
-
   const [sectionsLoading, setSectionsLoading] = useState(false)
-
   const [sectionsError, setSectionsError] = useState<string | null>(null)
-
   const [courses, setCourses] = useState<Course[]>([])
-
   const [catalogLoading, setCatalogLoading] = useState(true)
-
   const [catalogError, setCatalogError] = useState<string | null>(null)
-
   const [catalogRetry, setCatalogRetry] = useState(0)
 
   useEffect(() => {
@@ -75,7 +126,7 @@ export default function ScheduleBuilderPage() {
 
   useEffect(() => {
     if (courseByCode.size === 0) return
-    setCart((prev) => {
+    updateCart((prev) => {
       let changed = false
       const next = prev.map((item) => {
         const course = courseByCode.get(item.code)
@@ -85,7 +136,7 @@ export default function ScheduleBuilderPage() {
       })
       return changed ? next : prev
     })
-  }, [courseByCode])
+  }, [courseByCode, updateCart])
 
   const openCodes = useMemo(
     () =>
@@ -105,86 +156,63 @@ export default function ScheduleBuilderPage() {
 
   useEffect(() => {
     const controller = new AbortController()
-
     setCatalogLoading(true)
-
     setCatalogError(null)
-
     fetchCatalog()
       .then((result) => {
         if (controller.signal.aborted) return
-
         setCourses(result.courses)
       })
-
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
-
         setCatalogError(
           error instanceof Error
             ? error.message
             : "Katalog mata kuliah tidak dapat dimuat.",
         )
       })
-
       .finally(() => {
         if (!controller.signal.aborted) setCatalogLoading(false)
       })
-
     return () => controller.abort()
   }, [catalogRetry])
 
-  useEffect(() => {
-    saveBuilderCart(userId, cart)
-  }, [userId, cart])
-
   const codesKey = useMemo(
     () => [...new Set(cart.map((item) => item.code))].sort().join("|"),
-
     [cart],
   )
 
   useEffect(() => {
     const codes = codesKey ? codesKey.split("|") : []
-
     if (codes.length === 0) {
       setSectionsByCode(EMPTY_SECTIONS)
-
       return
     }
 
     const controller = new AbortController()
-
     setSectionsLoading(true)
-
     setSectionsError(null)
 
     Promise.all(
       codes.map(async (code) => {
         try {
           const dtos = await classSectionService.list(code, controller.signal)
-
           return [code, dtos.map(mapClassSection)] as const
         } catch (error) {
           if (controller.signal.aborted) throw error
-
           if (error instanceof ApiError && error.status === 404) {
             return [code, [] as ClassSection[]] as const
           }
-
           setSectionsError("Sebagian jadwal kelas tidak dapat dimuat.")
-
           return [code, [] as ClassSection[]] as const
         }
       }),
     )
-
       .then((entries) => {
         if (!controller.signal.aborted) {
           setSectionsByCode(Object.fromEntries(entries))
         }
       })
-
       .finally(() => {
         if (!controller.signal.aborted) setSectionsLoading(false)
       })
@@ -193,20 +221,17 @@ export default function ScheduleBuilderPage() {
   }, [codesKey])
 
   useEffect(() => {
-    setCart((prev) =>
+    updateCart((prev) =>
       prev.map((item) => {
         const sections = sectionsByCode[item.code]
-
         if (!sections) return item
-
         const resolved = resolveSectionId(item, sections)
-
         return resolved === item.sectionId
           ? item
           : { ...item, sectionId: resolved }
       }),
     )
-  }, [sectionsByCode])
+  }, [sectionsByCode, updateCart])
 
   const totalSks = useMemo(
     () => cart.reduce((sum, item) => sum + item.credits, 0),
@@ -215,36 +240,33 @@ export default function ScheduleBuilderPage() {
 
   const { schedule, conflicts } = useMemo(
     () => buildBuilderSchedule(cart, sectionsByCode),
-
     [cart, sectionsByCode],
   )
 
   const conflictedCodes = useMemo(
     () => conflictingCodes(conflicts),
-
     [conflicts],
   )
 
   const inCartCodes = useMemo(
     () => new Set(cart.map((item) => item.code)),
-
     [cart],
   )
 
   const handleAdd = (course: Course) => {
     const code = course.code || course.id
-
-    if (inCartCodes.has(code)) return
-
-    setCart((prev) => [...prev, cartItemFromCourse(course, prev.length % 6)])
+    updateCart((prev) => {
+      if (prev.some((item) => item.code === code)) return prev
+      return [...prev, cartItemFromCourse(course, prev.length % 6)]
+    })
   }
 
   const handleRemove = (courseId: string) => {
-    setCart((prev) => prev.filter((item) => item.courseId !== courseId))
+    updateCart((prev) => prev.filter((item) => item.courseId !== courseId))
   }
 
   const handleToggle = (courseId: string, enabled: boolean) => {
-    setCart((prev) =>
+    updateCart((prev) =>
       prev.map((item) =>
         item.courseId === courseId ? { ...item, enabled } : item,
       ),
@@ -252,15 +274,99 @@ export default function ScheduleBuilderPage() {
   }
 
   const handleSectionChange = (courseId: string, sectionId: string) => {
-    setCart((prev) =>
+    updateCart((prev) =>
       prev.map((item) =>
         item.courseId === courseId ? { ...item, sectionId } : item,
       ),
     )
   }
 
+  const handleSwitchDraft = (draftId: string) => {
+    commitWorkspace((prev) => ({ ...prev, activeDraftId: draftId }))
+  }
+
+  const handleCreateDraft = (name: string) => {
+    const draft = createBuilderDraft(name)
+    commitWorkspace((prev) => ({
+      activeDraftId: draft.id,
+      drafts: [...prev.drafts, draft],
+    }))
+  }
+
+  const handleRenameDraft = (name: string) => {
+    const trimmed = name.trim()
+    if (!trimmed) return
+    commitWorkspace((prev) => ({
+      ...prev,
+      drafts: prev.drafts.map((draft) =>
+        draft.id === prev.activeDraftId
+          ? { ...draft, name: trimmed, updatedAt: new Date().toISOString() }
+          : draft,
+      ),
+    }))
+  }
+
+  const handleDuplicateDraft = () => {
+    commitWorkspace((prev) => {
+      const source = prev.drafts.find(
+        (draft) => draft.id === prev.activeDraftId,
+      )
+      if (!source) return prev
+      const copy = createBuilderDraft(
+        `${source.name} (Salinan)`,
+        source.items.map((item) => ({ ...item })),
+      )
+      return {
+        activeDraftId: copy.id,
+        drafts: [...prev.drafts, copy],
+      }
+    })
+  }
+
+  const handleConfirmDelete = () => {
+    const draftId = pendingDeleteDraftId
+    if (!draftId) return
+    commitWorkspace((prev) => {
+      if (prev.drafts.length <= 1) return prev
+      const remaining = prev.drafts.filter((draft) => draft.id !== draftId)
+      return {
+        activeDraftId:
+          prev.activeDraftId === draftId ? remaining[0].id : prev.activeDraftId,
+        drafts: remaining,
+      }
+    })
+    setPendingDeleteDraftId(null)
+  }
+
+  const handleConfirmReset = () => {
+    updateCart([])
+    setPendingResetDraft(false)
+  }
+
+  const handleOpenCourseByCode = (code: string) => {
+    const course = courseByCode.get(code)
+    if (course) onOpenCourse?.(course)
+  }
+
   return (
-    <div>
+    <div className="space-y-4">
+      <PlannerHeader
+        title="Skenario Rencana Jadwal Kuliah"
+        storage="perangkat"
+        dragging={null}
+        drafts={drafts}
+        activeDraftId={activeDraftId}
+        onSwitchDraft={handleSwitchDraft}
+        onCreateDraft={handleCreateDraft}
+        onRenameDraft={handleRenameDraft}
+        onDuplicateDraft={handleDuplicateDraft}
+        onDeleteDraft={setPendingDeleteDraftId}
+        onResetDraft={() => setPendingResetDraft(true)}
+        isSaving={false}
+        lastSaved={lastSaved}
+        saveError={null}
+      />
+
       <div className="mx-auto w-full max-w-[1600px] space-y-4">
         {sectionsError && (
           <p
@@ -330,6 +436,11 @@ export default function ScheduleBuilderPage() {
                     }
                     conflict={conflictedCodes.has(item.code)}
                     isOpen={openCodes.has(item.code)}
+                    onOpenCourse={
+                      courseByCode.has(item.code)
+                        ? () => handleOpenCourseByCode(item.code)
+                        : undefined
+                    }
                     onToggleEnabled={(enabled) =>
                       handleToggle(item.courseId, enabled)
                     }
@@ -343,7 +454,7 @@ export default function ScheduleBuilderPage() {
             )}
 
             <p className="mt-3 text-[11px] leading-relaxed text-muted">
-              Keranjang tersimpan otomatis di perangkat ini dan hanya berlaku
+              Skenario tersimpan otomatis di perangkat ini dan hanya berlaku
               untuk akunmu.
             </p>
           </section>
@@ -403,11 +514,46 @@ export default function ScheduleBuilderPage() {
                 openCodes={openCodes}
                 inCartCodes={inCartCodes}
                 onAdd={handleAdd}
+                onOpenCourse={onOpenCourse}
               />
             )}
           </section>
         </div>
       </div>
+
+      {pendingDeleteDraftId && (
+        <ConfirmDialog
+          labelledBy="delete-builder-draft-title"
+          title="Hapus skenario jadwal?"
+          body={
+            <p className="text-sm leading-relaxed text-muted">
+              Skenario yang dihapus tidak dapat dipulihkan. Mata kuliah pada
+              skenario lain tidak berubah.
+            </p>
+          }
+          confirmLabel="Hapus skenario"
+          tone="danger"
+          onConfirm={handleConfirmDelete}
+          onCancel={() => setPendingDeleteDraftId(null)}
+        />
+      )}
+
+      {pendingResetDraft && (
+        <ConfirmDialog
+          labelledBy="reset-builder-draft-title"
+          title="Reset skenario jadwal?"
+          body={
+            <p className="text-sm leading-relaxed text-muted">
+              Semua mata kuliah pada skenario ini akan dihapus. Skenario lain
+              tidak berubah.
+            </p>
+          }
+          confirmLabel="Reset skenario"
+          tone="danger"
+          onConfirm={handleConfirmReset}
+          onCancel={() => setPendingResetDraft(false)}
+        />
+      )}
     </div>
   )
 }

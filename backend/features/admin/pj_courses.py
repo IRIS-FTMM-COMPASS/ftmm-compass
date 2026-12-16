@@ -354,7 +354,7 @@ async def get_course_availability(
         return _deny(
             status.HTTP_404_NOT_FOUND,
             "polling_period_not_found",
-            "Periode polling pra-KRS tidak ditemukan.",
+            "Periode survei mata kuliah pilihan pra-KRS tidak ditemukan.",
         )
 
     target_semester = semester if semester is not None else int(period.target_semester)
@@ -453,7 +453,7 @@ async def update_course_availability(
         return _deny(
             status.HTTP_404_NOT_FOUND,
             "polling_period_not_found",
-            "Periode polling pra-KRS tidak ditemukan.",
+            "Periode survei mata kuliah pilihan pra-KRS tidak ditemukan.",
         )
 
     try:

@@ -468,6 +468,13 @@ export default function AppShell() {
                       ? () => handleNavigate(finderReturnTo)
                       : undefined
                   }
+                  detailBackLabel={
+                    finderReturnTo === "survei"
+                      ? "Kembali ke Survei"
+                      : finderReturnTo === "schedule-builder"
+                        ? "Kembali ke Schedule Builder"
+                        : undefined
+                  }
                 />
               )}
               {visiblePage === "demand-recap" && <DemandRecapPage />}
@@ -544,7 +551,17 @@ export default function AppShell() {
               {visiblePage === "degree-planner" && (
                 <DegreePlanner onNavigate={handleNavigate} />
               )}
-              {visiblePage === "schedule-builder" && <ScheduleBuilderPage />}
+              {visiblePage === "schedule-builder" && (
+                <ScheduleBuilderPage
+                  key={user?.user_id ?? "anon"}
+                  onOpenCourse={(course) =>
+                    handleNavigate("course-finder", {
+                      course,
+                      returnTo: "schedule-builder",
+                    })
+                  }
+                />
+              )}
               {visiblePage === "chatbot" && (
                 <Chatbot
                   messages={chatMessages}
@@ -563,12 +580,7 @@ export default function AppShell() {
                   onApplyPlan={handleApplyPlanFromChatbot}
                 />
               )}
-              {visiblePage === "profile" && (
-                <Profile
-                  onNavigate={handleNavigate}
-                  onRequestLogout={() => setIsLogoutModalOpen(true)}
-                />
-              )}
+              {visiblePage === "profile" && <Profile />}
               {visiblePage === "admin-accounts" && user?.role === "admin" && (
                 <AdminAccountsPage />
               )}

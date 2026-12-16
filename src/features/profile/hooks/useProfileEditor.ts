@@ -6,13 +6,6 @@ import {
 } from "@/features/auth/authService"
 import { useSession } from "@/features/auth/session"
 
-const ROLE_LABEL_MAP: Record<string, string> = {
-  student: "Mahasiswa Aktif",
-  lecturer: "Dosen Pengajar",
-  admin: "Administrator FTMM",
-  faculty_staff: "Staf Fakultas",
-}
-
 export function useProfileEditor() {
   const { user: currentUser, setUser } = useSession()
   const [user, setLocalUser] = useState<AuthUser | null>(currentUser)
@@ -22,7 +15,6 @@ export function useProfileEditor() {
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [editPhone, setEditPhone] = useState(user?.phone_number || "")
-  const [editBio, setEditBio] = useState(user?.bio || "")
   const [editInterests, setEditInterests] = useState(
     user?.career_interests?.join(", ") || "",
   )
@@ -35,7 +27,6 @@ export function useProfileEditor() {
   useEffect(() => {
     setLocalUser(currentUser)
     setEditPhone(currentUser?.phone_number || "")
-    setEditBio(currentUser?.bio || "")
     setEditInterests(currentUser?.career_interests?.join(", ") || "")
   }, [currentUser])
 
@@ -60,7 +51,6 @@ export function useProfileEditor() {
 
   const handleOpenEditModal = () => {
     setEditPhone(user?.phone_number || "")
-    setEditBio(user?.bio || "")
     setEditInterests(user?.career_interests?.join(", ") || "")
     setSaveErrorMessage(null)
     setSaveSuccessMessage(null)
@@ -81,13 +71,12 @@ export function useProfileEditor() {
 
       const payload: ProfileUpdatePayload = {
         phone_number: editPhone,
-        bio: editBio,
         career_interests: interestsArray,
       }
       const updatedUser = await authService.updateProfile(payload)
       setLocalUser(updatedUser)
       setUser(updatedUser)
-      setSaveSuccessMessage("Preferensi profil berhasil disimpan.")
+      setSaveSuccessMessage("Profil berhasil disimpan.")
       setTimeout(() => {
         setIsEditModalOpen(false)
         setSaveSuccessMessage(null)
@@ -103,19 +92,12 @@ export function useProfileEditor() {
     }
   }
 
-  const roleLabel = user?.role
-    ? user.role === "lecturer" && user.is_program_coordinator
-      ? "PJ Prodi"
-      : ROLE_LABEL_MAP[user.role] || user.role
-    : "Mahasiswa Aktif"
-
   const studentProfile = user?.student_profile
   const academicId =
     user?.academic_identifier || studentProfile?.student_number || "—"
 
   return {
     user,
-    roleLabel,
     academicId,
     studentProfile,
     isRefreshing,
@@ -125,8 +107,6 @@ export function useProfileEditor() {
     isEditModalOpen,
     editPhone,
     setEditPhone,
-    editBio,
-    setEditBio,
     editInterests,
     setEditInterests,
     isSavingProfile,

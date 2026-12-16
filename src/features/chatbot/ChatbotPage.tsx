@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react"
 import { Send, RotateCcw, Square, Info } from "lucide-react"
-import { cn } from "@/shared/utils"
+import { cn, getInitials } from "@/shared/utils"
+import { useSession } from "@/features/auth/session"
 import MarkdownRenderer from "@/features/chatbot/components/MarkdownRenderer"
 import {
   type StudentProfileState,
@@ -50,6 +51,8 @@ export default function Chatbot({
 
   onResetChat,
 }: ChatbotProps) {
+  const { user } = useSession()
+  const userInitials = getInitials(user?.full_name) || "ME"
   const [input, setInput] = useState("")
 
   const [showInfo, setShowInfo] = useState(false)
@@ -509,7 +512,7 @@ export default function Chatbot({
                 )}
               >
                 {msg.role === "user" ? (
-                  "ME"
+                  userInitials
                 ) : (
                   <div
                     aria-hidden="true"

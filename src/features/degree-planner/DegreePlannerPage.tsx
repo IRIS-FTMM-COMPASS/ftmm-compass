@@ -50,6 +50,8 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
 
     createDraft,
 
+    renameDraft,
+
     duplicateCurrentDraft,
 
     deleteDraft,
@@ -555,6 +557,7 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
         activeDraftId={activeDraftId}
         onSwitchDraft={switchDraft}
         onCreateDraft={(name) => void createDraft(name)}
+        onRenameDraft={(name) => void renameDraft(name)}
         onDuplicateDraft={duplicateCurrentDraft}
         onDeleteDraft={setPendingDeleteDraftId}
         onResetDraft={resetCurrentDraft}

@@ -1826,11 +1826,11 @@ async def seed_data():
         polling_year = f"{polling_year_start}/{polling_year_start + 1}"
         polling_target_semester = int(active_period.semester_number or 3) + 1
         polling_title = (
-            f"Polling Peminatan MK Pilihan Semester "
+            f"Survei Mata Kuliah Pilihan Semester "
             f"{polling_target_term.capitalize()} {polling_year}"
         )
         polling_description = (
-            "Periode polling resmi mahasiswa FTMM untuk proyeksi kelas "
+            "Periode survei resmi mahasiswa FTMM untuk proyeksi kelas "
             f"pilihan semester {polling_target_term}."
         )
         stmt_poll = select(ElectivePollingPeriod).where(ElectivePollingPeriod.status == "open")
@@ -2002,7 +2002,7 @@ async def seed_data():
             },
             {
                 "target_role": "student",
-                "title": "Hasil Polling Peminatan MK Pilihan",
+                "title": "Hasil Survei Mata Kuliah Pilihan",
                 "message": "Mata kuliah pilihan yang kamu vote (SIC304 - Natural Language Processing) telah memenuhi kuorum 42 mahasiswa dan siap membuka 2 kelas.",
                 "type": "info",
                 "is_read": False,
@@ -2050,7 +2050,7 @@ async def seed_data():
             },
             {
                 "target_role": "admin",
-                "title": "Monitoring Polling Pra-KRS",
+                "title": "Monitoring Survei Pra-KRS",
                 "message": "Periode pemilihan MK Pilihan Semester Genap 2024/2025 aktif: 45 mahasiswa telah submit preferensi peminatan.",
                 "type": "info",
                 "is_read": False,

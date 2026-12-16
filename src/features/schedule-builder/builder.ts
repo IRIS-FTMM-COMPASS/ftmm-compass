@@ -245,3 +245,97 @@ export function saveBuilderCart(
     // Penyimpanan lokal penuh/dinonaktifkan: cart tetap hidup di sesi ini.
   }
 }
+
+export interface BuilderDraft {
+  id: string
+  name: string
+  items: BuilderCartItem[]
+  updatedAt: string
+}
+
+export interface BuilderWorkspace {
+  activeDraftId: string
+  drafts: BuilderDraft[]
+}
+
+const WORKSPACE_PREFIX = "ftmm.scheduleBuilder.v2:"
+
+function workspaceKey(userId: string): string {
+  return `${WORKSPACE_PREFIX}${userId}`
+}
+
+function normalizeCartItems(value: unknown): BuilderCartItem[] {
+  if (!Array.isArray(value)) return []
+  return value.filter(isCartItem).map((item) => ({
+    ...item,
+    type: item.type === "Wajib" ? "Wajib" : "Pilihan",
+  }))
+}
+
+export function createBuilderDraft(
+  name: string,
+  items: BuilderCartItem[] = [],
+): BuilderDraft {
+  const id =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+  return {
+    id,
+    name: name.trim() || "Draft 1",
+    items,
+    updatedAt: new Date().toISOString(),
+  }
+}
+
+export function loadBuilderWorkspace(userId: string): BuilderWorkspace {
+  try {
+    const raw = window.localStorage.getItem(workspaceKey(userId))
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<BuilderWorkspace>
+      const drafts = Array.isArray(parsed.drafts)
+        ? parsed.drafts
+            .filter(
+              (draft): draft is BuilderDraft =>
+                Boolean(draft) &&
+                typeof draft.id === "string" &&
+                typeof draft.name === "string",
+            )
+            .map((draft) => ({
+              id: draft.id,
+              name: draft.name.trim() || "Draft 1",
+              items: normalizeCartItems(draft.items),
+              updatedAt:
+                typeof draft.updatedAt === "string"
+                  ? draft.updatedAt
+                  : new Date().toISOString(),
+            }))
+        : []
+      if (drafts.length > 0) {
+        const activeDraftId = drafts.some(
+          (draft) => draft.id === parsed.activeDraftId,
+        )
+          ? (parsed.activeDraftId as string)
+          : drafts[0].id
+        return { activeDraftId, drafts }
+      }
+    }
+  } catch {
+    // Data lokal rusak atau diblokir: mulai dari draft bersih.
+  }
+
+  const legacy = loadBuilderCart(userId)
+  const draft = createBuilderDraft("Draft 1", legacy)
+  return { activeDraftId: draft.id, drafts: [draft] }
+}
+
+export function saveBuilderWorkspace(
+  userId: string,
+  workspace: BuilderWorkspace,
+): void {
+  try {
+    window.localStorage.setItem(workspaceKey(userId), JSON.stringify(workspace))
+  } catch {
+    // Penyimpanan lokal penuh/dinonaktifkan: draft tetap hidup di sesi ini.
+  }
+}

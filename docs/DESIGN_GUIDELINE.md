@@ -147,6 +147,7 @@ Aturan: status selalu pasangan background lembut + teks gelapnya. Warna solid st
 | Baris tabel hover | `#F6FAFC` | `#263746` | — |
 | Bubble pengguna Compass AI | `.brand-gradient` | Putih | — |
 | Header Compass AI | `.brand-gradient` + grain | Putih | — |
+| Avatar profil (header profil & Compass AI) | `.brand-gradient` | Putih | — |
 | Kartu keranjang Schedule Builder | Pastel per item (`BUILDER_COLOR_PALETTE`) | Navy | Border pastel senada |
 | Toggle/tab/filter aktif | `.brand-gradient` | Putih | Transparan |
 | Diagram alur prasyarat | cyan-100 (prasyarat), solid blue-600 (aktif), blue-50 (lanjutan) | `#263746`, putih, `#263746` | `#3B8FC8` |
@@ -300,7 +301,8 @@ permintaan produk, lihat §11. Tombol aksi toolbar panel (mis. `Reset`, `Hapus`,
 border `border-border` dan warna teks navy yang sama; hover netral memakai
 `bg-accent`, sedangkan tombol `Hapus` berubah ke merah pudar
 (`hover:bg-danger/10 hover:text-danger hover:border-danger/30`) dan tetap tidak
-solid sampai dialog konfirmasi final.
+solid sampai dialog konfirmasi final. Tombol keluar di navbar hanya menampilkan
+ikon `LogOut` tanpa teks `Keluar` (`min-h-9 min-w-11`, pil, hover merah pudar).
 
 ### 5.2 Tautan dan teks aksi
 
@@ -482,32 +484,100 @@ halaman, header ikut ter-scroll bersama konten.
   toggle `Roadmap Studi`/`Jadwal Aktif` sudah dihapus. Panel skenario putih
   memuat judul `Skenario Rencana Studi` setara header detail mata kuliah
   (`text-base md:text-xl` gradasi brand), dropdown skenario tinggi 36px
-  (`h-9`), keterangan waktu simpan berukuran 12px, dan tombol aksi putih
-  seragam (`Reset`, `Hapus`, `Salin`) dengan hover hapus merah pudar.
-- Tidak ada legenda `Selesai`/`Wajib`/`Direncanakan` di kanan atas; aturan
-  rencana ditulis sebagai satu paragraf muted tanpa bold. Kolom semester tidak
-  menampilkan label ganjil/genap; total SKS memakai `StatusLabel` netral.
-  Kolom kosong tidak memakai kotak putus-putus, hanya tombol
-  `Tambah Mata Kuliah`.
-- Schedule Builder tidak menampilkan filter Program Studi; katalog memakai
-  paritas sebagai filter (Semua/Ganjil/Genap) dan pagination berupa dua tombol
-  ikon panah dengan `aria-label`. Kartu katalog dan kartu `Mata Kuliah Dipilih`
-  tidak menampilkan program studi maupun paritas; keduanya menampilkan label
-  tipe `Wajib`/`Pilihan` dan status `Dibuka`/`Ditutup`. Header panel kiri
+  (`h-9`), tombol ikon pensil untuk ganti nama draft di sebelah dropdown,
+  keterangan waktu simpan berukuran 12px, dan tombol aksi putih seragam
+  (`Reset`, `Hapus`, `Salin Skenario`, `Skenario Baru`) dengan hover hapus
+  merah pudar. Tidak ada paragraf aturan rencana di bawah header.
+- Kartu mata kuliah di kolom semester menampilkan label `StatusLabel` netral
+  untuk tipe (`Wajib`/`Pilihan`) dan jumlah SKS berdampingan di kiri, label
+  `Lulus` success bila sudah lulus; total SKS kolom memakai `StatusLabel`
+  netral. Kolom semester tidak menampilkan label ganjil/genap; kolom kosong
+  hanya menampilkan tombol `Tambah Mata Kuliah`.
+- Popup tambah mata kuliah memakai header tanpa badge ganjil/genap dan tanpa
+  paragraf aturan; beban ditulis `Beban SKS semester X:` dengan
+  `StatusLabel` `X SKS Direncanakan`. Searchbar memakai placeholder
+  `Cari kode atau nama mata kuliah`, diikuti toggle tipe MK dan toggle SKS
+  (Semua SKS, 2 SKS, 3 SKS, 4 SKS, >4 SKS). Kartu hasil menampilkan kode MK
+  sebagai teks mono dan nama MK, label tipe dan SKS ber-`StatusLabel`, tanpa
+  label semester/prodi; tombol `Tambah` memakai pil `brand-gradient`. Footer
+  `Tekan Esc...`/`Selesai` sudah dihapus.
+- Schedule Builder memakai header skenario yang sama dengan Degree Planner
+  berjudul `Skenario Rencana Jadwal Kuliah` (draft lokal per perangkat, ganti
+  nama draft, keterangan tersimpan, `Reset`, `Hapus`, `Salin Skenario`,
+  `Skenario Baru`). Katalog tidak menampilkan filter Program Studi; memakai
+  filter paritas Semua/Ganjil/Genap dan pagination dua tombol ikon panah
+  dengan `aria-label`. Kartu katalog dan kartu `Mata Kuliah Dipilih`
+  menampilkan label `StatusLabel` tipe, semester, dan SKS dalam satu baris
+  (serta status `Dibuka`/`Ditutup`), tanpa baris meta terpisah. Nama mata
+  kuliah pada kedua kartu adalah tombol yang membuka detail di Course Finder
+  dengan tombol kembali `Kembali ke Schedule Builder`. Header panel kiri
   berjudul `Mata Kuliah Dipilih` dengan `StatusLabel` total SKS; tombol daftar
   berlabel `Sudah Dipilih`.
 
 ### 5.13 Panel notifikasi
 
-- Panel dropdown notifikasi memakai permukaan putih dengan header putih
-  bergaris bawah `border-border` (bukan blok navy), judul Plus Jakarta Sans
-  semibold foreground, badge jumlah belum dibaca `bg-info-bg` teks navy, dan
-  aksi `Tandai terbaca` berupa teks biru 700.
+- Panel dropdown notifikasi memakai permukaan putih tanpa judul header
+  `Notifikasi Akademik` dan tanpa footer keterangan kalender. Bila ada
+  notifikasi belum dibaca, baris atas hanya memuat badge jumlah belum dibaca
+  (`bg-info-bg` teks navy) dan aksi teks `Tandai terbaca` biru 700.
 - Baris notifikasi tidak memakai ikon jenis notifikasi. Seluruh baris adalah
   `<button>` penuh; judul memakai foreground semibold untuk item belum dibaca
-  dan muted untuk yang sudah dibaca, latar belum dibaca `bg-info-bg/50`,
-  timestamp mono 11px muted, dan pesan 12px muted. Ikon lonceng hanya ada pada
-  tombol pemicu di navbar.
+  dan foreground medium untuk yang sudah dibaca, latar belum dibaca
+  `bg-info-bg/50`, timestamp mono 11px gray-600, dan pesan 12px gray-600
+  (lebih gelap dari muted untuk kontras). Ikon lonceng hanya ada pada tombol
+  pemicu di navbar.
+
+### 5.14 Halaman Profil Pengguna
+
+- Header profil satu kartu putih polos tanpa blob dekoratif: avatar bulat
+  ber-`brand-gradient` teks putih dengan inisial dari helper `getInitials`
+  (sama dengan inisial navbar), nama bergradasi brand, baris NIM/NIP dan email
+  berukuran `text-xs` muted tanpa chip, serta keterangan
+  `Bidang Minat & Karir: ...` (atau ajakan melengkapi lewat `Edit Profil`).
+  Tombol `Edit Profil` dan `Sinkronkan` berupa pil putih dengan border,
+  `rounded-full`, hover `bg-accent`, tanpa ikon; label peran/verifikasi dan
+  titik status berdenyut tidak ditampilkan.
+- Konten profil hanya memuat dua kartu penuh di bawah header: `Identitas
+  Akademik FTMM` dan `Ganti Kata Sandi` (layout satu kolom, tanpa akses cepat,
+  keamanan & sesi, kontak & minat, atau pusat dukungan). Semua header section
+  tanpa ikon; isi identitas memakai label `text-sm` dan nilai `text-base`
+  dengan kartu `bg-background`, keterangan Tahun Ajaran pada semester aktif,
+  tanpa label `Kurikulum Resmi UNAIR`, dan teks beban studi memakai ukuran
+  `text-sm`/`text-xs` tanpa ikon. Form ganti kata sandi memakai judul yang sama
+  besar, tombol submit pil `brand-gradient` berteks `text-xs`.
+- Modal `Edit Profil` memakai header judul bergradasi tanpa ikon pensil,
+  tombol tutup bulat 36px, field telepon dan `Bidang Minat & Karir` berborder
+  `border-border` warna `bg-surface` tinggi 44px tanpa ikon di dalam kolom,
+  tanpa field bio. Footer memakai dua tombol pil: `Batal` putih berborder dan
+  `Simpan Perubahan` `brand-gradient`. Input minat disimpan sebagai array
+  `career_interests` dan langsung tampil pada header profil.
+
+### 5.15 Rekap Hasil Survei dan Kelola MK
+
+- Halaman rekap memakai judul `Rekap Hasil Survei Mata Kuliah Pilihan` dengan
+  label periode bergaya `StatusLabel` info, tanpa paragraf monitoring; tombol
+  `Export CSV` berupa pil putih berborder dengan hover `bg-accent`. Ketiga KPI
+  memakai warna teks gradasi brand; label KPI berbunyi `Mata Kuliah Qualified
+  (≥ 15 Peminat)` dan `Total Proyeksi Kelas MK Pilihan`. Kolom Semester, SKS,
+  dan Total Peminat dapat diurutkan.
+- Halaman Kelola MK tidak menampilkan header halaman/keterangan prodi/jumlah
+  MK. Searchbar penuh berada di kartu putih bersama baris filter tanpa divider:
+  segmented `Semua Tipe`/`Wajib`/`Pilihan` (aktif gradasi brand, radius mengikuti
+  wadah), dropdown `Semua Semester`, `Semua SKS`, dan `Semua Status Kelas`,
+  dengan hitungan `X dari Y mata kuliah` di kanan.
+- Modal kelola MK: header menampilkan kode MK, nama MK, dan label
+  `StatusLabel` netral `Semester X` serta `X SKS` (tanpa label
+  Dibuka/Ditutup dan tanpa keterangan prodi). Section Kuota Mahasiswa tanpa
+  paragraf penjelasan; input Jumlah kelas, Kapasitas per kelas, dan Total kuota
+  memakai tampilan angka `font-mono text-sm font-semibold text-navy` dalam box
+  tinggi 44px. Section Tim Pengajar tanpa ikon/deskripsi; baris pengajar hanya
+  nama tanpa keterangan akun, tombol hapus ikon tempat sampah bulat sesuai
+  tombol hapus lain, dan form tambah hanya kolom `Nama Pengajar` dengan
+  placeholder `Nama lengkap pengajar` serta tombol `Tambah Pengajar` putih
+  selebar penuh. Section Status Ketersediaan MK tanpa paragraf instruksi
+  (kecuali alasan terkunci), dan tombol `Simpan` memakai pil `brand-gradient`.
+- Error API dan notifikasi yang tampil ke pengguna memakai istilah
+  `survei mata kuliah pilihan`, bukan `polling peminatan MK pilihan`.
 
 ## 6. Ikon dan logo
 

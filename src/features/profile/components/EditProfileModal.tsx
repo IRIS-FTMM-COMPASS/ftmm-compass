@@ -1,13 +1,4 @@
-import {
-  Briefcase,
-  Check,
-  Edit3,
-  FileText,
-  Lock,
-  Phone,
-  ShieldCheck,
-  X,
-} from "lucide-react"
+import { Check, Lock, ShieldCheck, X } from "lucide-react"
 import type { AuthUser } from "@/features/auth/authService"
 import ModalShell from "@/shared/ui/course/ModalShell"
 import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
@@ -15,14 +6,15 @@ import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
 const ACADEMIC_LOCK_NOTICE =
   "tidak dapat diubah secara mandiri; perubahan hanya oleh admin FTMM Compass"
 
+const INPUT_CLASS =
+  "min-h-11 w-full rounded-xl border border-border bg-surface px-4 text-sm text-foreground placeholder:text-muted transition-colors focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
+
 interface EditProfileModalProps {
   isOpen: boolean
   user: AuthUser | null
   academicId: string
   editPhone: string
   onPhoneChange: (value: string) => void
-  editBio: string
-  onBioChange: (value: string) => void
   editInterests: string
   onInterestsChange: (value: string) => void
   isSaving: boolean
@@ -34,38 +26,22 @@ interface EditProfileModalProps {
 
 export default function EditProfileModal({
   isOpen,
-
   user,
-
   academicId,
-
   editPhone,
-
   onPhoneChange,
-
-  editBio,
-
-  onBioChange,
-
   editInterests,
-
   onInterestsChange,
-
   isSaving,
-
   saveError,
-
   saveSuccess,
-
   onClose,
-
   onSubmit,
 }: EditProfileModalProps) {
   const { requestClose, discardDialog } = useDiscardGuard({
     dirty:
       !isSaving &&
       (editPhone !== (user?.phone_number || "") ||
-        editBio !== (user?.bio || "") ||
         editInterests !== (user?.career_interests?.join(", ") || "")),
     onClose,
   })
@@ -78,52 +54,53 @@ export default function EditProfileModal({
         onClose={requestClose}
         labelledBy="edit-profile-title"
         overlayClassName="bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
-        panelClassName="bg-surface rounded-2xl border border-border shadow-2xl max-w-lg w-full p-6 space-y-5 animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto"
+        panelClassName="max-h-[90vh] w-full max-w-lg space-y-5 overflow-y-auto rounded-2xl border border-border bg-surface p-6 shadow-2xl animate-in zoom-in-95 duration-200"
       >
-        <div className="flex items-center justify-between border-b border-border pb-3">
-          <div className="flex items-center gap-2">
-            <Edit3 className="w-5 h-5 text-teal-700" />
-            <h3
-              id="edit-profile-title"
-              className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
-            >
-              Edit Preferensi Profil
-            </h3>
-          </div>
+        <div className="flex items-start justify-between gap-3">
+          <h3
+            id="edit-profile-title"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
+          >
+            Edit Profil
+          </h3>
           <button
             type="button"
             onClick={requestClose}
-            className="p-1 rounded-lg text-muted hover:text-navy hover:bg-background transition-colors cursor-pointer"
+            aria-label="Tutup"
+            className="-mr-2 -mt-2 inline-flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
         {user?.role === "admin" ? (
-          <div className="p-3.5 rounded-xl bg-teal/10 border border-teal/30 flex items-start gap-2.5 text-xs text-navy">
-            <ShieldCheck className="w-4 h-4 text-teal flex-shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-border bg-background p-3.5 text-xs text-muted">
+            <ShieldCheck
+              className="mt-0.5 h-4 w-4 shrink-0 text-navy"
+              aria-hidden="true"
+            />
             <div>
-              <p className="font-semibold text-navy">
+              <p className="font-semibold text-foreground">
                 Hak Akses Super Administrator
               </p>
-              <p className="text-[11px] mt-0.5 text-muted">
+              <p className="mt-0.5">
                 Akun memiliki wewenang penuh untuk mengelola katalog kurikulum,
-                periode polling pra-KRS, dan konfigurasi operasional akademik
-                fakultas.
+                periode survei mata kuliah pilihan pra-KRS, dan konfigurasi
+                operasional akademik fakultas.
               </p>
             </div>
           </div>
         ) : (
-          <div className="p-3.5 rounded-xl bg-background border border-border flex items-start gap-2.5 text-xs text-muted">
-            <Lock className="w-4 h-4 text-muted flex-shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 rounded-xl border border-border bg-background p-3.5 text-xs text-muted">
+            <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <div>
-              <p className="font-semibold text-navy">
+              <p className="font-semibold text-foreground">
                 Data Identitas Akademik Terkunci
               </p>
-              <p className="text-[11px] mt-0.5">
+              <p className="mt-0.5">
                 NIM/NIP ({academicId}), Program Studi (
-                {user?.unit_name || "FTMM"}
-                ), dan Hak Akses ({user?.role}) {ACADEMIC_LOCK_NOTICE}.
+                {user?.unit_name || "FTMM"}), dan Hak Akses ({user?.role}){" "}
+                {ACADEMIC_LOCK_NOTICE}.
               </p>
             </div>
           </div>
@@ -133,95 +110,74 @@ export default function EditProfileModal({
           <div className="space-y-1.5">
             <label
               htmlFor="profile-phone"
-              className="block text-xs font-semibold text-navy"
+              className="block text-sm font-medium text-foreground"
             >
               Nomor WhatsApp / Telepon
             </label>
-            <div className="relative">
-              <input
-                id="profile-phone"
-                type="tel"
-                value={editPhone}
-                onChange={(e) => onPhoneChange(e.target.value)}
-                placeholder="Contoh: 081234567890"
-                className="w-full h-10 px-3 pl-9 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
-              />
-              <Phone className="w-4 h-4 text-muted absolute left-3 top-3 pointer-events-none" />
-            </div>
+            <input
+              id="profile-phone"
+              type="tel"
+              value={editPhone}
+              onChange={(e) => onPhoneChange(e.target.value)}
+              placeholder="Contoh: 081234567890"
+              className={INPUT_CLASS}
+            />
           </div>
 
           <div className="space-y-1.5">
             <label
-              htmlFor="profile-bio"
-              className="block text-xs font-semibold text-navy"
+              htmlFor="profile-interests"
+              className="block text-sm font-medium text-foreground"
             >
-              Bio Singkat / Catatan Akademik
+              Bidang Minat &amp; Karir
             </label>
-            <div className="relative">
-              <textarea
-                id="profile-bio"
-                rows={3}
-                value={editBio}
-                onChange={(e) => onBioChange(e.target.value)}
-                placeholder="Tuliskan catatan akademik atau profil singkat Anda..."
-                className="w-full p-3 pl-9 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
-              />
-              <FileText className="w-4 h-4 text-muted absolute left-3 top-3.5 pointer-events-none" />
-            </div>
+            <input
+              id="profile-interests"
+              type="text"
+              value={editInterests}
+              onChange={(e) => onInterestsChange(e.target.value)}
+              placeholder="Contoh: Machine Learning, Data Science, Web Backend"
+              className={INPUT_CLASS}
+            />
+            <p className="text-xs leading-relaxed text-muted">
+              Pisahkan beberapa bidang dengan koma. Minat ini ditampilkan pada
+              header profil dan digunakan Compass AI untuk merekomendasikan mata
+              kuliah pilihan.
+            </p>
           </div>
 
-          {user?.role === "student" && (
-            <div className="space-y-1.5">
-              <label
-                htmlFor="profile-interests"
-                className="block text-xs font-semibold text-navy"
-              >
-                Bidang Minat &amp; Karir (Pisahkan dengan koma)
-              </label>
-              <div className="relative">
-                <input
-                  id="profile-interests"
-                  type="text"
-                  value={editInterests}
-                  onChange={(e) => onInterestsChange(e.target.value)}
-                  placeholder="Contoh: Machine Learning, Data Science, Web Backend"
-                  className="w-full h-10 px-3 pl-9 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
-                />
-                <Briefcase className="w-4 h-4 text-muted absolute left-3 top-3 pointer-events-none" />
-              </div>
-              <p className="text-[11px] text-muted">
-                Minat ini digunakan oleh Compass AI untuk merekomendasikan mata
-                kuliah pilihan yang sesuai.
-              </p>
-            </div>
-          )}
-
           {saveError && (
-            <div className="p-3 rounded-lg bg-orange/10 border border-orange/30 text-orange text-xs">
+            <p
+              role="alert"
+              className="rounded-xl border border-orange/30 bg-orange/10 p-3 text-xs text-orange"
+            >
               {saveError}
-            </div>
+            </p>
           )}
 
           {saveSuccess && (
-            <div className="p-3 rounded-lg bg-teal/10 border border-teal/30 text-navy-dark text-xs flex items-center gap-1.5">
-              <Check className="w-4 h-4 text-teal" />
-              <span>{saveSuccess}</span>
-            </div>
+            <p
+              role="status"
+              className="flex items-center gap-1.5 rounded-xl border border-success/30 bg-success-bg p-3 text-xs text-success"
+            >
+              <Check className="h-4 w-4" aria-hidden="true" />
+              {saveSuccess}
+            </p>
           )}
 
-          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-border">
+          <div className="grid grid-cols-2 gap-3 pt-2">
             <button
               type="button"
               onClick={requestClose}
               disabled={isSaving}
-              className="w-full py-2.5 px-4 rounded-xl border border-border bg-background hover:bg-surface text-foreground font-medium text-xs transition-colors cursor-pointer"
+              className="inline-flex min-h-9 w-full cursor-pointer items-center justify-center rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={isSaving}
-              className="w-full py-2.5 px-4 rounded-xl bg-navy-light hover:bg-navy text-white font-medium text-xs transition-colors cursor-pointer shadow-sm disabled:opacity-60"
+              className="inline-flex min-h-9 w-full cursor-pointer items-center justify-center rounded-full brand-gradient px-4 text-xs font-semibold text-white transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
             </button>

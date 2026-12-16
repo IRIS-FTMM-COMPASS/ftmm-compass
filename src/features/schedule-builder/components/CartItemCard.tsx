@@ -18,6 +18,7 @@ interface CartItemCardProps {
   onToggleEnabled: (enabled: boolean) => void
   onRemove: () => void
   onSectionChange: (sectionId: string) => void
+  onOpenCourse?: () => void
 }
 
 export default function CartItemCard({
@@ -36,6 +37,7 @@ export default function CartItemCard({
   onRemove,
 
   onSectionChange,
+  onOpenCourse,
 }: CartItemCardProps) {
   const palette =
     BUILDER_COLOR_PALETTE[item.colorIndex % BUILDER_COLOR_PALETTE.length]
@@ -72,9 +74,19 @@ export default function CartItemCard({
           <p className="font-heading text-sm font-bold leading-tight">
             {item.code}
           </p>
-          <p className="mt-0.5 text-sm leading-snug line-clamp-2">
-            {item.name}
-          </p>
+          {onOpenCourse ? (
+            <button
+              type="button"
+              onClick={onOpenCourse}
+              className="mt-0.5 block text-left text-sm leading-snug line-clamp-2 hover:text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded"
+            >
+              {item.name}
+            </button>
+          ) : (
+            <p className="mt-0.5 text-sm leading-snug line-clamp-2">
+              {item.name}
+            </p>
+          )}
         </div>
         <button
           type="button"
@@ -87,15 +99,13 @@ export default function CartItemCard({
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-1.5">
         <StatusLabel variant="neutral">{item.type}</StatusLabel>
+        <StatusLabel variant="neutral">Semester {item.semester}</StatusLabel>
+        <StatusLabel variant="neutral">{item.credits} SKS</StatusLabel>
         <StatusLabel variant={isOpen ? "success" : "neutral"}>
           {isOpen ? "Dibuka" : "Ditutup"}
         </StatusLabel>
-      </div>
-      <div className="flex items-center justify-between text-xs text-muted">
-        <span>{item.credits} SKS</span>
-        <span>Semester {item.semester}</span>
       </div>
 
       <div className="space-y-1">

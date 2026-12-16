@@ -74,7 +74,7 @@ export default function DashboardStats({
                   ? `${pollingPeriod.academic_year} ${
                       pollingPeriod.term === "ganjil" ? "Ganjil" : "Genap"
                     }`
-                  : "Tidak ada polling aktif"}
+                  : "Tidak ada survei aktif"}
               </span>
             </div>
             <p className="text-xs text-muted mt-3">

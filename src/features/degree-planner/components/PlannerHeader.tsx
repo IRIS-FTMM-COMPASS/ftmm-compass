@@ -9,6 +9,7 @@ import {
   Plus,
   Trash2,
   ChevronDown,
+  Pencil,
 } from "lucide-react"
 import { PlacedCourse, isSemLocked } from "@/features/degree-planner/types"
 import type { DegreePlanDraft } from "@/shared/domain/plan"
@@ -30,10 +31,13 @@ interface PlannerHeaderProps {
   } | null
 
   currentUser?: AuthUser | null
-  drafts?: DegreePlanDraft[]
+  drafts?: Pick<DegreePlanDraft, "id" | "name">[]
   activeDraftId?: string
+  title?: string
+  storage?: "server" | "perangkat"
   onSwitchDraft?: (draftId: string) => void
   onCreateDraft?: (name: string) => void
+  onRenameDraft?: (name: string) => void
   onDuplicateDraft?: () => void
   onDeleteDraft?: (draftId: string) => void
   saveError?: string | null
@@ -51,15 +55,13 @@ export default function PlannerHeader({
   dragging,
 
   currentUser,
-
   drafts,
-
   activeDraftId,
-
+  title = "Skenario Rencana Studi",
+  storage = "server",
   onSwitchDraft,
-
   onCreateDraft,
-
+  onRenameDraft,
   onDuplicateDraft,
 
   onDeleteDraft,
@@ -144,34 +146,56 @@ export default function PlannerHeader({
       {drafts && drafts.length > 0 && (
         <div className="mb-4 rounded-xl border border-border bg-surface p-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
               <label
                 htmlFor="draft-selector"
-                className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
+                className="whitespace-nowrap font-heading text-base font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
               >
-                Skenario Rencana Studi
+                {title}
               </label>
-              <div className="relative w-full sm:w-56">
-                <select
-                  id="draft-selector"
-                  value={activeDraftId}
-                  onChange={(e) => onSwitchDraft?.(e.target.value)}
-                  className="h-9 min-h-9 w-full cursor-pointer appearance-none rounded-full border border-border bg-surface py-0 pl-4 pr-9 text-xs font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
-                >
-                  {drafts.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
-                  aria-hidden="true"
-                />
+              <div className="flex w-full items-center gap-1.5 sm:w-auto">
+                <div className="relative min-w-0 flex-1 sm:w-48 sm:flex-none">
+                  <select
+                    id="draft-selector"
+                    value={activeDraftId}
+                    onChange={(e) => onSwitchDraft?.(e.target.value)}
+                    className="h-9 min-h-9 w-full cursor-pointer appearance-none rounded-full border border-border bg-surface py-0 pl-4 pr-9 text-xs font-semibold text-foreground transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+                  >
+                    {drafts.map((d) => (
+                      <option key={d.id} value={d.id}>
+                        {d.name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+                    aria-hidden="true"
+                  />
+                </div>
+                {onRenameDraft && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const current =
+                        drafts.find((draft) => draft.id === activeDraftId)
+                          ?.name || "Draft 1"
+                      const name = window.prompt(
+                        "Ganti nama skenario / draft:",
+                        current,
+                      )
+                      if (name && name.trim()) onRenameDraft(name.trim())
+                    }}
+                    title="Ganti nama skenario"
+                    aria-label="Ganti nama skenario"
+                    className="inline-flex min-h-9 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+                  >
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                )}
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <div
                 className="mr-1 flex items-center gap-1.5 text-xs font-medium"
                 role="status"
@@ -192,7 +216,9 @@ export default function PlannerHeader({
                     />
                     {lastSaved
                       ? `Tersimpan ${lastSaved.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`
-                      : "Tersimpan di server"}
+                      : storage === "perangkat"
+                        ? "Tersimpan di perangkat"
+                        : "Tersimpan di server"}
                   </span>
                 )}
               </div>
@@ -201,8 +227,8 @@ export default function PlannerHeader({
                 <button
                   type="button"
                   onClick={onResetDraft}
-                  title="Muat ulang skenario ini dari server"
-                  aria-label="Muat ulang skenario dari server"
+                  title={`Muat ulang skenario ini dari ${storage}`}
+                  aria-label={`Muat ulang skenario dari ${storage}`}
                   className="flex min-h-9 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
@@ -286,12 +312,6 @@ export default function PlannerHeader({
           )}
         </div>
       )}
-
-      <p className="mb-4 flex-shrink-0 text-sm leading-relaxed text-muted">
-        Mata kuliah wajib terkunci di semesternya, sedangkan mata kuliah pilihan
-        bisa dipindah. Mata kuliah yang sudah lulus terkunci dan tidak disimpan
-        ulang ke skenario.
-      </p>
 
       {dragging && (
         <div className="mb-3 p-3 bg-navy/5 border border-navy/15 rounded-lg flex items-center gap-3 text-sm flex-shrink-0 animate-in fade-in duration-150">

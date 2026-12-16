@@ -15,14 +15,18 @@ export interface CourseFinderProps {
   initialCourse?: Course | null
   onClearInitialCourse?: () => void
   onDetailBack?: () => void
+  detailBackLabel?: string
 }
 
 export default function CourseFinder({
   onAddToPlanner,
   addedCourseIds,
   initialCourse,
+
   onClearInitialCourse,
+
   onDetailBack,
+  detailBackLabel,
 }: CourseFinderProps) {
   const { user: currentUser } = useSession()
   const {
@@ -86,7 +90,7 @@ export default function CourseFinder({
           setDetailCourse(null)
           onClearInitialCourse?.()
         }}
-        backLabel={onDetailBack ? "Kembali ke Survei" : undefined}
+        backLabel={onDetailBack ? detailBackLabel : undefined}
         onAdd={handleAddToPlanner}
         addedCourseIds={addedCourseIds}
         currentUser={currentUser}

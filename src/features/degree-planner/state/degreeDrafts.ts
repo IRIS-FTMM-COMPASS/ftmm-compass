@@ -165,6 +165,7 @@ export interface DegreeDraftsReturn {
   ) => void
   switchDraft: (draftId: string) => Promise<void>
   createDraft: (name: string) => Promise<void>
+  renameDraft: (name: string) => Promise<void>
   duplicateCurrentDraft: () => Promise<void>
   resetCurrentDraft: () => Promise<void>
   deleteDraft: (draftId: string) => Promise<boolean>
@@ -466,6 +467,34 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
     [activate, createWithName, flush],
   )
 
+  const renameDraft = useCallback(
+    async (name: string) => {
+      const draftId = activeIdRef.current
+      const trimmed = name.trim()
+      if (!draftId || !trimmed) return
+      await flush()
+      try {
+        const dto = await degreePlanService.update(draftId, { name: trimmed })
+        setDrafts((prev) =>
+          prev.map((draft) =>
+            draft.id === dto.id ? { ...draft, name: dto.name } : draft,
+          ),
+        )
+        dispatchSave({
+          type: "save-success",
+          revision: revisionRef.current,
+          at: new Date(),
+        })
+      } catch (error) {
+        dispatchSave({
+          type: "save-failure",
+          message: apiErrorMessage(error, "Gagal mengganti nama skenario"),
+        })
+      }
+    },
+    [flush],
+  )
+
   const duplicateCurrentDraft = useCallback(async () => {
     await flush()
     const source = draftsRef.current.find(
@@ -627,6 +656,7 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
     setPlan,
     switchDraft,
     createDraft,
+    renameDraft,
     duplicateCurrentDraft,
     resetCurrentDraft,
     deleteDraft,

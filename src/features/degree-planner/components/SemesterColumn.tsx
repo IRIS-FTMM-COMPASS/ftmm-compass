@@ -150,10 +150,8 @@ export function PlannerCourseCard({
 
       <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-2">
         <StatusLabel variant="neutral">{course.type}</StatusLabel>
+        <StatusLabel variant="neutral">{course.credits} SKS</StatusLabel>
         {completed && <StatusLabel variant="success">Lulus</StatusLabel>}
-        <span className="ml-auto font-mono text-[11px] font-medium text-muted">
-          {course.credits} SKS
-        </span>
       </div>
     </div>
   )

@@ -53,7 +53,13 @@ export function PollingProvider({ children }: { children: ReactNode }) {
         setMyVotes(votes)
       })
       .catch((cause) => {
-        if (active) setError(apiErrorMessage(cause, "Polling tidak tersedia."))
+        if (active)
+          setError(
+            apiErrorMessage(
+              cause,
+              "Survei mata kuliah pilihan tidak tersedia.",
+            ),
+          )
       })
       .finally(() => {
         if (active) setIsLoading(false)
