@@ -111,6 +111,8 @@ Cyan tidak dipakai berlebihan dalam satu komponen yang sama.
 | `--color-card-foreground`, `--color-popover-foreground` | `#263746` | Teks di kartu/popover |
 | `--color-border`, `--color-input` | `#DFE8EF` | Border umum & input |
 | `--color-ring` | `#286CB0` | Outline focus-visible global |
+| `--color-scrollbar-thumb` | `#3365D4` | Thumb scrollbar global (§5.9) |
+| `--color-scrollbar-thumb-hover` | `#2B54C8` | Thumb scrollbar saat hover (§5.9) |
 | `--color-muted-foreground` | `#647789` | Teks muted |
 | `--color-destructive` | `#B91C1C` | Aksi destruktif |
 
@@ -362,6 +364,36 @@ dengan tabular figures bila tersedia. Warna status sel memakai pasangan §2.4.
 Permukaan putih di atas scrim; shadow hanya di sini (elemen melayang). Radius mengikuti
 token; tombol tutup mengikuti standar tombol 36px (§5.1) dengan `aria-label`.
 
+### 5.9 Scrollbar global
+
+Satu definisi global di `src/index.css` (`@layer base`), berlaku universal untuk seluruh
+website. Pseudo-element `::-webkit-scrollbar*` tidak di-scope ke komponen mana pun,
+sehingga semua scroller memakai style yang sama: viewport halaman (termasuk login),
+area konten shell, daftar di dalam modal, panel, dan strip horizontal. Jangan membuat
+override scrollbar per komponen; ubah style scrollbar hanya lewat token dan rule global
+ini, lalu perbarui bagian ini pada commit yang sama.
+
+| Aspek | Spesifikasi |
+| --- | --- |
+| Lebar (vertikal & horizontal) | 10px (`::-webkit-scrollbar { width: 10px; height: 10px; }`) |
+| Thumb | Solid `--color-scrollbar-thumb` `#3365D4`, pil membulat penuh (`border-radius: 999px`) |
+| Thumb hover | `--color-scrollbar-thumb-hover` `#2B54C8` |
+| Track & corner | Transparan (latar halaman terlihat) |
+| Tombol panah/segitiga | Mati untuk semua varian `::-webkit-scrollbar-button` (`display: none !important`, ukuran 0, transparan). Segitiga di ujung scrollbar adalah defect — jangan aktifkan kembali. |
+
+Firefox tidak mendukung `::-webkit-scrollbar*`; untuk itu dipakai
+`scrollbar-width: thin` dan `scrollbar-color: <thumb> transparent`, **wajib** di balik
+`@supports not selector(::-webkit-scrollbar)`. Properti standar tanpa gate ini tidak
+boleh diterapkan global: Chrome/Edge versi baru lalu memakai jalur rendering scrollbar
+standar yang menggambar tombol panah saat hover dan mengabaikan
+`::-webkit-scrollbar-button`. Scroller kustom (mis. Radix ScrollArea) tidak dipakai di
+aplikasi; bila kelak diperkenalkan, thumb-nya wajib memakai token yang sama.
+
+Pengecualian disetujui (satu-satunya): strip chip filter di `CourseFilterBar`
+(`md:scrollbar-none`) — scrollbar horizontalnya disembunyikan agar baris chip bersih;
+area tetap dapat digeser. Di luar pengecualian ini tidak ada scroller dengan style
+sendiri.
+
 ## 6. Ikon dan logo
 
 ### 6.1 Ikon UI
@@ -440,6 +472,7 @@ ikon interaktif memakai Blue 700/800 pada state aktif.
 | Kebutuhan | Lokasi |
 | --- | --- |
 | Token warna & font | `src/index.css` — blok `@theme` |
+| Scrollbar global | `src/index.css` — `@layer base` (`::-webkit-scrollbar*`, §5.9) |
 | Utility gradient brand & grain | `src/index.css` — `@layer utilities` (`.hero-gradient`, `.brand-gradient`, `.gradient-grain-overlay`) |
 | Hero login & form | `src/features/auth/LoginPage.tsx` |
 | Logo & lockup brand | `src/shared/ui/BrandLogo.tsx`, aset di `src/assets/branding/` |
