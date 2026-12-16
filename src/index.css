@@ -54,8 +54,8 @@
   --color-border: #dfe8ef;
   --color-input: #dfe8ef;
   --color-ring: #286cb0;
-  --color-scrollbar-thumb: #3d7bea;
-  --color-scrollbar-thumb-hover: #3365d4;
+  --color-scrollbar-thumb: #3365d4;
+  --color-scrollbar-thumb-hover: #2b54c8;
 
   /* shadcn/ui semantic tokens mapped to the palette */
   --color-primary: #286cb0;
@@ -163,9 +163,11 @@
     font-family: var(--font-sans);
   }
 
-  * {
-    scrollbar-width: thin;
-    scrollbar-color: var(--color-scrollbar-thumb) transparent;
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-scrollbar-thumb) transparent;
+    }
   }
 
   ::-webkit-scrollbar {
