@@ -4,18 +4,20 @@ import { cn } from "@/shared/utils"
 interface CourseIdentityBadgesProps {
   course: Course
   variant?: "overlay" | "inline"
+  hideProdi?: boolean
 }
 
 export default function CourseIdentityBadges({
   course,
   variant = "inline",
+  hideProdi = false,
 }: CourseIdentityBadgesProps) {
   const overlay = variant === "overlay"
   const size = overlay ? "px-2.5 py-1 text-xs" : "px-1.5 py-0.5 text-[10px]"
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      {course.prodiAbbr && (
+      {course.prodiAbbr && !hideProdi && (
         <span
           className={cn(
             "rounded font-mono font-bold tracking-wide",

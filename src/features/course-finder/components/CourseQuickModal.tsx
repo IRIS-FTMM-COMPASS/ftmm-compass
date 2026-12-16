@@ -61,38 +61,31 @@ export default function CourseQuickModal({
       overlayClassName="backdrop-blur-sm"
       panelClassName="bg-surface rounded-2xl shadow-2xl w-full max-w-md flex flex-col overflow-hidden animate-in zoom-in-95 duration-200 max-h-[90vh]"
     >
-      <div className="bg-navy text-white p-6 relative overflow-hidden flex-shrink-0">
-        <div className="absolute -right-10 -top-10 w-48 h-48 bg-teal-500/10 rounded-full blur-3xl" />
-        <div className="absolute -left-8 bottom-0 w-32 h-32 bg-teal/8 rounded-full blur-2xl" />
+      <div className="bg-surface border-b border-border p-6 relative flex-shrink-0">
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 hover:bg-white/10 rounded-lg transition-colors text-white/70 hover:text-white z-10 cursor-pointer"
+          className="absolute top-4 right-4 flex min-h-9 min-w-9 items-center justify-center p-1.5 hover:bg-accent rounded-lg transition-colors text-muted hover:text-foreground cursor-pointer"
           aria-label="Tutup modal"
         >
           <X className="w-5 h-5" />
         </button>
-        <div className="relative z-10">
+        <div>
           <h2
             id="course-quick-title"
-            className="font-heading text-2xl font-bold mt-1 mb-4"
+            className="font-heading text-2xl font-bold mt-1 mb-4 brand-gradient bg-clip-text text-transparent"
           >
             {course.name}
           </h2>
-          <CourseBadges
-            course={course}
-            variant="overlay"
-            showParity
-            showLecturer
-          >
+          <CourseBadges course={course} showParity showLecturer>
             {course.type === "Pilihan" && (
               <span
                 className={cn(
-                  "px-2.5 py-1 rounded-md text-xs font-bold backdrop-blur-sm",
+                  "px-2.5 py-1 rounded-md text-xs font-bold",
 
                   isElectiveOpen
-                    ? "bg-emerald-500/20 text-emerald-200 border border-emerald-300/40"
-                    : "bg-white/10 text-white/80 border border-white/20",
+                    ? "bg-success-bg text-success border border-success/30"
+                    : "bg-warning-bg text-warning border border-warning/30",
                 )}
               >
                 {isElectiveOpen
@@ -267,13 +260,13 @@ export default function CourseQuickModal({
                 : undefined
             }
             className={cn(
-              "py-2.5 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer",
+              "min-h-9 rounded-full px-4 text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer",
 
               addedCourseIds.has(course.id)
                 ? "bg-teal/10 text-teal border border-teal/30 cursor-default"
                 : !isElectiveOpen
                   ? "bg-muted/20 text-muted border border-border cursor-not-allowed opacity-60"
-                  : "bg-navy-light text-white hover:bg-navy",
+                  : "brand-gradient text-white hover:brightness-105",
             )}
           >
             {addedCourseIds.has(course.id) ? (
@@ -295,7 +288,7 @@ export default function CourseQuickModal({
           type="button"
           onClick={() => onOpenDetail(course)}
           className={cn(
-            "py-2.5 rounded-lg border border-border text-sm font-medium text-navy hover:border-cyan-500 hover:bg-teal-100 transition-all flex items-center justify-center gap-2 cursor-pointer",
+            "min-h-9 rounded-full px-4 border border-border text-sm font-medium text-navy hover:border-cyan-500 hover:bg-teal-100 transition-all flex items-center justify-center gap-2 cursor-pointer",
 
             currentUser?.role === "student" ? "w-full" : "px-6",
           )}

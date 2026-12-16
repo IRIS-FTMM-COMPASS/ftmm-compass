@@ -69,12 +69,10 @@ export default function CourseDetailView({
 
   return (
     <div className="h-full flex flex-col animate-in fade-in duration-300">
-      <div className="bg-navy text-white rounded-xl p-6 mb-5 relative overflow-hidden flex-shrink-0">
-        <div className="absolute -right-10 -top-10 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl" />
-        <div className="absolute -left-10 bottom-0 w-48 h-48 bg-teal/5 rounded-full blur-2xl" />
+      <div className="bg-surface border border-border rounded-xl p-6 mb-5 flex-shrink-0">
         <button
           onClick={handleBack}
-          className="relative z-10 flex items-center gap-2 text-white/70 hover:text-white transition-colors mb-4 text-sm font-medium cursor-pointer"
+          className="flex items-center gap-2 text-muted hover:text-navy transition-colors mb-4 text-sm font-medium cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           {lastHistoryCourse
@@ -83,16 +81,11 @@ export default function CourseDetailView({
               }${lastHistoryCourse.name}`
             : "Kembali ke Daftar Matkul"}
         </button>
-        <div className="relative z-10">
-          <h2 className="font-heading text-3xl font-bold mb-4">
+        <div>
+          <h2 className="font-heading text-3xl font-bold mb-4 brand-gradient bg-clip-text text-transparent">
             {currentCourse.name}
           </h2>
-          <CourseBadges
-            course={currentCourse}
-            variant="overlay"
-            showParity
-            showLecturer
-          />
+          <CourseBadges course={currentCourse} showParity showLecturer />
         </div>
       </div>
 
@@ -187,11 +180,11 @@ export default function CourseDetailView({
               onClick={() => onAdd(currentCourse)}
               disabled={addedCourseIds.has(currentCourse.id)}
               className={cn(
-                "w-full py-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer",
+                "min-h-9 w-full rounded-full text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer",
 
                 addedCourseIds.has(currentCourse.id)
                   ? "bg-teal/10 text-teal border border-teal/30 cursor-default"
-                  : "bg-navy-light text-white hover:bg-navy",
+                  : "brand-gradient text-white hover:brightness-105",
               )}
             >
               {addedCourseIds.has(currentCourse.id) ? (

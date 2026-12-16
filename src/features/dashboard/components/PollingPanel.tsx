@@ -8,7 +8,6 @@ import {
   Download,
   Filter,
   Flame,
-  Sparkles,
 } from "lucide-react"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import type { AuthUser } from "@/features/auth/authService"
@@ -101,9 +100,6 @@ export default function PollingPanel({
         <div className="bg-surface rounded-xl border border-border overflow-hidden space-y-4 p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-border/70 pb-4">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-teal-100 text-navy flex-shrink-0">
-                <Sparkles className="w-5 h-5 text-teal-700" />
-              </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">

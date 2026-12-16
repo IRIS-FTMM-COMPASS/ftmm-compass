@@ -36,6 +36,28 @@ function clockLabel(hour: number): string {
   return `${String(hour).padStart(2, "0")}.00`
 }
 
+const JAM_KE = [
+  { ke: 1, pukul: "07.00-07.50" },
+  { ke: 2, pukul: "07.50-08.40" },
+  { ke: 3, pukul: "08.50-09.40" },
+  { ke: 4, pukul: "09.40-10.30" },
+  { ke: 5, pukul: "10.40-11.30" },
+  { ke: 6, pukul: "11.30-12.20" },
+  { ke: 7, pukul: "13.00-13.50" },
+  { ke: 8, pukul: "13.50-14.40" },
+  { ke: 9, pukul: "14.50-15.40" },
+  { ke: 10, pukul: "15.40-16.30" },
+  { ke: 11, pukul: "16.40-17.30" },
+  { ke: 12, pukul: "17.30-18.20" },
+] as const
+
+function slotLabel(hour: number): string {
+  return (
+    JAM_KE[hour - START_HOUR]?.pukul ??
+    `${clockLabel(hour)}-${clockLabel(hour + 1)}`
+  )
+}
+
 function conflictFallbackLabel(conflict: BoardConflictItem): string {
   const object = conflict.object_label || CONFLICT_KIND_LABEL[conflict.kind]
 
@@ -160,8 +182,13 @@ export default function BoardGrid({
     END_HOUR,
   )
 
+  const slotCount = Math.min(
+    JAM_KE.length,
+    Math.max(END_HOUR - START_HOUR, maxEndHour - START_HOUR),
+  )
+
   const hourRows = Array.from(
-    { length: maxEndHour - START_HOUR },
+    { length: slotCount },
     (_, index) => START_HOUR + index,
   )
 
@@ -263,7 +290,7 @@ export default function BoardGrid({
                         {hour - START_HOUR + 1}
                       </th>
                       <td className="h-12 whitespace-nowrap border-b border-r border-border px-2 py-1 text-center font-mono text-[11px] text-muted">
-                        {clockLabel(hour)}-{clockLabel(hour + 1)}
+                        {slotLabel(hour)}
                       </td>
                       {roomKeys.map((roomKey) => {
                         const cellKey = `${roomKey}-${hour}`

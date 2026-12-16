@@ -73,7 +73,7 @@ export default function CourseResultsList({
   addedCourseIds,
 }: CourseResultsListProps) {
   return (
-    <div className="flex-1 overflow-y-auto">
+    <div>
       {filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-16 text-muted">
           <BookOpen className="w-10 h-10 opacity-20 mb-3" />
@@ -118,7 +118,7 @@ export default function CourseResultsList({
               >
                 <div className="flex justify-between items-start gap-2">
                   <div className="flex-1 min-w-0">
-                    <CourseIdentityBadges course={course} />
+                    <CourseIdentityBadges course={course} hideProdi />
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-heading font-semibold text-base brand-gradient bg-clip-text text-transparent mt-1.5 transition line-clamp-1">
                         {course.name}
@@ -303,17 +303,6 @@ export default function CourseResultsList({
                     </span>
                     <span>Sem {course.semester}</span>
                   </div>
-                  <span
-                    className={cn(
-                      "text-[10px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded ml-auto",
-
-                      course.parity === "odd"
-                        ? "bg-teal/10 text-navy"
-                        : "bg-teal-100 text-navy",
-                    )}
-                  >
-                    {course.parity === "odd" ? "Ganjil" : "Genap"}
-                  </span>
                 </div>
                 {currentUser?.role === "student" &&
                   addedCourseIds.has(course.id) && (

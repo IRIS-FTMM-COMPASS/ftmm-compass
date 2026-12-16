@@ -19,7 +19,24 @@ import {
 } from "@/shared/timetable/icsExport"
 import { useAcademicPeriod } from "@/shared/academic-period/academic"
 
-const HOURS = Array.from({ length: 10 }, (_, i) => i + 7)
+const JAM_KE = [
+  { ke: 1, label: "07.00", startMin: 420 },
+  { ke: 2, label: "07.50", startMin: 470 },
+  { ke: 3, label: "08.50", startMin: 530 },
+  { ke: 4, label: "09.40", startMin: 580 },
+  { ke: 5, label: "10.40", startMin: 640 },
+  { ke: 6, label: "11.30", startMin: 690 },
+  { ke: 7, label: "13.00", startMin: 780 },
+  { ke: 8, label: "13.50", startMin: 830 },
+  { ke: 9, label: "14.50", startMin: 890 },
+  { ke: 10, label: "15.40", startMin: 940 },
+  { ke: 11, label: "16.40", startMin: 1000 },
+  { ke: 12, label: "17.30", startMin: 1050 },
+] as const
+
+const GRID_START_MIN = 420
+
+const GRID_END_MIN = 1100
 
 const EXPORT_ERROR_MESSAGES: Record<IcsExportFailure, string> = {
   "no-schedule":
@@ -100,6 +117,10 @@ export default function TimetableGrid({
   const hasConflict = conflictingItems.length > 0
 
   const rowHeight = compact ? 38 : 44
+
+  const pxPerMin = rowHeight / 60
+
+  const totalHeight = (GRID_END_MIN - GRID_START_MIN) * pxPerMin
 
   const mobileDays = days
 
@@ -447,38 +468,43 @@ export default function TimetableGrid({
           <div className={cn("flex relative", !compact && "flex-1")}>
             <div
               className={cn(
-                "border-r border-border flex flex-col flex-shrink-0 bg-background/50 sticky left-0 z-10",
+                "border-r border-border flex-shrink-0 bg-background/50 sticky left-0 z-10",
 
                 compact ? "w-14" : "w-16",
               )}
+              style={{ height: `${totalHeight}px` }}
             >
-              {HOURS.map((hour) => (
-                <div
-                  key={hour}
-                  style={{ height: `${rowHeight}px` }}
-                  className="relative"
-                >
-                  <span
-                    className={cn(
-                      "absolute font-mono text-muted",
+              {JAM_KE.map((slot) => (
+                <span
+                  key={slot.ke}
+                  className={cn(
+                    "absolute right-2 font-mono text-muted",
 
-                      compact
-                        ? "-top-2 right-1.5 text-[10px]"
-                        : "-top-2.5 right-2 text-xs",
-                    )}
-                  >
-                    {hour.toString().padStart(2, "0")}:00
-                  </span>
-                </div>
+                    compact ? "text-[10px]" : "text-xs",
+                  )}
+                  style={{
+                    top: `${(slot.startMin - GRID_START_MIN) * pxPerMin + 3}px`,
+                  }}
+                >
+                  {slot.label}
+                </span>
               ))}
             </div>
 
-            <div
-              className="flex-1 flex relative"
-              style={{
-                backgroundImage: `url("data:image/svg+xml,%3Csvg width='100%25' height='${rowHeight}' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 ${rowHeight}H10000' stroke='%23e9ecef' stroke-width='1' fill='none'/%3E%3C/svg%3E")`,
-              }}
-            >
+            <div className="flex-1 flex relative">
+              {JAM_KE.map((slot) => (
+                <div
+                  key={slot.ke}
+                  className="absolute left-0 right-0 border-t border-border/50 pointer-events-none"
+                  style={{
+                    top: `${(slot.startMin - GRID_START_MIN) * pxPerMin}px`,
+                  }}
+                />
+              ))}
+              <div
+                className="absolute left-0 right-0 border-t border-border/50 pointer-events-none"
+                style={{ top: `${totalHeight}px` }}
+              />
               {days.map((day) => (
                 <div
                   key={day}
@@ -492,15 +518,19 @@ export default function TimetableGrid({
                       const minHeight = compact ? 44 : 56
 
                       const height = Math.max(
-                        item.duration * rowHeight,
+                        item.duration * 60 * pxPerMin,
 
                         minHeight,
                       )
 
                       const top = Math.min(
-                        (item.start - 7) * rowHeight,
+                        Math.max(
+                          (Math.round(item.start * 60) - GRID_START_MIN) *
+                            pxPerMin,
+                          0,
+                        ),
 
-                        HOURS.length * rowHeight - minHeight,
+                        totalHeight - minHeight,
                       )
 
                       return (

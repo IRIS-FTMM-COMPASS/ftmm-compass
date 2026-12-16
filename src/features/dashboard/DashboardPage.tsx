@@ -86,15 +86,6 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         pollingPeriod={pollingPeriod}
         period={period}
       />
-      <DashboardMainPanel
-        user={user}
-        dashboardData={dashboardData}
-        adminStats={adminStats}
-        period={period}
-        displayedSchedule={displayedSchedule}
-        hasConflict={hasConflict}
-        onNavigate={onNavigate}
-      />
       {user?.role === "student" && pollingError && (
         <div
           role="status"
@@ -117,6 +108,15 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
           handleExportCSV={() => {}}
         />
       )}
+      <DashboardMainPanel
+        user={user}
+        dashboardData={dashboardData}
+        adminStats={adminStats}
+        period={period}
+        displayedSchedule={displayedSchedule}
+        hasConflict={hasConflict}
+        onNavigate={onNavigate}
+      />
     </div>
   )
 }

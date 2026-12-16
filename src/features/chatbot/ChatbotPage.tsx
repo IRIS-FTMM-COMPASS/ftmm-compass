@@ -15,6 +15,7 @@ import {
 import { API_BASE, ApiError, apiFetch, authHeaders } from "@/shared/api/client"
 import type { DegreePlanPayload } from "@/shared/domain/plan"
 import DegreePlanActionCard from "@/features/chatbot/components/DegreePlanActionCard"
+import ftmmCompassLogo from "@/assets/branding/logo-ftmm-compass.webp"
 
 interface ApiChatErrorDetail {
   code?: string
@@ -507,7 +508,22 @@ export default function Chatbot({
                     : "brand-gradient text-white",
                 )}
               >
-                {msg.role === "user" ? "ME" : "AI"}
+                {msg.role === "user" ? (
+                  "ME"
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="h-5 aspect-[184/256] bg-white"
+                    style={{
+                      WebkitMaskImage: `url(${ftmmCompassLogo})`,
+                      maskImage: `url(${ftmmCompassLogo})`,
+                      WebkitMaskSize: "contain",
+                      maskSize: "contain",
+                      WebkitMaskPosition: "center",
+                      maskPosition: "center",
+                    }}
+                  />
+                )}
               </div>
 
               <div className="flex flex-col gap-2 max-w-full min-w-0">

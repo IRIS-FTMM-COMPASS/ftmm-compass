@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { AlertTriangle, Download, ShoppingCart } from "lucide-react"
+import { AlertTriangle, Download } from "lucide-react"
 import { useSession } from "@/features/auth/session"
 import { fetchCatalog } from "@/features/catalog/courseData"
 import {
@@ -249,10 +249,6 @@ export default function ScheduleBuilderPage() {
                 id="sb-cart-title"
                 className="flex items-center gap-2 font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
               >
-                <ShoppingCart
-                  className="h-4 w-4 text-navy"
-                  aria-hidden="true"
-                />
                 Kelas Dipilih
               </h3>
               <span className="rounded-full bg-accent px-2.5 py-0.5 font-mono text-[11px] font-semibold text-navy">

@@ -1,6 +1,5 @@
 import { useState } from "react"
 import {
-  Flame,
   Layers,
   Plus,
   RotateCcw,
@@ -44,23 +43,17 @@ export default function CourseFilterBar({
 
     setSelectedAvailability,
 
-    selectedParity,
+    selectedSemester,
 
-    setSelectedParity,
+    setSelectedSemester,
 
     selectedCredits,
 
     setSelectedCredits,
 
-    creditCounts,
-
     selectedCategory,
 
     setSelectedCategory,
-
-    filterMostDemanded,
-
-    setFilterMostDemanded,
 
     hasActiveFilters,
 
@@ -76,11 +69,6 @@ export default function CourseFilterBar({
     (currentUser?.role === "lecturer" &&
       currentUser?.is_program_coordinator === true)
 
-  const scopedProdi =
-    currentUser?.student_profile?.study_program ??
-    currentUser?.unit_name ??
-    "Program Studi"
-
   const [filtersOpen, setFiltersOpen] = useState(false)
 
   return (
@@ -90,7 +78,7 @@ export default function CourseFilterBar({
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted" />
           <input
             type="text"
-            placeholder="Cari mata kuliah atau kode"
+            placeholder="Cari kode atau nama mata kuliah"
             className="w-full min-h-11 pl-10 pr-4 rounded-xl border border-border focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-all text-sm font-sans"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -136,12 +124,6 @@ export default function CourseFilterBar({
             : "hidden md:block",
         )}
       >
-        {isProdiScoped && (
-          <div className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-border bg-background px-4 text-xs font-medium text-navy">
-            <Layers className="w-3.5 h-3.5 text-muted" />
-            <span>{scopedProdi}</span>
-          </div>
-        )}
         {!isProdiScoped && (
           <div className="flex flex-wrap items-center gap-2 md:flex-nowrap md:overflow-x-auto md:pb-1 md:scrollbar-none">
             <button
@@ -236,49 +218,20 @@ export default function CourseFilterBar({
               </button>
             </div>
 
-            <div className="inline-flex h-9 items-stretch rounded-lg border border-border bg-background p-0.5">
-              <button
-                type="button"
-                onClick={() => setSelectedParity("all")}
-                aria-pressed={selectedParity === "all"}
-                className={cn(
-                  "flex items-center px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
-
-                  selectedParity === "all"
-                    ? "brand-gradient text-white"
-                    : "text-muted hover:text-navy",
-                )}
+            <div className="relative">
+              <select
+                value={selectedSemester}
+                onChange={(e) => setSelectedSemester(e.target.value)}
+                className="h-9 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
+                aria-label="Filter Semester"
               >
-                Semua Sem
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedParity("odd")}
-                aria-pressed={selectedParity === "odd"}
-                className={cn(
-                  "flex items-center px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
-
-                  selectedParity === "odd"
-                    ? "brand-gradient text-white"
-                    : "text-muted hover:text-navy",
-                )}
-              >
-                Ganjil
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedParity("even")}
-                aria-pressed={selectedParity === "even"}
-                className={cn(
-                  "flex items-center px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer",
-
-                  selectedParity === "even"
-                    ? "brand-gradient text-white"
-                    : "text-muted hover:text-navy",
-                )}
-              >
-                Genap
-              </button>
+                <option value="all">Semua Semester</option>
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((semester) => (
+                  <option key={semester} value={String(semester)}>
+                    Semester {semester}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="relative">
@@ -288,16 +241,11 @@ export default function CourseFilterBar({
                 className="h-9 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
                 aria-label="Filter Bobot SKS"
               >
-                <option value="all">Bobot SKS: Semua</option>
-                <option value="2">2 SKS ({creditCounts["2"] ?? 0} MK)</option>
-                <option value="3">3 SKS ({creditCounts["3"] ?? 0} MK)</option>
-                <option value="4">4 SKS ({creditCounts["4"] ?? 0} MK)</option>
-                <option value="1">
-                  1 SKS (Praktikum, {creditCounts["1"] ?? 0})
-                </option>
-                <option value="other">
-                  &gt; 4 SKS (Tugas Akhir, {creditCounts.other})
-                </option>
+                <option value="all">Semua</option>
+                <option value="2">2 SKS</option>
+                <option value="3">3 SKS</option>
+                <option value="4">4 SKS</option>
+                <option value="other">&gt; 4 SKS</option>
               </select>
             </div>
 
@@ -308,7 +256,7 @@ export default function CourseFilterBar({
                 className="h-9 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
                 aria-label="Filter Kategori PDB"
               >
-                <option value="all">Kategori: Semua</option>
+                <option value="all">Semua Cakupan</option>
                 <option value="pdb_univ">PDB Universitas</option>
                 <option value="pdb_saintek">PDB Saintek</option>
                 <option value="prodi">Mata Kuliah Prodi</option>
@@ -326,28 +274,11 @@ export default function CourseFilterBar({
                 className="h-9 pl-3 pr-8 rounded-lg border border-border bg-background text-xs font-medium text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
                 aria-label="Filter Ketersediaan"
               >
-                <option value="all">Status Kelas: Semua</option>
+                <option value="all">Semua Status Kelas</option>
                 <option value="open">Dibuka Semester Ini</option>
                 <option value="closed">Ditutup Semester Ini</option>
               </select>
             </div>
-
-            <button
-              type="button"
-              onClick={() => setFilterMostDemanded(!filterMostDemanded)}
-              aria-pressed={filterMostDemanded}
-              className={cn(
-                "inline-flex h-9 items-center gap-1.5 rounded-lg border px-4 text-xs font-semibold transition-colors cursor-pointer",
-
-                filterMostDemanded
-                  ? "brand-gradient text-white border-transparent shadow-xs"
-                  : "bg-background border-border text-foreground hover:border-cyan-500 hover:text-navy",
-              )}
-              title="Urutkan mata kuliah berdasarkan peminat terbanyak"
-            >
-              <Flame className="w-3.5 h-3.5" />
-              <span>Paling Diminati</span>
-            </button>
 
             {hasActiveFilters && (
               <button

@@ -151,7 +151,7 @@ export default function CourseFinder({
   }
 
   return (
-    <div className="h-full flex flex-col animate-in fade-in duration-500">
+    <div className="flex flex-col animate-in fade-in duration-500">
       {pollingError && (
         <div
           role="status"

@@ -114,7 +114,7 @@ Cyan tidak dipakai berlebihan dalam satu komponen yang sama.
 | `--color-scrollbar-thumb` | `#3365D4` | Thumb scrollbar global (§5.9) |
 | `--color-scrollbar-thumb-hover` | `#2B54C8` | Thumb scrollbar saat hover (§5.9) |
 | `--color-muted-foreground` | `#647789` | Teks muted |
-| `--color-destructive` | `#B91C1C` | Aksi destruktif |
+| `--color-destructive` | `#DC2626` | Aksi destruktif |
 
 ### 2.4 Warna status
 
@@ -122,7 +122,7 @@ Cyan tidak dipakai berlebihan dalam satu komponen yang sama.
 | --- | --- | --- |
 | Success | `#DCFCE7` (`--color-success-bg`) | `#166534` (`--color-success`) |
 | Warning | `#FEF3C7` (`--color-warning-bg`) | `#854D0E` (`--color-warning`) |
-| Error | `#FEE2E2` (`--color-danger-bg`) | `#B91C1C` (`--color-danger`) |
+| Error | `#FEE2E2` (`--color-danger-bg`) | `#DC2626` (`--color-danger`) |
 | Information | `#DDF1F9` (`--color-info-bg`) | `#245A91` |
 | Neutral | `#EDF4F8` (`--color-neutral-bg`) | `#526779` |
 
@@ -325,7 +325,7 @@ biru dengan offset, keadaan `disabled:opacity-60/70` dan `cursor-not-allowed`
    penanda kecil. Hindari kartu bertumpuk berbingkai ganda.
 - Dua varian kartu mata kuliah yang dipakai aktual:
   - **Kartu katalog & pilihan kelas (putih):** katalog Schedule Builder dan panel Pilihan
-    Kelas Degree Planner — permukaan putih, kode mata kuliah bold, pill tipe/paritas di
+    Kelas Degree Planner — permukaan putih, kode mata kuliah bold, pill tipe di
     kanan atas, nama `muted`, meta mono 11px di bawahnya.
   - **Kartu keranjang Schedule Builder (pastel):** tiap item berwarna pastel bergilir dari
     `BUILDER_COLOR_PALETTE`/`BUILDER_COLOR_DOTS` (`src/features/schedule-builder/builder.ts`)
@@ -395,6 +395,14 @@ Pengecualian disetujui (satu-satunya): strip chip filter di `CourseFilterBar`
 (`md:scrollbar-none`) — scrollbar horizontalnya disembunyikan agar baris chip bersih;
 area tetap dapat digeser. Di luar pengecualian ini tidak ada scroller dengan style
 sendiri.
+
+### 5.10 Tabel jadwal
+
+Partisi tabel jadwal mengikuti jam kuliah FTMM 50 menit (12 slot, 07.00-18.20;
+slot 6 berakhir 12.20 dan slot 7 mulai 13.00 setelah jeda makan siang).
+`TimetableGrid` menggambar garis batas dan label per slot jam ke (label mulai
+slot diletakkan di dalam slot, tidak menabrak garis), dan `BoardGrid` memakai
+label pukul yang sama per baris jam ke.
 
 ## 6. Ikon dan logo
 
