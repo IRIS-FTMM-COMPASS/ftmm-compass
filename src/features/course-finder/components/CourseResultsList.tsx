@@ -24,6 +24,14 @@ function getLockReason(
   return ""
 }
 
+const PRODI_TEXT_CLASS: Record<string, string> = {
+  TSD: "text-prodi-tsd",
+  RN: "text-prodi-rn",
+  TI: "text-prodi-ti",
+  TRKB: "text-prodi-trkb",
+  TE: "text-prodi-te",
+}
+
 interface CourseResultsListProps {
   filtered: Course[]
   catalogLoading: boolean
@@ -129,6 +137,22 @@ export default function CourseResultsList({
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusLabel variant="neutral">{course.type}</StatusLabel>
+                  {course.category === "pdb_univ" && (
+                    <StatusLabel variant="info">PDB Universitas</StatusLabel>
+                  )}
+                  {course.category === "pdb_saintek" && (
+                    <StatusLabel variant="teal">PDB Saintek</StatusLabel>
+                  )}
+                  {course.category === "prodi" && course.program && (
+                    <StatusLabel
+                      variant="neutral"
+                      className={
+                        PRODI_TEXT_CLASS[course.prodiAbbr ?? ""] ?? "text-navy"
+                      }
+                    >
+                      {course.program}
+                    </StatusLabel>
+                  )}
                   {course.type === "Pilihan" && (
                     <span
                       className={cn(

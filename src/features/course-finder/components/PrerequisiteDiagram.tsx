@@ -31,25 +31,25 @@ const NODE_STYLE: Record<
   }
 > = {
   inbound: {
-    fill: "var(--color-blue-50)",
-    stroke: "var(--color-navy-light)",
+    fill: "var(--color-card)",
+    stroke: "var(--color-border)",
     codeFill: "var(--color-navy)",
     nameFill: "var(--color-foreground)",
     subFill: "var(--color-muted)",
   },
   current: {
-    fill: "var(--color-navy-light)",
-    stroke: "var(--color-navy-light)",
+    fill: "var(--color-primary)",
+    stroke: "var(--color-primary)",
     codeFill: "var(--color-cyan-100)",
-    nameFill: "var(--color-surface)",
-    subFill: "var(--color-cyan-100)",
+    nameFill: "var(--color-primary-foreground)",
+    subFill: "var(--color-cyan-200)",
   },
   outbound: {
     fill: "var(--color-teal-100)",
-    stroke: "var(--color-teal-700)",
+    stroke: "var(--color-teal-500)",
     codeFill: "var(--color-teal-700)",
     nameFill: "var(--color-foreground)",
-    subFill: "var(--color-muted)",
+    subFill: "var(--color-gray-600)",
   },
 }
 
@@ -88,14 +88,14 @@ export default function PrerequisiteDiagram({
   if (!hasInbound && !hasOutbound) {
     if (adminPrereqs.length > 0) {
       return (
-        <div className="bg-background rounded-xl p-6 text-center border border-border">
+        <div className="bg-card rounded-xl p-6 text-center border border-border">
           <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center mx-auto mb-3">
             <Clock className="w-6 h-6 text-teal-700" />
           </div>
-          <p className="text-sm font-bold text-navy">
+          <p className="text-base font-bold text-navy">
             Syarat Akademik Administratif
           </p>
-          <p className="text-xs text-foreground/80 mt-1.5 max-w-md mx-auto">
+          <p className="text-sm text-foreground/80 mt-1.5 max-w-md mx-auto">
             Mata kuliah ini tidak memiliki prasyarat mata kuliah langsung,
             melainkan syarat kelayakan akademik:
           </p>
@@ -114,12 +114,12 @@ export default function PrerequisiteDiagram({
     }
 
     return (
-      <div className="bg-background rounded-lg p-6 text-center">
-        <div className="w-12 h-12 rounded-full bg-teal/10 flex items-center justify-center mx-auto mb-3">
-          <CheckCircle2 className="w-6 h-6 text-teal" />
+      <div className="bg-card border border-border rounded-xl p-6 text-center">
+        <div className="w-12 h-12 rounded-full bg-teal-100 flex items-center justify-center mx-auto mb-3">
+          <CheckCircle2 className="w-6 h-6 text-teal-700" />
         </div>
-        <p className="text-sm font-medium text-navy">Mata Kuliah Mandiri</p>
-        <p className="text-xs text-muted mt-1">
+        <p className="text-base font-bold text-navy">Mata Kuliah Mandiri</p>
+        <p className="text-sm text-muted mt-1">
           Mata kuliah ini dapat langsung diambil dan tidak menjadi prasyarat
           bagi mata kuliah lain.
         </p>
@@ -127,12 +127,12 @@ export default function PrerequisiteDiagram({
     )
   }
 
-  const NODE_W = 176
-  const NODE_H = 56
-  const COL_GAP = 72
-  const ROW_GAP = 14
-  const PAD = 24
-  const CTRL = 36
+  const NODE_W = 224
+  const NODE_H = 76
+  const COL_GAP = 84
+  const ROW_GAP = 18
+  const PAD = 28
+  const CTRL = 44
 
   const inboundCol = hasInbound ? 0 : -1
   const currentCol = hasInbound ? 1 : 0
@@ -187,16 +187,16 @@ export default function PrerequisiteDiagram({
           strokeWidth="1.5"
           className={
             clickable
-              ? "transition-colors group-hover:stroke-teal-500 group-hover:stroke-2"
+              ? "transition-colors group-hover:stroke-primary group-hover:stroke-2"
               : undefined
           }
         />
         {node.code && (
           <text
             x={x + NODE_W / 2}
-            y={y + 17}
+            y={y + 24}
             textAnchor="middle"
-            fontSize="9"
+            fontSize="11"
             fontWeight="700"
             letterSpacing="0.5"
             fill={style.codeFill}
@@ -207,19 +207,19 @@ export default function PrerequisiteDiagram({
         )}
         <text
           x={x + NODE_W / 2}
-          y={node.code ? y + 33 : y + 28}
+          y={node.code ? y + 48 : y + 42}
           textAnchor="middle"
-          fontSize="10.5"
+          fontSize="13.5"
           fontWeight="600"
           fill={style.nameFill}
         >
-          {node.name.length > 22 ? node.name.slice(0, 22) + "…" : node.name}
+          {node.name.length > 26 ? node.name.slice(0, 26) + "…" : node.name}
         </text>
         <text
           x={x + NODE_W / 2}
-          y={node.code ? y + 47 : y + 44}
+          y={node.code ? y + 65 : y + 62}
           textAnchor="middle"
-          fontSize="8.5"
+          fontSize="10.5"
           fontWeight="500"
           fill={style.subFill}
         >
@@ -231,36 +231,39 @@ export default function PrerequisiteDiagram({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted pb-1 border-b border-border/50">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted pb-1">
         <div className="flex flex-wrap items-center gap-3">
           {hasInbound && (
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-3 h-3 rounded bg-blue-50 border border-navy-light" />
+              <span className="w-3 h-3 rounded bg-card border border-border" />
               Prasyarat Diperlukan
             </span>
           )}
           <span className="flex items-center gap-1.5 font-medium">
-            <span className="w-3 h-3 rounded bg-navy-light border border-navy-light" />
+            <span className="w-3 h-3 rounded bg-primary border border-primary" />
             Matkul Aktif
           </span>
           {hasOutbound && (
             <span className="flex items-center gap-1.5 font-medium">
-              <span className="w-3 h-3 rounded bg-teal-100 border border-teal-700" />
+              <span className="w-3 h-3 rounded bg-teal-100 border border-teal-500" />
               Membuka Matkul Lanjutan
             </span>
           )}
         </div>
-        <span className="text-[11px] text-muted italic">
+        <span className="text-[11px] text-muted">
           Tip: Klik kotak mata kuliah untuk melihat detailnya
         </span>
       </div>
 
       <div className="overflow-x-auto py-2">
         <svg
-          width={svgWidth}
-          height={svgHeight}
-          className="block mx-auto"
-          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+          viewBox={`0 0 ${svgWidth} ${svgHeight}`}
+          className="mx-auto block h-auto w-full"
+          style={{
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            maxWidth: svgWidth * 1.35,
+            minWidth: Math.min(svgWidth, 620),
+          }}
         >
           <defs>
             <marker
@@ -287,7 +290,7 @@ export default function PrerequisiteDiagram({
                   key={`edge-inbound-${node.id}`}
                   d={`M${x1},${y1} C${x1 + CTRL},${y1} ${x2 - CTRL},${y2} ${x2},${y2}`}
                   stroke="var(--color-muted)"
-                  strokeWidth="1.5"
+                  strokeWidth="2"
                   fill="none"
                   markerEnd={`url(#arrow-right-${course.id})`}
                 />
@@ -306,7 +309,7 @@ export default function PrerequisiteDiagram({
                   key={`edge-outbound-${node.id}`}
                   d={`M${x1},${y1} C${x1 + CTRL},${y1} ${x2 - CTRL},${y2} ${x2},${y2}`}
                   stroke="var(--color-muted)"
-                  strokeWidth="1.5"
+                  strokeWidth="2"
                   fill="none"
                   markerEnd={`url(#arrow-right-${course.id})`}
                 />

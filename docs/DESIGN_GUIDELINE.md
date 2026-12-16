@@ -332,8 +332,8 @@ permintaan produk, lihat §11.
     kanan atas, nama `muted`, meta mono 11px di bawahnya.
   - **Kartu Course Finder:** mengikuti pola kartu Kelola MK — kode mono navy bold,
     nama semibold foreground, pill status Aktif/Nonaktif di kanan atas, pill
-    tipe netral lembut (`StatusLabel` neutral), footer terbagi `Semester X` dan
-    `X SKS`; tidak menampilkan label program studi, paritas, dan terkunci.
+    tipe netral lembut (`StatusLabel` neutral) disertai label cakupan (§5.5),
+    footer terbagi `Semester X` dan `X SKS`; tidak menampilkan paritas dan terkunci.
   - **Kartu keranjang Schedule Builder (pastel):** tiap item berwarna pastel bergilir dari
     `BUILDER_COLOR_PALETTE`/`BUILDER_COLOR_DOTS` (`src/features/schedule-builder/builder.ts`)
     lengkap dengan dot warna; blok mata kuliah pada grid jadwal mingguan memakai warna
@@ -347,6 +347,11 @@ permintaan produk, lihat §11.
   Peringatan/Borderline → warning; Informasi → info-bg/Blue 800; Netral → neutral-bg.
   Terpilih dan Tersedia wajib dibedakan tegas: yang pertama pejal teal gelap, yang kedua
   hijau sukses lembut — jangan keduanya hijau lembut yang mirip.
+- Label cakupan mata kuliah pada kartu Course Finder memakai penulisan yang sama
+  dengan pill tipe (`StatusLabel`): PDB Universitas memakai info lembut (varian
+  `info`: bg info-bg, teks navy), PDB Saintek memakai teal lembut (varian `teal`:
+  bg teal-100, teks teal-700), dan label program studi memakai neutral dengan teks
+  warna identitas prodi (§2.9, token `--color-prodi-*`).
 - Warna prodi hanya untuk chip identitas prodi (§2.9). Pill status Survei Mata
 Kuliah Pilihan memakai kapital penuh; `Belum Diisi` memakai pasangan error
 lembut (`danger-bg`/`danger`) dan `Sudah Diisi` pasangan success lembut. Pada
