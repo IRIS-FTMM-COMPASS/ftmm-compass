@@ -130,7 +130,12 @@ export default function CourseResultsList({
                 <div className="flex flex-wrap items-center gap-2">
                   <StatusLabel variant="neutral">{course.type}</StatusLabel>
                   {course.category === "pdb_univ" && (
-                    <StatusLabel variant="info">PDB Universitas</StatusLabel>
+                    <StatusLabel
+                      variant="info"
+                      className="border border-navy/40"
+                    >
+                      PDB Universitas
+                    </StatusLabel>
                   )}
                   {course.category === "pdb_saintek" && (
                     <StatusLabel
