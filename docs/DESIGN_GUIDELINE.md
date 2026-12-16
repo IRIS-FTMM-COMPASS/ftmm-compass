@@ -446,7 +446,8 @@ jam ke dengan baris slot seragam dan sel rel terpusat seperti tabel BoardGrid
   minimum 44px.
 - Satu tombol primer `Simpan` di bawah halaman menyimpan sekaligus daftar
   pilihan (vote) dan teks Other lewat
-  `PUT /api/v1/polling/my-survey-texts`. Perubahan belum tersimpan dijaga
+  `PUT /api/v1/polling/my-survey-texts`, lalu halaman kembali ke dashboard.
+  Perubahan belum tersimpan dijaga
   `useDiscardGuard` dengan dialog `Buang perubahan?` pada tombol kembali.
   Blok survei pada dashboard menampilkan ringkasan nama MK terpilih.
 

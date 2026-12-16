@@ -87,7 +87,6 @@ export default function SurveiMataKuliahPilihanPage({
   const [textsLoaded, setTextsLoaded] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
-  const [saveSuccess, setSaveSuccess] = useState(false)
 
   const initializedRef = useRef(false)
 
@@ -218,7 +217,6 @@ export default function SurveiMataKuliahPilihanPage({
 
   const toggleCourse = (course: Course, checked: boolean) => {
     const key = courseKey(course)
-    setSaveSuccess(false)
     setDraft((prev) => {
       if (checked) {
         if (prev.selectedCodes.includes(key)) return prev
@@ -234,7 +232,6 @@ export default function SurveiMataKuliahPilihanPage({
 
   const handleSave = async () => {
     setSaveError(null)
-    setSaveSuccess(false)
 
     const otherText = draft.otherText.trim()
     if (draft.otherEnabled && !otherText) {
@@ -269,7 +266,7 @@ export default function SurveiMataKuliahPilihanPage({
         ...prev,
         otherText: prev.otherEnabled ? otherText : prev.otherText,
       }))
-      setSaveSuccess(true)
+      onNavigate("dashboard")
     } catch (cause) {
       setSaveError(
         apiErrorMessage(cause, "Jawaban survei gagal disimpan. Coba lagi."),
@@ -351,7 +348,8 @@ export default function SurveiMataKuliahPilihanPage({
                 </span>
                 <span className="mt-1 block font-normal text-muted">
                   Pilih hingga {maxSelectable} Mata Kuliah (MK) Pilihan yang
-                  paling Anda inginkan untuk diambil.
+                  paling Anda inginkan untuk diambil. Klik nama mata kuliah
+                  untuk melihat detail informasinya.
                 </span>
               </h2>
 
@@ -430,7 +428,6 @@ export default function SurveiMataKuliahPilihanPage({
                           type="checkbox"
                           checked={draft.otherEnabled}
                           onChange={(event) => {
-                            setSaveSuccess(false)
                             setDraft((prev) => ({
                               ...prev,
                               otherEnabled: event.target.checked,
@@ -445,7 +442,6 @@ export default function SurveiMataKuliahPilihanPage({
                         value={draft.otherText}
                         disabled={!draft.otherEnabled}
                         onChange={(event) => {
-                          setSaveSuccess(false)
                           setDraft((prev) => ({
                             ...prev,
                             otherText: event.target.value,
@@ -465,11 +461,6 @@ export default function SurveiMataKuliahPilihanPage({
               {saveError && (
                 <p role="alert" className="text-sm text-danger">
                   {saveError}
-                </p>
-              )}
-              {saveSuccess && !dirty && (
-                <p role="status" className="text-sm text-success">
-                  Jawaban survei berhasil disimpan.
                 </p>
               )}
               <button
