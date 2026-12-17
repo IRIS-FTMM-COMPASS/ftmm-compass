@@ -31,19 +31,7 @@ export const BUILDER_COLOR_PALETTE = [
   "bg-success-bg text-success border-success/30",
 ]
 
-export const BUILDER_COLOR_DOTS = [
-  "bg-teal-600",
-
-  "bg-teal-500",
-
-  "bg-navy",
-
-  "bg-teal-700",
-
-  "bg-cyan-600",
-
-  "bg-success",
-]
+export const BUILDER_LABEL_CLASS = "min-h-5 px-2 py-0.5 text-[10px]"
 
 const DAY_SHORT: Record<string, string> = {
   Senin: "Sen",

@@ -64,6 +64,7 @@ interface TimetableGridProps {
   onLoadSharedSchedule?: (items: ScheduleItem[], semester?: number) => void
   showActions?: boolean
   internalScroll?: boolean
+  showSlotNumber?: boolean
 }
 
 export default function TimetableGrid({
@@ -83,6 +84,7 @@ export default function TimetableGrid({
 
   showActions = true,
   internalScroll = true,
+  showSlotNumber = true,
 }: TimetableGridProps) {
   const { period } = useAcademicPeriod()
 
@@ -468,20 +470,28 @@ export default function TimetableGrid({
               className={cn(
                 "flex flex-shrink-0 border-r border-border",
 
-                compact ? "w-[180px]" : "w-[216px]",
+                showSlotNumber
+                  ? compact
+                    ? "w-[180px]"
+                    : "w-[216px]"
+                  : compact
+                    ? "w-14"
+                    : "w-16",
               )}
             >
-              <span
-                className={cn(
-                  "flex items-center justify-center whitespace-nowrap border-r border-border/70 text-center font-heading font-semibold text-foreground",
+              {showSlotNumber && (
+                <span
+                  className={cn(
+                    "flex items-center justify-center whitespace-nowrap border-r border-border/70 text-center font-heading font-semibold text-foreground",
 
-                  compact
-                    ? "w-12 p-2.5 text-xs"
-                    : "w-16 p-2.5 text-xs lg:p-3 lg:text-sm",
-                )}
-              >
-                Jam ke
-              </span>
+                    compact
+                      ? "w-12 p-2.5 text-xs"
+                      : "w-16 p-2.5 text-xs lg:p-3 lg:text-sm",
+                  )}
+                >
+                  Jam ke
+                </span>
+              )}
               <span
                 className={cn(
                   "flex flex-1 items-center justify-center text-center font-heading font-semibold text-foreground",
@@ -511,45 +521,68 @@ export default function TimetableGrid({
               className={cn(
                 "flex flex-shrink-0 border-r border-border bg-background/50 sticky left-0 z-10",
 
-                compact ? "w-[180px]" : "w-[216px]",
+                showSlotNumber
+                  ? compact
+                    ? "w-[180px]"
+                    : "w-[216px]"
+                  : compact
+                    ? "w-14"
+                    : "w-16",
               )}
               style={{ height: `${totalHeight}px` }}
             >
-              <div
-                className={cn(
-                  "flex flex-col border-r border-border/70",
+              {showSlotNumber && (
+                <div
+                  className={cn(
+                    "flex flex-col border-r border-border/70",
 
-                  compact ? "w-12" : "w-16",
-                )}
-              >
-                {JAM_KE.map((slot) => (
-                  <div
-                    key={slot.ke}
-                    style={{ height: `${rowHeight}px` }}
-                    className={cn(
-                      "flex items-center justify-center border-b border-border/50 font-mono font-semibold text-muted",
+                    compact ? "w-12" : "w-16",
+                  )}
+                >
+                  {JAM_KE.map((slot) => (
+                    <div
+                      key={slot.ke}
+                      style={{ height: `${rowHeight}px` }}
+                      className={cn(
+                        "flex items-center justify-center border-b border-border/50 font-mono font-semibold text-muted",
 
-                      compact ? "text-[10px]" : "text-xs",
-                    )}
-                  >
-                    {slot.ke}
-                  </div>
-                ))}
-              </div>
+                        compact ? "text-[10px]" : "text-xs",
+                      )}
+                    >
+                      {slot.ke}
+                    </div>
+                  ))}
+                </div>
+              )}
               <div className="flex flex-1 flex-col">
-                {JAM_KE.map((slot) => (
-                  <div
-                    key={slot.pukul}
-                    style={{ height: `${rowHeight}px` }}
-                    className={cn(
-                      "flex items-center justify-center whitespace-nowrap border-b border-border/50 font-mono text-muted",
+                {JAM_KE.map((slot) => {
+                  const [start, end] = slot.pukul.split("-")
 
-                      compact ? "text-[10px]" : "text-xs",
-                    )}
-                  >
-                    {slot.pukul}
-                  </div>
-                ))}
+                  return (
+                    <div
+                      key={slot.pukul}
+                      style={{ height: `${rowHeight}px` }}
+                      className={cn(
+                        "flex items-center justify-center border-b border-border/50 font-mono text-muted",
+
+                        compact ? "text-[10px]" : "text-xs",
+
+                        showSlotNumber
+                          ? "whitespace-nowrap"
+                          : "flex-col text-center leading-[1.15]",
+                      )}
+                    >
+                      {showSlotNumber ? (
+                        slot.pukul
+                      ) : (
+                        <>
+                          <span>{start}-</span>
+                          <span>{end}</span>
+                        </>
+                      )}
+                    </div>
+                  )
+                })}
               </div>
             </div>
 

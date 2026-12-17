@@ -399,7 +399,7 @@ export default function ScheduleBuilderPage({
           </div>
         )}
 
-        <div className="grid items-start gap-4 xl:grid-cols-[300px_minmax(0,1fr)_320px] lg:grid-cols-[280px_minmax(0,1fr)]">
+        <div className="grid items-start gap-4 xl:grid-cols-[264px_minmax(0,1fr)_256px] lg:grid-cols-[264px_minmax(0,1fr)]">
           <section
             aria-labelledby="sb-cart-title"
             className="rounded-2xl border border-border bg-surface p-4 print:hidden"
@@ -479,6 +479,7 @@ export default function ScheduleBuilderPage({
               days={TIMETABLE_DAYS}
               showActions={false}
               internalScroll={false}
+              showSlotNumber={false}
             />
           </section>
 

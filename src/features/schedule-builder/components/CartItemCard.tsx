@@ -3,8 +3,8 @@ import type { ClassSection } from "@/shared/domain/models"
 import { cn } from "@/shared/utils"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import {
-  BUILDER_COLOR_DOTS,
   BUILDER_COLOR_PALETTE,
+  BUILDER_LABEL_CLASS,
   sectionOptionLabel,
   type BuilderCartItem,
 } from "../builder"
@@ -42,8 +42,6 @@ export default function CartItemCard({
   const palette =
     BUILDER_COLOR_PALETTE[item.colorIndex % BUILDER_COLOR_PALETTE.length]
 
-  const dot = BUILDER_COLOR_DOTS[item.colorIndex % BUILDER_COLOR_DOTS.length]
-
   const selectId = `sb-section-${item.courseId}`
 
   const noSections = !loading && (sections?.length ?? 0) === 0
@@ -66,10 +64,6 @@ export default function CartItemCard({
           aria-label={`Aktifkan ${item.code} di jadwal`}
           className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-blue-700"
         />
-        <span
-          aria-hidden="true"
-          className={cn("mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full", dot)}
-        />
         <div className="min-w-0 flex-1">
           <p className="font-heading text-sm font-bold leading-tight">
             {item.code}
@@ -78,7 +72,7 @@ export default function CartItemCard({
             <button
               type="button"
               onClick={onOpenCourse}
-              className="mt-0.5 block text-left text-sm leading-snug line-clamp-2 hover:text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded"
+              className="mt-0.5 block text-left text-sm leading-snug line-clamp-2 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded"
             >
               {item.name}
             </button>
@@ -100,10 +94,19 @@ export default function CartItemCard({
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <StatusLabel variant="neutral">{item.type}</StatusLabel>
-        <StatusLabel variant="neutral">Semester {item.semester}</StatusLabel>
-        <StatusLabel variant="neutral">{item.credits} SKS</StatusLabel>
-        <StatusLabel variant={isOpen ? "success" : "neutral"}>
+        <StatusLabel variant="neutral" className={BUILDER_LABEL_CLASS}>
+          {item.type}
+        </StatusLabel>
+        <StatusLabel variant="neutral" className={BUILDER_LABEL_CLASS}>
+          Semester {item.semester}
+        </StatusLabel>
+        <StatusLabel variant="neutral" className={BUILDER_LABEL_CLASS}>
+          {item.credits} SKS
+        </StatusLabel>
+        <StatusLabel
+          variant={isOpen ? "success" : "neutral"}
+          className={BUILDER_LABEL_CLASS}
+        >
           {isOpen ? "Dibuka" : "Ditutup"}
         </StatusLabel>
       </div>
@@ -125,7 +128,7 @@ export default function CartItemCard({
           {loading ? (
             <option value="">Memuat kelas…</option>
           ) : noSections ? (
-            <option value="">— Belum ada kelas —</option>
+            <option value="">Belum ada kelas</option>
           ) : (
             (sections ?? []).map((section) => (
               <option key={section.sectionId} value={section.sectionId}>

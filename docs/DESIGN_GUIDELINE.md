@@ -354,9 +354,12 @@ ikon `LogOut` tanpa teks `Keluar` (`min-h-9 min-w-11`, pil, hover merah pudar).
     tipe netral lembut (`StatusLabel` neutral) disertai label cakupan (§5.5),
     footer terbagi `Semester X` dan `X SKS`; tidak menampilkan paritas dan terkunci.
   - **Kartu keranjang Schedule Builder (pastel):** tiap item berwarna pastel bergilir dari
-    `BUILDER_COLOR_PALETTE`/`BUILDER_COLOR_DOTS` (`src/features/schedule-builder/builder.ts`)
-    lengkap dengan dot warna; blok mata kuliah pada grid jadwal mingguan memakai warna
-    pastel yang sama per mata kuliah agar mudah dilacak antar panel.
+    `BUILDER_COLOR_PALETTE` (`src/features/schedule-builder/builder.ts`) tanpa
+    lingkaran/dot warna; blok mata kuliah pada grid jadwal mingguan memakai warna
+    pastel yang sama per mata kuliah agar mudah dilacak antar panel. Label kartu
+    katalog dan kartu keranjang sama-sama memakai `BUILDER_LABEL_CLASS`
+    (`min-h-5 px-2 py-0.5 text-[10px]`); nama MK berubah warna saat hover tanpa
+    underline; pilihan kelas kosong bertuliskan `Belum ada kelas`.
 
 ### 5.5 Badge dan chip
 
@@ -451,15 +454,17 @@ pengecualian ini tidak ada scroller dengan style sendiri.
 
 Partisi tabel jadwal mengikuti jam kuliah FTMM 50 menit (12 slot, 07.00-18.20;
 slot 6 berakhir 12.20 dan slot 7 mulai 13.00 setelah jeda makan siang).
-`TimetableGrid` dan `BoardGrid` memakai rel dua kolom Jam ke | Pukul yang lebar per slot
-jam ke dengan baris slot seragam dan sel rel terpusat seperti tabel BoardGrid
-(label mulai slot diletakkan di dalam slot, tidak menabrak garis). Header
-kolom rel `Jam ke` dan `Pukul` memakai gaya yang sama dengan header kolom
-hari (font-heading semibold foreground, rata tengah, padding dan ukuran
-teks mengikuti header hari pada mode compact/non-compact). Lebar rel
-216px non-compact (180px compact) dengan kolom Jam ke 64px (48px compact)
-diambil dari kolom hari yang `flex-1` sehingga kelima kolom hari menyempit
-merata. Papan jadwal di dashboard dan Schedule Builder memakai
+`TimetableGrid` dan `BoardGrid` memakai rel Pukul dengan baris slot seragam dan
+sel rel terpusat seperti tabel BoardGrid (label mulai slot diletakkan di dalam
+slot, tidak menabrak garis). Header kolom rel memakai gaya yang sama dengan
+header kolom hari (font-heading semibold foreground, rata tengah, padding dan
+ukuran teks mengikuti header hari pada mode compact/non-compact). Dashboard
+memakai rel dua kolom `Jam ke | Pukul` selebar 216px (180px compact) dengan
+kolom Jam ke 64px (48px compact). Schedule Builder memakai
+`showSlotNumber={false}`: kolom `Jam ke` dihapus dan rel `Pukul` dipersempit
+menjadi 64px (56px compact) dengan rentang waktu dua baris (`07.00-` lalu
+`07.50`) sehingga lebar yang dibebaskan masuk ke kolom hari yang `flex-1`.
+Papan jadwal di dashboard dan Schedule Builder memakai
 `internalScroll={false}`: tinggi papan mengikuti konten penuh dan yang bergeser
 hanya scrollbar halaman, bukan scrollbar internal papan. Header tabel jadwal
 hanya `sticky top-0` saat `internalScroll` aktif; pada papan dengan scroll
@@ -559,10 +564,17 @@ halaman, header ikut ter-scroll bersama konten.
   filter paritas Semua/Ganjil/Genap dan pagination dua tombol ikon panah
   dengan `aria-label`. Kartu katalog dan kartu `Mata Kuliah Dipilih`
   menampilkan label `StatusLabel` tipe, semester, dan SKS dalam satu baris
-  (serta status `Dibuka`/`Ditutup`), tanpa baris meta terpisah. Nama mata
-  kuliah pada kedua kartu adalah tombol yang membuka detail di Course Finder
-  dengan tombol kembali `Kembali ke Schedule Builder`. Header panel kiri
-  berjudul `Mata Kuliah Dipilih` dengan `StatusLabel` total SKS; tombol daftar
+  (serta status `Dibuka`/`Ditutup`), tanpa baris meta terpisah. Ukuran label
+  di kedua kartu disamakan memakai `BUILDER_LABEL_CLASS` yang lebih kecil
+  (`text-[10px]`, `min-h-5`), kartu `Mata Kuliah Dipilih` tidak memakai
+  lingkaran warna, dan nama mata kuliah berubah warna saat hover tanpa
+  underline. Grid desktop memakai `xl:grid-cols-[264px_minmax(0,1fr)_256px]`
+  dan `lg:grid-cols-[264px_minmax(0,1fr)]` agar panel pratinjau jadwal
+  mingguan mendapat ruang terlebar. Nama mata kuliah pada kedua kartu adalah
+  tombol yang membuka detail di Course Finder dengan tombol kembali
+  `Kembali ke Schedule Builder`. Pilihan kelas kosong bertuliskan
+  `Belum ada kelas` tanpa em dash. Header panel kiri berjudul
+  `Mata Kuliah Dipilih` dengan `StatusLabel` total SKS; tombol daftar
   berlabel `Sudah Dipilih`.
 
 ### 5.13 Panel notifikasi

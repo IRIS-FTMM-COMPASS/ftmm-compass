@@ -3,6 +3,7 @@ import { Check, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react"
 import type { Course } from "@/shared/domain/models"
 import { cn } from "@/shared/utils"
 import StatusLabel from "@/shared/ui/StatusLabel"
+import { BUILDER_LABEL_CLASS } from "../builder"
 
 const PAGE_SIZE = 6
 
@@ -151,7 +152,7 @@ export default function CataloguePanel({
                       <button
                         type="button"
                         onClick={() => onOpenCourse(course)}
-                        className="mt-1 block text-left text-sm font-semibold leading-snug text-foreground line-clamp-2 hover:text-blue-700 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded"
+                        className="mt-1 block text-left text-sm font-semibold leading-snug text-foreground line-clamp-2 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded"
                       >
                         {course.name}
                       </button>
@@ -163,17 +164,28 @@ export default function CataloguePanel({
                   </div>
                   <StatusLabel
                     variant={isOpen ? "success" : "neutral"}
-                    className="shrink-0"
+                    className={cn("shrink-0", BUILDER_LABEL_CLASS)}
                   >
                     {isOpen ? "Dibuka" : "Ditutup"}
                   </StatusLabel>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <StatusLabel variant="neutral">{course.type}</StatusLabel>
-                  <StatusLabel variant="neutral">
+                  <StatusLabel
+                    variant="neutral"
+                    className={BUILDER_LABEL_CLASS}
+                  >
+                    {course.type}
+                  </StatusLabel>
+                  <StatusLabel
+                    variant="neutral"
+                    className={BUILDER_LABEL_CLASS}
+                  >
                     Semester {course.semester}
                   </StatusLabel>
-                  <StatusLabel variant="neutral">
+                  <StatusLabel
+                    variant="neutral"
+                    className={BUILDER_LABEL_CLASS}
+                  >
                     {course.credits} SKS
                   </StatusLabel>
                 </div>
