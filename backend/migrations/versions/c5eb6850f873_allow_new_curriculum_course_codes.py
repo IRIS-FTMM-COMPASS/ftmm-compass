@@ -1,7 +1,7 @@
 """allow new curriculum course codes
 
 Revision ID: c5eb6850f873
-Revises: ff8e9552430e
+Revises: d5c8e1f2a3b4
 Create Date: 2026-12-17 14:19:22.478519
 
 """
@@ -12,7 +12,7 @@ from alembic import op
 
 # revision identifiers, used by Alembic.
 revision: str = 'c5eb6850f873'
-down_revision: Union[str, Sequence[str], None] = 'ff8e9552430e'
+down_revision: Union[str, Sequence[str], None] = 'd5c8e1f2a3b4'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
