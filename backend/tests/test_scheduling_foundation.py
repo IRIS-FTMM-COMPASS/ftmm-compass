@@ -161,7 +161,7 @@ def _assignment_case(client, db_session, *, with_schedule: bool = True) -> dict[
         curriculum = Curriculum(
             study_program_id=program.study_program_id,
             curriculum_name=f"Kurikulum Foundation {suffix}",
-            curriculum_year=2026,
+            curriculum_year=2099,
             is_active=True,
         )
         db_session.add(curriculum)
@@ -281,7 +281,7 @@ def _add_cross_program_eligibility(client, db_session, case: dict[str, Any]) -> 
         curriculum = Curriculum(
             study_program_id=case["other_program_id"],
             curriculum_name=f"Kurikulum Lintas Prodi {suffix}",
-            curriculum_year=2026,
+            curriculum_year=2099,
             is_active=True,
         )
         db_session.add(curriculum)

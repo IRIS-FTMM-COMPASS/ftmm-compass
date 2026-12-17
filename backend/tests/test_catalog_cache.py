@@ -32,9 +32,9 @@ def _unique_code() -> str:
 def _count_builder(monkeypatch, counter: dict) -> None:
     original = catalog.build_catalog_from_db
 
-    async def counted(db):
+    async def counted(db, curriculum_year=None):
         counter["calls"] += 1
-        return await original(db)
+        return await original(db, curriculum_year=curriculum_year)
 
     monkeypatch.setattr(catalog, "build_catalog_from_db", counted)
 
@@ -142,7 +142,7 @@ def test_admin_update_invalidates_catalog_cache(client, admin_headers, monkeypat
 def test_fallback_response_is_not_cached(client, admin_headers, monkeypatch):
     counter = {"calls": 0}
 
-    async def unavailable(db):
+    async def unavailable(db, curriculum_year=None):
         counter["calls"] += 1
         raise RuntimeError("database unavailable")
 
@@ -199,7 +199,7 @@ def test_cached_database_response_falls_back_when_db_dies(
         state["probes"] += 1
         raise RuntimeError("database probe unavailable")
 
-    async def build_fails(db):
+    async def build_fails(db, curriculum_year=None):
         raise RuntimeError("database unavailable")
 
     monkeypatch.setattr(catalog, "catalog_db_is_available", probe_fails)

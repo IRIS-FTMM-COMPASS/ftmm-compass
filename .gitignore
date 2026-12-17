@@ -55,6 +55,16 @@ __pycache__/
 # Local planning & task docs (contain internal PII / workspace IDs)
 ftmm_compass_clickup_setup.md
 ftmm_compass_plan.xlsx
+# Curriculum workbooks (raw + revised) are confidential: never commit/push
+/*[Kk]urikulum*.xlsx
+/laporan_audit_kurikulum_*.xlsx
+*.xlsx
+*.xls
+*.xlsm
+/Dokumen_Mentah/
+# Confidential processed curriculum seed (shared only via owner's compressed file)
+/database/seed/catalog_versions*.json
+/database/seed/confidential/
 DRIVE_KNOWLEDGE.md
 KNOWLEDGE_BASE.md
 

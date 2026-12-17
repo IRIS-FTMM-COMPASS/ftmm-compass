@@ -1576,6 +1576,29 @@ async def seed_data():
             "mahasiswa.ti@ftmm.unair.ac.id",
             "mahasiswa.te@ftmm.unair.ac.id",
         ]
+        demo_tsd_user = (
+            await session.execute(
+                select(User).where(User.email == "mahasiswa.tsd@ftmm.unair.ac.id")
+            )
+        ).scalars().first()
+        if demo_tsd_user is not None:
+            demo_tsd_assignment = (
+                await session.execute(
+                    select(StudentCurriculumAssignment).where(
+                        StudentCurriculumAssignment.user_id == demo_tsd_user.user_id,
+                        StudentCurriculumAssignment.is_current.is_(True),
+                    )
+                )
+            ).scalars().first()
+            if demo_tsd_assignment is None:
+                session.add(
+                    StudentCurriculumAssignment(
+                        user_id=demo_tsd_user.user_id,
+                        curriculum_id=curriculum.curriculum_id,
+                        is_current=True,
+                    )
+                )
+                await session.flush()
         stmt_demo_plan_users = (
             select(User)
             .options(selectinload(User.student_profile))

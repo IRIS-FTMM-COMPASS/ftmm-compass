@@ -1,6 +1,7 @@
 import datetime
 import uuid
 
+import pytest
 from sqlalchemy import select, func, update
 
 from auth import create_access_token
@@ -52,7 +53,10 @@ def _electives_for_parity(period, *, matching=True, limit=1):
         for course in get_all_courses()
         if course.type == "Pilihan"
         and prodi_code(course.program) == "TSD"
-        and (course.parity == parity) is matching
+        and (
+            (not course.semester_fixed and matching)
+            or (course.semester_fixed and (course.parity == parity) is matching)
+        )
     ][:limit]
 
 
@@ -218,7 +222,9 @@ def test_vote_for_next_semester_is_allowed(client, db_session):
     assert response.status_code == 200, response.text
     assert response.json()["course_code"] == course.code
 
-def test_vote_for_course_outside_period_parity_is_rejected(client, db_session):
+def test_vote_for_course_outside_period_parity_is_rejected(
+    client, db_session, admin_headers
+):
     period = _active_period(client, None)
     headers = _create_user(
         client,
@@ -226,13 +232,35 @@ def test_vote_for_course_outside_period_parity_is_rejected(client, db_session):
         role="student",
         semester=_voter_semester(period["term"]),
     )
-    course = _electives_for_parity(period, matching=False)[0]
-    response = client.post(
-        "/api/v1/polling/votes",
-        headers=headers,
-        json={"course_id": course.id},
+    # Electives from the 2026 bank are semester-free; create a fixed-parity
+    # elective to verify the polling parity guard still applies to fixed courses.
+    parity = _period_parity(period)
+    opposite_term = "genap" if parity == "odd" else "ganjil"
+    semester = 2 if opposite_term == "genap" else 1
+    code = f"PRT{uuid.uuid4().int % 10000:04d}"
+    created = client.post(
+        "/api/v1/admin/courses",
+        headers=admin_headers,
+        json={
+            "course_code": code,
+            "course_name": f"MK Fixed {code}",
+            "program_name": "Teknologi Sains Data",
+            "credits": 3,
+            "recommended_semester": semester,
+            "term": opposite_term,
+            "course_type": "Pilihan",
+        },
     )
-    _assert_error(response, 400, "parity_mismatch")
+    assert created.status_code == 201, created.text
+    try:
+        response = client.post(
+            "/api/v1/polling/votes",
+            headers=headers,
+            json={"course_id": created.json()["id"]},
+        )
+        _assert_error(response, 400, "parity_mismatch")
+    finally:
+        client.delete(f"/api/v1/admin/courses/{code}", headers=admin_headers)
 
 
 def test_demand_analytics_authorization(client, student_headers, pj_headers, admin_headers):
@@ -369,6 +397,7 @@ def test_unknown_course_is_rejected(client, db_session):
     _assert_error(response, 422, "unknown_course")
 
 
+@pytest.mark.confidential
 def test_wajib_course_is_rejected(client, db_session):
     period = _active_period(client, None)
     headers = _create_user(
@@ -377,7 +406,7 @@ def test_wajib_course_is_rejected(client, db_session):
         role="student",
         semester=_voter_semester(period["term"]),
     )
-    course = _catalog_course("AGI101")
+    course = _catalog_course("UAK25000001")
     response = client.post(
         "/api/v1/polling/votes",
         headers=headers,
@@ -386,6 +415,7 @@ def test_wajib_course_is_rejected(client, db_session):
     _assert_error(response, 422, "course_not_elective")
 
 
+@pytest.mark.confidential
 def test_other_prodi_elective_is_rejected(client, db_session):
     period = _active_period(client, None)
     headers = _create_user(
@@ -394,7 +424,7 @@ def test_other_prodi_elective_is_rejected(client, db_session):
         role="student",
         semester=_voter_semester(period["term"]),
     )
-    course = _catalog_course("RKK304")
+    course = _catalog_course("FTM25602044")
     response = client.post(
         "/api/v1/polling/votes",
         headers=headers,
@@ -403,6 +433,7 @@ def test_other_prodi_elective_is_rejected(client, db_session):
     _assert_error(response, 422, "course_wrong_program")
 
 
+@pytest.mark.confidential
 def test_inactive_course_is_rejected(client, db_session):
     period = _active_period(client, None)
     headers = _create_user(
@@ -411,7 +442,7 @@ def test_inactive_course_is_rejected(client, db_session):
         role="student",
         semester=_voter_semester(period["term"]),
     )
-    course = _catalog_course("SIC304")
+    course = _catalog_course("FTM25601022")
     async def deactivate():
         course_ids = select(Course.course_id).where(Course.course_code == course.code)
         await db_session.execute(
@@ -519,6 +550,7 @@ def test_resubmitting_same_course_keeps_single_vote(client, db_session):
     assert sum(vote["course_id"] == first.id for vote in votes) == 1
 
 
+@pytest.mark.confidential
 def test_delete_vote_leaves_old_periods_untouched(client, db_session):
     period = _active_period(client, None)
     email = "student.hapusperiode@ftmm.unair.ac.id"
@@ -529,7 +561,7 @@ def test_delete_vote_leaves_old_periods_untouched(client, db_session):
         email=email,
         semester=_voter_semester(period["term"]),
     )
-    course = _catalog_course("SIC304")
+    course = _catalog_course("FTM25601022")
 
     async def seed_cross_period_votes():
         student = (

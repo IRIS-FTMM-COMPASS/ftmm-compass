@@ -390,7 +390,7 @@ async def submit_vote(
     period_parity = "odd" if active_period.target_term == "ganjil" else "even"
     if active_period.target_term not in ("ganjil", "genap") and active_period.target_semester:
         period_parity = parity_of(int(active_period.target_semester))
-    if matched_course.parity != period_parity:
+    if getattr(matched_course, "semester_fixed", True) and matched_course.parity != period_parity:
         course_term = "ganjil" if matched_course.parity == "odd" else "genap"
         period_term = "ganjil" if period_parity == "odd" else "genap"
         return _reject(
@@ -579,9 +579,9 @@ async def _fetch_demand_analytics(
         prog_name = c_obj.program or ""
         prog_code = prodi_code(prog_name)
         course_semester = getattr(c_obj, "semester", 1) or 1
-        if parity_of(int(course_semester)) != parity_of(
-            int(active_period.target_semester)
-        ):
+        if getattr(c_obj, "semester_fixed", True) and parity_of(
+            int(course_semester)
+        ) != parity_of(int(active_period.target_semester)):
             continue
         tot = row.total_votes
 

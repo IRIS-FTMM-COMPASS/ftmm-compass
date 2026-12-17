@@ -90,7 +90,13 @@ SUCCESS_PAIRS = (
         "GET",
         {"params": {"q": "kalkulus"}},
     ),
-    ("courses/AGI101", "/courses/AGI101", "/courses/AGI101", "GET", {}),
+    (
+        "courses/AGI101",
+        "/courses/AGI101",
+        "/courses/AGI101",
+        "GET",
+        {"params": {"curriculum_year": 2021}},
+    ),
     (
         "dashboard/me",
         "/dashboard/me",

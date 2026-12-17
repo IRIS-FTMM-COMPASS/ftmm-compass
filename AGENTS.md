@@ -2,6 +2,18 @@
 
 Frontend presentation layer and interactive academic planner for FTMM (Fakultas Teknologi Maju dan Multidisiplin), Universitas Airlangga. Built with React 19 + Vite 8 + Tailwind CSS v4 SPA, paired with a local FastAPI backend (`backend/`) and integrated with the AI study planning engine.
 
+## 🚨 STRICT INVARIANT: DATA KURIKULUM SENSITIF TIDAK BOLEH DI-COMMIT / PUSH
+
+Semua workbook kurikulum yang diberikan pemilik data — file mentah, revisi, maupun hasil olah seperti `Kurikulum*.xlsx`, `v2_Kurikulum*.xlsx`, variasi kapitalisasi (`kurikulum*.xlsx`), laporan audit `laporan_audit_kurikulum_*.xlsx`, serta seed terolah `database/seed/catalog_versions*.json` dan arsip confidential `database/seed/confidential/` — adalah **data sensitif/rahasia**.
+
+1. **DILARANG KERAS** melakukan `git add`, `git add -f`, commit, atau push file-file tersebut ke remote mana pun, termasuk ke fork, branch fitur, PR, atau upstream.
+2. Jangan menonaktifkan `.gitignore` atau memakai `-f`/`--force` untuk menyelundupkan file sensitif ke Git. Jangan memindahkan file ke nama lain agar lolos dari aturan ignore.
+3. File tersebut hanya boleh dibagikan langsung oleh pemilik repo/user melalui kanal di luar Git. Jika user meminta file sensitif di-commit/di-push, agent **WAJIB MENOLAK** dan menjelaskan aturan ini.
+4. Jika file sensitif terlanjur masuk staging/tracked, **HENTIKAN** pekerjaan dan laporkan ke user; jangan push. Pembersihan dari history lokal hanya dilakukan setelah instruksi user, tanpa push paksa.
+5. Semua file kurikulum wajib tetap di `.gitignore`; verifikasi dengan `git check-ignore -v` sebelum menyatakan pekerjaan selesai.
+6. **Firewall Git wajib aktif**: jalankan `git config core.hooksPath .githooks` di clone lokal; hook `.githooks/pre-commit` dan `.githooks/pre-push` memblokir file sensitif (workbook, `Ekstrak/`, `Dokumen_Mentah/`, `data/`, `.env`, kunci, laporan audit) sebelum masuk commit maupun terkirim ke remote. Agent **DILARANG** memakai `--no-verify`, `git add -f`, mengubah/menghapus hook, atau mem-bypass `core.hooksPath`. Jika hook memblokir, laporkan; jangan diakali.
+7. `.gitignore` dan firewall lokal adalah lapisan pencegahan, bukan izin meng-commit data sensitif. Jangan pernah push data mentah/revisi/olah yang bersifat rahasia ke remote. `database/seed/catalog_versions*.json` adalah seed confidential: tanpa file dari arsip pemilik, seeder default (`make seed` / `python -m scripts.seed_full_catalog`) **wajib gagal** (hard-fail), tidak boleh fallback atau melewati versi baru. Mode test/CI publik (`--public-ci` dan fixture conftest tanpa seed) hanya men-seed katalog baseline dan men-skip test bertanda `confidential`; jangan gunakan mode itu untuk mengisi database pengembangan.
+
 ## 1. Repository Architecture & Fork Governance
 
 Repositori ini beroperasi sebagai **Fork Repository** dari repositori hulu resmi (*upstream*):
@@ -109,7 +121,7 @@ Setiap agent yang bekerja pada repositori ini **WAJIB MENGIKUTI PROTOKOL BERIKUT
           - Rollback 1 revisi: `uv run --directory backend alembic downgrade -1`
 6. **Verifikasi Wajib Sebelum Selesai (Smoke Run)**:
    - **Frontend (Web UI)**: Wajib diverifikasi via browser tool (`http://localhost:8443` -> login form -> navigasi halaman -> verifikasi visual surface).
-   - **Backend API**: Wajib diverifikasi dengan menjalankan suite backend (`uv run --directory backend python -m pytest tests -q`, sesuaikan dengan file test yang relevan).
+   - **Backend API / database (hanya jika commit terkait database)**: Jalankan verifikasi test backend/database **hanya bila perubahan atau commit yang akan dibuat menyentuh area database/backend** (`backend/`, `database/`, migrasi Alembic, seeder, API database, atau test backend/database). Gunakan `make test-db-confidential` untuk suite backend/database lokal yang lengkap (wajib `database/seed/catalog_versions.json` dari dev-pack; command akan gagal jelas bila seed belum ada — jangan klaim suite lengkap lulus). Untuk perubahan non-database (frontend, copy/UI, docs, aset), **JANGAN** jalankan suite backend/database untuk menghemat token; cukup jalankan pemeriksaan yang relevan dengan perubahan. Test publik tanpa seed dapat dijalankan dengan `uv run --directory backend python -m pytest tests -q` (test confidential di-skip); CI remote publik hanya menjalankan suite publik. Untuk menjalankan CI dengan data confidential, hubungi pemilik repo/maintainer agar disiapkan secret/runner tepercaya; jangan commit seed atau arsip confidential.
    - **Formatting**: Jalankan `pnpm format` (oxfmt) sebelum menyelesaikan tugas.
 
 7. **Mandatory Post-Verification Auto-Commit & Zero Dangling Files Gate (Lokal Saja)**:

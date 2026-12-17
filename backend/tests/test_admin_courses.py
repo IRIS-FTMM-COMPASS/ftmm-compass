@@ -83,20 +83,22 @@ def test_admin_write_requires_admin_role(client, student_headers):
     assert response.status_code == 403
 
 
+@pytest.mark.confidential
 def test_admin_create_persists_prerequisites_read_via_detail(client, admin_headers):
-    code = _create_course(client, admin_headers, prerequisites=["SID206"])
+    code = _create_course(client, admin_headers, prerequisites=["FTM25601019"])
     try:
         response = client.get(f"/api/v1/courses/{code}", headers=admin_headers)
         assert response.status_code == 200
-        assert response.json()["prerequisites"] == ["Pengantar Basis Data"]
+        assert response.json()["prerequisites"] == ["Basis Data"]
     finally:
         _delete_course(client, admin_headers, code)
 
 
+@pytest.mark.confidential
 def test_admin_update_persists_prerequisites_and_refreshes_catalog(
     client, admin_headers
 ):
-    code = _create_course(client, admin_headers, prerequisites=["SID206"])
+    code = _create_course(client, admin_headers, prerequisites=["FTM25601019"])
     try:
         response = client.put(
             f"/api/v1/admin/courses/{code}",
@@ -104,7 +106,7 @@ def test_admin_update_persists_prerequisites_and_refreshes_catalog(
             json={
                 "course_name": "Mata Kuliah Uji Revisi",
                 "credits": 4,
-                "prerequisites": ["SID205", "AGI101"],
+                "prerequisites": ["FTM25601013", "UAK25000001"],
             },
         )
         assert response.status_code == 200
@@ -114,7 +116,7 @@ def test_admin_update_persists_prerequisites_and_refreshes_catalog(
         assert detail["credits"] == 4
         assert set(detail["prerequisites"]) == {
             "Eksplorasi dan Visualisasi Data",
-            "Agama Islam 1",
+            "Agama Islam I",
         }
 
         listing = client.get(

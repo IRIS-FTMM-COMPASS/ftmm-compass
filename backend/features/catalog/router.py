@@ -50,6 +50,15 @@ def _catalog_error(status_code: int, code: str, message: str) -> JSONResponse:
     return error_response(status_code, code, message, detail=message)
 
 
+def _effective_curriculum_year(
+    courses: list[CourseModel], requested: int | None
+) -> int | None:
+    if requested is not None:
+        return requested
+    years = [course.curriculum_year for course in courses if course.curriculum_year is not None]
+    return max(years) if years else None
+
+
 async def handle_list_courses(
     db: AsyncSession,
     prodi: str | None = None,
@@ -58,6 +67,7 @@ async def handle_list_courses(
     q: str | None = None,
     page: int | None = None,
     per_page: int | None = None,
+    curriculum_year: int | None = None,
     current_user: User = Depends(get_current_user),
 ) -> Any:
     scoped = resolve_catalog_prodi(current_user)
@@ -65,11 +75,11 @@ async def handle_list_courses(
         return scoped
     target_prodi = scoped if scoped is not None else (prodi or program_studi)
     norm_prodi = normalize_prodi(target_prodi) if target_prodi else None
-    cache_key = ("list", scoped, norm_prodi, semester, q, page, per_page)
+    cache_key = ("list", scoped, norm_prodi, semester, q, page, per_page, curriculum_year)
     cached = await catalog_cache_get_checked(db, cache_key)
     if cached is not None:
         return cached
-    catalog, source = await get_catalog_from_source(db)
+    catalog, source = await get_catalog_from_source(db, curriculum_year=curriculum_year)
 
     if not norm_prodi or norm_prodi.lower() in ("all", "semua"):
         courses = get_all_courses(catalog)
@@ -77,6 +87,7 @@ async def handle_list_courses(
     else:
         active_prodi = norm_prodi
         courses = get_courses_for_program(active_prodi, catalog)
+    selected_year = _effective_curriculum_year(courses, curriculum_year)
 
     if semester is not None:
         courses = [c for c in courses if c.semester == semester]
@@ -105,6 +116,7 @@ async def handle_list_courses(
 
         payload = {
             "source": source,
+            "curriculum_year": selected_year,
             "data": [c.model_dump() for c in sliced],
             "meta": {
                 "total": total,
@@ -127,6 +139,7 @@ async def handle_list_courses(
 
     payload = {
         "source": source,
+        "curriculum_year": selected_year,
         "program_studi": active_prodi,
         "total_courses": len(courses),
         "programs": [active_prodi] if scoped else get_available_programs(catalog),
@@ -143,6 +156,7 @@ async def handle_search_courses(
     prodi: str | None = None,
     program_studi: str | None = None,
     top_k: int = 5,
+    curriculum_year: int | None = None,
     current_user: User = Depends(get_current_user),
 ) -> CourseSearchResponse:
     scoped = resolve_catalog_prodi(current_user)
@@ -150,16 +164,17 @@ async def handle_search_courses(
         return scoped
     target_prodi = scoped if scoped is not None else (prodi or program_studi)
     norm_prodi = normalize_prodi(target_prodi) if target_prodi else None
-    cache_key = ("search", scoped, q, norm_prodi, top_k)
+    cache_key = ("search", scoped, q, norm_prodi, top_k, curriculum_year)
     cached = await catalog_cache_get_checked(db, cache_key)
     if cached is not None:
         return cached
-    catalog, source = await get_catalog_from_source(db)
+    catalog, source = await get_catalog_from_source(db, curriculum_year=curriculum_year)
 
     if norm_prodi and norm_prodi.lower() not in ("all", "semua"):
         courses = get_courses_for_program(norm_prodi, catalog)
     else:
         courses = get_all_courses(catalog)
+    selected_year = _effective_curriculum_year(courses, curriculum_year)
     q_lower = q.lower().strip()
     hits: list[CourseSearchItem] = []
     for c in courses:
@@ -179,6 +194,7 @@ async def handle_search_courses(
         source=source,
         query=q,
         program_studi=scoped if scoped is not None else norm_prodi,
+        curriculum_year=selected_year,
         total_hits=len(selected),
         results=selected,
     )
@@ -200,6 +216,7 @@ async def v1_list_courses(
     q: str | None = Query(None, description="Pencarian semantik silabus atau nama mata kuliah."),
     page: int | None = Query(None, ge=1, description="Nomor halaman (1-based)."),
     per_page: int | None = Query(None, ge=1, le=100, description="Jumlah item per halaman."),
+    curriculum_year: int | None = Query(None, ge=2000, le=2100, description="Tahun kurikulum; default terbaru."),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -211,6 +228,7 @@ async def v1_list_courses(
         q=q,
         page=page,
         per_page=per_page,
+        curriculum_year=curriculum_year,
         current_user=current_user,
     )
 
@@ -221,6 +239,7 @@ async def v1_search_courses(
     prodi: str | None = Query(None, description="Filter nama prodi."),
     program_studi: str | None = Query(None, description="Alias prodi."),
     top_k: int = Query(5, ge=1, le=20, description="Batas hasil pencarian."),
+    curriculum_year: int | None = Query(None, ge=2000, le=2100, description="Tahun kurikulum; default terbaru."),
     db: AsyncSession = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
@@ -230,6 +249,7 @@ async def v1_search_courses(
         prodi=prodi,
         program_studi=program_studi,
         top_k=top_k,
+        curriculum_year=curriculum_year,
         current_user=current_user,
     )
 
@@ -237,13 +257,14 @@ async def v1_search_courses(
 @router.get("/courses/{code}", response_model=CourseModel)
 async def v1_get_course(
     code: str,
+    curriculum_year: int | None = Query(None, ge=2000, le=2100, description="Tahun kurikulum; default terbaru."),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     scoped = resolve_catalog_prodi(current_user)
     if isinstance(scoped, JSONResponse):
         return scoped
-    catalog, _ = await get_catalog_from_source(db)
+    catalog, _ = await get_catalog_from_source(db, curriculum_year=curriculum_year)
     course = get_course(code, catalog)
     if course is None:
         return _catalog_error(

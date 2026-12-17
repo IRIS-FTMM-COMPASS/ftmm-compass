@@ -1,3 +1,4 @@
+import { STATUS_CODES } from "node:http"
 import { defineConfig, type Plugin } from "vite"
 import react from "@vitejs/plugin-react"
 import tailwindcss from "@tailwindcss/vite"
@@ -14,6 +15,7 @@ export default defineConfig(({ mode }) => {
       minify: !emitSourcemaps,
     },
     plugins: [
+      httpRequestLoggerPlugin(),
       react(),
       tailwindcss(),
       backendApiProxyPlugin(),
@@ -36,6 +38,54 @@ export default defineConfig(({ mode }) => {
     },
   }
 })
+
+const RESET = "\x1b[0m"
+const DIM = "\x1b[2m"
+const GREEN = "\x1b[32m"
+const YELLOW = "\x1b[33m"
+const CYAN = "\x1b[36m"
+const RED = "\x1b[31m"
+
+function colorMethod(method: string): string {
+  const color = method === "GET" ? GREEN : method === "DELETE" ? RED : CYAN
+  return `${color}${method.padEnd(7)}${RESET}`
+}
+
+function colorStatus(status: number): string {
+  const color =
+    status >= 500 ? RED : status >= 400 ? YELLOW : status >= 300 ? CYAN : GREEN
+  const reason = STATUS_CODES[status] ?? ""
+  return `${color}${status} ${reason}${RESET}`
+}
+
+function wibTimestamp(): string {
+  return new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(11, 23)
+}
+
+function httpRequestLoggerPlugin(): Plugin {
+  return {
+    name: "http-request-logger",
+    apply: "serve",
+    configureServer(server) {
+      server.httpServer?.once("listening", () => {
+        console.log("\nHTTP Requests")
+        console.log(
+          "────────────────────────────────────────────────────────────",
+        )
+      })
+      server.middlewares.use((req, res, next) => {
+        const method = req.method ?? "GET"
+        const path = (req.url ?? "/").split("?")[0]
+        res.once("finish", () => {
+          console.log(
+            `${DIM}${wibTimestamp()} WIB${RESET} ${colorMethod(method)} ${path.padEnd(56)} ${colorStatus(res.statusCode)}`,
+          )
+        })
+        next()
+      })
+    },
+  }
+}
 
 /** Proxies /api requests to the backend with dynamic port detection from .backend-port */
 function backendApiProxyPlugin(): Plugin {

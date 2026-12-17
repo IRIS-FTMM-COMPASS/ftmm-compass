@@ -859,7 +859,7 @@ def _assigned_class_case(
         curriculum = Curriculum(
             study_program_id=program.study_program_id,
             curriculum_name=f"Kurikulum Preferensi {suffix}",
-            curriculum_year=active.academic_year_start,
+            curriculum_year=2099,
             is_active=True,
         )
         db_session.add(curriculum)

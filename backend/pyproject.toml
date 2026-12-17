@@ -34,6 +34,11 @@ dev = [
     "ruff>=0.17.3",
 ]
 
+[tool.pytest.ini_options]
+markers = [
+    "confidential: test backend/database yang membutuhkan database/seed/catalog_versions.json (jalankan lokal dengan dev-pack)",
+]
+
 [tool.ruff]
 target-version = "py310"
 

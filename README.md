@@ -210,6 +210,7 @@ Perintah pembantu lainnya:
 - `make db-wait` — Menunggu PostgreSQL siap menerima koneksi sebelum langkah berikutnya.
 - `make migrate` — Menjalankan migrasi Alembic skema database ke versi terbaru (`alembic upgrade head`).
 - `make seed` — Mengisi database: `seed_full_catalog.py` lalu `seed.py` (urutan ini wajib).
+- `make test-db-confidential` — Menjalankan suite backend/database lokal lengkap dengan seed kurikulum confidential; wajib menyiapkan `database/seed/catalog_versions.json` dari dev-pack pemilik repo.
 - `make db-reset` — Mereset database dari nol (recreate volume, migrasi Alembic, & seeding).
 - `make help` — Menampilkan seluruh daftar perintah automasi yang tersedia.
 
@@ -403,16 +404,33 @@ Verifikasi: CLI mencetak `Rendered ...` dan keluar dengan status `0`; HTML memua
 
 ## Testing & QA Audit
 
-Suite backend membuat database PostgreSQL sementara per sesi pytest. Fixture `tests/conftest.py` menjalankan `alembic upgrade head`, seed katalog 5 prodi, lalu seed akun demo sebelum tes, dan menghapus database itu saat sesi selesai. Database pengembangan tidak pernah di-seed atau diubah. Untuk memakai database uji yang sudah ada, set `FTMM_TEST_DATABASE_URL`; tanpa itu nama database diturunkan dari `DATABASE_URL` dengan sufiks PID.
+Suite backend membuat database PostgreSQL sementara per sesi pytest. Fixture `tests/conftest.py` menjalankan `alembic upgrade head`, seed katalog publik 5 prodi, seed katalog versi confidential bila tersedia, lalu seed akun demo sebelum tes, dan menghapus database itu saat sesi selesai. Database pengembangan tidak pernah di-seed atau diubah. Untuk memakai database uji yang sudah ada, set `FTMM_TEST_DATABASE_URL`; tanpa itu nama database diturunkan dari `DATABASE_URL` dengan sufiks PID.
+
+### Test publik vs test database confidential
+
+Seed `database/seed/catalog_versions.json` **tidak di-commit** ke Git. Tanpa seed tersebut, `pytest` tetap menjalankan test publik; test yang ditandai `@pytest.mark.confidential` di-skip dengan alasan jelas. Untuk verifikasi database/kurikulum lengkap di lokal, ekstrak dev-pack dari pemilik repo terlebih dahulu, lalu jalankan:
+
+```bash
+make test-db-confidential
+
+# atau manual:
+test -f database/seed/catalog_versions.json && uv run --directory backend python -m pytest tests -q -n 4
+
+# hanya test bertanda confidential:
+uv run --directory backend python -m pytest tests -m confidential -q -n 4
+```
+
+Jika `database/seed/catalog_versions.json` belum ada di mesinmu, **hubungi pemilik repo** untuk mendapatkan dev-pack confidential. CI remote publik hanya menjalankan suite publik tanpa seed; untuk menjalankan CI dengan suite confidential, **hubungi pemilik repo/maintainer** agar disiapkan secret atau runner tepercaya. Jangan pernah meng-commit seed, workbook, `.env`, atau arsip confidential ke repository.
 
 ```bash
 # ----------------------------------------------------
 # A. Menggunakan Makefile (Cepat & Terintegrasi)
 # ----------------------------------------------------
-make test          # Format, build, unit test frontend, Ruff, compileall, pytest backend
-make test-e2e      # Playwright E2E; server dev dimulai otomatis bila belum berjalan
-make lint          # oxfmt + typecheck + Ruff (backend)
-make format        # Auto-format frontend via oxfmt (tidak memformat backend)
+make test                 # Format, build, unit test frontend, Ruff, compileall, pytest backend
+make test-db-confidential # Suite backend/database lokal lengkap (wajib seed confidential)
+make test-e2e             # Playwright E2E; server dev dimulai otomatis bila belum berjalan
+make lint                 # oxfmt + typecheck + Ruff (backend)
+make format               # Auto-format frontend via oxfmt (tidak memformat backend)
 
 # ----------------------------------------------------
 # B. Perintah Manual / Spesifik Sub-Sistem
@@ -430,8 +448,11 @@ make seed
 uv run --directory backend python -m scripts.seed_full_catalog
 uv run --directory backend python -m scripts.seed
 
-# 2. Jalankan seluruh suite backend (domain + endpoint + polling + chat + degree-plan)
-uv run --directory backend python -m pytest tests -q
+# 2. Jalankan suite backend/database lengkap di lokal (wajib seed confidential untuk test confidential)
+uv run --directory backend python -m pytest tests -q -n 4
+# Hanya test yang membutuhkan seed kurikulum confidential:
+uv run --directory backend python -m pytest tests -m confidential -q -n 4
+# Tanpa seed confidential, test confidential otomatis di-skip; hubungi pemilik repo untuk CI lengkap
 
 # 3. Jalankan build test & type check frontend
 pnpm build
