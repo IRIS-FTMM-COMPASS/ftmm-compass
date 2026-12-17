@@ -9,6 +9,7 @@ import {
 } from "lucide-react"
 import type { Course } from "@/shared/domain/models"
 import { SEMESTERS } from "@/shared/domain/academics"
+import { courseReligion } from "@/shared/domain/course"
 import { cn } from "@/shared/utils"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import { BUILDER_LABEL_CLASS } from "../builder"
@@ -19,6 +20,7 @@ interface CataloguePanelProps {
   courses: Course[]
   openCodes: ReadonlySet<string>
   inCartCodes: ReadonlySet<string>
+  activeReligion: string | null
   onAdd: (course: Course) => void
   onOpenCourse?: (course: Course) => void
 }
@@ -29,6 +31,8 @@ export default function CataloguePanel({
   openCodes,
 
   inCartCodes,
+
+  activeReligion,
 
   onAdd,
   onOpenCourse,
@@ -132,6 +136,15 @@ export default function CataloguePanel({
 
             const isOpen = openCodes.has(code)
 
+            const religion = courseReligion(course)
+
+            const religionBlocked = Boolean(
+              activeReligion &&
+              religion &&
+              religion !== "Umum" &&
+              religion !== activeReligion,
+            )
+
             return (
               <article
                 key={course.id}
@@ -185,12 +198,17 @@ export default function CataloguePanel({
                 </div>
                 <button
                   type="button"
-                  disabled={added}
+                  disabled={added || religionBlocked}
+                  title={
+                    religionBlocked
+                      ? `Sudah memilih mata kuliah Agama ${activeReligion}. Maksimal 1 jenis agama per mahasiswa.`
+                      : undefined
+                  }
                   onClick={() => onAdd(course)}
                   className={cn(
                     "inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition",
 
-                    added
+                    added || religionBlocked
                       ? "cursor-not-allowed border border-border bg-background text-muted"
                       : "brand-gradient text-white hover:brightness-105",
                   )}
@@ -200,6 +218,8 @@ export default function CataloguePanel({
                       <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       Sudah Dipilih
                     </>
+                  ) : religionBlocked ? (
+                    "Agama Lain"
                   ) : (
                     <>
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />

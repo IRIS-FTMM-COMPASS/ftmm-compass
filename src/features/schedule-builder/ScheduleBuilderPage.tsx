@@ -11,7 +11,10 @@ import { usePolling } from "@/features/polling/polling"
 import { ApiError } from "@/shared/api/client"
 import type { ClassSection, Course } from "@/shared/domain/models"
 import { formatTime, TIMETABLE_DAYS } from "@/shared/domain/models"
-import { isCourseOpenThisSemester } from "@/shared/domain/course"
+import {
+  courseReligion,
+  isCourseOpenThisSemester,
+} from "@/shared/domain/course"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
@@ -257,10 +260,30 @@ export default function ScheduleBuilderPage({
 
   const activeParity = useMemo(() => activeCartParity(cart), [cart])
 
+  const activeReligion = useMemo(() => {
+    for (const item of cart) {
+      const religion = courseReligion(item)
+      if (religion && religion !== "Umum") return religion
+    }
+    return null
+  }, [cart])
+
   const handleAdd = (course: Course) => {
     const code = course.code || course.id
     updateCart((prev) => {
       if (prev.some((item) => item.code === code)) return prev
+      const selectedReligion = prev
+        .map((item) => courseReligion(item))
+        .find((religion) => religion && religion !== "Umum")
+      const religion = courseReligion(course)
+      if (
+        selectedReligion &&
+        religion &&
+        religion !== "Umum" &&
+        religion !== selectedReligion
+      ) {
+        return prev
+      }
       const next = cartItemFromCourse(course, prev.length % 6)
       const active = activeCartParity(prev)
       const canEnable =
@@ -541,6 +564,7 @@ export default function ScheduleBuilderPage({
                 courses={courses}
                 openCodes={openCodes}
                 inCartCodes={inCartCodes}
+                activeReligion={activeReligion}
                 onAdd={handleAdd}
                 onOpenCourse={onOpenCourse}
               />

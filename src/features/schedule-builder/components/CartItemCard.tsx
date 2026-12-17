@@ -157,7 +157,7 @@ export default function CartItemCard({
       {parityWarning && (
         <p
           id={`sb-parity-warning-${item.courseId}`}
-          className="rounded-lg bg-danger/10 px-2.5 py-1.5 text-[11px] font-medium leading-snug text-danger"
+          className="rounded-lg bg-danger-bg px-2.5 py-1.5 text-[11px] font-medium leading-snug text-danger"
         >
           {parityWarning}
         </p>
