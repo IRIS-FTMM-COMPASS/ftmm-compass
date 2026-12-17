@@ -49,8 +49,9 @@ Setiap agent yang bekerja pada repositori ini **WAJIB MENGIKUTI PROTOKOL BERIKUT
 1. **Branch Verification & Pre-Task Inspection**:
    - Pastikan **TIDAK** berada di branch `main`. Jika sedang di `main`, wajib checkout ke feature branch terlebih dahulu sebelum menyentuh file apa pun. Jika sudah berada di branch non-main (apapun namanya), pekerjaan aman untuk dilanjutkan.
    - **Sync `main` lokal dulu**: sebelum menilai branch aktif, fetch remote utama dan samakan `main` lokal (§1 poin 3) agar selalu tahu apakah ada update baru yang belum masuk. Jangan hardcode `upstream` atau `origin` — kedua setup (fork maintainer dan clone langsung) harus lolos dengan instruksi yang sama.
-   - Pahami komponen, hook, router, atau endpoint yang terdampak sebelum melakukan perubahan.
-   - Hindari membuat asumsi tanpa memeriksa implementasi konkret di file terkait.
+  - Pahami komponen, hook, router, atau endpoint yang terdampak sebelum melakukan perubahan.
+  - Hindari membuat asumsi tanpa memeriksa implementasi konkret di file terkait.
+  - Jika tugas merujuk halaman Notion (daftar checklist/instruksi), wajib jalankan protokol "Workflow Wajib Membaca Halaman Notion (Scroll Penuh & Inventaris Checklist)" di bawah sebelum merencanakan atau mengerjakan item.
 2. **Zero Blind Reading Kuantitatif (Mandatory CodeGraph & Graphify Workflow)**:
    - **DILARANG KERAS** memanggil tool `read` penuh pada komponen React atau backend (>60 baris) sebelum mengidentifikasi lokasi fungsi, komponen, atau handler spesifik.
    - **Aturan Prioritas Eksplorasi (CodeGraph FIRST)**:
@@ -132,6 +133,51 @@ Setiap agent yang bekerja pada repositori ini **WAJIB MENGIKUTI PROTOKOL BERIKUT
      3. Diagram arsitektur/interaksi sistem visual (Mermaid).
      4. Kriteria verifikasi terukur (*smoke run, endpoint checks, payload assertion*).
    - DILARANG KERAS menyajikan rencana abstrak tingkat tinggi yang mengaburkan detail teknis konkret.
+
+## Workflow Wajib Membaca Halaman Notion (Scroll Penuh & Inventaris Checklist)
+
+> Berlaku setiap kali tugas merujuk halaman/kartu Notion, termasuk daftar perbaikan unchecked, acceptance criteria, atau instruksi bertingkat. Halaman Notion bersifat panjang dan merender blok secara bertahap; hasil `read` URL, ekstraksi teks (Jina/markdown), cuplikan layar awal, atau viewport pertama **BUKAN** bukti isi lengkap halaman.
+
+1. **Buka halaman live di browser dan tunggu hidrasi selesai**:
+   - Wajib buka halaman Notion dengan browser/headless browser/CDP; tunggu teks `Loading...`/skeleton hilang dan konten utama (`[data-block-id]` atau `.notion-page-content`) muncul. Timeout -> reload/retry, jangan lanjut dengan isi parsial.
+   - `read`/Jina/HTML statis hanya boleh dipakai sebagai pembanding, bukan satu-satunya sumber daftar item.
+2. **Identifikasi scroller dan reset posisi**:
+   - Cari elemen scroll aktual: `.notion-scroller.vertical` atau ancestor dengan `scrollHeight > clientHeight` dan overflow auto/scroll; fallback `document.scrollingElement`. Jangan mengasumsikan `window.scrollTo` menggerakkan halaman Notion.
+   - Catat `scrollTop`, `clientHeight`, `scrollHeight`; reset ke `scrollTop = 0` lebih dulu.
+3. **Scroll bertahap dari atas sampai bawah**:
+   - Geser `scrollTop` dengan langkah maksimum 60% `clientHeight` (jangan lompat ke `scrollHeight` sekaligus karena blok virtualized bisa terlewat).
+   - Setelah tiap langkah tunggu blok baru ter-render (~200-350ms), lalu panggil capture. Jika `scrollHeight` bertambah, perpanjang batas dan lanjutkan.
+   - Hanya berhenti setelah `scrollTop + clientHeight >= scrollHeight - 2` terkonfirmasi minimal 2 kali berturut-turut dengan `scrollHeight` stabil (loop guard wajar, mis. 200 iterasi; jika guard tercapai, laporkan kegagalan, jangan anggap halaman selesai).
+   - Pola loop minimal:
+     ```js
+     const scroller = document.querySelector(".notion-scroller.vertical") || document.scrollingElement;
+     const seen = new Map();
+     function captureBlocks() { /* kumpulkan [data-block-id] + heading/section + state checkbox ke seen */ }
+     scroller.scrollTop = 0;
+     let stableBottom = 0, lastHeight = 0;
+     for (let i = 0; i < 200; i++) {
+       captureBlocks();
+       const { scrollTop, clientHeight, scrollHeight } = scroller;
+       if (scrollTop + clientHeight >= scrollHeight - 2 && scrollHeight === lastHeight) {
+         if (++stableBottom >= 2) break;
+       } else stableBottom = 0;
+       lastHeight = scrollHeight;
+       scroller.scrollTop = Math.min(scrollHeight, scrollTop + Math.floor(clientHeight * 0.6));
+       await new Promise((r) => setTimeout(r, 250));
+     }
+     ```
+4. **Kumpulkan semua blok, bukan teks layar saat ini**:
+   - Setiap langkah, ambil seluruh blok yang ada di DOM (`[data-block-id]`), simpan ke `Map` berdasarkan `data-block-id` (atau teks + urutan + section bila ID tidak tersedia) agar item yang ter-virtualisasi tidak hilang dan tidak duplikat.
+   - Simpan untuk tiap blok: `id`, urutan, teks, tipe, heading/section induk, serta status checklist dari state checkbox DOM (`input[type="checkbox"].checked`, `aria-checked`, atau atribut state Notion aktual hasil inspeksi DOM). Jangan hanya mengandalkan konversi markdown `- [ ]` / `- [x]` yang bisa memotong isi halaman.
+   - Bila halaman memiliki toggle/collapsed section yang memuat konten, buka toggle non-aksi tersebut (tanpa mencentang checklist), scan ulang, lalu kembalikan state halaman bila memungkinkan.
+   - Disarankan satu pass verifikasi tambahan dari bawah ke atas dan digabung via `Map`; pastikan total blok/checklist konsisten.
+5. **Rekonsiliasi dan laporkan sebelum bekerja**:
+   - Hitung total section/heading, total blok checklist, jumlah `checked`, jumlah `unchecked`; tampilkan daftar section dan seluruh item unchecked (teks + section).
+   - Jika jumlah checklist 0 namun halaman memiliki heading/instruksi yang mengisyaratkan checklist, atau section pada daftar isi belum ditemukan, **JANGAN** menyimpulkan "tidak ada unchecked"; reload, ulangi scroll penuh, atau eskalasi error.
+   - Jangan mengandalkan potongan halaman pertama, hash/anchor tertentu, atau asumsi "sisanya sudah selesai".
+6. **Read-only terhadap checklist**:
+   - Dilarang mencentang/mencoret/mengubah checkbox atau status item di Notion kecuali pengguna secara eksplisit meminta. Jika pengguna melarang perubahan status, patuhi mutlak dan cukup laporkan daftar unchecked serta hasil pengerjaannya.
+
 ## Local Environment & Service Ports
 
 - **Frontend Vite**: `8443` (`pnpm dev`, strictPort).
