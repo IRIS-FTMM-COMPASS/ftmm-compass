@@ -1,5 +1,6 @@
 import type { ClassSection, Course, ScheduleItem } from "@/shared/domain/models"
 import { formatTime } from "@/shared/domain/models"
+import { parityOfSemester } from "@/shared/domain/academics"
 import {
   markConflicts,
   type TimetableConflict,
@@ -69,6 +70,31 @@ export function cartItemFromCourse(
 
     sectionId: null,
   }
+}
+
+export function activeCartParity(
+  items: BuilderCartItem[],
+): ReturnType<typeof parityOfSemester> | null {
+  const enabled = items.find((item) => item.enabled)
+  return enabled ? parityOfSemester(enabled.semester) : null
+}
+
+export function normalizeParityEnabled(
+  items: BuilderCartItem[],
+): BuilderCartItem[] {
+  let active: ReturnType<typeof parityOfSemester> | null = null
+  let changed = false
+  const next = items.map((item) => {
+    if (!item.enabled) return item
+    const parity = parityOfSemester(item.semester)
+    if (active !== null && active !== parity) {
+      changed = true
+      return { ...item, enabled: false }
+    }
+    active = parity
+    return item
+  })
+  return changed ? next : items
 }
 
 export function sectionOptionLabel(section: ClassSection): string {
@@ -254,10 +280,12 @@ function workspaceKey(userId: string): string {
 
 function normalizeCartItems(value: unknown): BuilderCartItem[] {
   if (!Array.isArray(value)) return []
-  return value.filter(isCartItem).map((item) => ({
-    ...item,
-    type: item.type === "Wajib" ? "Wajib" : "Pilihan",
-  }))
+  return normalizeParityEnabled(
+    value.filter(isCartItem).map((item) => ({
+      ...item,
+      type: item.type === "Wajib" ? "Wajib" : "Pilihan",
+    })),
+  )
 }
 
 export function createBuilderDraft(
@@ -271,7 +299,7 @@ export function createBuilderDraft(
   return {
     id,
     name: name.trim() || "Draft 1",
-    items,
+    items: normalizeParityEnabled(items),
     updatedAt: new Date().toISOString(),
   }
 }

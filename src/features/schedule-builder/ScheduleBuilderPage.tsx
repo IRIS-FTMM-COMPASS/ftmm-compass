@@ -16,6 +16,7 @@ import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
 import {
+  activeCartParity,
   buildBuilderSchedule,
   cartItemFromCourse,
   conflictingCodes,
@@ -26,6 +27,7 @@ import {
   type BuilderCartItem,
   type BuilderWorkspace,
 } from "./builder"
+import { parityOfSemester } from "@/shared/domain/academics"
 import CartItemCard from "./components/CartItemCard"
 import CataloguePanel from "./components/CataloguePanel"
 
@@ -253,11 +255,17 @@ export default function ScheduleBuilderPage({
     [cart],
   )
 
+  const activeParity = useMemo(() => activeCartParity(cart), [cart])
+
   const handleAdd = (course: Course) => {
     const code = course.code || course.id
     updateCart((prev) => {
       if (prev.some((item) => item.code === code)) return prev
-      return [...prev, cartItemFromCourse(course, prev.length % 6)]
+      const next = cartItemFromCourse(course, prev.length % 6)
+      const active = activeCartParity(prev)
+      const canEnable =
+        active === null || active === parityOfSemester(course.semester)
+      return [...prev, { ...next, enabled: canEnable }]
     })
   }
 
@@ -266,11 +274,25 @@ export default function ScheduleBuilderPage({
   }
 
   const handleToggle = (courseId: string, enabled: boolean) => {
-    updateCart((prev) =>
-      prev.map((item) =>
+    updateCart((prev) => {
+      const target = prev.find((item) => item.courseId === courseId)
+      if (!target) return prev
+      if (
+        enabled &&
+        prev.some(
+          (item) =>
+            item.courseId !== courseId &&
+            item.enabled &&
+            parityOfSemester(item.semester) !==
+              parityOfSemester(target.semester),
+        )
+      ) {
+        return prev
+      }
+      return prev.map((item) =>
         item.courseId === courseId ? { ...item, enabled } : item,
-      ),
-    )
+      )
+    })
   }
 
   const handleSectionChange = (courseId: string, sectionId: string) => {
@@ -399,7 +421,7 @@ export default function ScheduleBuilderPage({
           </div>
         )}
 
-        <div className="grid items-start gap-4 xl:grid-cols-[264px_minmax(0,1fr)_256px] lg:grid-cols-[264px_minmax(0,1fr)]">
+        <div className="grid items-start gap-4 xl:grid-cols-[224px_minmax(0,1fr)_256px] lg:grid-cols-[224px_minmax(0,1fr)]">
           <section
             aria-labelledby="sb-cart-title"
             className="rounded-2xl border border-border bg-surface p-4 print:hidden"
@@ -409,7 +431,7 @@ export default function ScheduleBuilderPage({
                 id="sb-cart-title"
                 className="flex items-center gap-2 font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
               >
-                Mata Kuliah Dipilih
+                MK Dipilih
               </h3>
               <StatusLabel variant="neutral">{totalSks} SKS</StatusLabel>
             </div>
@@ -426,30 +448,46 @@ export default function ScheduleBuilderPage({
               </div>
             ) : (
               <div className="space-y-3">
-                {cart.map((item) => (
-                  <CartItemCard
-                    key={item.courseId}
-                    item={item}
-                    sections={sectionsByCode[item.code]}
-                    loading={
-                      sectionsLoading && sectionsByCode[item.code] === undefined
-                    }
-                    conflict={conflictedCodes.has(item.code)}
-                    isOpen={openCodes.has(item.code)}
-                    onOpenCourse={
-                      courseByCode.has(item.code)
-                        ? () => handleOpenCourseByCode(item.code)
-                        : undefined
-                    }
-                    onToggleEnabled={(enabled) =>
-                      handleToggle(item.courseId, enabled)
-                    }
-                    onRemove={() => handleRemove(item.courseId)}
-                    onSectionChange={(sectionId) =>
-                      handleSectionChange(item.courseId, sectionId)
-                    }
-                  />
-                ))}
+                {cart.map((item) => {
+                  const itemParity = parityOfSemester(item.semester)
+                  const blockedParity =
+                    activeParity && activeParity !== itemParity
+                      ? activeParity
+                      : null
+                  const parityWarning = blockedParity
+                    ? `Tidak bisa dimasukkan ke jadwal karena MK semester ${
+                        blockedParity === "odd" ? "ganjil" : "genap"
+                      } sudah dicentang. Nonaktifkan MK semester ${
+                        blockedParity === "odd" ? "ganjil" : "genap"
+                      } terlebih dahulu.`
+                    : null
+                  return (
+                    <CartItemCard
+                      key={item.courseId}
+                      item={item}
+                      sections={sectionsByCode[item.code]}
+                      loading={
+                        sectionsLoading &&
+                        sectionsByCode[item.code] === undefined
+                      }
+                      conflict={conflictedCodes.has(item.code)}
+                      isOpen={openCodes.has(item.code)}
+                      parityWarning={parityWarning}
+                      onOpenCourse={
+                        courseByCode.has(item.code)
+                          ? () => handleOpenCourseByCode(item.code)
+                          : undefined
+                      }
+                      onToggleEnabled={(enabled) =>
+                        handleToggle(item.courseId, enabled)
+                      }
+                      onRemove={() => handleRemove(item.courseId)}
+                      onSectionChange={(sectionId) =>
+                        handleSectionChange(item.courseId, sectionId)
+                      }
+                    />
+                  )
+                })}
               </div>
             )}
           </section>

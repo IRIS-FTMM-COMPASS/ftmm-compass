@@ -15,6 +15,7 @@ interface CartItemCardProps {
   loading: boolean
   conflict: boolean
   isOpen: boolean
+  parityWarning?: string | null
   onToggleEnabled: (enabled: boolean) => void
   onRemove: () => void
   onSectionChange: (sectionId: string) => void
@@ -31,6 +32,8 @@ export default function CartItemCard({
   conflict,
 
   isOpen,
+
+  parityWarning,
 
   onToggleEnabled,
 
@@ -53,7 +56,7 @@ export default function CartItemCard({
 
         palette,
 
-        !item.enabled && "opacity-60",
+        !item.enabled && !parityWarning && "opacity-60",
       )}
     >
       <div className="space-y-1.5">
@@ -61,9 +64,14 @@ export default function CartItemCard({
           <input
             type="checkbox"
             checked={item.enabled}
+            disabled={Boolean(parityWarning)}
             onChange={(event) => onToggleEnabled(event.target.checked)}
             aria-label={`Aktifkan ${item.code} di jadwal`}
-            className="h-4 w-4 shrink-0 cursor-pointer accent-blue-700"
+            aria-describedby={
+              parityWarning ? `sb-parity-warning-${item.courseId}` : undefined
+            }
+            title={parityWarning ?? undefined}
+            className="h-4 w-4 shrink-0 cursor-pointer accent-blue-700 disabled:cursor-not-allowed"
           />
           <p className="min-w-0 flex-1 truncate font-heading text-sm font-bold leading-none">
             {item.code}
@@ -143,6 +151,19 @@ export default function CartItemCard({
         <p className="inline-flex items-center gap-1.5 rounded-full bg-danger/10 px-2.5 py-1 text-[11px] font-semibold text-danger">
           <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
           Bentrok dengan mata kuliah lain
+        </p>
+      )}
+
+      {parityWarning && (
+        <p
+          id={`sb-parity-warning-${item.courseId}`}
+          className="flex items-start gap-1.5 rounded-lg bg-warning-bg px-2.5 py-1.5 text-[11px] font-medium leading-snug text-warning"
+        >
+          <AlertTriangle
+            className="mt-0.5 h-3.5 w-3.5 shrink-0"
+            aria-hidden="true"
+          />
+          <span>{parityWarning}</span>
         </p>
       )}
     </div>

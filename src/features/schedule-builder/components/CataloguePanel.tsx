@@ -86,7 +86,7 @@ export default function CataloguePanel({
 
       <div className="relative">
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
           aria-hidden="true"
         />
         <input
@@ -95,7 +95,7 @@ export default function CataloguePanel({
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Cari mata kuliah"
           aria-label="Cari mata kuliah di katalog"
-          className="min-h-11 w-full rounded-xl border border-input bg-surface py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+          className="h-8 w-full rounded-xl border border-input bg-surface py-1 pl-9 pr-3 text-xs text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
         />
       </div>
 
@@ -104,7 +104,7 @@ export default function CataloguePanel({
           value={semesterFilter}
           onChange={(event) => setSemesterFilter(event.target.value)}
           aria-label="Filter semester"
-          className="min-h-11 w-full cursor-pointer appearance-none rounded-xl border border-input bg-surface py-2.5 pl-3 pr-9 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+          className="h-8 w-full cursor-pointer appearance-none rounded-xl border border-input bg-surface py-1 pl-3 pr-8 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
         >
           <option value="all">Semua Semester</option>
           {SEMESTERS.map((semester) => (
@@ -114,7 +114,7 @@ export default function CataloguePanel({
           ))}
         </select>
         <ChevronDown
-          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
           aria-hidden="true"
         />
       </div>
@@ -137,31 +137,31 @@ export default function CataloguePanel({
                 key={course.id}
                 className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
+                <div className="space-y-1">
+                  <div className="flex items-start justify-between gap-2">
                     <p className="font-mono text-sm font-bold text-navy">
                       {code}
                     </p>
-                    {onOpenCourse ? (
-                      <button
-                        type="button"
-                        onClick={() => onOpenCourse(course)}
-                        className="mt-1 block text-left text-sm font-semibold leading-snug text-foreground line-clamp-2 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded"
-                      >
-                        {course.name}
-                      </button>
-                    ) : (
-                      <p className="mt-1 text-sm font-semibold leading-snug text-foreground line-clamp-2">
-                        {course.name}
-                      </p>
-                    )}
+                    <StatusLabel
+                      variant={isOpen ? "success" : "neutral"}
+                      className={cn("shrink-0", BUILDER_LABEL_CLASS)}
+                    >
+                      {isOpen ? "Dibuka" : "Ditutup"}
+                    </StatusLabel>
                   </div>
-                  <StatusLabel
-                    variant={isOpen ? "success" : "neutral"}
-                    className={cn("shrink-0", BUILDER_LABEL_CLASS)}
-                  >
-                    {isOpen ? "Dibuka" : "Ditutup"}
-                  </StatusLabel>
+                  {onOpenCourse ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCourse(course)}
+                      className="block w-full rounded text-left text-sm font-semibold leading-snug text-foreground line-clamp-2 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+                    >
+                      {course.name}
+                    </button>
+                  ) : (
+                    <p className="w-full text-sm font-semibold leading-snug text-foreground line-clamp-2">
+                      {course.name}
+                    </p>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <StatusLabel

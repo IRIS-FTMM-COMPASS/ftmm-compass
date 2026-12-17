@@ -563,29 +563,36 @@ halaman, header ikut ter-scroll bersama konten.
   berjudul `Skenario Rencana Jadwal Kuliah` (draft lokal per perangkat, ganti
   nama draft, keterangan tersimpan, `Reset`, `Hapus`, `Salin Skenario`,
   `Skenario Baru`). Katalog tidak menampilkan filter Program Studi; memakai
-  filter paritas Semua/Ganjil/Genap dan pagination dua tombol ikon panah
-  dengan `aria-label`. Kartu katalog dan kartu `Mata Kuliah Dipilih`
+  dropdown filter semester `Semua Semester`/`Semester 1`–`Semester 8` dan
+  pagination dua tombol ikon panah dengan `aria-label`. Searchbar (`Cari mata
+  kuliah`) dan filter dropdown memakai `h-8` dan `text-xs` sehingga tingginya
+  sama dengan tombol `Tambah ke Jadwal`. Kartu katalog dan kartu `MK Dipilih`
   menampilkan label `StatusLabel` tipe, semester, dan SKS dalam satu baris
-  (serta status `Dibuka`/`Ditutup`), tanpa baris meta terpisah. Ukuran label
-  di kedua kartu disamakan memakai `BUILDER_LABEL_CLASS` yang lebih kecil
-  (`text-[10px]`, `min-h-5`), kartu `Mata Kuliah Dipilih` tidak memakai
-  lingkaran warna, dan nama mata kuliah berubah warna saat hover tanpa
-  underline. Grid desktop memakai `xl:grid-cols-[264px_minmax(0,1fr)_256px]`
-  dan `lg:grid-cols-[264px_minmax(0,1fr)]` agar panel pratinjau jadwal
-  mingguan mendapat ruang terlebar. Nama mata kuliah pada kedua kartu adalah
-  tombol yang membuka detail di Course Finder dengan tombol kembali
+  (serta status `Dibuka`/`Ditutup`), tanpa baris meta terpisah; label semester
+  disingkat `SEM 1`, `SEM 2`, dst. Ukuran label di kedua kartu disamakan
+  memakai `BUILDER_LABEL_CLASS` yang lebih kecil (`text-[10px]`, `min-h-5`),
+  kartu `MK Dipilih` tidak memakai lingkaran warna, dan nama mata kuliah
+  berubah warna saat hover tanpa underline. Di kartu katalog, kode dan status
+  berada di baris atas, sedangkan nama MK berada di baris bawah selebar penuh
+  kartu (sejajar tepi kanan status/tombol). Grid desktop memakai
+  `xl:grid-cols-[224px_minmax(0,1fr)_256px]` dan
+  `lg:grid-cols-[224px_minmax(0,1fr)]`: hanya panel kiri yang dikecilkan,
+  panel katalog tetap `256px`, kolom `Pukul` tidak berubah, dan tambahan ruang
+  masuk ke kolom hari pada pratinjau jadwal. Nama mata kuliah pada kedua kartu
+  adalah tombol yang membuka detail di Course Finder dengan tombol kembali
   `Kembali ke Schedule Builder`. Pilihan kelas kosong bertuliskan
-  `Belum ada kelas` tanpa em dash. Searchbar katalog memakai placeholder
-  `Cari mata kuliah`; filter katalog memakai dropdown `Semua Semester` dan
-  `Semester 1`–`Semester 8` (bukan tombol paritas). Label semester pada kartu
-  disingkat `SEM 1`, `SEM 2`, dst. Kartu `Mata Kuliah Dipilih` menempatkan
-  checkbox, kode MK, dan tombol hapus dalam satu baris sejajar, lalu nama MK
-  di baris berikutnya selebar kartu; dropdown pilih kelas memakai tinggi
-  `h-8` dan teks `text-xs` yang sama dengan tombol katalog. Tombol
+  `Belum ada kelas` tanpa em dash. Kartu `MK Dipilih` menempatkan checkbox,
+  kode MK, dan tombol hapus dalam satu baris sejajar, lalu nama MK di baris
+  berikutnya selebar kartu; dropdown pilih kelas memakai tinggi `h-8` dan
+  teks `text-xs` yang sama dengan tombol katalog. Tombol
   `Tambah ke Jadwal`/`Sudah Dipilih` memakai `h-8`, `text-xs`, dan
-  `whitespace-nowrap` agar tetap satu baris. Header panel kiri berjudul
-  `Mata Kuliah Dipilih` dengan `StatusLabel` total SKS; tombol daftar
-  berlabel `Sudah Dipilih`.
+  `whitespace-nowrap` agar tetap satu baris. Paritas semester ditegakkan:
+  MK semester ganjil dan genap tetap bisa masuk `MK Dipilih`, tetapi checkbox
+  MK paritas berlawanan dinonaktifkan dengan warning penjelasan dan item
+  ditambahkan dalam keadaan tidak dicentang selama paritas lawan masih aktif;
+  `normalizeParityEnabled` merapikan data lama yang memiliki dua paritas
+  aktif. Header panel kiri berjudul `MK Dipilih` dengan `StatusLabel` total
+  SKS; tombol daftar berlabel `Sudah Dipilih`.
 
 ### 5.13 Panel notifikasi
 
