@@ -1,6 +1,7 @@
 import datetime
 import uuid
 
+import pytest
 from sqlalchemy import select, func, update
 
 from auth import create_access_token
@@ -396,6 +397,7 @@ def test_unknown_course_is_rejected(client, db_session):
     _assert_error(response, 422, "unknown_course")
 
 
+@pytest.mark.confidential
 def test_wajib_course_is_rejected(client, db_session):
     period = _active_period(client, None)
     headers = _create_user(
@@ -413,6 +415,7 @@ def test_wajib_course_is_rejected(client, db_session):
     _assert_error(response, 422, "course_not_elective")
 
 
+@pytest.mark.confidential
 def test_other_prodi_elective_is_rejected(client, db_session):
     period = _active_period(client, None)
     headers = _create_user(
@@ -430,6 +433,7 @@ def test_other_prodi_elective_is_rejected(client, db_session):
     _assert_error(response, 422, "course_wrong_program")
 
 
+@pytest.mark.confidential
 def test_inactive_course_is_rejected(client, db_session):
     period = _active_period(client, None)
     headers = _create_user(
@@ -545,6 +549,7 @@ def test_updating_existing_vote_changes_priority_only(client, db_session):
     assert sum(vote["priority"] == 3 for vote in votes) == 1
 
 
+@pytest.mark.confidential
 def test_delete_vote_leaves_old_periods_untouched(client, db_session):
     period = _active_period(client, None)
     email = "student.hapusperiode@ftmm.unair.ac.id"

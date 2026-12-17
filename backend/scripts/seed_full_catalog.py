@@ -15,6 +15,7 @@ Jalankan dari root repo (DB harus sudah di-migrate: alembic upgrade head):
     uv run --directory backend python -m scripts.seed_full_catalog
 """
 
+import argparse
 import asyncio
 import hashlib
 import json
@@ -171,7 +172,7 @@ async def upsert_source_document(session, title, doc_type, file_name, academic_y
         VALUES (:t, :dt, :ay, :f, :cs, :d, :n) RETURNING source_document_id""", **params)
 
 
-async def seed(session):
+async def seed(session, *, include_curriculum_versions: bool = True):
     catalog, decisions, details = load_inputs()
     stats = Counter()
 
@@ -412,14 +413,18 @@ async def seed(session):
                             AND x.notes NOT LIKE :tag)"""),
         dict(sd=panduan_id, keys=sorted(seen_records), tag=RULE_TAG + "%"))
     stats["stale_source_records_removed"] = stale.rowcount
-    await seed_curriculum_versions(session, stats)
+    if include_curriculum_versions:
+        await seed_curriculum_versions(session, stats)
     return stats, skipped
 
 
-async def main():
+async def main(*, include_curriculum_versions: bool = True):
     async with AsyncSessionLocal() as session:
         async with session.begin():
-            stats, skipped = await seed(session)
+            stats, skipped = await seed(
+                session,
+                include_curriculum_versions=include_curriculum_versions,
+            )
     for k, v in stats.items():
         print(f"[SEED] {k}: {v}")
     for key, why in skipped:
@@ -427,4 +432,14 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--public-ci",
+        action="store_true",
+        help=(
+            "Mode CI publik tanpa seed kurikulum confidential. Hanya untuk test/CI; "
+            "jangan dipakai untuk seed database pengembangan."
+        ),
+    )
+    args = parser.parse_args()
+    asyncio.run(main(include_curriculum_versions=not args.public_ci))

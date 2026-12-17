@@ -11,6 +11,13 @@ from pathlib import Path
 from sqlalchemy.engine import make_url
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+_CONFIDENTIAL_VERSIONS_PATH = Path(
+    os.environ.get("CATALOG_VERSIONS_PATH")
+    or Path(__file__).resolve().parents[2]
+    / "database"
+    / "seed"
+    / "catalog_versions.json"
+)
 DEFAULT_DATABASE_URL = (
     "postgresql+asyncpg://postgres:postgres@localhost:5432/ftmm_compass_dev"
 )
@@ -95,8 +102,38 @@ async def _seed_database() -> None:
 
     async with AsyncSessionLocal() as session:
         async with session.begin():
-            await seed_catalog(session)
+            await seed_catalog(
+                session,
+                include_curriculum_versions=_CONFIDENTIAL_VERSIONS_PATH.is_file(),
+            )
     await seed_data()
+
+
+def pytest_collection_modifyitems(config, items):
+    if _CONFIDENTIAL_VERSIONS_PATH.is_file():
+        return
+    skip = pytest.mark.skip(
+        reason=(
+            "Test confidential database di-skip: database/seed/catalog_versions.json "
+            "belum tersedia. Jalankan `make test-db-confidential` setelah menyiapkan "
+            "dev-pack dari pemilik repo."
+        )
+    )
+    for item in items:
+        if "confidential" in item.keywords:
+            item.add_marker(skip)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def offline_chatbot_service():
+    import settings
+
+    original = settings.CHATBOT_SERVICE_URL
+    settings.CHATBOT_SERVICE_URL = "http://127.0.0.1:59999"
+    try:
+        yield
+    finally:
+        settings.CHATBOT_SERVICE_URL = original
 
 
 @pytest.fixture(scope="session", autouse=True)

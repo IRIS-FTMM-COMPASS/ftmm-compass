@@ -83,6 +83,7 @@ def test_admin_write_requires_admin_role(client, student_headers):
     assert response.status_code == 403
 
 
+@pytest.mark.confidential
 def test_admin_create_persists_prerequisites_read_via_detail(client, admin_headers):
     code = _create_course(client, admin_headers, prerequisites=["FTM25601019"])
     try:
@@ -93,6 +94,7 @@ def test_admin_create_persists_prerequisites_read_via_detail(client, admin_heade
         _delete_course(client, admin_headers, code)
 
 
+@pytest.mark.confidential
 def test_admin_update_persists_prerequisites_and_refreshes_catalog(
     client, admin_headers
 ):

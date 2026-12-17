@@ -99,6 +99,7 @@ def test_public_catalog_excludes_demo_only_codes(client, admin_headers):
     assert "KIK101" not in codes
 
 
+@pytest.mark.confidential
 def test_course_detail_returns_canonical_course(client, admin_headers):
     response = client.get("/api/v1/courses/UAK25000001", headers=admin_headers)
     assert response.status_code == 200
@@ -121,6 +122,7 @@ def test_course_detail_can_select_legacy_curriculum(client, admin_headers):
     assert body["curriculum_year"] == 2021
 
 
+@pytest.mark.confidential
 def test_course_detail_legacy_alias_matches_canonical(client, admin_headers):
     response = client.get("/api/courses/UAK25000001", headers=admin_headers)
     assert response.status_code == 200
@@ -172,6 +174,7 @@ def test_catalog_pagination_meta(client, admin_headers):
     assert body["meta"]["per_page"] == 5
 
 
+@pytest.mark.confidential
 def test_course_search_matches_code(client, admin_headers):
     response = client.get(
         "/api/v1/courses/search", params={"q": "UAK25000001"}, headers=admin_headers
@@ -183,6 +186,7 @@ def test_course_search_matches_code(client, admin_headers):
     assert any("UAK25000001" in (item.get("code") or "") for item in body["results"])
 
 
+@pytest.mark.confidential
 def test_catalog_defaults_to_latest_curriculum(client, admin_headers):
     response = client.get(
         "/api/v1/courses",

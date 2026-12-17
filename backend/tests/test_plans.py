@@ -1,5 +1,7 @@
 import random
 
+import pytest
+
 
 VALID_PLAN = {
     "1": [
@@ -63,6 +65,7 @@ def _create_course_with_database_prerequisite(client, admin_headers):
     raise AssertionError("tidak mendapat kode mata kuliah unik untuk pengujian")
 
 
+@pytest.mark.confidential
 def test_validate_rejects_database_prerequisite_when_client_sends_empty_array(
     client, admin_headers
 ):

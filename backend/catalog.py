@@ -554,10 +554,13 @@ async def build_catalog_from_db(
         return None
 
     available_years: Dict[str, set] = defaultdict(set)
+    coverage: Dict[tuple[str, int], int] = defaultdict(int)
     for row in rows:
         program = normalize_prodi(row["program_name"]) or DEFAULT_PRODI
         if row["curriculum_year"] is not None:
-            available_years[program].add(int(row["curriculum_year"]))
+            year = int(row["curriculum_year"])
+            available_years[program].add(year)
+            coverage[(program, year)] += 1
     if curriculum_year is not None:
         chosen = {
             program: int(curriculum_year)
@@ -565,7 +568,7 @@ async def build_catalog_from_db(
             if int(curriculum_year) in years
         }
     else:
-        chosen = {program: max(years) for program, years in available_years.items() if years}
+        chosen = _pick_richest(coverage)
     if not chosen:
         return None
 

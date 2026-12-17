@@ -90,7 +90,13 @@ SUCCESS_PAIRS = (
         "GET",
         {"params": {"q": "kalkulus"}},
     ),
-    ("courses/UAK25000001", "/courses/UAK25000001", "/courses/UAK25000001", "GET", {}),
+    (
+        "courses/AGI101",
+        "/courses/AGI101",
+        "/courses/AGI101",
+        "GET",
+        {"params": {"curriculum_year": 2021}},
+    ),
     (
         "dashboard/me",
         "/dashboard/me",
@@ -300,7 +306,7 @@ def test_amplop_error_konsisten(client, admin_headers, student_headers, status_c
         response = client.post(
             "/api/v1/admin/courses",
             headers=admin_headers,
-            json={**ADMIN_COURSE_PAYLOAD, "course_code": "UAK25000001"},
+            json={**ADMIN_COURSE_PAYLOAD, "course_code": "AGI101"},
         )
     else:
         response = client.get(

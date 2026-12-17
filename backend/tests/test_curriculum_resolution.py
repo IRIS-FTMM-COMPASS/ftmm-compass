@@ -1,5 +1,6 @@
 import uuid
 
+import pytest
 from sqlalchemy import text
 
 from catalog import cohort_curriculum_id
@@ -52,6 +53,7 @@ def test_cohort_curriculum_uses_admission_year(client, db_session):
     ) == new_id
 
 
+@pytest.mark.confidential
 def test_seeded_curriculum_cohort_rules_resolve_xlsx_versions(client, db_session):
     async def resolve(program_code: str, admission_year: int):
         program_id = await db_session.scalar(
