@@ -58,6 +58,10 @@ ftmm_compass_plan.xlsx
 # Curriculum workbooks (raw + revised) are confidential: never commit/push
 /*[Kk]urikulum*.xlsx
 /laporan_audit_kurikulum_*.xlsx
+*.xlsx
+*.xls
+*.xlsm
+/Dokumen_Mentah/
 DRIVE_KNOWLEDGE.md
 KNOWLEDGE_BASE.md
 

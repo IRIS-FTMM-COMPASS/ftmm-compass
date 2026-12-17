@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+HOOK_DIR="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+# shellcheck source=.githooks/sensitive-paths.sh
+. "$HOOK_DIR/sensitive-paths.sh"
+
+block_push() {
+  printf >&2 '[BLOCKED] Push ditolak: data sensitif terdeteksi pada %s (%s). Lihat AGENTS.md.\n' "$1" "$2"
+  exit 1
+}
+
+check_git_objects() {
+  local range_label="$1"
+  shift
+  local entry path
+  mapfile -t objects < <(git rev-list --objects "$@" 2>/dev/null || true)
+  for entry in "${objects[@]}"; do
+    [[ "$entry" == *" "* ]] || continue
+    path="${entry#* }"
+    if is_sensitive_path "$path"; then
+      block_push "$range_label" "$path"
+    fi
+  done
+}
+
+check_tip_tree() {
+  local ref_label="$1" sha="$2" path
+  mapfile -d '' tree < <(git ls-tree -r --name-only -z "$sha")
+  for path in "${tree[@]}"; do
+    if is_sensitive_path "$path"; then
+      block_push "$ref_label" "$path"
+    fi
+  done
+}
+
+zero_oid='0000000000000000000000000000000000000000'
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [[ -z "${local_ref:-}" ]] && continue
+  # Branch/tag deletion: nothing is sent to the remote.
+  [[ "$local_sha" == "$zero_oid" ]] && continue
+
+  if [[ "$remote_sha" == "$zero_oid" ]]; then
+    check_git_objects "$local_ref" "$local_sha" --not --remotes
+  else
+    check_git_objects "$local_ref" "$local_sha" --not "$remote_sha"
+  fi
+  check_tip_tree "$local_ref" "$local_sha"
+done

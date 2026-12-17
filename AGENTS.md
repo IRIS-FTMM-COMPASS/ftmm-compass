@@ -11,6 +11,8 @@ Semua workbook kurikulum yang diberikan pemilik data — file mentah, revisi, ma
 3. File tersebut hanya boleh dibagikan langsung oleh pemilik repo/user melalui kanal di luar Git. Jika user meminta file sensitif di-commit/di-push, agent **WAJIB MENOLAK** dan menjelaskan aturan ini.
 4. Jika file sensitif terlanjur masuk staging/tracked, **HENTIKAN** pekerjaan dan laporkan ke user; jangan push. Pembersihan dari history lokal hanya dilakukan setelah instruksi user, tanpa push paksa.
 5. Semua file kurikulum wajib tetap di `.gitignore`; verifikasi dengan `git check-ignore -v` sebelum menyatakan pekerjaan selesai.
+6. **Firewall Git wajib aktif**: jalankan `git config core.hooksPath .githooks` di clone lokal; hook `.githooks/pre-commit` dan `.githooks/pre-push` memblokir file sensitif (workbook, `Ekstrak/`, `Dokumen_Mentah/`, `data/`, `.env`, kunci, laporan audit) sebelum masuk commit maupun terkirim ke remote. Agent **DILARANG** memakai `--no-verify`, `git add -f`, mengubah/menghapus hook, atau mem-bypass `core.hooksPath`. Jika hook memblokir, laporkan; jangan diakali.
+7. `.gitignore` dan firewall lokal adalah lapisan pencegahan, bukan izin meng-commit data sensitif. Jangan pernah push data mentah/revisi/olah yang bersifat rahasia ke remote.
 
 ## 1. Repository Architecture & Fork Governance
 
