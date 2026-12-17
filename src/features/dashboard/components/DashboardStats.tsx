@@ -141,7 +141,7 @@ export default function DashboardStats({
                 {currentSemester !== null ? currentSemester : "-"}
               </span>
               <span className="text-muted text-sm mb-1">
-                /{TARGET_SEMESTER} SEMESTER
+                / {TARGET_SEMESTER} Semester
               </span>
             </div>
             <div
