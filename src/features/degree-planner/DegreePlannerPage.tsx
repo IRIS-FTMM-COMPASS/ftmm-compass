@@ -265,6 +265,15 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
     removePendingCourse(course.id)
   }
 
+  const catalogSemesterByKey = useMemo(
+    () =>
+      new Map(catalog.map((course) => [courseKey(course), course.semester])),
+    [catalog],
+  )
+
+  const earliestSemesterFor = (course: PlacedCourse): number =>
+    catalogSemesterByKey.get(courseKey(course)) ?? course.semester
+
   const [dragging, setDragging] = useState<{
     course: PlacedCourse
 
@@ -308,7 +317,12 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
   const semState = (sem: number): SemesterState => {
     if (!dragging) return "idle"
 
-    const valid = canDrop(dragging.course, sem, dragging.fromSem)
+    const valid = canDrop(
+      dragging.course,
+      sem,
+      dragging.fromSem,
+      earliestSemesterFor(dragging.course),
+    )
 
     const hovering = hoverSem === sem
 
@@ -338,7 +352,15 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
   const handleCardDragOver = (e: React.DragEvent, sem: number, idx: number) => {
     if (!dragging) return
 
-    if (!canDrop(dragging.course, sem, dragging.fromSem)) return
+    if (
+      !canDrop(
+        dragging.course,
+        sem,
+        dragging.fromSem,
+        earliestSemesterFor(dragging.course),
+      )
+    )
+      return
 
     e.preventDefault()
 
@@ -372,7 +394,14 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
   const handleDragOver = (e: React.DragEvent, sem: number) => {
     if (!dragging) return
 
-    if (canDrop(dragging.course, sem, dragging.fromSem)) {
+    if (
+      canDrop(
+        dragging.course,
+        sem,
+        dragging.fromSem,
+        earliestSemesterFor(dragging.course),
+      )
+    ) {
       e.preventDefault()
 
       e.dataTransfer.dropEffect = "move"
@@ -398,7 +427,16 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
   ) => {
     e.preventDefault()
 
-    if (!dragging || !canDrop(dragging.course, sem, dragging.fromSem)) return
+    if (
+      !dragging ||
+      !canDrop(
+        dragging.course,
+        sem,
+        dragging.fromSem,
+        earliestSemesterFor(dragging.course),
+      )
+    )
+      return
 
     const { course, fromSem, fromIndex } = dragging
 
@@ -562,6 +600,9 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
       maxSks={maxSks}
       state={semState(sem)}
       dragging={dragging}
+      draggingMinSemester={
+        dragging ? earliestSemesterFor(dragging.course) : undefined
+      }
       dropTarget={dropTarget}
       onDragOverColumn={handleDragOver}
       onDropColumn={handleDrop}
@@ -685,8 +726,14 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
         onClose={() => setPickerSem(null)}
         onAddCourse={handleAddCourseFromModal}
         onOpenCourse={handleOpenCourseFromPicker}
-        currentSemesterCourses={pickerSem !== null ? plan[pickerSem] || [] : []}
-        allPlan={displayPlan}
+        currentSemesterCourses={
+          pickerSem !== null
+            ? [
+                ...(completedBySemester[pickerSem] || []),
+                ...(plan[pickerSem] || []),
+              ]
+            : []
+        }
         maxSks={maxSks}
         activeReligion={activeReligion}
       />

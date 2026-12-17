@@ -68,18 +68,20 @@ export default function CourseInspectModal({
           </p>
           <h3
             id="course-inspect-title"
-            className="mt-1 font-heading text-lg font-bold leading-snug text-foreground"
+            className="mt-1 font-heading text-lg font-bold leading-snug brand-gradient bg-clip-text text-transparent"
           >
             {course.name}
           </h3>
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
             <StatusLabel variant="neutral">{course.type}</StatusLabel>
             <StatusLabel variant="neutral">{course.credits} SKS</StatusLabel>
-            <StatusLabel variant="neutral">Semester {currentSem}</StatusLabel>
             <StatusLabel variant={completed ? "success" : "info"}>
               {completed ? "Lulus" : "Direncanakan"}
             </StatusLabel>
           </div>
+          <p className="mt-2 text-xs font-medium text-navy">
+            Ditempatkan di semester {currentSem}
+          </p>
         </div>
 
         <button
@@ -142,7 +144,8 @@ export default function CourseInspectModal({
                     value={grade}
                     onChange={(e) => setGrade(e.target.value)}
                     disabled={isMutatingRecord}
-                    className="min-h-11 cursor-pointer rounded-xl border border-border bg-surface px-3 text-sm font-medium text-foreground focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700"
+                    aria-label="Nilai akhir"
+                    className="min-h-11 w-20 cursor-pointer appearance-none rounded-xl border border-border bg-surface px-3 text-center text-sm font-semibold text-foreground focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {PASSING_GRADES.map((option) => (
                       <option key={option} value={option}>
@@ -254,7 +257,7 @@ export default function CourseInspectModal({
             }}
             className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full brand-gradient px-4 text-xs font-semibold text-white transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
           >
-            Detail Informasi
+            Detail Mata Kuliah
           </button>
         </div>
       )}

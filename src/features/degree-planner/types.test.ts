@@ -40,4 +40,10 @@ describe("planner drop rules", () => {
     expect(canDrop(course({ parity: "even" }), 4, 3)).toBe(true)
     expect(canDrop(course({ parity: "odd" }), 3, 5)).toBe(true)
   })
+
+  it("blocks placing an elective before its curriculum semester", () => {
+    expect(canDrop(course({ parity: "odd" }), 3, 5, 5)).toBe(false)
+    expect(canDrop(course({ parity: "odd" }), 5, 3, 5)).toBe(true)
+    expect(canDrop(course({ parity: "even" }), 2, 4, 4)).toBe(false)
+  })
 })

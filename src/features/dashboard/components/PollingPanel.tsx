@@ -124,7 +124,7 @@ export default function PollingPanel({
             </span>
           </div>
           <div className="my-4 border-t border-border/70" />
-          <p className="text-xs text-muted">Deadline pengisian</p>
+          <p className="text-xs text-muted">Deadline Pengisian</p>
           <p className="mt-0.5 text-sm text-foreground">{surveiDeadlineText}</p>
           {surveiFilled && (
             <div className="mt-4">

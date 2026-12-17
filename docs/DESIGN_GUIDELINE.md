@@ -336,13 +336,16 @@ ikon `LogOut` tanpa teks `Keluar` (`min-h-9 min-w-11`, pil, hover merah pudar).
  - Tanpa garis aksen dekoratif di bawah judul kartu; aksen hanya untuk badge status dan
    penanda kecil. Hindari kartu bertumpuk berbingkai ganda.
 - Varian kartu mata kuliah yang dipakai aktual:
-  - **Kartu katalog, pilihan kelas, Degree Planner, dan Schedule Builder (putih):**
+  - **Kartu katalog, pilihan kelas, dan Schedule Builder (putih):**
     permukaan putih dengan border Gray 200; kode MK mono navy bold, nama MK
     semibold foreground, label tipe memakai `StatusLabel` netral (`Wajib`/`Pilihan`),
     label status `Dibuka`/`Ditutup` memakai `StatusLabel` success/neutral di kanan
     atas, dan footer meta terpisah border tipis berisi `Semester X` serta `X SKS`.
-    Kartu mata kuliah di kolom semester Degree Planner menambahkan handle drag,
-    tombol hapus ikon, serta label `Lulus` success untuk MK yang sudah lulus.
+  - **Kartu Degree Planner (pastel):** kartu mata kuliah di kolom semester dan
+    Bank Matkul Pilihan memakai palet `BUILDER_COLOR_PALETTE` yang sama dengan
+    kartu Schedule Builder; warna ditentukan konsisten dari kode MK. Kartu di
+    kolom semester memakai handle drag, tombol hapus ikon, serta label `Lulus`
+    success untuk MK yang sudah lulus.
   - **Kartu Course Finder:** mengikuti pola kartu Kelola MK — kode mono navy bold,
     nama semibold foreground, pill status Dibuka/Ditutup di kanan atas, pill
     tipe netral lembut (`StatusLabel` neutral) disertai label cakupan (§5.5),
@@ -501,15 +504,16 @@ halaman, header ikut ter-scroll bersama konten.
   dapat diganti/dihapus pengguna). Tombol `Reset` membuka dialog konfirmasi
   `Reset skenario rencana?` lalu mengembalikan draft aktif ke susunan awal
   tersebut, mengikuti pola reset Schedule Builder. MK `Wajib` dapat dipindah
-  dan dihapus; perpindahan hanya mengikuti paritas semester (ganjil ke semester
-  ganjil, genap ke semester genap). Total SKS kolom semester ditampilkan
-  sebagai `StatusLabel` `X/Y SKS` dengan `Y` = batas SKS dari IPS mahasiswa
-  (`SKS_CAP_BY_IPS`; IPS ≥ 3.00 = 24, 2.50–2.99 = 21, 2.00–2.49 = 18,
-  < 2.00 = 15 SKS). Peringatan pindah semester yang tidak valid memakai blok
-  teks merah lembut tanpa ikon segitiga.
+  dan dihapus; perpindahan mengikuti paritas semester (ganjil ke ganjil, genap
+  ke genap) dan tidak boleh lebih awal dari semester kurikulum MK tersebut.
+  Total SKS kolom semester ditampilkan sebagai `StatusLabel` `X/Y SKS` dengan
+  `Y` = batas SKS dari IPS mahasiswa (`SKS_CAP_BY_IPS`; IPS ≥ 3.00 = 24,
+  2.50–2.99 = 21, 2.00–2.49 = 18, < 2.00 = 15 SKS). Peringatan pindah semester
+  yang tidak valid memakai blok teks merah lembut tanpa ikon segitiga.
 - Popup tambah mata kuliah memakai header tanpa badge ganjil/genap dan tanpa
   paragraf aturan; beban ditulis `Beban SKS semester X:` dengan
-  `StatusLabel` `X/Y SKS Direncanakan` (`Y` = batas SKS dari IPS). Picker
+  `StatusLabel` `X/Y SKS Direncanakan` (`Y` = batas SKS dari IPS) yang
+  menghitung MK direncanakan dan MK sudah lulus di semester tersebut. Picker
   menampilkan MK dengan paritas semester yang sama dan semester kurikulum
   ≤ semester target. Searchbar memakai placeholder
   `Cari kode atau nama mata kuliah`, diikuti toggle tipe MK dan toggle SKS
@@ -519,14 +523,15 @@ halaman, header ikut ter-scroll bersama konten.
   yang membuka detail di Course Finder (tombol kembali `Kembali ke Degree
   Planner` memulihkan popup pada semester yang sama), label tipe dan SKS
   ber-`StatusLabel`, tanpa label semester/prodi; tombol `Tambah` memakai pil
-  `brand-gradient`. Menambah MK yang prasyaratnya belum direncanakan di
-  semester sebelumnya menampilkan peringatan berisi nama MK prasyarat dan
-  tidak menambahkan MK tersebut. Footer `Tekan Esc...`/`Selesai` sudah dihapus.
-- Popup detail MK pada papan rencana (klik kartu) memakai label
-  `StatusLabel` untuk tipe, SKS, semester, dan status, tanpa label prodi,
-  kartu KPI, deskripsi silabus, ikon subbagian, hitungan prasyarat, tombol
-  `Hapus`/`Tutup` footer, atau teks kunci kurikulum. Tombol footer hanya
-  `Detail Informasi` (`brand-gradient`); header tetap memiliki tombol tutup
+  `brand-gradient`. Tidak ada pemblokiran atau peringatan prasyarat saat
+  menambah MK; footer `Tekan Esc...`/`Selesai` sudah dihapus.
+- Popup detail MK pada papan rencana (klik kartu) memakai header judul
+  bergradasi brand dan label `StatusLabel` untuk tipe, SKS, dan status, lalu
+  keterangan `Ditempatkan di semester X` tanpa ganjil/genap; tanpa label prodi,
+  fakultas, kartu KPI, deskripsi silabus, ikon subbagian, hitungan prasyarat,
+  tombol `Hapus`/`Tutup` footer, atau teks kunci kurikulum. Field `Nilai akhir`
+  memakai select `appearance-none` tanpa panah bawah. Tombol footer hanya
+  `Detail Mata Kuliah` (`brand-gradient`); header tetap memiliki tombol tutup
   ikon `X`. `Batalkan status lulus` mengembalikan MK ke semester asalnya di
   papan rencana, bukan menghapusnya.
 - Schedule Builder memakai header skenario yang sama dengan Degree Planner
@@ -592,9 +597,9 @@ halaman, header ikut ter-scroll bersama konten.
   label periode bergaya `StatusLabel` info, tanpa paragraf monitoring; tombol
   `Export CSV` berupa pil putih berborder dengan hover `bg-accent`. Ketiga KPI
   memakai angka gradasi brand dengan satuan muted: `X Mahasiswa`,
-  `X MK Pilihan` (label `MK Pilihan Qualified (≥ 15 Peminat)`), dan `X Kelas`
-  (label `Total Proyeksi Kelas MK Pilihan`). Kolom Semester, SKS, dan Total
-  Peminat dapat diurutkan.
+  `X Mata Kuliah Pilihan` (label `Mata Kuliah Pilihan Qualified (≥ 15 Peminat)`),
+  dan `X Kelas` (label `Total Proyeksi Kelas MK Pilihan`). Kolom Semester, SKS,
+  dan Total Peminat dapat diurutkan.
 - Halaman Kelola MK tidak menampilkan header halaman/keterangan prodi/jumlah
   MK. Searchbar penuh berada di kartu putih bersama baris filter tanpa divider:
   segmented `Semua Tipe`/`Wajib`/`Pilihan` (aktif gradasi brand, radius mengikuti
@@ -627,10 +632,21 @@ halaman, header ikut ter-scroll bersama konten.
   kelas, tabel diulang per kelas dan kelas setelah yang pertama memiliki tombol
   `Salin dari Kelas <kode kelas pertama>`.
 - Tombol `Simpan` (`brand-gradient`) menyimpan seluruh rencana pertemuan lewat
-  `PUT /api/v1/scheduling/my-pjmk/{curriculum_course_id}/meetings`; perubahan
-  belum tersimpan dijaga dialog `Buang perubahan?`. Data dibaca lewat
-  `GET /api/v1/scheduling/my-pjmk/{curriculum_course_id}` dan disimpan pada
-  tabel `class_meeting_plans`.
+  `PUT /api/v1/scheduling/my-pjmk/{curriculum_course_id}/meetings` lalu langsung
+  menutup popup; perubahan belum tersimpan dijaga dialog `Buang perubahan?`.
+  Data dibaca lewat `GET /api/v1/scheduling/my-pjmk/{curriculum_course_id}` dan
+  disimpan pada tabel `class_meeting_plans`.
+
+### 5.17 Dashboard dan Compass AI
+
+- Dashboard memakai judul `Jadwal Perkuliahan` untuk jadwal kuliah mahasiswa dan
+  label `Deadline Pengisian`. Di bawah jadwal tampil section `Jelajahi FTMM Compass`
+  berisi kartu halaman sesuai peran (mahasiswa, dosen, admin) yang dapat diklik
+  untuk berpindah halaman; setiap kartu menampilkan ikon Lucide outline, nama
+  halaman, dan satu kalimat fungsi halaman.
+- Compass AI hanya menampilkan bubble `Memproses pertanyaan Anda...` selama
+  permintaan berjalan dan belum ada isi balasan asisten; begitu bubble balasan
+  mulai terbentuk, indikator proses disembunyikan agar tidak ada dua bubble.
 
 ## 6. Ikon dan logo
 

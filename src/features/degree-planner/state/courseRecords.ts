@@ -100,7 +100,8 @@ export function useCourseRecords(): CourseRecordsReturn {
       setIsMutating(true)
       try {
         await courseRecordService.remove(recordId)
-        await load()
+        setRecords((prev) => prev.filter((record) => record.id !== recordId))
+        setError(null)
         return true
       } catch (caught) {
         setError(

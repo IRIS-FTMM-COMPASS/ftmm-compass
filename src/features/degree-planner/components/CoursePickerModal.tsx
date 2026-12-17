@@ -4,7 +4,6 @@ import { cn } from "@/shared/utils"
 import { Course } from "@/shared/domain/models"
 import { parityOfSemester } from "@/shared/domain/academics"
 import { courseReligion } from "@/shared/domain/course"
-import { evaluatePrerequisites } from "@/shared/domain/prerequisites"
 import { PlacedCourse, courseKey } from "@/features/degree-planner/types"
 import ModalShell from "@/shared/ui/course/ModalShell"
 import StatusLabel from "@/shared/ui/StatusLabel"
@@ -32,7 +31,6 @@ interface CoursePickerModalProps {
   onAddCourse: (course: Course) => void
   onOpenCourse: (course: Course) => void
   currentSemesterCourses?: PlacedCourse[]
-  allPlan: Record<number, PlacedCourse[]>
   maxSks: number
   activeReligion?: string | null
 }
@@ -50,20 +48,14 @@ export default function CoursePickerModal({
   onAddCourse,
   onOpenCourse,
   currentSemesterCourses,
-  allPlan,
   maxSks,
   activeReligion,
 }: CoursePickerModalProps) {
   const [creditsFilter, setCreditsFilter] = useState<CreditsFilter>("all")
-  const [prereqWarning, setPrereqWarning] = useState<{
-    courseName: string
-    names: string[]
-  } | null>(null)
 
   useEffect(() => {
     if (pickerSem !== null) {
       setCreditsFilter("all")
-      setPrereqWarning(null)
     }
   }, [pickerSem])
 
@@ -103,21 +95,6 @@ export default function CoursePickerModal({
   const filtered = basePool
     .filter((c) => (pickerType === "all" ? true : c.type === pickerType))
     .sort((a, b) => a.name.localeCompare(b.name))
-
-  const handleAdd = (course: Course) => {
-    const missing = evaluatePrerequisites(course, allPlan, pickerSem).filter(
-      (item) => item.status === "missing" || item.status === "warning",
-    )
-    if (missing.length > 0) {
-      setPrereqWarning({
-        courseName: course.name,
-        names: [...new Set(missing.map((item) => item.node.name))],
-      })
-      return
-    }
-    setPrereqWarning(null)
-    onAddCourse(course)
-  }
 
   return (
     <ModalShell
@@ -162,10 +139,7 @@ export default function CoursePickerModal({
           <input
             type="text"
             value={pickerSearch}
-            onChange={(e) => {
-              setPrereqWarning(null)
-              setPickerSearch(e.target.value)
-            }}
+            onChange={(e) => setPickerSearch(e.target.value)}
             placeholder="Cari kode atau nama mata kuliah"
             aria-label="Cari mata kuliah"
             className="min-h-11 w-full rounded-xl border border-border bg-surface py-2 pl-10 pr-9 text-sm text-foreground placeholder:text-muted focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700"
@@ -174,10 +148,7 @@ export default function CoursePickerModal({
           {pickerSearch && (
             <button
               type="button"
-              onClick={() => {
-                setPrereqWarning(null)
-                setPickerSearch("")
-              }}
+              onClick={() => setPickerSearch("")}
               className="absolute right-1 top-1/2 inline-flex min-h-9 min-w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted hover:text-navy"
               aria-label="Hapus pencarian"
             >
@@ -241,19 +212,6 @@ export default function CoursePickerModal({
         </div>
       </div>
 
-      {prereqWarning && (
-        <div
-          role="alert"
-          className="border-b border-warning/30 bg-warning-bg px-4 py-3 text-xs text-warning"
-        >
-          <p className="font-semibold">Prasyarat belum direncanakan</p>
-          <p className="mt-1 leading-relaxed">
-            Sebelum mengambil {prereqWarning.courseName}, rencanakan mata kuliah
-            prasyarat terlebih dahulu: {prereqWarning.names.join(", ")}.
-          </p>
-        </div>
-      )}
-
       <div className="min-h-0 flex-1 space-y-2.5 overflow-y-auto p-4">
         {filtered.length === 0 ? (
           <div className="flex h-full min-h-44 flex-col items-center justify-center rounded-xl border border-border bg-background p-6 text-center">
@@ -314,11 +272,6 @@ export default function CoursePickerModal({
                     {isCompleted && (
                       <StatusLabel variant="success">Lulus</StatusLabel>
                     )}
-                    {isReligionBlocked && (
-                      <StatusLabel variant="warning">
-                        Agama {activeReligion}
-                      </StatusLabel>
-                    )}
                   </div>
                 </div>
 
@@ -338,7 +291,7 @@ export default function CoursePickerModal({
                   ) : (
                     <button
                       type="button"
-                      onClick={() => handleAdd(course)}
+                      onClick={() => onAddCourse(course)}
                       className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full brand-gradient px-4 text-xs font-semibold text-white transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />

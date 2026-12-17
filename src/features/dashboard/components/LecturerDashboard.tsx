@@ -161,7 +161,7 @@ function PreferencePanel({
         </StatusLabel>
       </div>
       <dl className="mt-4 border-t border-border pt-4">
-        <dt className="text-xs font-semibold text-muted">Deadline pengisian</dt>
+        <dt className="text-xs font-semibold text-muted">Deadline Pengisian</dt>
         <dd className="mt-1 text-sm font-medium text-foreground">
           {deadline || "Deadline belum ditetapkan."}
         </dd>

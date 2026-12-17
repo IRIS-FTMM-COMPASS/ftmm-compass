@@ -120,7 +120,7 @@ export default function DashboardMainPanel({
               <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
                 {dashboardData?.stats?.type === "lecturer"
                   ? "Jadwal Mengajar Dosen Minggu Ini"
-                  : "Jadwal Perkuliahan Minggu Ini"}
+                  : "Jadwal Perkuliahan"}
               </h3>
               {hasConflict && (
                 <span className="flex items-center gap-1 text-xs font-medium text-danger bg-danger/8 px-2 py-0.5 rounded-full border border-danger/20">

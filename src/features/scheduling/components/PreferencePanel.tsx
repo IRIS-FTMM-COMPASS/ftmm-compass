@@ -319,7 +319,7 @@ export default function PreferencePanel({
       .catch((cause) => {
         if (active)
           setSettingsError(
-            apiErrorMessage(cause, "Deadline pengisian tidak dapat dimuat."),
+            apiErrorMessage(cause, "Deadline Pengisian tidak dapat dimuat."),
           )
       })
 

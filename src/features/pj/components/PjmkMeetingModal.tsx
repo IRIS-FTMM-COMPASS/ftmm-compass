@@ -170,6 +170,7 @@ export default function PjmkMeetingModal({
       setClasses(next)
       setBaseline(JSON.stringify(next))
       setSaveSuccess("Rencana pertemuan berhasil disimpan.")
+      onClose()
     } catch (cause) {
       setSaveError(apiErrorMessage(cause, "Gagal menyimpan rencana pertemuan."))
     } finally {

@@ -2,12 +2,22 @@ import React from "react"
 import { GripVertical, Lock, X, Plus, BookOpen } from "lucide-react"
 import { cn } from "@/shared/utils"
 import { Course } from "@/shared/domain/models"
+import { BUILDER_COLOR_PALETTE } from "@/features/schedule-builder/builder"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import {
   PlacedCourse,
   SemesterState,
   isCompleted,
 } from "@/features/degree-planner/types"
+
+function coursePalette(course: Pick<PlacedCourse, "code" | "id">): string {
+  const key = course.code || course.id
+  let hash = 0
+  for (let index = 0; index < key.length; index += 1) {
+    hash = (hash * 31 + key.charCodeAt(index)) >>> 0
+  }
+  return BUILDER_COLOR_PALETTE[hash % BUILDER_COLOR_PALETTE.length]
+}
 
 interface PlannerCourseCardProps {
   course: PlacedCourse
@@ -67,12 +77,9 @@ export function PlannerCourseCard({
       onDragOver={(e) => onDragOver(e, sem, idx)}
       onDrop={(e) => onDrop(e, sem, idx)}
       className={cn(
-        "group relative flex cursor-pointer select-none flex-col gap-2 rounded-xl border bg-surface p-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700/60",
-
-        completed
-          ? "border-border bg-background"
-          : "border-border hover:border-navy/40",
-
+        "group relative flex cursor-pointer select-none flex-col gap-2 rounded-xl border p-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700/60",
+        coursePalette(course),
+        !completed && "hover:brightness-95",
         isDropTargetTop && "border-t-2 border-t-teal ring-2 ring-teal/20",
       )}
     >
@@ -160,6 +167,7 @@ interface SemesterColumnProps {
     fromSem: number | "bank"
     fromIndex?: number
   } | null
+  draggingMinSemester?: number
 
   dropTarget: {
     sem: number
@@ -196,6 +204,8 @@ export function SemesterColumn({
   state,
 
   dragging,
+
+  draggingMinSemester,
 
   dropTarget,
 
@@ -270,9 +280,19 @@ export function SemesterColumn({
               : "bg-background text-muted",
           )}
         >
-          {dragging.course.parity === "odd"
-            ? "Mata kuliah ini hanya dapat ditempatkan di semester ganjil (1, 3, 5, 7)."
-            : "Mata kuliah ini hanya dapat ditempatkan di semester genap (2, 4, 6, 8)."}
+          {(() => {
+            const minSemester = draggingMinSemester ?? dragging.course.semester
+            if (sem < minSemester) {
+              return `Mata kuliah ini baru tersedia mulai semester ${minSemester}, jadi belum dapat ditempatkan di semester ${sem}.`
+            }
+            return dragging.course.parity === "odd"
+              ? `Mata kuliah ini hanya dapat ditempatkan di semester ganjil (1, 3, 5, 7)${
+                  minSemester > 1 ? ` mulai semester ${minSemester}` : ""
+                }.`
+              : `Mata kuliah ini hanya dapat ditempatkan di semester genap (2, 4, 6, 8)${
+                  minSemester > 1 ? ` mulai semester ${minSemester}` : ""
+                }.`
+          })()}
         </div>
       )}
 
@@ -385,10 +405,13 @@ export function ElectiveCourseBank({
                 status: "planned",
               } as PlacedCourse)
             }
-            className="bg-surface rounded-xl border border-teal-500/40 p-3 cursor-pointer w-full sm:w-[196px] sm:flex-shrink-0 group hover:shadow-md hover:border-cyan-500 transition-all select-none focus-visible:ring-2 focus-visible:ring-blue-700"
+            className={cn(
+              coursePalette(course),
+              "rounded-xl border p-3 cursor-pointer w-full sm:w-[196px] sm:flex-shrink-0 group hover:brightness-95 transition-all select-none focus-visible:ring-2 focus-visible:ring-blue-700",
+            )}
           >
             <div className="flex items-start justify-between mb-1">
-              <span className="font-mono text-[10px] font-bold text-teal">
+              <span className="font-mono text-[10px] font-bold text-navy">
                 {course.code || course.id}
               </span>
               <div

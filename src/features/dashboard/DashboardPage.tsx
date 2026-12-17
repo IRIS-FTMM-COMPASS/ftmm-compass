@@ -1,5 +1,6 @@
 import { useAcademicPeriod } from "@/shared/academic-period/academic"
 import { useSession } from "@/features/auth/session"
+import CompassExploreSection from "@/features/dashboard/components/CompassExploreSection"
 import DashboardMainPanel from "@/features/dashboard/components/DashboardMainPanel"
 import DashboardStats from "@/features/dashboard/components/DashboardStats"
 import LecturerDashboard from "@/features/dashboard/components/LecturerDashboard"
@@ -51,6 +52,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
           retry={retry}
           onNavigate={onNavigate}
         />
+        <CompassExploreSection user={user} onNavigate={onNavigate} />
       </div>
     )
   }
@@ -116,6 +118,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         hasConflict={hasConflict}
         onNavigate={onNavigate}
       />
+      <CompassExploreSection user={user} onNavigate={onNavigate} />
     </div>
   )
 }
