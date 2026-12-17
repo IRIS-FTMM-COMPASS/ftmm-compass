@@ -116,7 +116,7 @@ export default function TimetableGrid({
 
   const hasConflict = conflictingItems.length > 0
 
-  const rowHeight = compact ? 38 : 44
+  const rowHeight = compact ? 40 : showSlotNumber ? 44 : 56
 
   const totalHeight = JAM_KE.length * rowHeight
 
@@ -569,7 +569,7 @@ export default function TimetableGrid({
 
                         showSlotNumber
                           ? "whitespace-nowrap"
-                          : "flex-col text-center leading-[1.15]",
+                          : "flex-col gap-1 px-1 py-1.5 text-center leading-tight",
                       )}
                     >
                       {showSlotNumber ? (

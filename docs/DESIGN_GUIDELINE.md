@@ -461,9 +461,11 @@ header kolom hari (font-heading semibold foreground, rata tengah, padding dan
 ukuran teks mengikuti header hari pada mode compact/non-compact). Dashboard
 memakai rel dua kolom `Jam ke | Pukul` selebar 216px (180px compact) dengan
 kolom Jam ke 64px (48px compact). Schedule Builder memakai
-`showSlotNumber={false}`: kolom `Jam ke` dihapus dan rel `Pukul` dipersempit
-menjadi 64px (56px compact) dengan rentang waktu dua baris (`07.00-` lalu
-`07.50`) sehingga lebar yang dibebaskan masuk ke kolom hari yang `flex-1`.
+`showSlotNumber={false}`: kolom `Jam ke` dihapus dan rel `Pukul`
+dipersempit menjadi 64px (56px compact) dengan rentang waktu dua baris
+(`07.00-` lalu `07.50`), tinggi baris 56px, padding vertikal `py-1.5`, dan
+jarak antar-baris `gap-1` sehingga teks tidak berdesakan; lebar yang
+dibebaskan masuk ke kolom hari yang `flex-1`.
 Papan jadwal di dashboard dan Schedule Builder memakai
 `internalScroll={false}`: tinggi papan mengikuti konten penuh dan yang bergeser
 hanya scrollbar halaman, bukan scrollbar internal papan. Header tabel jadwal
@@ -573,7 +575,15 @@ halaman, header ikut ter-scroll bersama konten.
   mingguan mendapat ruang terlebar. Nama mata kuliah pada kedua kartu adalah
   tombol yang membuka detail di Course Finder dengan tombol kembali
   `Kembali ke Schedule Builder`. Pilihan kelas kosong bertuliskan
-  `Belum ada kelas` tanpa em dash. Header panel kiri berjudul
+  `Belum ada kelas` tanpa em dash. Searchbar katalog memakai placeholder
+  `Cari mata kuliah`; filter katalog memakai dropdown `Semua Semester` dan
+  `Semester 1`–`Semester 8` (bukan tombol paritas). Label semester pada kartu
+  disingkat `SEM 1`, `SEM 2`, dst. Kartu `Mata Kuliah Dipilih` menempatkan
+  checkbox, kode MK, dan tombol hapus dalam satu baris sejajar, lalu nama MK
+  di baris berikutnya selebar kartu; dropdown pilih kelas memakai tinggi
+  `h-8` dan teks `text-xs` yang sama dengan tombol katalog. Tombol
+  `Tambah ke Jadwal`/`Sudah Dipilih` memakai `h-8`, `text-xs`, dan
+  `whitespace-nowrap` agar tetap satu baris. Header panel kiri berjudul
   `Mata Kuliah Dipilih` dengan `StatusLabel` total SKS; tombol daftar
   berlabel `Sudah Dipilih`.
 

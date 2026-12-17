@@ -56,41 +56,41 @@ export default function CartItemCard({
         !item.enabled && "opacity-60",
       )}
     >
-      <div className="flex items-start gap-2.5">
-        <input
-          type="checkbox"
-          checked={item.enabled}
-          onChange={(event) => onToggleEnabled(event.target.checked)}
-          aria-label={`Aktifkan ${item.code} di jadwal`}
-          className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-blue-700"
-        />
-        <div className="min-w-0 flex-1">
-          <p className="font-heading text-sm font-bold leading-tight">
+      <div className="space-y-1.5">
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={item.enabled}
+            onChange={(event) => onToggleEnabled(event.target.checked)}
+            aria-label={`Aktifkan ${item.code} di jadwal`}
+            className="h-4 w-4 shrink-0 cursor-pointer accent-blue-700"
+          />
+          <p className="min-w-0 flex-1 truncate font-heading text-sm font-bold leading-none">
             {item.code}
           </p>
-          {onOpenCourse ? (
-            <button
-              type="button"
-              onClick={onOpenCourse}
-              className="mt-0.5 block text-left text-sm leading-snug line-clamp-2 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 rounded"
-            >
-              {item.name}
-            </button>
-          ) : (
-            <p className="mt-0.5 text-sm leading-snug line-clamp-2">
-              {item.name}
-            </p>
-          )}
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label={`Hapus ${item.code} dari keranjang`}
+            title="Hapus dari keranjang"
+            className="-mr-1 flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/60 hover:text-danger"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={`Hapus ${item.code} dari keranjang`}
-          title="Hapus dari keranjang"
-          className="-my-2 -mr-2 flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/60 hover:text-danger"
-        >
-          <X className="h-4 w-4" />
-        </button>
+        {onOpenCourse ? (
+          <button
+            type="button"
+            onClick={onOpenCourse}
+            className="block w-full rounded text-left text-sm leading-snug line-clamp-2 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+          >
+            {item.name}
+          </button>
+        ) : (
+          <p className="w-full text-sm leading-snug line-clamp-2">
+            {item.name}
+          </p>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
@@ -98,7 +98,7 @@ export default function CartItemCard({
           {item.type}
         </StatusLabel>
         <StatusLabel variant="neutral" className={BUILDER_LABEL_CLASS}>
-          Semester {item.semester}
+          SEM {item.semester}
         </StatusLabel>
         <StatusLabel variant="neutral" className={BUILDER_LABEL_CLASS}>
           {item.credits} SKS
@@ -123,7 +123,7 @@ export default function CartItemCard({
           value={item.sectionId ?? ""}
           disabled={loading || noSections || !item.enabled}
           onChange={(event) => onSectionChange(event.target.value)}
-          className="min-h-11 w-full cursor-pointer rounded-xl border border-input bg-surface px-3 text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-8 w-full cursor-pointer rounded-xl border border-input bg-surface px-3 text-xs text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? (
             <option value="">Memuat kelas…</option>

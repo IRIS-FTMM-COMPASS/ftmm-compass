@@ -1,26 +1,19 @@
 import { useEffect, useMemo, useState } from "react"
-import { Check, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react"
+import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Search,
+} from "lucide-react"
 import type { Course } from "@/shared/domain/models"
+import { SEMESTERS } from "@/shared/domain/academics"
 import { cn } from "@/shared/utils"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import { BUILDER_LABEL_CLASS } from "../builder"
 
 const PAGE_SIZE = 6
-
-type ParityFilter = "all" | "odd" | "even"
-
-interface ParityOption {
-  value: ParityFilter
-  label: string
-}
-
-const PARITY_OPTIONS: ParityOption[] = [
-  { value: "all", label: "Semua" },
-
-  { value: "odd", label: "Ganjil" },
-
-  { value: "even", label: "Genap" },
-]
 
 interface CataloguePanelProps {
   courses: Course[]
@@ -42,19 +35,24 @@ export default function CataloguePanel({
 }: CataloguePanelProps) {
   const [query, setQuery] = useState("")
 
-  const [parity, setParity] = useState<ParityFilter>("all")
+  const [semesterFilter, setSemesterFilter] = useState("all")
 
   const [page, setPage] = useState(1)
 
   useEffect(() => {
     setPage(1)
-  }, [query, parity])
+  }, [query, semesterFilter])
 
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase()
 
     return courses.filter((course) => {
-      if (parity !== "all" && course.parity !== parity) return false
+      if (
+        semesterFilter !== "all" &&
+        course.semester !== Number(semesterFilter)
+      ) {
+        return false
+      }
 
       if (
         keyword &&
@@ -66,7 +64,7 @@ export default function CataloguePanel({
 
       return true
     })
-  }, [courses, query, parity])
+  }, [courses, query, semesterFilter])
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
 
@@ -95,34 +93,30 @@ export default function CataloguePanel({
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Cari kode atau nama MK"
+          placeholder="Cari mata kuliah"
           aria-label="Cari mata kuliah di katalog"
           className="min-h-11 w-full rounded-xl border border-input bg-surface py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
         />
       </div>
 
-      <div
-        className="flex flex-wrap items-center gap-2"
-        role="group"
-        aria-label="Filter paritas semester"
-      >
-        {PARITY_OPTIONS.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={parity === option.value}
-            onClick={() => setParity(option.value)}
-            className={cn(
-              "min-h-9 cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors",
-
-              parity === option.value
-                ? "brand-gradient text-white"
-                : "border border-border bg-surface text-foreground hover:bg-accent",
-            )}
-          >
-            {option.label}
-          </button>
-        ))}
+      <div className="relative">
+        <select
+          value={semesterFilter}
+          onChange={(event) => setSemesterFilter(event.target.value)}
+          aria-label="Filter semester"
+          className="min-h-11 w-full cursor-pointer appearance-none rounded-xl border border-input bg-surface py-2.5 pl-3 pr-9 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+        >
+          <option value="all">Semua Semester</option>
+          {SEMESTERS.map((semester) => (
+            <option key={semester} value={String(semester)}>
+              Semester {semester}
+            </option>
+          ))}
+        </select>
+        <ChevronDown
+          className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          aria-hidden="true"
+        />
       </div>
 
       <div className="space-y-2.5">
@@ -180,7 +174,7 @@ export default function CataloguePanel({
                     variant="neutral"
                     className={BUILDER_LABEL_CLASS}
                   >
-                    Semester {course.semester}
+                    SEM {course.semester}
                   </StatusLabel>
                   <StatusLabel
                     variant="neutral"
@@ -194,7 +188,7 @@ export default function CataloguePanel({
                   disabled={added}
                   onClick={() => onAdd(course)}
                   className={cn(
-                    "inline-flex min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition",
+                    "inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition",
 
                     added
                       ? "cursor-not-allowed border border-border bg-background text-muted"
@@ -203,12 +197,12 @@ export default function CataloguePanel({
                 >
                   {added ? (
                     <>
-                      <Check className="h-4 w-4" aria-hidden="true" />
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
                       Sudah Dipilih
                     </>
                   ) : (
                     <>
-                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       Tambah ke Jadwal
                     </>
                   )}
