@@ -325,7 +325,7 @@ export default function PjmkMeetingModal({
                         }
                         className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
                       >
-                        Salin dari Kelas {classes[0].section_code}
+                        Salin dari kelas {classes[0].section_code}
                       </button>
                     )}
                   </div>

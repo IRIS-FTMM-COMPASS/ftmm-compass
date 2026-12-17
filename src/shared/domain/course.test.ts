@@ -4,6 +4,7 @@ import {
   normalizeCourse,
   normalizeCourseType,
   normalizeProgramName,
+  toPrerequisiteNodes,
 } from "@/shared/domain/course"
 
 describe("normalizeCourse", () => {
@@ -63,5 +64,21 @@ describe("program normalization", () => {
   it("treats elective wording as Pilihan", () => {
     expect(normalizeCourseType("mata kuliah pilihan")).toBe("Pilihan")
     expect(normalizeCourseType("wajib")).toBe("Wajib")
+  })
+})
+
+describe("toPrerequisiteNodes", () => {
+  it("keeps the course and SKS requirement as separate nodes", () => {
+    const nodes = toPrerequisiteNodes([
+      "Agama Buddha I dan Lulus 88 sks",
+      "Minimal 95 SKS",
+    ])
+    expect(nodes.map((node) => node.name)).toEqual([
+      "Agama Buddha I",
+      "Minimal 88 SKS",
+      "Minimal 95 SKS",
+    ])
+    expect(nodes[1]?.isAdministrative).toBe(true)
+    expect(nodes[2]?.isAdministrative).toBe(true)
   })
 })

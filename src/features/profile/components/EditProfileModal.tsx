@@ -181,7 +181,7 @@ export default function EditProfileModal({
               disabled={isSaving}
               className="inline-flex min-h-9 w-full cursor-pointer items-center justify-center rounded-full brand-gradient px-4 text-xs font-semibold text-white transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {isSaving ? "Menyimpan..." : "Simpan Perubahan"}
+              {isSaving ? "Menyimpan..." : "Simpan perubahan"}
             </button>
           </div>
         </form>

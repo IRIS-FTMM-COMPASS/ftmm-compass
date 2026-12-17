@@ -36,6 +36,7 @@ import { exportStudyPlanPdf } from "@/features/degree-planner/utils/exportStudyP
 export type { PlacedCourse } from "@/features/degree-planner/types"
 
 const PICKER_REOPEN_KEY = "ftmm_degree_picker_reopen_sem"
+const INSPECT_REOPEN_KEY = "ftmm_degree_inspect_reopen"
 
 export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
   const planner = usePlanner()
@@ -168,6 +169,29 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
     sem: number
   } | null>(null)
 
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(INSPECT_REOPEN_KEY)
+      if (!raw) return
+      window.sessionStorage.removeItem(INSPECT_REOPEN_KEY)
+      const parsed = JSON.parse(raw) as {
+        course?: PlacedCourse
+        sem?: number
+      } | null
+      if (
+        parsed?.course &&
+        typeof parsed.course.name === "string" &&
+        typeof parsed.sem === "number" &&
+        parsed.sem >= 1 &&
+        parsed.sem <= MAX_PLAN_SEMESTER
+      ) {
+        setInspectCourse({ course: parsed.course, sem: parsed.sem })
+      }
+    } catch {
+      // sessionStorage atau payload rusak: kembali tanpa membuka modal detail.
+    }
+  }, [])
+
   const activeReligion = useMemo(() => {
     const completed = Object.values(completedBySemester).flat()
 
@@ -260,6 +284,14 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
         .flat()
         .reduce((sum, course) => sum + course.credits, 0),
     [displayPlan],
+  )
+
+  const totalPassedSks = useMemo(
+    () =>
+      Object.values(completedBySemester)
+        .flat()
+        .reduce((sum, course) => sum + course.credits, 0),
+    [completedBySemester],
   )
 
   const catalogByKey = useMemo(
@@ -953,6 +985,17 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
             : null
         }
         onOpenInCourseFinder={(c) => {
+          try {
+            window.sessionStorage.setItem(
+              INSPECT_REOPEN_KEY,
+              JSON.stringify({
+                course: c,
+                sem: inspectCourse?.sem ?? c.semester ?? 1,
+              }),
+            )
+          } catch {
+            // sessionStorage tidak tersedia: kembali tanpa membuka ulang modal.
+          }
           onNavigate?.("course-finder", {
             course: c,
             returnTo: "degree-planner",

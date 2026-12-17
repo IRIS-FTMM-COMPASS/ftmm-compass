@@ -35,7 +35,7 @@ export default function DraftNameDialog({
   const unchanged = isRename && trimmed === initialName.trim()
   const canConfirm = trimmed.length > 0 && !unchanged && !isSubmitting
   const title = isRename ? "Ganti Nama Skenario" : "Tambah Skenario Baru"
-  const confirmLabel = isRename ? "Simpan Nama" : "Tambah Skenario"
+  const confirmLabel = isRename ? "Simpan nama" : "Tambah skenario"
 
   const requestClose = () => {
     if (submittingRef.current) return
@@ -90,18 +90,13 @@ export default function DraftNameDialog({
       panelClassName="w-full max-w-md rounded-xl border border-border bg-surface p-6 space-y-4 shadow-2xl animate-in zoom-in-95 duration-200"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="space-y-1 text-center">
+        <div className="text-center">
           <h2
             id="draft-name-dialog-title"
             className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
           >
             {title}
           </h2>
-          <p className="text-sm text-muted">
-            {isRename
-              ? "Perbarui nama skenario agar mudah dikenali."
-              : "Masukkan nama untuk skenario baru Anda."}
-          </p>
         </div>
         <div className="space-y-1.5">
           <div className="flex items-center justify-between gap-2">
@@ -141,7 +136,7 @@ export default function DraftNameDialog({
             type="button"
             onClick={requestClose}
             disabled={isSubmitting}
-            className="min-h-9 w-full cursor-pointer rounded-full border border-secondary bg-secondary px-4 text-sm font-medium text-secondary-foreground transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-60"
+            className="min-h-9 w-full cursor-pointer rounded-full border border-secondary bg-secondary px-4 text-sm font-medium text-secondary-foreground transition-colors hover:border-danger/40 hover:bg-danger-bg hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-60"
           >
             Batal
           </button>

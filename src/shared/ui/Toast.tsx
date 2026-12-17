@@ -46,7 +46,7 @@ export default function Toast({
       <div
         role="status"
         aria-live="polite"
-        className="animate-in fade-in slide-in-from-bottom-2 rounded-full border border-border bg-surface px-5 py-3 text-sm font-medium text-foreground shadow-lg duration-200"
+        className="animate-in fade-in slide-in-from-bottom-2 rounded-full border border-navy-dark/20 bg-navy px-5 py-3 text-sm font-medium text-white shadow-xl duration-200"
       >
         {toast.message}
       </div>

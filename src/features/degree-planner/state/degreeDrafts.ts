@@ -526,7 +526,7 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
     if (!source) return false
     try {
       const created = await createWithName(
-        `${source.name} (Salinan)`,
+        `${source.name} (Salinan)`.slice(0, DRAFT_NAME_MAX_LENGTH),
         itemsFromPlan(source.plan),
       )
       const next = draftFromDto(created)

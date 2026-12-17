@@ -1,6 +1,6 @@
 import type { Course } from "@/shared/domain/models"
 
-export const DRAFT_NAME_MAX_LENGTH = 50
+export const DRAFT_NAME_MAX_LENGTH = 25
 
 export interface PlanCourse extends Course {
   status: "completed" | "planned"

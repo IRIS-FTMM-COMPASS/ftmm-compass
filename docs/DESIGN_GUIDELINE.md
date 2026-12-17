@@ -325,7 +325,7 @@ ikon `LogOut` tanpa teks `Keluar` (`min-h-9 min-w-11`, pil, hover merah pudar).
   `focus-visible` 2px pada token `--color-ring`.
 - Pesan error memakai teks warning/error per status (§2.4) dengan peran `role="alert"`;
   jangan menyampaikan error lewat warna saja — sertakan teks.
-- Panel demo/dev di halaman login adalah area pengembangan dan mengikuti style kartu yang sama.
+- Panel demo/dev di halaman login memakai kartu `rounded-2xl` berlatar `bg-blue-50/60` dengan header `Akun demo`, badge `Mode dev`, combobox `Dosen`, grid 3 kolom akun mahasiswa (`TSD`, `TRKB`, `RN`, `TI`, `TE`, `Budi`), dan baris akun `Admin`; tombol akun memakai permukaan putih berborder `border-blue-100` dengan tinggi minimum 40px dan state disabled yang jelas.
 
 ### 5.4 Kartu dan panel
 
@@ -513,11 +513,12 @@ halaman, header ikut ter-scroll bersama konten.
   netral dan berubah `danger` (merah) bila melebihi batas SKS. Kolom semester
   tidak menampilkan label ganjil/genap; kolom kosong hanya menampilkan tombol
   `Tambah Mata Kuliah`. Di atas papan tersedia keterangan `Jumlah SKS
-  Direncanakan` berukuran `text-base` dengan `StatusLabel` `X/Y SKS` (`Y` =
-  batas minimal lulus prodi: 144 untuk TSD, RN, TE dan 145 untuk TI, TRKB)
-  yang memakai varian `success` (hijau) saat `X >= Y`, varian `info` sebelum
-  memenuhi syarat, serta tombol `Tambah Semester` hingga maksimal 14 semester;
-  tombol `Validasi Rencana Studi` sudah dihapus.
+  Direncanakan` dan `Jumlah SKS Lulus` berdampingan berukuran `text-base`
+  dengan `StatusLabel` `X/Y SKS` (`Y` = batas minimal lulus prodi: 144 untuk
+  TSD, RN, TE dan 145 untuk TI, TRKB) yang memakai varian `success` (hijau)
+  saat `X >= Y`, varian `info` sebelum memenuhi syarat, serta tombol `Tambah
+  Semester` hingga maksimal 14 semester; tombol `Validasi Rencana Studi`
+  sudah dihapus.
 - Draft baru dan draft default pertama otomatis diisi MK `Wajib` program studi
   mahasiswa pada semester kurikulumnya (satu jenis agama dipilih otomatis dan
   dapat diganti/dihapus pengguna). Tombol `Reset` membuka dialog konfirmasi
@@ -560,15 +561,20 @@ halaman, header ikut ter-scroll bersama konten.
   fakultas, kartu KPI, deskripsi silabus, ikon subbagian, hitungan prasyarat,
   tombol `Hapus`/`Tutup` footer, atau teks kunci kurikulum. Field `Nilai akhir`
   memakai select `appearance-none` tanpa panah bawah. Tombol footer hanya
-  `Detail Mata Kuliah` (`brand-gradient`); header tetap memiliki tombol tutup
+  `Detail mata kuliah` (`brand-gradient`); header tetap memiliki tombol tutup
   ikon `X`. `Batalkan status lulus` mengembalikan MK ke semester asalnya di
   papan rencana, bukan menghapusnya. Validasi prasyarat menampilkan teks syarat
   sekali saja dalam Plus Jakarta Sans bold merah untuk status belum terpenuhi,
-  diikuti keterangan sesuai kasus (`Prasyarat belum terpenuhi`,
-  `Prasyarat sudah terpenuhi`, atau `Syarat administratif perlu dipenuhi`);
-  teks `* Perhatian...` dihapus. Tombol `Tandai Selesai` dan select nilai
-  dinonaktifkan bila semester MK melebihi semester mahasiswa saat ini atau ada
-  MK semester sebelumnya yang belum lulus, disertai alasan yang terlihat.
+  diikuti keterangan sesuai kasus (`Prasyarat belum terpenuhi.`,
+  `Prasyarat sudah terpenuhi.`, atau `Syarat administratif perlu dipenuhi.`);
+  prasyarat mata kuliah dianggap terpenuhi bila sudah berstatus lulus
+  (termasuk dari semester yang sama/lebih akhir) atau ditempatkan di semester
+  sebelumnya, dan syarat SKS dihitung dari total SKS mata kuliah berstatus
+  lulus (atau SKS MK Pilihan untuk syarat `MK Pilihan`). Teks `* Perhatian...`
+  dihapus. Tombol `Tandai selesai` dan select nilai dinonaktifkan bila semester
+  MK melebihi semester mahasiswa saat ini atau ada MK semester sebelumnya yang
+  belum lulus, disertai alasan yang terlihat. Kembali dari halaman detail mata
+  kuliah membuka kembali popup detail MK yang sebelumnya aktif.
 - Schedule Builder memakai header skenario yang sama dengan Degree Planner
   berjudul `Skenario Rencana Jadwal Kuliah` (draft lokal per perangkat, ganti
   nama draft, keterangan tersimpan, `Reset`, `Hapus`, `Salin Skenario`,
@@ -610,11 +616,15 @@ halaman, header ikut ter-scroll bersama konten.
   bersamaan dengan mata kuliah yang sudah dipilih.` Katalog juga menegakkan
   aturan satu jenis agama: setelah satu MK agama masuk `MK Dipilih`, tombol MK
   agama lain berubah menjadi disabled abu-abu bertuliskan `Agama Lain`.
-  Dialog tambah/ganti nama skenario memakai modal yang seragam dengan batas 50
+  Dialog tambah/ganti nama skenario memakai modal yang seragam dengan batas 25
   karakter, counter karakter, dan konfirmasi `Buang perubahan?` saat menutup
-  rename yang belum disimpan. Aksi tambah, salin, reset, ganti nama, dan hapus
-  menampilkan toast teks tanpa ikon selama beberapa detik; penghapusan skenario
-  aktif memilih skenario terbaru/terakhir dibuat. Tombol `Unduh Jadwal`
+  rename yang belum disimpan; tidak ada paragraf deskripsi di bawah judul,
+  tombol `Batal` berubah merah saat hover, dan label tombol memakai sentence
+  case (`Tambah skenario`, `Simpan nama`). Seluruh tombol popup di aplikasi
+  memakai sentence case dan tombol pembatalan popup berubah merah saat hover.
+  Aksi tambah, salin, reset, ganti nama, dan hapus menampilkan toast teks
+  tanpa ikon berlatar solid `bg-navy` dengan teks putih selama beberapa detik;
+  penghapusan skenario aktif memilih skenario terbaru/terakhir dibuat. Tombol `Unduh Jadwal`
   menghasilkan PDF papan jadwal mingguan (hari sebagai kolom, jam sebagai baris,
   kotak MK berwarna, jalur bentrok berdampingan). Degree Planner menyediakan
   tombol `Unduh Rencana Studi` di kiri `Tambah Semester` yang menghasilkan PDF
@@ -668,7 +678,7 @@ halaman, header ikut ter-scroll bersama konten.
 
 - Halaman rekap memakai judul `Rekap Hasil Survei Mata Kuliah Pilihan` dengan
   label periode bergaya `StatusLabel` info, tanpa paragraf monitoring; tombol
-  `Export CSV` berupa pil putih berborder dengan hover `bg-accent`. Ketiga KPI
+  `Unduh CSV` berupa pil putih berborder dengan hover `bg-accent`. Ketiga KPI
   memakai angka gradasi brand dengan satuan muted: `X Mahasiswa`,
   `X Mata Kuliah Pilihan` (label `Mata Kuliah Pilihan Qualified (≥ 15 Peminat)`),
   dan `X Kelas` (label `Total Proyeksi Kelas Mata Kuliah Pilihan`). Kolom Semester, SKS,

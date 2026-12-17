@@ -29,9 +29,9 @@ interface CourseInspectModalProps {
 const PASSING_GRADES = ["A", "AB", "B", "BC", "C", "D"]
 
 function prerequisiteCaption(status: PrerequisiteStatus["status"]): string {
-  if (status === "satisfied") return "Prasyarat sudah terpenuhi"
-  if (status === "administrative") return "Syarat administratif perlu dipenuhi"
-  return "Prasyarat belum terpenuhi"
+  if (status === "satisfied") return "Prasyarat sudah terpenuhi."
+  if (status === "administrative") return "Syarat administratif perlu dipenuhi."
+  return "Prasyarat belum terpenuhi."
 }
 
 export default function CourseInspectModal({
@@ -185,7 +185,7 @@ export default function CourseInspectModal({
                     }}
                     className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full brand-gradient px-4 text-xs font-semibold text-white transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {isMutatingRecord ? "Menyimpan..." : "Tandai Selesai"}
+                    {isMutatingRecord ? "Menyimpan..." : "Tandai selesai"}
                   </button>
                 </div>
               )
@@ -289,7 +289,7 @@ export default function CourseInspectModal({
             }}
             className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full brand-gradient px-4 text-xs font-semibold text-white transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
           >
-            Detail Mata Kuliah
+            Detail mata kuliah
           </button>
         </div>
       )}

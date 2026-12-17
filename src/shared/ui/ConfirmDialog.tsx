@@ -215,7 +215,7 @@ export default function ConfirmDialog({
           type="button"
           onClick={handleClose}
           disabled={isBusy}
-          className="min-h-9 w-full rounded-full border border-secondary bg-secondary px-4 text-sm font-medium text-secondary-foreground transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-60 cursor-pointer"
+          className="min-h-9 w-full rounded-full border border-secondary bg-secondary px-4 text-sm font-medium text-secondary-foreground transition-colors hover:border-danger/40 hover:bg-danger-bg hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-60 cursor-pointer"
         >
           {cancelLabel}
         </button>

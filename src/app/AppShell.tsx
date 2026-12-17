@@ -651,7 +651,7 @@ export default function AppShell() {
             </p>
           }
           cancelLabel="Batal"
-          confirmLabel="Ya, Keluar"
+          confirmLabel="Ya, keluar"
           tone="danger"
           panelClassName="max-w-sm"
           overlayClassName="bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"

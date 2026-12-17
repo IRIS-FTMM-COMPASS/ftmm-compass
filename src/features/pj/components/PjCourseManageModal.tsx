@@ -950,7 +950,7 @@ export default function PjCourseManageModal({
                       ) : (
                         <Plus aria-hidden className="h-3.5 w-3.5" />
                       )}
-                      {isAdding ? "Menambahkan..." : "Tambah Pengajar"}
+                      {isAdding ? "Menambahkan..." : "Tambah pengajar"}
                     </button>
                   </form>
                 )}

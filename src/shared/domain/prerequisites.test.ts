@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest"
-import { unmetPrerequisiteNames } from "@/shared/domain/prerequisites"
+import {
+  evaluatePrerequisites,
+  unmetPrerequisiteNames,
+} from "@/shared/domain/prerequisites"
 
 const course = {
   prerequisites: [{ id: "Kalkulus I", name: "Kalkulus I" }],
@@ -36,5 +39,21 @@ describe("unmetPrerequisiteNames", () => {
       ],
     }
     expect(unmetPrerequisiteNames(course, plan, 3)).toEqual(["Kalkulus I"])
+  })
+
+  it("treats a passed prerequisite as satisfied in any semester", () => {
+    const plan = {
+      3: [
+        {
+          id: "TSD101",
+          code: "TSD101",
+          name: "Kalkulus I",
+          status: "completed",
+          credits: 3,
+          type: "Wajib",
+        },
+      ],
+    }
+    expect(evaluatePrerequisites(course, plan, 3)[0]?.status).toBe("satisfied")
   })
 })

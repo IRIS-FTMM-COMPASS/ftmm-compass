@@ -369,7 +369,7 @@ export default function ScheduleBuilderPage({
       )
       if (!source) return prev
       const copy = createBuilderDraft(
-        `${source.name} (Salinan)`,
+        `${source.name} (Salinan)`.slice(0, DRAFT_NAME_MAX_LENGTH),
         source.items.map((item) => ({ ...item })),
       )
       return {
