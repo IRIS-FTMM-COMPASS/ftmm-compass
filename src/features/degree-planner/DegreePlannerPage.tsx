@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react"
-import { Plus } from "lucide-react"
+import { Download, Plus } from "lucide-react"
 import { Course } from "@/shared/domain/models"
 import {
   MAX_PLAN_SEMESTER,
@@ -15,6 +15,7 @@ import {
   canDrop,
   courseKey,
   dropWarningMessage,
+  markPassedBlockReason,
 } from "@/features/degree-planner/types"
 import PlannerHeader from "@/features/degree-planner/components/PlannerHeader"
 import SemesterSwitcher from "@/features/degree-planner/components/SemesterSwitcher"
@@ -29,6 +30,8 @@ import StatusLabel from "@/shared/ui/StatusLabel"
 import { usePlanner } from "@/features/degree-planner/state/planner"
 import { useSession } from "@/features/auth/session"
 import { useDashboardData } from "@/features/dashboard/hooks/useDashboardData"
+import Toast, { useToast } from "@/shared/ui/Toast"
+import { exportStudyPlanPdf } from "@/features/degree-planner/utils/exportStudyPlanPdf"
 
 export type { PlacedCourse } from "@/features/degree-planner/types"
 
@@ -118,6 +121,10 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
 
   const [pendingResetDraft, setPendingResetDraft] = useState(false)
 
+  const [isExportingPlan, setIsExportingPlan] = useState(false)
+
+  const { toast, showToast, dismissToast } = useToast()
+
   const [activeRoadmapSem, setActiveRoadmapSem] = useState<number>(() =>
     Math.min(
       MAX_PLAN_SEMESTER,
@@ -175,6 +182,11 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
     return null
   }, [completedBySemester, plan])
 
+  const currentStudentSemester =
+    user?.role === "student"
+      ? Math.max(1, user?.student_profile?.current_semester ?? 1)
+      : null
+
   const visibleSemesters = useMemo(() => {
     const planMax = Object.keys(plan).reduce(
       (max, key) => Math.max(max, Number(key) || 0),
@@ -231,6 +243,16 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
 
     return merged
   }, [completedBySemester, plan])
+
+  const inspectPassBlockedReason = useMemo(() => {
+    if (!inspectCourse) return null
+    return markPassedBlockReason(
+      inspectCourse.sem,
+      currentStudentSemester,
+      displayPlan,
+      completedKeys,
+    )
+  }, [inspectCourse, currentStudentSemester, displayPlan, completedKeys])
 
   const totalPlannedSks = useMemo(
     () =>
@@ -682,6 +704,68 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
     />
   )
 
+  const handleDownloadStudyPlan = async () => {
+    if (isExportingPlan) return
+    setIsExportingPlan(true)
+    try {
+      const draftName =
+        drafts.find((draft) => draft.id === activeDraftId)?.name ||
+        "Rencana Studi"
+      const semesters = visibleSemesters.map((semester) => {
+        const entries = new Map<
+          string,
+          {
+            code: string
+            name: string
+            credits: number
+            type: string
+            status: string
+          }
+        >()
+        for (const course of completedBySemester[semester] ?? []) {
+          entries.set(courseKey(course), {
+            code: course.code || course.id,
+            name: course.name,
+            credits: course.credits,
+            type: course.type,
+            status: "Lulus",
+          })
+        }
+        for (const course of plan[semester] ?? []) {
+          const key = courseKey(course)
+          if (entries.has(key)) continue
+          entries.set(key, {
+            code: course.code || course.id,
+            name: course.name,
+            credits: course.credits,
+            type: course.type,
+            status: completedKeys.has(key) ? "Lulus" : "Direncanakan",
+          })
+        }
+        return {
+          semester,
+          courses: [...entries.values()].sort((a, b) =>
+            a.code.localeCompare(b.code),
+          ),
+        }
+      })
+      await exportStudyPlanPdf({
+        draftName,
+        studentName: user?.full_name,
+        programName:
+          user?.student_profile?.study_program ||
+          dashboardData?.study_program ||
+          "",
+        semesters,
+        totalSks: totalPlannedSks,
+      })
+    } catch {
+      showToast("Gagal mengunduh rencana studi. Coba lagi.")
+    } finally {
+      setIsExportingPlan(false)
+    }
+  }
+
   return (
     <div className="flex flex-col animate-in fade-in duration-500">
       <PlannerHeader
@@ -692,9 +776,18 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
         drafts={drafts}
         activeDraftId={activeDraftId}
         onSwitchDraft={switchDraft}
-        onCreateDraft={(name) => void createDraft(name)}
-        onRenameDraft={(name) => void renameDraft(name)}
-        onDuplicateDraft={duplicateCurrentDraft}
+        onCreateDraft={async (name) => {
+          const ok = await createDraft(name)
+          if (ok) showToast("Skenario baru berhasil ditambahkan.")
+        }}
+        onRenameDraft={async (name) => {
+          const ok = await renameDraft(name)
+          if (ok) showToast("Nama skenario berhasil diubah.")
+        }}
+        onDuplicateDraft={async () => {
+          const ok = await duplicateCurrentDraft()
+          if (ok) showToast("Skenario berhasil disalin.")
+        }}
         onDeleteDraft={setPendingDeleteDraftId}
         onResetDraft={() => setPendingResetDraft(true)}
         isSaving={isSaving}
@@ -721,28 +814,40 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
             {totalPlannedSks}/{minGraduationSks} SKS
           </StatusLabel>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            const next = Math.min(
-              MAX_PLAN_SEMESTER,
-              visibleSemesters.length + 1,
-            )
-            if (next === visibleSemesters.length) return
-            setSemesterLimit(next)
-            setActiveRoadmapSem(next)
-          }}
-          disabled={visibleSemesters.length >= MAX_PLAN_SEMESTER}
-          title={
-            visibleSemesters.length >= MAX_PLAN_SEMESTER
-              ? "Maksimal 14 semester"
-              : "Tambah semester rencana studi"
-          }
-          className="flex min-h-9 w-fit cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          Tambah Semester
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleDownloadStudyPlan()}
+            disabled={isExportingPlan}
+            title="Unduh rencana studi dalam format PDF"
+            className="flex min-h-9 w-fit cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            {isExportingPlan ? "Menyiapkan PDF..." : "Unduh Rencana Studi"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const next = Math.min(
+                MAX_PLAN_SEMESTER,
+                visibleSemesters.length + 1,
+              )
+              if (next === visibleSemesters.length) return
+              setSemesterLimit(next)
+              setActiveRoadmapSem(next)
+            }}
+            disabled={visibleSemesters.length >= MAX_PLAN_SEMESTER}
+            title={
+              visibleSemesters.length >= MAX_PLAN_SEMESTER
+                ? "Maksimal 14 semester"
+                : "Tambah semester rencana studi"
+            }
+            className="flex min-h-9 w-fit cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            Tambah Semester
+          </button>
+        </div>
       </div>
 
       <SemesterSwitcher
@@ -804,7 +909,11 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
         currentSem={inspectCourse ? inspectCourse.sem : 1}
         allPlan={displayPlan}
         onClose={() => setInspectCourse(null)}
+        passBlockedReason={inspectPassBlockedReason}
         onMarkPassed={async (course, grade) => {
+          if (inspectPassBlockedReason) {
+            return { ok: false, error: inspectPassBlockedReason }
+          }
           const result = await markPassed(course.code || course.id, grade)
 
           if (result.ok) setInspectCourse(null)
@@ -844,7 +953,10 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
             : null
         }
         onOpenInCourseFinder={(c) => {
-          onNavigate?.("course-finder", { course: c })
+          onNavigate?.("course-finder", {
+            course: c,
+            returnTo: "degree-planner",
+          })
         }}
       />
 
@@ -873,9 +985,11 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
           confirmLabel="Reset skenario"
           tone="danger"
           onConfirm={async () => {
-            await resetCurrentDraft()
+            const ok = await resetCurrentDraft()
 
             setPendingResetDraft(false)
+
+            if (ok) showToast("Skenario berhasil direset.")
           }}
           onCancel={() => setPendingResetDraft(false)}
         />
@@ -894,13 +1008,17 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
           confirmLabel="Hapus skenario"
           tone="danger"
           onConfirm={async () => {
-            await deleteDraft(pendingDeleteDraftId)
+            const ok = await deleteDraft(pendingDeleteDraftId)
 
             setPendingDeleteDraftId(null)
+
+            if (ok) showToast("Skenario berhasil dihapus.")
           }}
           onCancel={() => setPendingDeleteDraftId(null)}
         />
       )}
+
+      <Toast toast={toast} onDismiss={dismissToast} />
     </div>
   )
 }

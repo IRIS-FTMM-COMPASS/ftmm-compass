@@ -1,5 +1,7 @@
 import type { Course } from "@/shared/domain/models"
 
+export const DRAFT_NAME_MAX_LENGTH = 50
+
 export interface PlanCourse extends Course {
   status: "completed" | "planned"
 }
@@ -10,6 +12,7 @@ export interface DegreePlanDraft {
   status: "draft" | "active" | "archived"
   plan: Record<number, PlanCourse[]>
   updatedAt: string
+  createdAt?: string
 }
 
 export interface DegreePlanCourseItem {

@@ -17,7 +17,10 @@ import {
 } from "@/shared/domain/course"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import StatusLabel from "@/shared/ui/StatusLabel"
+import Toast, { useToast } from "@/shared/ui/Toast"
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
+import { DRAFT_NAME_MAX_LENGTH } from "@/shared/domain/plan"
+import { exportSchedulePdf } from "@/features/schedule-builder/utils/exportSchedulePdf"
 import {
   activeCartParity,
   buildBuilderSchedule,
@@ -54,6 +57,10 @@ export default function ScheduleBuilderPage({
     string | null
   >(null)
   const [pendingResetDraft, setPendingResetDraft] = useState(false)
+
+  const [isExportingSchedule, setIsExportingSchedule] = useState(false)
+
+  const { toast, showToast, dismissToast } = useToast()
 
   const { drafts, activeDraftId } = workspace
   const activeDraft =
@@ -331,15 +338,18 @@ export default function ScheduleBuilderPage({
   }
 
   const handleCreateDraft = (name: string) => {
-    const draft = createBuilderDraft(name)
+    const draft = createBuilderDraft(
+      name.trim().slice(0, DRAFT_NAME_MAX_LENGTH),
+    )
     commitWorkspace((prev) => ({
       activeDraftId: draft.id,
       drafts: [...prev.drafts, draft],
     }))
+    showToast("Skenario baru berhasil ditambahkan.")
   }
 
   const handleRenameDraft = (name: string) => {
-    const trimmed = name.trim()
+    const trimmed = name.trim().slice(0, DRAFT_NAME_MAX_LENGTH)
     if (!trimmed) return
     commitWorkspace((prev) => ({
       ...prev,
@@ -349,6 +359,7 @@ export default function ScheduleBuilderPage({
           : draft,
       ),
     }))
+    showToast("Nama skenario berhasil diubah.")
   }
 
   const handleDuplicateDraft = () => {
@@ -366,6 +377,7 @@ export default function ScheduleBuilderPage({
         drafts: [...prev.drafts, copy],
       }
     })
+    showToast("Skenario berhasil disalin.")
   }
 
   const handleConfirmDelete = () => {
@@ -374,18 +386,41 @@ export default function ScheduleBuilderPage({
     commitWorkspace((prev) => {
       if (prev.drafts.length <= 1) return prev
       const remaining = prev.drafts.filter((draft) => draft.id !== draftId)
+      const newest = remaining[remaining.length - 1]
       return {
         activeDraftId:
-          prev.activeDraftId === draftId ? remaining[0].id : prev.activeDraftId,
+          prev.activeDraftId === draftId ? newest.id : prev.activeDraftId,
         drafts: remaining,
       }
     })
     setPendingDeleteDraftId(null)
+    showToast("Skenario berhasil dihapus.")
   }
 
   const handleConfirmReset = () => {
     updateCart([])
     setPendingResetDraft(false)
+    showToast("Skenario berhasil direset.")
+  }
+
+  const handleDownloadSchedule = async () => {
+    if (isExportingSchedule) return
+    setIsExportingSchedule(true)
+    try {
+      await exportSchedulePdf({
+        draftName: activeDraft?.name || "Jadwal Semester 1",
+        schedule,
+        cart: cart.map((item) => ({
+          code: item.code,
+          colorIndex: item.colorIndex,
+          credits: item.credits,
+        })),
+      })
+    } catch {
+      showToast("Gagal mengunduh jadwal. Coba lagi.")
+    } finally {
+      setIsExportingSchedule(false)
+    }
   }
 
   const handleOpenCourseByCode = (code: string) => {
@@ -522,11 +557,12 @@ export default function ScheduleBuilderPage({
               </h3>
               <button
                 type="button"
-                onClick={() => window.print()}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary hover:text-navy print:hidden"
+                onClick={() => void handleDownloadSchedule()}
+                disabled={isExportingSchedule}
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 print:hidden"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
-                Unduh Jadwal
+                {isExportingSchedule ? "Menyiapkan PDF..." : "Unduh Jadwal"}
               </button>
             </div>
             <TimetableGrid
@@ -606,6 +642,8 @@ export default function ScheduleBuilderPage({
           onCancel={() => setPendingResetDraft(false)}
         />
       )}
+
+      <Toast toast={toast} onDismiss={dismissToast} />
     </div>
   )
 }

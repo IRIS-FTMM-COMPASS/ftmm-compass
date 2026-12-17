@@ -2,7 +2,10 @@ import { useState } from "react"
 import { X } from "lucide-react"
 import { cn } from "@/shared/utils"
 import { PlacedCourse, isCompleted } from "@/features/degree-planner/types"
-import { evaluatePrerequisites } from "@/shared/domain/prerequisites"
+import {
+  evaluatePrerequisites,
+  type PrerequisiteStatus,
+} from "@/shared/domain/prerequisites"
 import ModalShell from "@/shared/ui/course/ModalShell"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import WorkloadGrid from "@/shared/ui/course/WorkloadGrid"
@@ -20,9 +23,16 @@ interface CourseInspectModalProps {
   onUnmarkPassed?: (recordId: string) => Promise<boolean>
   isMutatingRecord?: boolean
   completedGrade?: string | null
+  passBlockedReason?: string | null
 }
 
 const PASSING_GRADES = ["A", "AB", "B", "BC", "C", "D"]
+
+function prerequisiteCaption(status: PrerequisiteStatus["status"]): string {
+  if (status === "satisfied") return "Prasyarat sudah terpenuhi"
+  if (status === "administrative") return "Syarat administratif perlu dipenuhi"
+  return "Prasyarat belum terpenuhi"
+}
 
 export default function CourseInspectModal({
   course,
@@ -42,6 +52,8 @@ export default function CourseInspectModal({
   isMutatingRecord,
 
   completedGrade,
+
+  passBlockedReason,
 }: CourseInspectModalProps) {
   const [grade, setGrade] = useState("A")
 
@@ -52,10 +64,6 @@ export default function CourseInspectModal({
   const completed = isCompleted(course)
 
   const evaluatedPrereqs = evaluatePrerequisites(course, allPlan, currentSem)
-
-  const hasPrereqIssues = evaluatedPrereqs.some(
-    (item) => item.status === "missing" || item.status === "warning",
-  )
 
   return (
     <ModalShell
@@ -146,7 +154,7 @@ export default function CourseInspectModal({
                     id="record-grade"
                     value={grade}
                     onChange={(e) => setGrade(e.target.value)}
-                    disabled={isMutatingRecord}
+                    disabled={isMutatingRecord || Boolean(passBlockedReason)}
                     aria-label="Nilai akhir"
                     className="min-h-11 w-20 cursor-pointer appearance-none rounded-xl border border-border bg-surface px-3 text-center text-sm font-semibold text-foreground focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
@@ -158,8 +166,12 @@ export default function CourseInspectModal({
                   </select>
                   <button
                     type="button"
-                    disabled={isMutatingRecord}
+                    disabled={isMutatingRecord || Boolean(passBlockedReason)}
                     onClick={async () => {
+                      if (passBlockedReason) {
+                        setActionError(passBlockedReason)
+                        return
+                      }
                       setActionError(null)
 
                       const result = await onMarkPassed(course, grade)
@@ -177,6 +189,14 @@ export default function CourseInspectModal({
                   </button>
                 </div>
               )
+            )}
+            {!completed && passBlockedReason && (
+              <p
+                role="status"
+                className="mt-2 text-xs font-medium leading-relaxed text-danger"
+              >
+                {passBlockedReason}
+              </p>
             )}
             {actionError && (
               <p role="alert" className="mt-2 text-xs text-danger">
@@ -207,45 +227,53 @@ export default function CourseInspectModal({
             </div>
           ) : (
             <div className="space-y-2">
-              {evaluatedPrereqs.map((item, idx) => (
-                <div
-                  key={`${item.node.id}-${idx}`}
-                  className={cn(
-                    "rounded-xl border p-3 text-xs transition-colors",
+              {evaluatedPrereqs.map((item, idx) => {
+                const unmet =
+                  item.status === "missing" || item.status === "warning"
+                return (
+                  <div
+                    key={`${item.node.id}-${idx}`}
+                    className={cn(
+                      "rounded-xl border p-3 transition-colors",
 
-                    item.status === "satisfied" &&
-                      "border-success/30 bg-success-bg/50 text-foreground",
+                      item.status === "satisfied" &&
+                        "border-success/30 bg-success-bg",
 
-                    item.status === "warning" &&
-                      "border-warning/30 bg-warning-bg/60 text-foreground",
+                      unmet && "border-danger/30 bg-danger-bg",
 
-                    item.status === "missing" &&
-                      "border-danger/30 bg-danger-bg/60 text-danger",
+                      item.status === "administrative" &&
+                        "border-border bg-background",
+                    )}
+                  >
+                    <p
+                      className={cn(
+                        "font-heading text-sm font-bold leading-snug",
 
-                    item.status === "administrative" &&
-                      "border-border bg-background text-foreground",
-                  )}
-                >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="font-mono text-[11px] font-bold">
-                      {item.node.id}
-                    </span>
-                    <span className="font-medium text-foreground">
-                      {item.node.name}
-                    </span>
+                        unmet && "text-danger",
+
+                        item.status === "satisfied" && "text-success",
+
+                        item.status === "administrative" && "text-foreground",
+                      )}
+                    >
+                      {item.node.name || item.node.id}
+                    </p>
+                    <p
+                      className={cn(
+                        "mt-1 text-xs leading-relaxed",
+
+                        unmet && "text-danger",
+
+                        item.status === "satisfied" && "text-success",
+
+                        item.status === "administrative" && "text-muted",
+                      )}
+                    >
+                      {prerequisiteCaption(item.status)}
+                    </p>
                   </div>
-                  <p className="mt-1 leading-relaxed opacity-80">
-                    {item.detail}
-                  </p>
-                </div>
-              ))}
-
-              {hasPrereqIssues && (
-                <p className="text-xs text-danger">
-                  * Perhatian: Mengambil matkul sebelum prasyarat selesai
-                  berpotensi melanggar aturan KRS FTMM.
-                </p>
-              )}
+                )
+              })}
             </div>
           )}
         </div>

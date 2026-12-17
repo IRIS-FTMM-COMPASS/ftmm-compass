@@ -475,8 +475,9 @@ halaman, header ikut ter-scroll bersama konten.
 ### 5.11 Halaman Survei Mata Kuliah Pilihan
 
 - Header mengikuti pola Preferensi Jadwal (judul besar di kiri, deskripsi di
-  bawahnya, tombol pill `Kembali ke Dashboard` di kanan atas), dilanjutkan
-  kotak notice periode dan deadline pengisian dari periode polling aktif.
+  bawahnya, tombol pill `Kembali` di kanan atas yang kembali ke halaman
+  sebelumnya lewat riwayat navigasi), dilanjutkan kotak notice periode dan
+  deadline pengisian dari periode polling aktif.
 - Isi halaman satu kartu pertanyaan putih `rounded-xl`: multicheck MK Pilihan
   berpeluang dibuka pada semester target (paritas periode, prodi mahasiswa
   atau cakupan fakultas/universitas, MK aktif) dengan baris `Other:` plus
@@ -550,6 +551,9 @@ halaman, header ikut ter-scroll bersama konten.
   semester sebelumnya, modal menampilkan peringatan berisi nama mata kuliah
   prasyarat tanpa memblokir penambahan; footer `Tekan Esc...`/`Selesai` sudah
   dihapus.
+- Semua tombol kembali universal (detail mata kuliah, Survei, Preferensi
+  Jadwal) memakai riwayat navigasi sehingga kembali ke halaman persis yang
+  sebelumnya dibuka, bukan tujuan statis.
 - Popup detail MK pada papan rencana (klik kartu) memakai header judul
   bergradasi brand dan label `StatusLabel` untuk tipe, SKS, dan status, lalu
   keterangan `Ditempatkan di semester X` tanpa ganjil/genap; tanpa label prodi,
@@ -558,7 +562,13 @@ halaman, header ikut ter-scroll bersama konten.
   memakai select `appearance-none` tanpa panah bawah. Tombol footer hanya
   `Detail Mata Kuliah` (`brand-gradient`); header tetap memiliki tombol tutup
   ikon `X`. `Batalkan status lulus` mengembalikan MK ke semester asalnya di
-  papan rencana, bukan menghapusnya.
+  papan rencana, bukan menghapusnya. Validasi prasyarat menampilkan teks syarat
+  sekali saja dalam Plus Jakarta Sans bold merah untuk status belum terpenuhi,
+  diikuti keterangan sesuai kasus (`Prasyarat belum terpenuhi`,
+  `Prasyarat sudah terpenuhi`, atau `Syarat administratif perlu dipenuhi`);
+  teks `* Perhatian...` dihapus. Tombol `Tandai Selesai` dan select nilai
+  dinonaktifkan bila semester MK melebihi semester mahasiswa saat ini atau ada
+  MK semester sebelumnya yang belum lulus, disertai alasan yang terlihat.
 - Schedule Builder memakai header skenario yang sama dengan Degree Planner
   berjudul `Skenario Rencana Jadwal Kuliah` (draft lokal per perangkat, ganti
   nama draft, keterangan tersimpan, `Reset`, `Hapus`, `Salin Skenario`,
@@ -600,6 +610,15 @@ halaman, header ikut ter-scroll bersama konten.
   bersamaan dengan mata kuliah yang sudah dipilih.` Katalog juga menegakkan
   aturan satu jenis agama: setelah satu MK agama masuk `MK Dipilih`, tombol MK
   agama lain berubah menjadi disabled abu-abu bertuliskan `Agama Lain`.
+  Dialog tambah/ganti nama skenario memakai modal yang seragam dengan batas 50
+  karakter, counter karakter, dan konfirmasi `Buang perubahan?` saat menutup
+  rename yang belum disimpan. Aksi tambah, salin, reset, ganti nama, dan hapus
+  menampilkan toast teks tanpa ikon selama beberapa detik; penghapusan skenario
+  aktif memilih skenario terbaru/terakhir dibuat. Tombol `Unduh Jadwal`
+  menghasilkan PDF papan jadwal mingguan (hari sebagai kolom, jam sebagai baris,
+  kotak MK berwarna, jalur bentrok berdampingan). Degree Planner menyediakan
+  tombol `Unduh Rencana Studi` di kiri `Tambah Semester` yang menghasilkan PDF
+  tabel per semester.
 
 ### 5.13 Panel notifikasi
 

@@ -192,9 +192,11 @@ export interface PreferencePageGuard {
 
 export default function PreferencePanel({
   onNavigate,
+  onBack,
   registerGuard,
 }: {
   onNavigate?: (page: string) => void
+  onBack?: () => void
   registerGuard?: (guard: PreferencePageGuard | null) => void
 }) {
   const { user } = useSession()
@@ -610,13 +612,14 @@ export default function PreferencePanel({
             Tentukan jam yang Anda utamakan untuk mengajar.
           </p>
         </div>
-        {onNavigate && (
+        {(onNavigate || onBack) && (
           <button
             type="button"
             onClick={() =>
               requestDispose(() => {
                 registerGuard?.(null)
-                onNavigate("dashboard")
+                if (onBack) onBack()
+                else onNavigate?.("dashboard")
               })
             }
             className={cn(
@@ -624,8 +627,7 @@ export default function PreferencePanel({
               "border border-border bg-surface text-navy hover:bg-accent",
             )}
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Kembali ke
-            Dashboard
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Kembali
           </button>
         )}
       </header>

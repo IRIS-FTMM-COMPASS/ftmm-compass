@@ -454,6 +454,7 @@ def to_response(plan: DegreePlan) -> DegreePlanResponse:
         id=str(plan.degree_plan_id),
         name=plan.plan_name,
         status=plan.status,
+        created_at=plan.created_at,
         updated_at=plan.updated_at,
         items=items,
     )

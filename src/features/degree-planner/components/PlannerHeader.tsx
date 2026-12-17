@@ -1,3 +1,4 @@
+import { useState } from "react"
 import { type AuthUser } from "@/features/auth/authService"
 import {
   Sparkles,
@@ -14,6 +15,7 @@ import {
 } from "lucide-react"
 import { PlacedCourse } from "@/features/degree-planner/types"
 import type { DegreePlanDraft } from "@/shared/domain/plan"
+import DraftNameDialog from "@/features/degree-planner/components/DraftNameDialog"
 
 interface PlannerHeaderProps {
   appliedSummary?: {
@@ -38,9 +40,9 @@ interface PlannerHeaderProps {
   storage?: "server" | "perangkat"
   draftNamePrefix?: string
   onSwitchDraft?: (draftId: string) => void
-  onCreateDraft?: (name: string) => void
-  onRenameDraft?: (name: string) => void
-  onDuplicateDraft?: () => void
+  onCreateDraft?: (name: string) => void | Promise<void>
+  onRenameDraft?: (name: string) => void | Promise<void>
+  onDuplicateDraft?: () => void | Promise<void>
   onDeleteDraft?: (draftId: string) => void
   saveError?: string | null
   onRetrySave?: () => void
@@ -82,6 +84,11 @@ export default function PlannerHeader({
 
   onRetrySave,
 }: PlannerHeaderProps) {
+  const [nameDialog, setNameDialog] = useState<{
+    mode: "create" | "rename"
+    initialName: string
+  } | null>(null)
+
   const nextDraftName = (): string => {
     const prefix = draftNamePrefix.trim() || "Rencana Studi"
     const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
@@ -202,11 +209,7 @@ export default function PlannerHeader({
                       const current =
                         drafts.find((draft) => draft.id === activeDraftId)
                           ?.name || `${draftNamePrefix} 1`
-                      const name = window.prompt(
-                        "Ganti nama skenario / draft:",
-                        current,
-                      )
-                      if (name && name.trim()) onRenameDraft(name.trim())
+                      setNameDialog({ mode: "rename", initialName: current })
                     }}
                     title="Ganti nama skenario"
                     aria-label="Ganti nama skenario"
@@ -302,16 +305,12 @@ export default function PlannerHeader({
               {onCreateDraft && (
                 <button
                   type="button"
-                  onClick={() => {
-                    const name = window.prompt(
-                      "Nama skenario / draft baru:",
-                      nextDraftName(),
-                    )
-
-                    if (name && name.trim()) {
-                      onCreateDraft(name.trim())
-                    }
-                  }}
+                  onClick={() =>
+                    setNameDialog({
+                      mode: "create",
+                      initialName: nextDraftName(),
+                    })
+                  }
                   title="Buat skenario rencana studi baru"
                   aria-label="Buat skenario rencana studi baru"
                   className="flex min-h-9 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full brand-gradient px-3 text-xs font-semibold text-white transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
@@ -342,6 +341,21 @@ export default function PlannerHeader({
             </button>
           )}
         </div>
+      )}
+
+      {nameDialog && (
+        <DraftNameDialog
+          mode={nameDialog.mode}
+          initialName={nameDialog.initialName}
+          onClose={() => setNameDialog(null)}
+          onConfirm={async (name) => {
+            if (nameDialog.mode === "rename") {
+              await onRenameDraft?.(name)
+              return
+            }
+            await onCreateDraft?.(name)
+          }}
+        />
       )}
 
       {dragging && (

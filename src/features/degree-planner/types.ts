@@ -18,6 +18,45 @@ export const courseKey = (course: CourseKeySource): string =>
 export const isCompleted = (c: PlacedCourse): boolean =>
   c.status === "completed"
 
+export function markPassedBlockReason(
+  courseSemester: number,
+  currentStudentSemester: number | null,
+  allPlan: Record<number, PlacedCourse[]>,
+  completedKeys: ReadonlySet<string>,
+): string | null {
+  if (
+    currentStudentSemester !== null &&
+    courseSemester > currentStudentSemester
+  ) {
+    return `Mata kuliah semester ${courseSemester} belum dapat ditandai lulus karena Anda baru berada di semester ${currentStudentSemester}.`
+  }
+
+  const blockingSemesters = [
+    ...new Set(
+      Object.entries(allPlan)
+        .filter(([semester]) => Number(semester) < courseSemester)
+        .flatMap(([semester, courses]) =>
+          courses
+            .filter(
+              (course) =>
+                !isCompleted(course) && !completedKeys.has(courseKey(course)),
+            )
+            .map(() => Number(semester)),
+        ),
+    ),
+  ].sort((a, b) => a - b)
+
+  if (blockingSemesters.length > 0) {
+    const label =
+      blockingSemesters.length === 1
+        ? `Semester ${blockingSemesters[0]}`
+        : `Semester ${blockingSemesters.join(", ")}`
+    return `${label} masih memiliki mata kuliah yang belum lulus. Tandai lulus mata kuliah semester sebelumnya terlebih dahulu.`
+  }
+
+  return null
+}
+
 export const canDrop = (
   course: PlacedCourse,
   targetSem: number,

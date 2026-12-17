@@ -185,6 +185,7 @@ class DegreePlanResponse(BaseModel):
     id: str
     name: str
     status: Literal["draft", "active", "archived"]
+    created_at: datetime
     updated_at: datetime
     items: List[DegreePlanItemResponse] = Field(default_factory=list)
 

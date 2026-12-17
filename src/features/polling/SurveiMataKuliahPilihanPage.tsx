@@ -68,9 +68,11 @@ function isEligibleElective(
 
 export default function SurveiMataKuliahPilihanPage({
   onNavigate,
+  onBack,
   onOpenCourse,
 }: {
   onNavigate: (page: Page) => void
+  onBack?: () => void
   onOpenCourse?: (course: Course) => void
 }) {
   const { period, isLoading, error, myVotes, submitVote, removeVote } =
@@ -208,9 +210,14 @@ export default function SurveiMataKuliahPilihanPage({
       draft.otherEnabled !== snapshot.otherEnabled ||
       draft.otherText !== snapshot.otherText)
 
+  const handleBack = () => {
+    if (onBack) onBack()
+    else onNavigate("dashboard")
+  }
+
   const { requestDispose, discardDialog } = useDiscardGuard({
     dirty,
-    onClose: () => onNavigate("dashboard"),
+    onClose: handleBack,
   })
 
   const maxSelectable = period?.max_votes_per_student ?? 5
@@ -293,11 +300,10 @@ export default function SurveiMataKuliahPilihanPage({
           </div>
           <button
             type="button"
-            onClick={() => requestDispose(() => onNavigate("dashboard"))}
+            onClick={() => requestDispose(handleBack)}
             className={`${buttonClass} border border-border bg-surface text-navy hover:bg-accent`}
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Kembali ke
-            Dashboard
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Kembali
           </button>
         </header>
 

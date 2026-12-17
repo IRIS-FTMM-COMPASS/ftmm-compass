@@ -172,7 +172,7 @@ function PreferencePanel({
         className={cn(
           actionClass,
 
-          "mt-4 w-full bg-navy-light text-white hover:bg-navy",
+          "mt-4 w-full border-transparent brand-gradient text-white hover:brightness-105",
         )}
       >
         {filled ? "Ubah Preferensi Jadwal" : "Atur Preferensi Jadwal"}

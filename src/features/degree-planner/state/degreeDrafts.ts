@@ -2,7 +2,11 @@ import { useCallback, useEffect, useReducer, useRef, useState } from "react"
 import { ApiError, apiErrorMessage } from "@/shared/api/client"
 import type { Course } from "@/shared/domain/models"
 import { courseReligion, normalizeCourse } from "@/shared/domain/course"
-import type { DegreePlanDraft, PlanCourse } from "@/shared/domain/plan"
+import {
+  DRAFT_NAME_MAX_LENGTH,
+  type DegreePlanDraft,
+  type PlanCourse,
+} from "@/shared/domain/plan"
 import {
   degreePlanService,
   type DegreePlanDto,
@@ -137,6 +141,7 @@ function draftFromDto(dto: DegreePlanDto): DegreePlanDraft {
     status: dto.status,
     plan: planFromDto(dto.items),
     updatedAt: dto.updated_at,
+    createdAt: dto.created_at,
   }
 }
 
@@ -165,10 +170,10 @@ export interface DegreeDraftsReturn {
       | ((prev: Record<number, PlanCourse[]>) => Record<number, PlanCourse[]>),
   ) => void
   switchDraft: (draftId: string) => Promise<void>
-  createDraft: (name: string) => Promise<void>
-  renameDraft: (name: string) => Promise<void>
-  duplicateCurrentDraft: () => Promise<void>
-  resetCurrentDraft: () => Promise<void>
+  createDraft: (name: string) => Promise<boolean>
+  renameDraft: (name: string) => Promise<boolean>
+  duplicateCurrentDraft: () => Promise<boolean>
+  resetCurrentDraft: () => Promise<boolean>
   deleteDraft: (draftId: string) => Promise<boolean>
   retrySave: () => Promise<void>
 }
@@ -457,15 +462,18 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
 
   const createDraft = useCallback(
     async (name: string) => {
+      const trimmed = name.trim().slice(0, DRAFT_NAME_MAX_LENGTH)
+      if (!trimmed) return false
       await flush()
       try {
         const created = await createWithName(
-          name,
+          trimmed,
           defaultWajibItems(coursesRef.current, userRef.current),
         )
         const next = draftFromDto(created)
         setDrafts((prev) => [...prev, next])
         await activate(created.id, next.plan)
+        return true
       } catch (error) {
         dispatchSave({
           type: "save-failure",
@@ -474,6 +482,7 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
             "Gagal membuat skenario rencana baru",
           ),
         })
+        return false
       }
     },
     [activate, createWithName, flush],
@@ -482,8 +491,8 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
   const renameDraft = useCallback(
     async (name: string) => {
       const draftId = activeIdRef.current
-      const trimmed = name.trim()
-      if (!draftId || !trimmed) return
+      const trimmed = name.trim().slice(0, DRAFT_NAME_MAX_LENGTH)
+      if (!draftId || !trimmed) return false
       await flush()
       try {
         const dto = await degreePlanService.update(draftId, { name: trimmed })
@@ -497,11 +506,13 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
           revision: revisionRef.current,
           at: new Date(),
         })
+        return true
       } catch (error) {
         dispatchSave({
           type: "save-failure",
           message: apiErrorMessage(error, "Gagal mengganti nama skenario"),
         })
+        return false
       }
     },
     [flush],
@@ -512,7 +523,7 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
     const source = draftsRef.current.find(
       (draft) => draft.id === activeIdRef.current,
     )
-    if (!source) return
+    if (!source) return false
     try {
       const created = await createWithName(
         `${source.name} (Salinan)`,
@@ -521,11 +532,13 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
       const next = draftFromDto(created)
       setDrafts((prev) => [...prev, next])
       await activate(created.id, next.plan)
+      return true
     } catch (error) {
       dispatchSave({
         type: "save-failure",
         message: apiErrorMessage(error, "Gagal menyalin skenario rencana"),
       })
+      return false
     }
   }, [activate, createWithName, flush])
 
@@ -533,7 +546,7 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
     clearTimer()
     pendingRef.current = false
     const draftId = activeIdRef.current
-    if (!draftId) return
+    if (!draftId) return false
     try {
       const dto = await degreePlanService.replaceItems(
         draftId,
@@ -545,11 +558,13 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
         revision: revisionRef.current,
         at: new Date(),
       })
+      return true
     } catch (error) {
       dispatchSave({
         type: "save-failure",
         message: apiErrorMessage(error, "Gagal mereset skenario rencana"),
       })
+      return false
     }
   }, [clearTimer, replaceDraft])
 
@@ -570,8 +585,15 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
         (draft) => draft.id !== draftId,
       )
       setDrafts(remaining)
-      if (draftId === activeIdRef.current) {
-        await activate(remaining[0].id, remaining[0].plan)
+      if (draftId === activeIdRef.current && remaining.length > 0) {
+        const hasCreatedAt = remaining.some((draft) => draft.createdAt)
+        const newest = hasCreatedAt
+          ? [...remaining].sort(
+              (a, b) =>
+                Date.parse(b.createdAt ?? "") - Date.parse(a.createdAt ?? ""),
+            )[0]
+          : remaining[remaining.length - 1]
+        await activate(newest.id, newest.plan)
       }
       return true
     },
