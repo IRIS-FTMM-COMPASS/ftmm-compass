@@ -18,7 +18,6 @@ from models import (
     ClassMeetingPlan,
     ClassSchedule,
     ClassSection,
-    Course,
     CourseInstructorReference,
     CourseOffering,
     CourseOfferingEligibility,

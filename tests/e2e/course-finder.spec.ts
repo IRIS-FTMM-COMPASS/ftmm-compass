@@ -6,7 +6,7 @@ test.use({ storageState: STORAGE_STATE.student })
 test.describe("Course Finder", () => {
   test("mencari mata kuliah dari katalog backend", async ({ page }) => {
     await page.goto("/course-finder")
-    const search = page.getByPlaceholder("Cari mata kuliah atau kode")
+    const search = page.getByPlaceholder("Cari kode atau nama mata kuliah")
 
     await expect(search).toBeVisible()
 
