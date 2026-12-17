@@ -137,8 +137,11 @@ export default function DashboardStats({
               Semester Aktif
             </h3>
             <div className="flex items-end gap-2 mt-2">
-              <span className="text-xl sm:text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent whitespace-nowrap">
-                {currentSemester !== null ? `Semester ${currentSemester}` : "-"}
+              <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
+                {currentSemester !== null ? currentSemester : "-"}
+              </span>
+              <span className="text-muted text-sm mb-1">
+                /{TARGET_SEMESTER} SEMESTER
               </span>
             </div>
             <div
@@ -155,13 +158,8 @@ export default function DashboardStats({
               />
             </div>
             <p className="text-xs text-muted mt-1.5">
-              {currentSemester !== null
-                ? `${semesterProgress.toFixed(1)}% menuju ${TARGET_SEMESTER} semester`
-                : ""}
-            </p>
-            <p className="text-xs text-muted mt-0.5">
               {currentSemester !== null &&
-                `Tahun Ajaran ${period?.academic_year ?? "—"}`}
+                `Tahun ajaran ${period?.academic_year ?? "—"}`}
             </p>
           </div>
 
