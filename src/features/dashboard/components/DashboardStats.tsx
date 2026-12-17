@@ -8,6 +8,8 @@ interface DashboardStatsProps {
   period: AcademicPeriod | null
 }
 
+const TARGET_SEMESTER = 8
+
 export default function DashboardStats({
   dashboardData,
 
@@ -15,6 +17,15 @@ export default function DashboardStats({
 
   period,
 }: DashboardStatsProps) {
+  const currentSemester =
+    dashboardData?.stats?.type === "student"
+      ? dashboardData.stats.current_semester
+      : null
+  const semesterProgress =
+    currentSemester !== null
+      ? Math.min(100, Math.max(0, (currentSemester / TARGET_SEMESTER) * 100))
+      : 0
+
   return (
     <>
       {dashboardData?.stats?.type === "admin" ? (
@@ -126,14 +137,30 @@ export default function DashboardStats({
               Semester Aktif
             </h3>
             <div className="flex items-end gap-2 mt-2">
-              <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
-                {dashboardData?.stats?.type === "student"
-                  ? dashboardData.stats.current_semester
-                  : "-"}
+              <span className="text-xl sm:text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent whitespace-nowrap">
+                {currentSemester !== null ? `Semester ${currentSemester}` : "-"}
               </span>
             </div>
-            <p className="text-xs text-muted mt-3">
-              {dashboardData?.stats?.type === "student" &&
+            <div
+              className="w-full bg-border h-1.5 rounded-full mt-3 overflow-hidden"
+              role="progressbar"
+              aria-label="Progres menuju 8 semester"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(semesterProgress)}
+            >
+              <div
+                className="bg-teal h-full rounded-full transition-all"
+                style={{ width: `${semesterProgress}%` }}
+              />
+            </div>
+            <p className="text-xs text-muted mt-1.5">
+              {currentSemester !== null
+                ? `${semesterProgress.toFixed(1)}% menuju ${TARGET_SEMESTER} semester`
+                : ""}
+            </p>
+            <p className="text-xs text-muted mt-0.5">
+              {currentSemester !== null &&
                 `Tahun Ajaran ${period?.academic_year ?? "—"}`}
             </p>
           </div>
