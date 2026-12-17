@@ -113,6 +113,103 @@ export default function AcademicPeriodPanel() {
     }
   }
 
+  const openPeriodUpdate = (
+    period: AdminAcademicPeriodItem,
+    payload: AcademicPeriodUpdatePayload,
+  ) => {
+    setUpdateError(null)
+    setPendingUpdate({ period, payload })
+  }
+
+  const selectActiveTerm = (
+    period: AdminAcademicPeriodItem,
+    term: "ganjil" | "genap",
+  ) => {
+    if (period.term === term) return
+    const sibling = periods.find(
+      (candidate) =>
+        candidate.academic_year_start === period.academic_year_start &&
+        candidate.term === term,
+    )
+    if (sibling) {
+      setActionError(null)
+      setTarget(sibling)
+      return
+    }
+    openPeriodUpdate(period, { term })
+  }
+
+  const handlePeriodUpdate = async () => {
+    if (!pendingUpdate || isUpdating) return
+    setIsUpdating(true)
+    setUpdateError(null)
+    try {
+      const updated = (
+        await schedulingService.updateAcademicPeriod(
+          pendingUpdate.period.academic_period_id,
+          pendingUpdate.payload,
+        )
+      ).data
+      applyUpdatedPeriod(updated)
+      setPendingUpdate(null)
+    } catch (cause) {
+      setUpdateError(
+        apiErrorMessage(cause, "Pengaturan periode gagal disimpan."),
+      )
+    } finally {
+      setIsUpdating(false)
+    }
+  }
+
+  const updateConfirm = (update: PendingPeriodUpdate) => {
+    const { period, payload } = update
+    const label = periodLabel(period)
+    if (payload.term) {
+      return {
+        title: `Ubah semester aktif menjadi ${termLabel(payload.term)}?`,
+        confirmLabel: "Ubah semester",
+        body: (
+          <p className="text-sm text-muted">
+            Periode <strong>{label}</strong> akan diubah menjadi semester{" "}
+            <strong>{termLabel(payload.term)}</strong>. Semester aktif mahasiswa
+            disesuaikan otomatis dan semua pengguna menerima notifikasi.
+          </p>
+        ),
+      }
+    }
+    if (payload.is_pre_krs) {
+      const openTerm = oppositeTerm(period.term)
+      return {
+        title: "Aktifkan masa pra-KRS?",
+        confirmLabel: "Aktifkan pra-KRS",
+        body: (
+          <p className="text-sm text-muted">
+            Masa pra-KRS untuk <strong>{label}</strong> akan dimulai. Mata
+            kuliah semester <strong>{termLabel(openTerm)}</strong> dibuka dan
+            mata kuliah semester <strong>{termLabel(period.term)}</strong>{" "}
+            ditutup untuk persiapan semester berikutnya. Semua pengguna menerima
+            notifikasi.
+          </p>
+        ),
+      }
+    }
+    return {
+      title: "Nonaktifkan masa pra-KRS?",
+      confirmLabel: "Nonaktifkan pra-KRS",
+      body: (
+        <p className="text-sm text-muted">
+          Masa pra-KRS untuk <strong>{label}</strong> akan diakhiri.
+          Ketersediaan mata kuliah kembali mengikuti semester{" "}
+          <strong>{termLabel(period.term)}</strong> dan semua pengguna menerima
+          notifikasi.
+        </p>
+      ),
+    }
+  }
+
+  const activePeriod = periods.find((period) => period.is_active) ?? null
+  const confirmCopy = pendingUpdate ? updateConfirm(pendingUpdate) : null
+
   return (
     <section aria-labelledby="academic-period-title" className="space-y-4">
       <div>
@@ -127,6 +224,76 @@ export default function AcademicPeriodPanel() {
           kuliah untuk seluruh aplikasi.
         </p>
       </div>
+
+      {activePeriod && (
+        <div className="rounded-xl border border-border bg-surface p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
+                Periode Aktif
+              </p>
+              <p className="mt-1 text-sm font-semibold text-foreground">
+                {periodLabel(activePeriod)}
+              </p>
+            </div>
+            <StatusLabel variant={activePeriod.is_pre_krs ? "info" : "neutral"}>
+              {activePeriod.is_pre_krs ? "Masa pra-KRS" : "Semester normal"}
+            </StatusLabel>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-border pt-4">
+            <div
+              role="group"
+              aria-label="Semester aktif"
+              className="flex flex-wrap items-center gap-2"
+            >
+              <span className="text-xs font-semibold text-navy">
+                Semester aktif
+              </span>
+              <div className="inline-flex items-center gap-1 rounded-full border border-border bg-background p-1">
+                {(["ganjil", "genap"] as const).map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    aria-pressed={activePeriod.term === term}
+                    disabled={
+                      activePeriod.term === term || isUpdating || isActivating
+                    }
+                    onClick={() => selectActiveTerm(activePeriod, term)}
+                    className={segmentClass(activePeriod.term === term)}
+                  >
+                    {termLabel(term)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() =>
+                openPeriodUpdate(activePeriod, {
+                  is_pre_krs: !activePeriod.is_pre_krs,
+                })
+              }
+              disabled={isUpdating || isActivating}
+              className={cn(
+                buttonClass,
+                activePeriod.is_pre_krs
+                  ? "border border-orange/40 bg-surface text-orange hover:bg-orange/10"
+                  : "border border-navy bg-navy text-white hover:bg-navy-light",
+              )}
+            >
+              {activePeriod.is_pre_krs
+                ? "Nonaktifkan masa pra-KRS"
+                : "Aktifkan masa pra-KRS"}
+            </button>
+          </div>
+          <p className="mt-3 text-xs text-muted">
+            Saat masa pra-KRS, mata kuliah semester{" "}
+            {termLabel(oppositeTerm(activePeriod.term))} dibuka dan semester{" "}
+            {termLabel(activePeriod.term)} ditutup.
+          </p>
+        </div>
+      )}
 
       {isLoading ? (
         <p role="status" className="text-sm text-muted">

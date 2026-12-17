@@ -270,48 +270,49 @@ export default function CourseManagementPage() {
                 item.semester === undefined ||
                 semesterMatchesTerm(item.semester, effectiveTerm))
             return (
-            <button
-              key={item.curriculum_course_id}
-              type="button"
-              onClick={() => setManageItem(item)}
-              aria-label={`Kelola ${item.course_code}, ${item.course_name}`}
-              className="flex min-h-36 flex-col gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-navy/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
-            >
-              <span className="flex items-start justify-between gap-2">
-                <span className="min-w-0">
-                  <span className="block font-mono text-sm font-bold text-navy">
-                    {item.course_code}
+              <button
+                key={item.curriculum_course_id}
+                type="button"
+                onClick={() => setManageItem(item)}
+                aria-label={`Kelola ${item.course_code}, ${item.course_name}`}
+                className="flex min-h-36 flex-col gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-navy/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+              >
+                <span className="flex items-start justify-between gap-2">
+                  <span className="min-w-0">
+                    <span className="block font-mono text-sm font-bold text-navy">
+                      {item.course_code}
+                    </span>
+                    <span className="mt-1 block text-sm font-semibold text-foreground line-clamp-2">
+                      {item.course_name}
+                    </span>
                   </span>
-                  <span className="mt-1 block text-sm font-semibold text-foreground line-clamp-2">
-                    {item.course_name}
-                  </span>
+                  <StatusLabel
+                    variant={isOpen ? "success" : "neutral"}
+                    className="shrink-0"
+                  >
+                    {isOpen ? "Dibuka" : "Ditutup"}
+                  </StatusLabel>
                 </span>
-                <StatusLabel
-                  variant={item.is_active ? "success" : "neutral"}
-                  className="shrink-0"
-                >
-                  {item.is_active ? "Dibuka" : "Ditutup"}
-                </StatusLabel>
-              </span>
-              <span className="flex flex-wrap items-center gap-2">
-                <StatusLabel variant="neutral">{item.type}</StatusLabel>
-                {(item.total_quota ?? 0) > 0 && (
-                  <span className="text-xs text-muted">
-                    {item.total_quota} kuota
-                  </span>
-                )}
-                {(item.instructor_count ?? 0) > 0 && (
-                  <span className="text-xs text-muted">
-                    {item.instructor_count} pengajar
-                  </span>
-                )}
-              </span>
-              <span className="mt-auto flex items-baseline justify-between gap-2 border-t border-border pt-2 text-sm text-muted">
-                <span>Semester {item.semester ?? "-"}</span>
-                <span>{item.credits} SKS</span>
-              </span>
-            </button>
-          ))}
+                <span className="flex flex-wrap items-center gap-2">
+                  <StatusLabel variant="neutral">{item.type}</StatusLabel>
+                  {(item.total_quota ?? 0) > 0 && (
+                    <span className="text-xs text-muted">
+                      {item.total_quota} kuota
+                    </span>
+                  )}
+                  {(item.instructor_count ?? 0) > 0 && (
+                    <span className="text-xs text-muted">
+                      {item.instructor_count} pengajar
+                    </span>
+                  )}
+                </span>
+                <span className="mt-auto flex items-baseline justify-between gap-2 border-t border-border pt-2 text-sm text-muted">
+                  <span>Semester {item.semester ?? "-"}</span>
+                  <span>{item.credits} SKS</span>
+                </span>
+              </button>
+            )
+          })}
         </div>
       )}
 

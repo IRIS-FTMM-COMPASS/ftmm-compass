@@ -3,8 +3,7 @@ import type {
   CourseCategory,
   PrerequisiteNode,
 } from "@/shared/domain/models"
-import type { PollingPeriod } from "@/features/polling/pollingService"
-import { parityOfSemester } from "@/shared/domain/academics"
+import { parityOfSemester, type AcademicTerm } from "@/shared/domain/academics"
 
 export const PROGRAM_ABBREVIATIONS: Record<string, string> = {
   "Teknik Industri": "TI",
