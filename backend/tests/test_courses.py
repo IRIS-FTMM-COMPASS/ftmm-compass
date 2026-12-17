@@ -100,18 +100,31 @@ def test_public_catalog_excludes_demo_only_codes(client, admin_headers):
 
 
 def test_course_detail_returns_canonical_course(client, admin_headers):
-    response = client.get("/api/v1/courses/AGI101", headers=admin_headers)
+    response = client.get("/api/v1/courses/UAK25000001", headers=admin_headers)
     assert response.status_code == 200
     body = response.json()
-    assert body["code"] == "AGI101"
-    assert body["name"]
+    assert body["code"] == "UAK25000001"
+    assert body["name"] == "Agama Islam I"
+    assert body["curriculum_year"] == 2026
     assert isinstance(body["prerequisites"], list)
 
 
-def test_course_detail_legacy_alias_matches_canonical(client, admin_headers):
-    response = client.get("/api/courses/AGI101", headers=admin_headers)
+def test_course_detail_can_select_legacy_curriculum(client, admin_headers):
+    response = client.get(
+        "/api/v1/courses/AGI101",
+        params={"curriculum_year": 2021},
+        headers=admin_headers,
+    )
     assert response.status_code == 200
-    assert response.json()["code"] == "AGI101"
+    body = response.json()
+    assert body["code"] == "AGI101"
+    assert body["curriculum_year"] == 2021
+
+
+def test_course_detail_legacy_alias_matches_canonical(client, admin_headers):
+    response = client.get("/api/courses/UAK25000001", headers=admin_headers)
+    assert response.status_code == 200
+    assert response.json()["code"] == "UAK25000001"
 
 
 def test_course_detail_unknown_code_returns_canonical_not_found(client, admin_headers):
@@ -161,12 +174,43 @@ def test_catalog_pagination_meta(client, admin_headers):
 
 def test_course_search_matches_code(client, admin_headers):
     response = client.get(
-        "/api/v1/courses/search", params={"q": "AGI101"}, headers=admin_headers
+        "/api/v1/courses/search", params={"q": "UAK25000001"}, headers=admin_headers
     )
     assert response.status_code == 200
     body = response.json()
     assert body["total_hits"] >= 1
-    assert any("AGI101" in (item.get("code") or "") for item in body["results"])
+    assert body["curriculum_year"] == 2026
+    assert any("UAK25000001" in (item.get("code") or "") for item in body["results"])
+
+
+def test_catalog_defaults_to_latest_curriculum(client, admin_headers):
+    response = client.get(
+        "/api/v1/courses",
+        params={"prodi": "Teknologi Sains Data"},
+        headers=admin_headers,
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["curriculum_year"] == 2026
+    codes = {item["code"] for item in body["courses"]}
+    assert "UAK25000001" in codes
+    assert "AGI101" not in codes
+    assert next(item for item in body["courses"] if item["code"] == "UAK25000001")["semester_fixed"] is True
+    assert next(item for item in body["courses"] if item["code"] == "FTM25601022")["semester_fixed"] is False
+
+
+def test_catalog_can_filter_curriculum_year(client, admin_headers):
+    response = client.get(
+        "/api/v1/courses",
+        params={"prodi": "Teknologi Sains Data", "curriculum_year": 2021},
+        headers=admin_headers,
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["curriculum_year"] == 2021
+    codes = {item["code"] for item in body["courses"]}
+    assert "AGI101" in codes
+    assert "UAK25000001" not in codes
 
 
 def test_legacy_courses_alias(client, admin_headers):

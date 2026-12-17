@@ -13,6 +13,7 @@ is_sensitive_path() {
     Ekstrak/*|*/Ekstrak/*) return 0 ;;
     Dokumen_Mentah/*|*/Dokumen_Mentah/*) return 0 ;;
     data/*) return 0 ;;
+    database/seed/catalog_versions*.json|database/seed/confidential/*) return 0 ;;
     .omp/*|.jspace/*|pgdata/*|*/pgdata/*) return 0 ;;
   esac
 

@@ -999,7 +999,7 @@ def test_class_count_override_blocked_when_actor_prodi_is_final(
         curriculum = Curriculum(
             study_program_id=actor_program_id,
             curriculum_name=f"Kurikulum PJ Uji {uuid.uuid4().hex[:6]}",
-            curriculum_year=2024,
+            curriculum_year=2099,
             is_active=True,
         )
         db_session.add(curriculum)

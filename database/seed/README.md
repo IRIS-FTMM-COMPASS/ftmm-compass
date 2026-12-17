@@ -38,6 +38,22 @@ uv run --directory backend alembic upgrade head
 uv run --directory backend python -m scripts.seed_full_catalog
 ```
 
+## Seed rahasia kurikulum 2024/2025/2026 (confidential)
+
+File `database/seed/catalog_versions.json` berisi struktur kurikulum PDB 2024, 2025,
+dan 2026. File ini **tidak di-commit** ke Git dan tidak boleh di-push; ia hanya
+dibagikan pemilik repo melalui arsip terkompresi. `.gitignore` dan Git firewall
+memblokir path tersebut.
+
+Clone tanpa file ini akan **gagal** saat menjalankan seeder (transaksi di-rollback)
+dengan pesan meminta arsip confidential. Salin file dari arsip ke
+`database/seed/catalog_versions.json` sebelum seeding. Untuk membangun ulang dari
+workbook lokal (juga confidential):
+
+```bash
+uv run --with openpyxl --directory backend python -m scripts.build_curriculum_versions
+```
+
 Membangun ulang katalog (butuh PDF di `Ekstrak/pdf/` dan 5 JSON di `Ekstrak/`):
 
 ```bash

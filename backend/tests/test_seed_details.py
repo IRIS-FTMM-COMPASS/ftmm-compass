@@ -6,7 +6,10 @@ di-monkeypatch, sehingga test tidak menyentuh Ekstrak/ asli maupun database.
 
 import json
 
+import pytest
+
 from scripts import reconcile_catalog as rc
+from scripts import seed_curriculum_versions as versions
 from scripts import seed_full_catalog as seed
 
 KEY = "TSD:AGI101:Agama Islam"
@@ -83,3 +86,8 @@ def test_empty_ekstrak_returns_no_details(tmp_path, monkeypatch):
     monkeypatch.setattr(rc, "EKSTRAK_DIR", str(tmp_path))
 
     assert seed.load_details(_catalog()) == {}
+
+
+def test_missing_confidential_versions_seed_fails(tmp_path):
+    with pytest.raises(RuntimeError, match="confidential"):
+        versions.load_versions(str(tmp_path / "catalog_versions.json"))

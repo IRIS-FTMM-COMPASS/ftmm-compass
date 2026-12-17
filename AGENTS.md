@@ -4,7 +4,7 @@ Frontend presentation layer and interactive academic planner for FTMM (Fakultas 
 
 ## 🚨 STRICT INVARIANT: DATA KURIKULUM SENSITIF TIDAK BOLEH DI-COMMIT / PUSH
 
-Semua workbook kurikulum yang diberikan pemilik data — file mentah, revisi, maupun hasil olah seperti `Kurikulum*.xlsx`, `v2_Kurikulum*.xlsx`, variasi kapitalisasi (`kurikulum*.xlsx`), dan laporan audit `laporan_audit_kurikulum_*.xlsx` — adalah **data sensitif/rahasia**.
+Semua workbook kurikulum yang diberikan pemilik data — file mentah, revisi, maupun hasil olah seperti `Kurikulum*.xlsx`, `v2_Kurikulum*.xlsx`, variasi kapitalisasi (`kurikulum*.xlsx`), laporan audit `laporan_audit_kurikulum_*.xlsx`, serta seed terolah `database/seed/catalog_versions*.json` dan arsip confidential `database/seed/confidential/` — adalah **data sensitif/rahasia**.
 
 1. **DILARANG KERAS** melakukan `git add`, `git add -f`, commit, atau push file-file tersebut ke remote mana pun, termasuk ke fork, branch fitur, PR, atau upstream.
 2. Jangan menonaktifkan `.gitignore` atau memakai `-f`/`--force` untuk menyelundupkan file sensitif ke Git. Jangan memindahkan file ke nama lain agar lolos dari aturan ignore.
@@ -12,7 +12,7 @@ Semua workbook kurikulum yang diberikan pemilik data — file mentah, revisi, ma
 4. Jika file sensitif terlanjur masuk staging/tracked, **HENTIKAN** pekerjaan dan laporkan ke user; jangan push. Pembersihan dari history lokal hanya dilakukan setelah instruksi user, tanpa push paksa.
 5. Semua file kurikulum wajib tetap di `.gitignore`; verifikasi dengan `git check-ignore -v` sebelum menyatakan pekerjaan selesai.
 6. **Firewall Git wajib aktif**: jalankan `git config core.hooksPath .githooks` di clone lokal; hook `.githooks/pre-commit` dan `.githooks/pre-push` memblokir file sensitif (workbook, `Ekstrak/`, `Dokumen_Mentah/`, `data/`, `.env`, kunci, laporan audit) sebelum masuk commit maupun terkirim ke remote. Agent **DILARANG** memakai `--no-verify`, `git add -f`, mengubah/menghapus hook, atau mem-bypass `core.hooksPath`. Jika hook memblokir, laporkan; jangan diakali.
-7. `.gitignore` dan firewall lokal adalah lapisan pencegahan, bukan izin meng-commit data sensitif. Jangan pernah push data mentah/revisi/olah yang bersifat rahasia ke remote.
+7. `.gitignore` dan firewall lokal adalah lapisan pencegahan, bukan izin meng-commit data sensitif. Jangan pernah push data mentah/revisi/olah yang bersifat rahasia ke remote. `database/seed/catalog_versions*.json` adalah seed confidential: tanpa file dari arsip pemilik, seeder **wajib gagal** (hard-fail), tidak boleh fallback atau melewati versi baru.
 
 ## 1. Repository Architecture & Fork Governance
 

@@ -47,7 +47,7 @@ def _create_university_class(client, db_session) -> dict[str, str]:
         curriculum = Curriculum(
             study_program_id=program.study_program_id,
             curriculum_name=f"Kurikulum Universitas Uji {suffix}",
-            curriculum_year=2024,
+            curriculum_year=2099,
             minimum_graduation_credits=144,
             standard_duration_semesters=8,
             is_active=True,

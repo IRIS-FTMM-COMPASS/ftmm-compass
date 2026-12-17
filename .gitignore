@@ -62,6 +62,9 @@ ftmm_compass_plan.xlsx
 *.xls
 *.xlsm
 /Dokumen_Mentah/
+# Confidential processed curriculum seed (shared only via owner's compressed file)
+/database/seed/catalog_versions*.json
+/database/seed/confidential/
 DRIVE_KNOWLEDGE.md
 KNOWLEDGE_BASE.md
 

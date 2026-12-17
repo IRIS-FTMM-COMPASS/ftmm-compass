@@ -71,6 +71,8 @@ class CourseModel(BaseModel):
     prerequisites: List[str] = Field(default_factory=list)
     is_active: bool = True
     course_scope: str = "program_studi"
+    curriculum_year: Optional[int] = None
+    semester_fixed: bool = True
 class AdminCourseCreateRequest(BaseModel):
     course_code: str = Field(..., min_length=1, max_length=30)
     course_name: str = Field(..., min_length=1, max_length=200)
@@ -127,6 +129,7 @@ class CourseSearchResponse(BaseModel):
     source: str = "chatbot_ssot"
     query: str
     program_studi: Optional[str] = None
+    curriculum_year: Optional[int] = None
     total_hits: int = 0
     results: List[CourseSearchItem] = Field(default_factory=list)
 

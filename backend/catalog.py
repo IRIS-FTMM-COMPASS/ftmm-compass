@@ -197,6 +197,8 @@ def _build_course(
     lecturer: Optional[str] = None,
     is_active: bool = True,
     course_scope: str = "program_studi",
+    curriculum_year: Optional[int] = None,
+    semester_fixed: bool = True,
 ) -> CourseModel:
     course_id = f"{slugify(program)}:{code or slugify(name)}"
     if course_id in used_ids:
@@ -223,6 +225,8 @@ def _build_course(
         prerequisites=prerequisites,
         is_active=is_active,
         course_scope=course_scope,
+        curriculum_year=curriculum_year,
+        semester_fixed=semester_fixed,
     )
 
 
@@ -519,8 +523,10 @@ async def cohort_curriculum_id(
     return uuid.UUID(str(value)) if value is not None else None
 
 
-async def build_catalog_from_db(db: AsyncSession) -> Optional[Dict[str, List[CourseModel]]]:
-    """Bangun katalog dari kurikulum otoritatif di database, atau None bila kosong."""
+async def build_catalog_from_db(
+    db: AsyncSession, curriculum_year: Optional[int] = None
+) -> Optional[Dict[str, List[CourseModel]]]:
+    """Bangun katalog dari kurikulum di database (default tahun terbaru per prodi)."""
     rows = (
         await db.execute(
             select(
@@ -547,18 +553,29 @@ async def build_catalog_from_db(db: AsyncSession) -> Optional[Dict[str, List[Cou
     if not rows:
         return None
 
-    leaves = await _load_requirement_leaves(db)
-    coverage: Dict[tuple[str, int], int] = defaultdict(int)
+    available_years: Dict[str, set] = defaultdict(set)
     for row in rows:
         program = normalize_prodi(row["program_name"]) or DEFAULT_PRODI
-        coverage[(program, row["curriculum_year"] or 0)] += 1
-    chosen = _pick_richest(coverage)
+        if row["curriculum_year"] is not None:
+            available_years[program].add(int(row["curriculum_year"]))
+    if curriculum_year is not None:
+        chosen = {
+            program: int(curriculum_year)
+            for program, years in available_years.items()
+            if int(curriculum_year) in years
+        }
+    else:
+        chosen = {program: max(years) for program, years in available_years.items() if years}
+    if not chosen:
+        return None
 
+    leaves = await _load_requirement_leaves(db)
     catalog: Dict[str, List[CourseModel]] = {}
     used_by_program: Dict[str, set] = defaultdict(set)
     for row in rows:
         program = normalize_prodi(row["program_name"]) or DEFAULT_PRODI
-        if (row["curriculum_year"] or 0) != chosen[program]:
+        row_year = int(row["curriculum_year"]) if row["curriculum_year"] is not None else None
+        if row_year != chosen.get(program):
             continue
         catalog.setdefault(program, []).append(
             _build_course(
@@ -574,6 +591,8 @@ async def build_catalog_from_db(db: AsyncSession) -> Optional[Dict[str, List[Cou
                 used_ids=used_by_program[program],
                 is_active=row["is_active"],
                 course_scope=row["course_scope"],
+                curriculum_year=row_year,
+                semester_fixed=row["recommended_semester"] is not None and row["term"] is not None,
             )
         )
     return catalog
@@ -581,10 +600,11 @@ async def build_catalog_from_db(db: AsyncSession) -> Optional[Dict[str, List[Cou
 
 async def get_catalog_from_source(
     db: AsyncSession,
+    curriculum_year: Optional[int] = None,
 ) -> tuple[Dict[str, List[CourseModel]], str]:
     """Satu jalur baca katalog publik: database bila hidup, lokal bila tidak."""
     try:
-        catalog = await build_catalog_from_db(db)
+        catalog = await build_catalog_from_db(db, curriculum_year=curriculum_year)
         if catalog:
             return catalog, "database"
     except Exception:
@@ -637,6 +657,7 @@ async def get_courses_for_curriculum(
         await db.execute(
             select(
                 StudyProgram.program_name,
+                Curriculum.curriculum_year,
                 CurriculumCourse.curriculum_course_id,
                 CurriculumCourse.credits_total,
                 CurriculumCourse.recommended_semester,
@@ -674,6 +695,8 @@ async def get_courses_for_curriculum(
             desc=row["description"] or "",
             prerequisites=leaves.get(str(row["curriculum_course_id"]), []),
             used_ids=used_ids,
+            curriculum_year=row["curriculum_year"],
+            semester_fixed=row["recommended_semester"] is not None and row["term"] is not None,
         )
         for row in rows
     ]

@@ -25,6 +25,7 @@ from collections import Counter, defaultdict
 from sqlalchemy import text
 
 from . import reconcile_catalog as rc
+from .seed_curriculum_versions import seed_curriculum_versions
 from database import AsyncSessionLocal
 
 SEED_DIR = rc.OUT_DIR
@@ -411,6 +412,7 @@ async def seed(session):
                             AND x.notes NOT LIKE :tag)"""),
         dict(sd=panduan_id, keys=sorted(seen_records), tag=RULE_TAG + "%"))
     stats["stale_source_records_removed"] = stale.rowcount
+    await seed_curriculum_versions(session, stats)
     return stats, skipped
 
 

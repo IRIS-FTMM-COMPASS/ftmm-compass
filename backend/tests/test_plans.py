@@ -54,7 +54,7 @@ def _create_course_with_database_prerequisite(client, admin_headers):
                 "recommended_semester": 5,
                 "term": "ganjil",
                 "course_type": "Pilihan",
-                "prerequisites": ["SID206"],
+                "prerequisites": ["FTM25601019"],
             },
         )
         if response.status_code == 201:
@@ -68,7 +68,7 @@ def test_validate_rejects_database_prerequisite_when_client_sends_empty_array(
 ):
     created = _create_course_with_database_prerequisite(client, admin_headers)
     try:
-        assert created["prerequisites"] == ["Pengantar Basis Data"]
+        assert created["prerequisites"] == ["Basis Data"]
         plan = {
             "1": [
                 {
@@ -89,7 +89,7 @@ def test_validate_rejects_database_prerequisite_when_client_sends_empty_array(
         assert body["is_valid"] is False
         assert any(
             "Prasyarat tidak terpenuhi" in error
-            and "Pengantar Basis Data" in error
+            and "Basis Data" in error
             for error in body["errors"]
         )
     finally:

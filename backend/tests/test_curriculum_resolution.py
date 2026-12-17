@@ -3,6 +3,7 @@ import uuid
 from sqlalchemy import text
 
 from catalog import cohort_curriculum_id
+from models import Curriculum
 
 
 def test_cohort_curriculum_uses_admission_year(client, db_session):
@@ -49,3 +50,22 @@ def test_cohort_curriculum_uses_admission_year(client, db_session):
     assert client.portal.call(
         cohort_curriculum_id, db_session, program_id, 2026
     ) == new_id
+
+
+def test_seeded_curriculum_cohort_rules_resolve_xlsx_versions(client, db_session):
+    async def resolve(program_code: str, admission_year: int):
+        program_id = await db_session.scalar(
+            text("SELECT study_program_id FROM study_programs WHERE program_code = :code"),
+            {"code": program_code},
+        )
+        curriculum_id = await cohort_curriculum_id(db_session, program_id, admission_year)
+        curriculum = await db_session.get(Curriculum, curriculum_id)
+        return curriculum.curriculum_year
+
+    assert client.portal.call(resolve, "TSD", 2023) == 2021
+    assert client.portal.call(resolve, "TSD", 2024) == 2024
+    assert client.portal.call(resolve, "TSD", 2025) == 2025
+    assert client.portal.call(resolve, "TSD", 2026) == 2026
+    assert client.portal.call(resolve, "TE", 2024) == 2021
+    assert client.portal.call(resolve, "TE", 2025) == 2025
+    assert client.portal.call(resolve, "TE", 2026) == 2026
