@@ -11,13 +11,15 @@ import logging
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse
-from sqlalchemy import select, func, case, or_
+from sqlalchemy import select, func, or_
 from sqlalchemy.ext.asyncio import AsyncSession
 from schemas import (
     PollingPeriodResponse,
     CreatePollingPeriodRequest,
     ElectiveVoteRequest,
     ElectiveVoteResponse,
+    SurveyTextRequest,
+    SurveyTextResponse,
     CourseDemandItem,
     DemandAnalyticsResponse,
 )
@@ -27,6 +29,7 @@ from models import (
     User,
     ElectivePollingPeriod,
     ElectiveCourseVote,
+    ElectiveSurveyResponse,
     StudentProfile,
     StudyProgram,
     Course,
@@ -115,7 +118,7 @@ async def get_active_polling_period(db: AsyncSession = Depends(get_db)):
     if not period:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Tidak ada periode polling pra-KRS yang sedang aktif.",
+            detail="Tidak ada periode survei mata kuliah pilihan pra-KRS yang sedang aktif.",
         )
     return _to_polling_period_response(period)
 
@@ -129,7 +132,7 @@ async def create_polling_period(
     if current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Akses ditolak: Hanya role admin yang dapat membuat periode polling.",
+            detail="Akses ditolak: Hanya role admin yang dapat membuat periode survei mata kuliah pilihan.",
         )
 
     try:
@@ -162,13 +165,13 @@ async def create_polling_period(
             db,
             "student",
             type="info",
-            title=f"Polling MK pilihan dibuka: {period.title}",
+            title=f"Survei mata kuliah pilihan dibuka: {period.title}",
             message=(
-                f"Periode polling {period.title} "
+                f"Periode survei mata kuliah pilihan {period.title} "
                 f"({period.academic_year} {period.target_term}) telah dibuka. "
                 "Silahkan memilih mata kuliah pilihan Anda."
             ),
-            action_url="/course-finder",
+            action_url="/survei",
         )
     return _to_polling_period_response(period)
 
@@ -190,7 +193,7 @@ async def get_my_votes(
     stmt = select(ElectiveCourseVote).where(ElectiveCourseVote.user_id == current_user.user_id)
     if active_period:
         stmt = stmt.where(ElectiveCourseVote.polling_period_id == active_period.polling_period_id)
-    stmt = stmt.order_by(ElectiveCourseVote.priority.asc(), ElectiveCourseVote.created_at.asc())
+    stmt = stmt.order_by(ElectiveCourseVote.created_at.asc())
 
     result = await db.execute(stmt)
     votes = result.scalars().all()
@@ -201,11 +204,89 @@ async def get_my_votes(
             course_id=v.course_id,
             course_code=v.course_code,
             course_name=v.course_name,
-            priority=v.priority,
             created_at=v.created_at.isoformat(),
         )
         for v in votes
     ]
+
+
+@router.get("/polling/my-survey-texts", response_model=SurveyTextResponse)
+async def get_my_survey_texts(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if current_user.role != "student":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Akses ditolak: Hanya mahasiswa yang memiliki jawaban survei.",
+        )
+
+    active_period = (await db.execute(_active_period_query())).scalars().first()
+    if not active_period:
+        return SurveyTextResponse()
+
+    stmt = select(ElectiveSurveyResponse).where(
+        ElectiveSurveyResponse.polling_period_id == active_period.polling_period_id,
+        ElectiveSurveyResponse.user_id == current_user.user_id,
+    )
+    response = (await db.execute(stmt)).scalars().first()
+    if not response:
+        return SurveyTextResponse()
+
+    return SurveyTextResponse(
+        other_course_text=response.other_course_text,
+        retake_text=response.retake_text,
+    )
+
+
+@router.put("/polling/my-survey-texts", response_model=SurveyTextResponse)
+async def save_my_survey_texts(
+    payload: SurveyTextRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if current_user.role != "student":
+        return _reject(
+            status.HTTP_403_FORBIDDEN,
+            "forbidden",
+            "Hanya mahasiswa yang dapat mengisi survei mata kuliah pilihan.",
+        )
+
+    active_period = (await db.execute(_active_period_query())).scalars().first()
+    if not active_period:
+        return _reject(
+            status.HTTP_400_BAD_REQUEST,
+            "no_active_period",
+            "Tidak ada periode survei mata kuliah pilihan pra-KRS yang sedang aktif.",
+        )
+
+    other_text = (payload.other_course_text or "").strip() or None
+    retake_text = (payload.retake_text or "").strip() or None
+
+    stmt = select(ElectiveSurveyResponse).where(
+        ElectiveSurveyResponse.polling_period_id == active_period.polling_period_id,
+        ElectiveSurveyResponse.user_id == current_user.user_id,
+    )
+    existing = (await db.execute(stmt)).scalars().first()
+    if existing is None:
+        existing = ElectiveSurveyResponse(
+            polling_period_id=active_period.polling_period_id,
+            user_id=current_user.user_id,
+            other_course_text=other_text,
+            retake_text=retake_text,
+        )
+        db.add(existing)
+    else:
+        existing.other_course_text = other_text
+        existing.retake_text = retake_text
+
+    await db.flush()
+    await db.refresh(existing)
+
+    return SurveyTextResponse(
+        other_course_text=existing.other_course_text,
+        retake_text=existing.retake_text,
+    )
 
 
 @router.post("/polling/votes", response_model=ElectiveVoteResponse)
@@ -226,7 +307,7 @@ async def submit_vote(
         return _reject(
             status.HTTP_400_BAD_REQUEST,
             "no_active_period",
-            "Tidak ada periode polling pra-KRS yang sedang aktif.",
+            "Tidak ada periode survei mata kuliah pilihan pra-KRS yang sedang aktif.",
         )
 
     student_profile = current_user.student_profile
@@ -244,7 +325,7 @@ async def submit_vote(
         return _reject(
             status.HTTP_400_BAD_REQUEST,
             "parity_mismatch",
-            f"Periode polling {active_period.target_term} untuk semester berikutnya. "
+            f"Periode survei mata kuliah pilihan {active_period.target_term} untuk semester berikutnya. "
             f"Semester {current_sem} berlanjut ke semester {next_sem} ({next_parity}).",
         )
 
@@ -316,7 +397,7 @@ async def submit_vote(
             status.HTTP_400_BAD_REQUEST,
             "parity_mismatch",
             f"Mata kuliah {course_code} ditawarkan pada semester {course_term} dan tidak dapat divote "
-            f"pada periode polling semester {period_term}.",
+            f"pada periode survei mata kuliah pilihan semester {period_term}.",
         )
 
     stmt_existing = select(ElectiveCourseVote).where(
@@ -330,33 +411,12 @@ async def submit_vote(
     )
     existing_vote = (await db.execute(stmt_existing)).scalars().first()
 
-    stmt_duplicate = select(func.count(ElectiveCourseVote.vote_id)).where(
-        ElectiveCourseVote.polling_period_id == active_period.polling_period_id,
-        ElectiveCourseVote.user_id == current_user.user_id,
-        ElectiveCourseVote.priority == payload.priority,
-    )
     if existing_vote is not None:
-        stmt_duplicate = stmt_duplicate.where(
-            ElectiveCourseVote.vote_id != existing_vote.vote_id
-        )
-    duplicate_count = (await db.execute(stmt_duplicate)).scalar() or 0
-    if duplicate_count:
-        return _reject(
-            422,
-            "duplicate_priority",
-            "Prioritas ini sudah dipakai untuk vote lain pada periode aktif.",
-        )
-
-    if existing_vote is not None:
-        existing_vote.priority = payload.priority
-        await db.flush()
-        await db.refresh(existing_vote)
         return ElectiveVoteResponse(
             vote_id=str(existing_vote.vote_id),
             course_id=existing_vote.course_id,
             course_code=existing_vote.course_code,
             course_name=existing_vote.course_name,
-            priority=existing_vote.priority,
             created_at=existing_vote.created_at.isoformat(),
         )
 
@@ -379,7 +439,6 @@ async def submit_vote(
         course_code=course_code,
         course_name=matched_course.name,
         credits=matched_course.credits,
-        priority=payload.priority,
     )
     db.add(new_vote)
     await db.flush()
@@ -390,7 +449,6 @@ async def submit_vote(
         course_id=new_vote.course_id,
         course_code=new_vote.course_code,
         course_name=new_vote.course_name,
-        priority=new_vote.priority,
         created_at=new_vote.created_at.isoformat(),
     )
 
@@ -446,7 +504,7 @@ async def _fetch_demand_analytics(
     if not active_period:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Belum ada periode polling yang terdaftar di sistem.",
+            detail="Belum ada periode survei mata kuliah pilihan yang terdaftar di sistem.",
         )
 
     filter_name = normalize_prodi(study_program) if study_program else None
@@ -489,9 +547,6 @@ async def _fetch_demand_analytics(
             ElectiveCourseVote.course_name,
             ElectiveCourseVote.credits,
             func.count(ElectiveCourseVote.vote_id).label("total_votes"),
-            func.count(case((ElectiveCourseVote.priority == 1, 1))).label("priority_1_votes"),
-            func.count(case((ElectiveCourseVote.priority == 2, 1))).label("priority_2_votes"),
-            func.count(case((ElectiveCourseVote.priority == 3, 1))).label("priority_3_votes"),
         )
         .where(ElectiveCourseVote.polling_period_id == active_period.polling_period_id)
         .group_by(
@@ -529,9 +584,6 @@ async def _fetch_demand_analytics(
         ):
             continue
         tot = row.total_votes
-        p1 = row.priority_1_votes
-        p2 = row.priority_2_votes
-        p3 = row.priority_3_votes
 
         if tot >= min_q:
             c_status = "QUALIFIED"
@@ -557,16 +609,13 @@ async def _fetch_demand_analytics(
                 credits=row.credits,
                 semester=int(course_semester),
                 total_votes=tot,
-                priority_1_votes=p1,
-                priority_2_votes=p2,
-                priority_3_votes=p3,
                 min_quorum=min_q,
                 status=c_status,
                 projected_classes=proj_classes,
             )
         )
 
-    items.sort(key=lambda it: (it.total_votes, it.priority_1_votes), reverse=True)
+    items.sort(key=lambda it: it.total_votes, reverse=True)
 
     return DemandAnalyticsResponse(
         period=_to_polling_period_response(active_period),

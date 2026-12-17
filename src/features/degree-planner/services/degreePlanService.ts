@@ -17,6 +17,7 @@ export interface DegreePlanDto {
   id: string
   name: string
   status: "draft" | "active" | "archived"
+  created_at: string
   updated_at: string
   items: DegreePlanItemDto[]
 }
@@ -47,6 +48,7 @@ export interface PlannerCatalogItemDto {
   parity: "odd" | "even"
   desc?: string
   program?: string | null
+  prerequisites?: string[]
 }
 
 export interface DegreePlanPatch {

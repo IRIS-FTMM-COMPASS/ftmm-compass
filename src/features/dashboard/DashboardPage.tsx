@@ -1,5 +1,6 @@
 import { useAcademicPeriod } from "@/shared/academic-period/academic"
 import { useSession } from "@/features/auth/session"
+import CompassExploreSection from "@/features/dashboard/components/CompassExploreSection"
 import DashboardMainPanel from "@/features/dashboard/components/DashboardMainPanel"
 import DashboardStats from "@/features/dashboard/components/DashboardStats"
 import LecturerDashboard from "@/features/dashboard/components/LecturerDashboard"
@@ -51,6 +52,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
           retry={retry}
           onNavigate={onNavigate}
         />
+        <CompassExploreSection user={user} onNavigate={onNavigate} />
       </div>
     )
   }
@@ -86,15 +88,6 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         pollingPeriod={pollingPeriod}
         period={period}
       />
-      <DashboardMainPanel
-        user={user}
-        dashboardData={dashboardData}
-        adminStats={adminStats}
-        period={period}
-        displayedSchedule={displayedSchedule}
-        hasConflict={hasConflict}
-        onNavigate={onNavigate}
-      />
       {user?.role === "student" && pollingError && (
         <div
           role="status"
@@ -117,6 +110,15 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
           handleExportCSV={() => {}}
         />
       )}
+      <DashboardMainPanel
+        user={user}
+        dashboardData={dashboardData}
+        adminStats={adminStats}
+        displayedSchedule={displayedSchedule}
+        hasConflict={hasConflict}
+        onNavigate={onNavigate}
+      />
+      <CompassExploreSection user={user} onNavigate={onNavigate} />
     </div>
   )
 }

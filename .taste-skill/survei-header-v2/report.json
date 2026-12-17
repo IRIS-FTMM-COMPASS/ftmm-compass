@@ -1,0 +1,1459 @@
+{
+ "url": "http://127.0.0.1:4174/survei",
+ "at": "2026-12-16T07:02:08.428Z",
+ "allow": [
+  "headline-lines",
+  "button-fx",
+  "heavy-shadow",
+  "gradient",
+  "gradient-text"
+ ],
+ "viewports": [
+  {
+   "width": 1440,
+   "height": 900,
+   "load": "load",
+   "screens": 1,
+   "filled": [
+    1
+   ],
+   "motion": {
+    "elements": 9,
+    "css": 9,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "page": {
+     "height": 900,
+     "screens": 1,
+     "words": 62,
+     "img": 6,
+     "video": 0,
+     "canvas": 0,
+     "svg": 3,
+     "sections": 0,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Selamat Datang",
+     "words": 2,
+     "chars": 14,
+     "lines": 1,
+     "size": 30,
+     "vw": 2.1,
+     "font": "Plus Jakarta Sans",
+     "weight": 700,
+     "tracking": 0,
+     "leading": 1.2,
+     "top": 193,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "Selamat Datang",
+     "words": 2,
+     "lines": 1,
+     "size": 30,
+     "font": "Plus Jakarta Sans"
+    },
+    "headings": [
+     {
+      "text": "Navigasi Perjalanan Akademikmu Bersama FTMM",
+      "words": 5,
+      "chars": 43,
+      "lines": 3,
+      "size": 68,
+      "vw": 4.7,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.8,
+      "top": 140,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Selamat Datang",
+      "words": 2,
+      "chars": 14,
+      "lines": 1,
+      "size": 30,
+      "vw": 2.1,
+      "font": "Plus Jakarta Sans",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "right",
+      "widthRatio": 0.27,
+      "top": 193,
+      "gradientText": true,
+      "tag": "h1",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 2,
+     "maxLines": 3,
+     "over2Lines": 1,
+     "statements": 0,
+     "centered": 1,
+     "medianWords": 2,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Plus Jakarta Sans",
+       "share": 0.96,
+       "mono": false
+      },
+      {
+       "family": "JetBrains Mono",
+       "share": 0.04,
+       "mono": true
+      }
+     ],
+     "familyCount": 2,
+     "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      30,
+      68
+     ],
+     "sizeCount": 7,
+     "notLoaded": [],
+     "body": {
+      "font": "Plus Jakarta Sans",
+      "size": 18,
+      "leading": 1.63,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 12.2
+     },
+     "measureChars": 75,
+     "max": {
+      "size": 68,
+      "vw": 4.7,
+      "font": "Plus Jakarta Sans",
+      "text": "Navigasi Perjalanan"
+     },
+     "monoShare": 0.04,
+     "monoProseShare": 0.04,
+     "monoFamilies": [
+      "JetBrains Mono"
+     ],
+     "monoSamples": [
+      "Academic Advisor"
+     ],
+     "microLabels": 1,
+     "microLabelShare": 0.036,
+     "microSamples": [
+      "Academic Advisor"
+     ],
+     "upperShare": 0.06,
+     "centerShare": 0.38,
+     "smallText": 2
+    },
+    "eyebrows": [
+     {
+      "text": "Academic Advisor",
+      "above": "Navigasi Perjalanan Akademikmu Bersama F",
+      "upper": true,
+      "tracked": true,
+      "mono": true,
+      "pill": false,
+      "size": 12,
+      "top": 68
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f6fafc",
+     "bodyBgHsl": {
+      "h": 200,
+      "s": 0.5,
+      "l": 0.98
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f6fafc",
+       "top": 0,
+       "hsl": {
+        "h": 200,
+        "s": 0.5,
+        "l": 0.98
+       }
+      },
+      {
+       "color": "#ffffff",
+       "top": 471,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#263746",
+       "share": 0.46
+      },
+      {
+       "color": "#647789",
+       "share": 0.26
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.2
+      }
+     ],
+     "button": {
+      "bg": "#3365d4",
+      "hsl": {
+       "h": 221,
+       "s": 0.65,
+       "l": 0.52
+      },
+      "fg": "#000000"
+     },
+     "lowContrast": []
+    },
+    "buttons": {
+     "count": 3,
+     "inHero": 3,
+     "radius": 4,
+     "height": 36,
+     "withShadow": 0,
+     "withGradient": 3,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Lupa sandi?",
+      "Masuk ke Dashboard",
+      "Daftar akun"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 1,
+     "shadowOverlay": 0,
+     "shadowSamples": [
+      "div.login-enter.relative → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+     ],
+     "gradients": 2,
+     "scrims": 0,
+     "gradientSamples": [
+      "div.hidden.md:flex → radial-gradient(circle at 0px 0px, rgb(22, 202, 187) 0%, rgb(56, 213, 213) 20%, rgb(116, 227, 245) 36%, rgb(65",
+      "div.absolute.inset-0 → radial-gradient(rgb(34, 184, 167) 1px, rgba(0, 0, 0, 0) 1px)"
+     ],
+     "gradientText": 3,
+     "hairlines": 2,
+     "hairlineSamples": [
+      "div.login-enter.mt-8 382px",
+      "footer.border-t.border-border 1440px"
+     ],
+     "outlinedBoxes": 1,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 3,
+     "boxRadius": 99,
+     "squareMedia": 1,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [
+     {
+      "type": "bg-image",
+      "ratio": 0.52
+     }
+    ],
+    "nav": null,
+    "fontsLoaded": [
+     "jetbrains mono",
+     "plus jakarta sans"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "pageH": 900,
+    "margins": {
+     "left": 80,
+     "right": 113
+    },
+    "sections": [
+     {
+      "sel": "div.hidden.md:flex",
+      "tag": "div",
+      "top": 0,
+      "height": 471,
+      "words": 9,
+      "media": 1,
+      "middle": 522,
+      "heading": {
+       "text": "Navigasi Perjalanan",
+       "size": 68,
+       "tag": "h2"
+      },
+      "left": 80,
+      "right": 136,
+      "textLeft": 80,
+      "textRight": 763,
+      "fullBleed": true,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.flex.flex-1",
+      "tag": "div",
+      "top": 471,
+      "height": 349,
+      "words": 36,
+      "media": 0,
+      "middle": 195,
+      "heading": null,
+      "left": 80,
+      "right": 113,
+      "textLeft": 80,
+      "textRight": 201,
+      "fullBleed": false,
+      "footer": true,
+      "hero": false,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Selamat Datang",
+      "size": 30,
+      "top": 193,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 80,
+      "n": 4
+     }
+    ],
+    "leftBlocks": 4,
+    "bodySize": 18,
+    "stage": false,
+    "explains": true,
+    "slivers": [],
+    "voidShare": 0.2,
+    "voidBox": {
+     "x": 0,
+     "y": 660,
+     "w": 1440,
+     "h": 180
+    }
+   },
+   "app": {
+    "viewport": {
+     "w": 1440,
+     "h": 900
+    },
+    "dark": false,
+    "ground": "#f6fafc",
+    "sidebar": null,
+    "topbar": null,
+    "canvas": {
+     "left": 80,
+     "right": 80
+    },
+    "hero": {
+     "text": "Selamat Datang",
+     "words": 2,
+     "chars": 14,
+     "lines": 1,
+     "size": 30,
+     "vw": 2.1,
+     "font": "Plus Jakarta Sans",
+     "weight": 700,
+     "tracking": 0,
+     "leading": 1.2,
+     "top": 193,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 1,
+     "firstScreen": 1,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 1,
+     "radii": [
+      [
+       20,
+       1
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 1,
+     "softShadows": 0,
+     "shadowSamples": [
+      "oklab(0.459887 -0.033519 -0.100883 / 0.25) 0px 25px 50px -12px"
+     ],
+     "glass": 0
+    },
+    "chips": {
+     "count": 0,
+     "hues": 0,
+     "samples": []
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 0,
+     "tabularShare": null,
+     "kpiMax": null
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.21,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      30,
+      68
+     ]
+    },
+    "title": {
+     "text": "Selamat Datang",
+     "size": 30,
+     "top": 193
+    },
+    "colourShare": 0.377
+   },
+   "consoleErrors": []
+  },
+  {
+   "width": 768,
+   "height": 1024,
+   "load": "load",
+   "screens": 2,
+   "filled": [
+    0.64,
+    0.63
+   ],
+   "motion": {
+    "elements": 8,
+    "css": 8,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "page": {
+     "height": 1133,
+     "screens": 1.1,
+     "words": 40,
+     "img": 6,
+     "video": 0,
+     "canvas": 0,
+     "svg": 3,
+     "sections": 0,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Selamat Datang",
+     "words": 2,
+     "chars": 14,
+     "lines": 1,
+     "size": 30,
+     "vw": 3.9,
+     "font": "Plus Jakarta Sans",
+     "weight": 700,
+     "tracking": 0,
+     "leading": 1.2,
+     "top": 537,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "Selamat Datang",
+     "words": 2,
+     "lines": 1,
+     "size": 30,
+     "font": "Plus Jakarta Sans"
+    },
+    "headings": [
+     {
+      "text": "Navigasi Perjalanan Akademikmu Bersama FTMM",
+      "words": 5,
+      "chars": 43,
+      "lines": 3,
+      "size": 40,
+      "vw": 5.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 800,
+      "tracking": -0.03,
+      "leading": 1.15,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "left",
+      "position": "center",
+      "widthRatio": 0.83,
+      "top": 140,
+      "tag": "h2",
+      "kind": "heading"
+     },
+     {
+      "text": "Selamat Datang",
+      "words": 2,
+      "chars": 14,
+      "lines": 1,
+      "size": 30,
+      "vw": 3.9,
+      "font": "Plus Jakarta Sans",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.2,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.5,
+      "top": 537,
+      "gradientText": true,
+      "tag": "h1",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 2,
+     "maxLines": 3,
+     "over2Lines": 1,
+     "statements": 0,
+     "centered": 1,
+     "medianWords": 2,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Plus Jakarta Sans",
+       "share": 0.94,
+       "mono": false
+      },
+      {
+       "family": "JetBrains Mono",
+       "share": 0.06,
+       "mono": true
+      }
+     ],
+     "familyCount": 2,
+     "sizes": [
+      12,
+      14,
+      16,
+      20,
+      30,
+      40
+     ],
+     "sizeCount": 6,
+     "notLoaded": [],
+     "body": {
+      "font": "Plus Jakarta Sans",
+      "size": 12,
+      "leading": 1.63,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 4.4
+     },
+     "measureChars": 120,
+     "max": {
+      "size": 40,
+      "vw": 5.2,
+      "font": "Plus Jakarta Sans",
+      "text": "Navigasi Perjalanan"
+     },
+     "monoShare": 0.06,
+     "monoProseShare": 0.06,
+     "monoFamilies": [
+      "JetBrains Mono"
+     ],
+     "monoSamples": [
+      "Academic Advisor"
+     ],
+     "microLabels": 1,
+     "microLabelShare": 0.062,
+     "microSamples": [
+      "Academic Advisor"
+     ],
+     "upperShare": 0.11,
+     "centerShare": 0.65,
+     "smallText": 2
+    },
+    "eyebrows": [
+     {
+      "text": "Academic Advisor",
+      "above": "Navigasi Perjalanan Akademikmu Bersama F",
+      "upper": true,
+      "tracked": true,
+      "mono": true,
+      "pill": false,
+      "size": 12,
+      "top": 68
+     }
+    ],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f6fafc",
+     "bodyBgHsl": {
+      "h": 200,
+      "s": 0.5,
+      "l": 0.98
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f6fafc",
+       "top": 0,
+       "hsl": {
+        "h": 200,
+        "s": 0.5,
+        "l": 0.98
+       }
+      },
+      {
+       "color": "#ffffff",
+       "top": 406,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#647789",
+       "share": 0.44
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.34
+      },
+      {
+       "color": "#263746",
+       "share": 0.08
+      }
+     ],
+     "button": {
+      "bg": "#3365d4",
+      "hsl": {
+       "h": 221,
+       "s": 0.65,
+       "l": 0.52
+      },
+      "fg": "#000000"
+     },
+     "lowContrast": [
+      {
+       "text": "© 2026 Innovative Research on Intelligen",
+       "ratio": 4.4,
+       "need": 4.5,
+       "size": 12,
+       "fg": "#647789",
+       "bg": "#f6fafc"
+      }
+     ]
+    },
+    "buttons": {
+     "count": 3,
+     "inHero": 3,
+     "radius": 4,
+     "height": 36,
+     "withShadow": 0,
+     "withGradient": 3,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Lupa sandi?",
+      "Masuk ke Dashboard",
+      "Daftar akun"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 1,
+     "shadowOverlay": 0,
+     "shadowSamples": [
+      "div.login-enter.relative → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+     ],
+     "gradients": 2,
+     "scrims": 0,
+     "gradientSamples": [
+      "div.hidden.md:flex → radial-gradient(circle at 0px 0px, rgb(22, 202, 187) 0%, rgb(56, 213, 213) 20%, rgb(116, 227, 245) 36%, rgb(65",
+      "div.absolute.inset-0 → radial-gradient(rgb(34, 184, 167) 1px, rgba(0, 0, 0, 0) 1px)"
+     ],
+     "gradientText": 3,
+     "hairlines": 2,
+     "hairlineSamples": [
+      "div.login-enter.mt-8 382px",
+      "footer.border-t.border-border 768px"
+     ],
+     "outlinedBoxes": 1,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 3,
+     "boxRadius": 99,
+     "squareMedia": 1,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [
+     {
+      "type": "bg-image",
+      "ratio": 0.37
+     }
+    ],
+    "nav": null,
+    "fontsLoaded": [
+     "jetbrains mono",
+     "plus jakarta sans"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "pageH": 1133,
+    "margins": {
+     "left": 64,
+     "right": 120
+    },
+    "sections": [
+     {
+      "sel": "div.hidden.md:flex",
+      "tag": "div",
+      "top": 0,
+      "height": 374,
+      "words": 9,
+      "media": 1,
+      "middle": 128,
+      "heading": {
+       "text": "Navigasi Perjalanan",
+       "size": 40,
+       "tag": "h2"
+      },
+      "left": 64,
+      "right": 120,
+      "textLeft": 64,
+      "textRight": 353,
+      "fullBleed": true,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "div.flex.flex-1",
+      "tag": "div",
+      "top": 374,
+      "height": 679,
+      "words": 22,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Selamat Datang",
+       "size": 30,
+       "tag": "h1"
+      },
+      "left": 193,
+      "right": 193,
+      "textLeft": 193,
+      "textRight": 193,
+      "fullBleed": false,
+      "footer": true,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Selamat Datang",
+      "size": 30,
+      "top": 537,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [
+     {
+      "x": 64,
+      "n": 3
+     }
+    ],
+    "leftBlocks": 3,
+    "bodySize": 12,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 768,
+     "h": 1024
+    },
+    "dark": false,
+    "ground": "#f6fafc",
+    "sidebar": null,
+    "topbar": null,
+    "canvas": {
+     "left": 64,
+     "right": 64
+    },
+    "hero": {
+     "text": "Selamat Datang",
+     "words": 2,
+     "chars": 14,
+     "lines": 1,
+     "size": 30,
+     "vw": 3.9,
+     "font": "Plus Jakarta Sans",
+     "weight": 700,
+     "tracking": 0,
+     "leading": 1.2,
+     "top": 537,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 1,
+     "firstScreen": 1,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 1,
+     "radii": [
+      [
+       20,
+       1
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 1,
+     "softShadows": 0,
+     "shadowSamples": [
+      "oklab(0.459887 -0.033519 -0.100883 / 0.25) 0px 25px 50px -12px"
+     ],
+     "glass": 0
+    },
+    "chips": {
+     "count": 0,
+     "hues": 0,
+     "samples": []
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 0,
+     "tabularShare": null,
+     "kpiMax": null
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.21,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      30,
+      40
+     ]
+    },
+    "title": {
+     "text": "Selamat Datang",
+     "size": 30,
+     "top": 537
+    },
+    "colourShare": 0.359
+   },
+   "consoleErrors": []
+  },
+  {
+   "width": 390,
+   "height": 844,
+   "load": "load",
+   "screens": 1,
+   "filled": [
+    0.63
+   ],
+   "motion": {
+    "elements": 6,
+    "css": 6,
+    "transitions": 0,
+    "scripted": 0,
+    "videos": 0,
+    "playingVideos": 0
+   },
+   "metrics": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "page": {
+     "height": 844,
+     "screens": 1,
+     "words": 31,
+     "img": 6,
+     "video": 0,
+     "canvas": 0,
+     "svg": 3,
+     "sections": 0,
+     "horizontalOverflow": 0,
+     "overflowCulprits": [],
+     "uiFragments": 0,
+     "uiAbuse": false,
+     "realPictures": 0,
+     "videoCount": 0,
+     "uiPictures": 0,
+     "pictureSamples": [],
+     "blendText": 0,
+     "sideScrollers": 0,
+     "brokenImages": [],
+     "emoji": [],
+     "videosNoPoster": 0
+    },
+    "hero": {
+     "text": "Selamat Datang",
+     "words": 2,
+     "chars": 14,
+     "lines": 1,
+     "size": 24,
+     "vw": 6.2,
+     "font": "Plus Jakarta Sans",
+     "weight": 700,
+     "tracking": 0,
+     "leading": 1.33,
+     "top": 163,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "h1": {
+     "text": "Selamat Datang",
+     "words": 2,
+     "lines": 1,
+     "size": 24,
+     "font": "Plus Jakarta Sans"
+    },
+    "headings": [
+     {
+      "text": "Selamat Datang",
+      "words": 2,
+      "chars": 14,
+      "lines": 1,
+      "size": 24,
+      "vw": 6.2,
+      "font": "Plus Jakarta Sans",
+      "weight": 700,
+      "tracking": 0,
+      "leading": 1.33,
+      "upper": false,
+      "italic": false,
+      "mono": false,
+      "align": "center",
+      "position": "center",
+      "widthRatio": 0.75,
+      "top": 163,
+      "gradientText": true,
+      "tag": "h1",
+      "kind": "heading"
+     }
+    ],
+    "headingSummary": {
+     "count": 1,
+     "maxLines": 1,
+     "over2Lines": 0,
+     "statements": 0,
+     "centered": 1,
+     "medianWords": null,
+     "mixedFontHeadings": 0
+    },
+    "type": {
+     "families": [
+      {
+       "family": "Plus Jakarta Sans",
+       "share": 1,
+       "mono": false
+      }
+     ],
+     "familyCount": 1,
+     "sizes": [
+      12,
+      14,
+      16,
+      24
+     ],
+     "sizeCount": 4,
+     "notLoaded": [],
+     "body": {
+      "font": "Plus Jakarta Sans",
+      "size": 12,
+      "leading": 1.63,
+      "weight": 400,
+      "tracking": 0,
+      "contrast": 4.4
+     },
+     "measureChars": 57,
+     "max": {
+      "size": 24,
+      "vw": 6.2,
+      "font": "Plus Jakarta Sans",
+      "text": "Selamat Datang"
+     },
+     "monoShare": 0,
+     "monoProseShare": 0,
+     "monoFamilies": [],
+     "monoSamples": [],
+     "microLabels": 0,
+     "microLabelShare": 0,
+     "microSamples": [],
+     "upperShare": 0,
+     "centerShare": 0.89,
+     "smallText": 1
+    },
+    "eyebrows": [],
+    "numbered": [],
+    "color": {
+     "bodyBg": "#f6fafc",
+     "bodyBgHsl": {
+      "h": 200,
+      "s": 0.5,
+      "l": 0.98
+     },
+     "dark": false,
+     "sectionBgs": [
+      {
+       "color": "#f6fafc",
+       "top": 0,
+       "hsl": {
+        "h": 200,
+        "s": 0.5,
+        "l": 0.98
+       }
+      },
+      {
+       "color": "#ffffff",
+       "top": 32,
+       "hsl": {
+        "h": 0,
+        "s": 0,
+        "l": 1
+       }
+      }
+     ],
+     "textColors": [
+      {
+       "color": "#647789",
+       "share": 0.61
+      },
+      {
+       "color": "#263746",
+       "share": 0.11
+      },
+      {
+       "color": "#ffffff",
+       "share": 0.09
+      }
+     ],
+     "button": {
+      "bg": "#3365d4",
+      "hsl": {
+       "h": 221,
+       "s": 0.65,
+       "l": 0.52
+      },
+      "fg": "#000000"
+     },
+     "lowContrast": [
+      {
+       "text": "© 2026 Innovative Research on Intelligen",
+       "ratio": 4.4,
+       "need": 4.5,
+       "size": 12,
+       "fg": "#647789",
+       "bg": "#f6fafc"
+      }
+     ]
+    },
+    "buttons": {
+     "count": 3,
+     "inHero": 3,
+     "radius": 4,
+     "height": 36,
+     "withShadow": 0,
+     "withGradient": 3,
+     "mono": 0,
+     "upper": 0,
+     "heroLabels": [
+      "Lupa sandi?",
+      "Masuk ke Dashboard",
+      "Daftar akun"
+     ]
+    },
+    "surfaces": {
+     "shadowStatic": 1,
+     "shadowOverlay": 0,
+     "shadowSamples": [
+      "div.login-enter.relative → rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0"
+     ],
+     "gradients": 1,
+     "scrims": 0,
+     "gradientSamples": [
+      "button.min-h-9.w-full → linear-gradient(90deg, rgb(51, 101, 212) 0%, rgb(57, 114, 228) 45%, rgb(43, 84, 200) 100%)"
+     ],
+     "gradientText": 3,
+     "hairlines": 2,
+     "hairlineSamples": [
+      "div.login-enter.mt-8 292px",
+      "footer.border-t.border-border 390px"
+     ],
+     "outlinedBoxes": 1,
+     "dashed": 0,
+     "blurred": 0,
+     "roundedBoxes": 1,
+     "boxRadius": 20,
+     "squareMedia": 0,
+     "roundedMedia": 0,
+     "mediaRadius": 0,
+     "textShadow": 0,
+     "cardRows": []
+    },
+    "heroMedia": [],
+    "nav": null,
+    "fontsLoaded": [
+     "plus jakarta sans"
+    ]
+   },
+   "layout": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "pageH": 844,
+    "margins": {
+     "left": 49,
+     "right": 49
+    },
+    "sections": [
+     {
+      "sel": "div.login-enter.mb-8",
+      "tag": "div",
+      "top": 65,
+      "height": 158,
+      "words": 7,
+      "media": 0,
+      "middle": 0,
+      "heading": {
+       "text": "Selamat Datang",
+       "size": 24,
+       "tag": "h1"
+      },
+      "left": 85,
+      "right": 85,
+      "textLeft": 85,
+      "textRight": 85,
+      "fullBleed": false,
+      "footer": false,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     },
+     {
+      "sel": "form.space-y-5",
+      "tag": "form",
+      "top": 255,
+      "height": 230,
+      "words": 10,
+      "media": 0,
+      "middle": 0,
+      "heading": null,
+      "left": 49,
+      "right": 49,
+      "textLeft": 49,
+      "textRight": 49,
+      "fullBleed": false,
+      "footer": true,
+      "hero": true,
+      "continues": false,
+      "pinned": false
+     }
+    ],
+    "gaps": [],
+    "h1s": [
+     {
+      "text": "Selamat Datang",
+      "size": 24,
+      "top": 163,
+      "firstScreen": true
+     }
+    ],
+    "edgeText": [],
+    "edges": [],
+    "leftBlocks": 0,
+    "bodySize": 12,
+    "stage": false,
+    "explains": false,
+    "slivers": [],
+    "voidShare": 0,
+    "voidBox": null
+   },
+   "app": {
+    "viewport": {
+     "w": 390,
+     "h": 844
+    },
+    "dark": false,
+    "ground": "#f6fafc",
+    "sidebar": null,
+    "topbar": null,
+    "canvas": {
+     "left": 49,
+     "right": 49
+    },
+    "hero": {
+     "text": "Selamat Datang",
+     "words": 2,
+     "chars": 14,
+     "lines": 1,
+     "size": 24,
+     "vw": 6.2,
+     "font": "Plus Jakarta Sans",
+     "weight": 700,
+     "tracking": 0,
+     "leading": 1.33,
+     "top": 163,
+     "tag": "h1",
+     "kind": "heading",
+     "align": "left",
+     "position": "left"
+    },
+    "charts": 0,
+    "layout": {
+     "panels": 1,
+     "firstScreen": 1,
+     "ragged": [],
+     "voids": []
+    },
+    "tiles": 0,
+    "panels": {
+     "count": 1,
+     "radii": [
+      [
+       20,
+       1
+      ]
+     ],
+     "heavyBorders": 0,
+     "borderSamples": [],
+     "heavyShadows": 1,
+     "softShadows": 0,
+     "shadowSamples": [
+      "oklab(0.459887 -0.033519 -0.100883 / 0.25) 0px 25px 50px -12px"
+     ],
+     "glass": 0
+    },
+    "chips": {
+     "count": 0,
+     "hues": 0,
+     "samples": []
+    },
+    "numbers": {
+     "cells": 0,
+     "leftAligned": 0,
+     "figures": 0,
+     "tabularShare": null,
+     "kpiMax": null
+    },
+    "rows": null,
+    "chartHues": 0,
+    "placeholders": [],
+    "type": {
+     "under13": 0.21,
+     "tiny": 0,
+     "tinySamples": [],
+     "sizes": [
+      12,
+      14,
+      16,
+      18,
+      20,
+      24,
+      34
+     ]
+    },
+    "title": {
+     "text": "Selamat Datang",
+     "size": 24,
+     "top": 163
+    },
+    "colourShare": 0.041
+   },
+   "consoleErrors": []
+  }
+ ],
+ "findings": [
+  {
+   "level": "WARN",
+   "id": "micro-label",
+   "width": 1440,
+   "message": "1 tiny uppercase letter-spaced label(s): \"Academic Advisor\"",
+   "fix": "Prefer sentence case at body size.",
+   "alsoAt": [
+    768
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "colour-sprawl",
+   "width": 1440,
+   "message": "38% of the first screen is strongly coloured.",
+   "fix": "Keep the screen neutral and spend colour on data and status: the studied screens sit near 3%, and only tinted styles reach 10–15%, as pale tints rather than saturated fills.",
+   "alsoAt": [
+    768
+   ]
+  },
+  {
+   "level": "WARN",
+   "id": "contrast",
+   "width": 768,
+   "message": "Low-contrast text: \"© 2026 Innovative Research on Intelligen\" 4.4:1 needs 4.5:1",
+   "fix": "Darken or lighten the text colour.",
+   "alsoAt": [
+    390
+   ]
+  }
+ ],
+ "images": [
+  {
+   "viewport": "desktop",
+   "width": 1440,
+   "fold": "E:\\ftmm-compass\\.taste-skill\\survei-header-v2\\desktop-fold.jpg",
+   "pages": [
+    "E:\\ftmm-compass\\.taste-skill\\survei-header-v2\\desktop-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "tablet",
+   "width": 768,
+   "fold": "E:\\ftmm-compass\\.taste-skill\\survei-header-v2\\tablet-fold.jpg",
+   "pages": [
+    "E:\\ftmm-compass\\.taste-skill\\survei-header-v2\\tablet-page-01.jpg"
+   ],
+   "film": []
+  },
+  {
+   "viewport": "mobile",
+   "width": 390,
+   "fold": "E:\\ftmm-compass\\.taste-skill\\survei-header-v2\\mobile-fold.jpg",
+   "pages": [
+    "E:\\ftmm-compass\\.taste-skill\\survei-header-v2\\mobile-page-01.jpg"
+   ],
+   "film": []
+  }
+ ]
+}

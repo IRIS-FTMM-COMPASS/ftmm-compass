@@ -2,6 +2,8 @@ export type AcademicTerm = "ganjil" | "genap"
 
 export const SEMESTERS = [1, 2, 3, 4, 5, 6, 7, 8] as const
 
+export const MAX_PLAN_SEMESTER = 14
+
 export const MAX_SKS_PER_SEMESTER = 24
 
 /** Batas SKS semester berikutnya menurut IPS (SOP Akademik FTMM UNAIR). */

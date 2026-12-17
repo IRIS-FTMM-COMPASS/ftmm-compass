@@ -74,6 +74,15 @@ def test_mark_new_course_passed(client, student_headers):
     assert body["id"] in [item["id"] for item in after]
 
 
+def test_mark_course_from_sibling_curriculum_in_same_program(client, student_headers):
+    response = _mark(client, student_headers, "AGI101", "A")
+    assert response.status_code == 201, response.text
+    body = response.json()
+    assert body["code"] == "AGI101"
+    assert body["record_status"] == "passed"
+    assert body["final_grade"] == "A"
+
+
 def test_mark_taking_course_updates_existing_attempt(client, student_headers):
     taking = [
         item

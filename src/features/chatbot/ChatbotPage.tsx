@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react"
 import { Send, RotateCcw, Square, Info } from "lucide-react"
-import { cn } from "@/shared/utils"
+import { cn, getInitials } from "@/shared/utils"
+import { useSession } from "@/features/auth/session"
 import MarkdownRenderer from "@/features/chatbot/components/MarkdownRenderer"
 import {
   type StudentProfileState,
@@ -16,6 +17,7 @@ import {
 import { API_BASE, ApiError, apiFetch, authHeaders } from "@/shared/api/client"
 import type { DegreePlanPayload } from "@/shared/domain/plan"
 import DegreePlanActionCard from "@/features/chatbot/components/DegreePlanActionCard"
+import ftmmCompassLogo from "@/assets/branding/logo-ftmm-compass.webp"
 import ChatWidgetCard from "@/features/chatbot/components/ChatWidgetCards"
 
 interface ApiChatErrorDetail {
@@ -54,6 +56,8 @@ export default function Chatbot({
 
   onResetChat,
 }: ChatbotProps) {
+  const { user } = useSession()
+  const userInitials = getInitials(user?.full_name) || "ME"
   const [input, setInput] = useState("")
 
   const [showInfo, setShowInfo] = useState(false)
@@ -518,7 +522,22 @@ export default function Chatbot({
                     : "brand-gradient text-white",
                 )}
               >
-                {msg.role === "user" ? "ME" : "AI"}
+                {msg.role === "user" ? (
+                  userInitials
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="h-3.5 aspect-[184/256] bg-white"
+                    style={{
+                      WebkitMaskImage: `url(${ftmmCompassLogo})`,
+                      maskImage: `url(${ftmmCompassLogo})`,
+                      WebkitMaskSize: "contain",
+                      maskSize: "contain",
+                      WebkitMaskPosition: "center",
+                      maskPosition: "center",
+                    }}
+                  />
+                )}
               </div>
 
               <div className="flex flex-col gap-2 max-w-full min-w-0">
@@ -573,21 +592,38 @@ export default function Chatbot({
           )
         })}
 
-        {isLoading && (
-          <div className="flex gap-3 max-w-[85%] md:max-w-[75%] animate-in fade-in duration-300">
-            <div className="w-8 h-8 rounded-full brand-gradient text-white flex items-center justify-center flex-shrink-0 mt-1 shadow-sm text-xs font-bold">
-              AI
+        {isLoading &&
+          !messages.some(
+            (msg) =>
+              msg.role === "assistant" &&
+              msg.id === activeAssistantIdRef.current &&
+              msg.content.trim().length > 0,
+          ) && (
+            <div className="flex gap-3 max-w-[85%] md:max-w-[75%] animate-in fade-in duration-300">
+              <div className="w-8 h-8 rounded-full brand-gradient text-white flex items-center justify-center flex-shrink-0 mt-1 shadow-sm">
+                <div
+                  aria-hidden="true"
+                  className="h-3.5 aspect-[184/256] bg-white"
+                  style={{
+                    WebkitMaskImage: `url(${ftmmCompassLogo})`,
+                    maskImage: `url(${ftmmCompassLogo})`,
+                    WebkitMaskSize: "contain",
+                    maskSize: "contain",
+                    WebkitMaskPosition: "center",
+                    maskPosition: "center",
+                  }}
+                />
+              </div>
+              <div className="p-4 rounded-2xl bg-surface border border-border text-foreground rounded-tl-none flex items-center gap-2 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse delay-150" />
+                <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse delay-300" />
+                <span className="text-xs text-muted font-mono ml-2">
+                  Memproses pertanyaan Anda...
+                </span>
+              </div>
             </div>
-            <div className="p-4 rounded-2xl bg-surface border border-border text-foreground rounded-tl-none flex items-center gap-2 min-w-0">
-              <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />
-              <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse delay-150" />
-              <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse delay-300" />
-              <span className="text-xs text-muted font-mono ml-2">
-                Memproses pertanyaan Anda...
-              </span>
-            </div>
-          </div>
-        )}
+          )}
 
         <div ref={endOfMessagesRef} />
       </div>

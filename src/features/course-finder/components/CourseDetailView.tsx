@@ -1,23 +1,17 @@
 import { useState, useEffect } from "react"
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Plus,
-  GraduationCap,
-  BookOpen,
-} from "lucide-react"
+import { ArrowLeft, CheckCircle2, Plus, BookOpen } from "lucide-react"
 import { cn } from "@/shared/utils"
 import { Course } from "@/shared/domain/models"
 import { type AuthUser } from "@/features/auth/authService"
 import PrerequisiteDiagram from "@/features/course-finder/components/PrerequisiteDiagram"
 import CourseDescriptionView from "@/features/course-finder/components/CourseDescriptionView"
-import CourseBadges from "@/shared/ui/course/CourseBadges"
 import WorkloadGrid from "@/shared/ui/course/WorkloadGrid"
 
 export interface CourseDetailViewProps {
   course: Course
   catalog: Course[]
   onBack: () => void
+  backLabel?: string
   onAdd: (c: Course) => void
   addedCourseIds: Set<string>
   currentUser?: AuthUser | null
@@ -29,6 +23,8 @@ export default function CourseDetailView({
   catalog,
 
   onBack,
+
+  backLabel,
 
   onAdd,
 
@@ -69,39 +65,86 @@ export default function CourseDetailView({
 
   return (
     <div className="h-full flex flex-col animate-in fade-in duration-300">
-      <div className="bg-navy text-white rounded-xl p-6 mb-5 relative overflow-hidden flex-shrink-0">
-        <div className="absolute -right-10 -top-10 w-64 h-64 bg-teal-500/10 rounded-full blur-3xl" />
-        <div className="absolute -left-10 bottom-0 w-48 h-48 bg-teal/5 rounded-full blur-2xl" />
+      <div className="mb-4 flex min-h-14 flex-shrink-0 items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 sm:gap-3 sm:px-4">
         <button
           onClick={handleBack}
-          className="relative z-10 flex items-center gap-2 text-white/70 hover:text-white transition-colors mb-4 text-sm font-medium cursor-pointer"
+          aria-label={
+            lastHistoryCourse
+              ? `Kembali ke ${
+                  lastHistoryCourse.code ? `[${lastHistoryCourse.code}] ` : ""
+                }${lastHistoryCourse.name}`
+              : (backLabel ?? "Kembali ke Daftar Matkul")
+          }
+          title={
+            lastHistoryCourse
+              ? `Kembali ke ${
+                  lastHistoryCourse.code ? `[${lastHistoryCourse.code}] ` : ""
+                }${lastHistoryCourse.name}`
+              : (backLabel ?? "Kembali ke Daftar Matkul")
+          }
+          className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-navy"
         >
-          <ArrowLeft className="w-4 h-4" />
-          {lastHistoryCourse
-            ? `Kembali ke ${
-                lastHistoryCourse.code ? `[${lastHistoryCourse.code}] ` : ""
-              }${lastHistoryCourse.name}`
-            : "Kembali ke Daftar Matkul"}
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
         </button>
-        <div className="relative z-10">
-          <h2 className="font-heading text-3xl font-bold mb-4">
-            {currentCourse.name}
-          </h2>
-          <CourseBadges
-            course={currentCourse}
-            variant="overlay"
-            showParity
-            showLecturer
-          />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h2
+              title={currentCourse.name}
+              className="min-w-0 truncate font-heading text-base font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
+            >
+              {currentCourse.name}
+            </h2>
+            <div className="hidden translate-y-[2px] shrink-0 flex-wrap items-center gap-1.5 min-[560px]:flex">
+              <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy">
+                {currentCourse.code}
+              </span>
+              <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy">
+                {currentCourse.type}
+              </span>
+              <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy">
+                {currentCourse.credits} SKS
+              </span>
+              <span className="hidden rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy md:inline-block">
+                Semester {currentCourse.semester}
+              </span>
+            </div>
+          </div>
         </div>
+        {currentUser?.role === "student" && (
+          <button
+            onClick={() => onAdd(currentCourse)}
+            disabled={addedCourseIds.has(currentCourse.id)}
+            title="Tambahkan ke Degree Planner"
+            className={cn(
+              "inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors",
+
+              addedCourseIds.has(currentCourse.id)
+                ? "cursor-default border-teal-500/40 bg-teal-100 text-teal-700"
+                : "border-border bg-surface text-foreground hover:bg-secondary hover:text-navy",
+            )}
+          >
+            {addedCourseIds.has(currentCourse.id) ? (
+              <>
+                <CheckCircle2 className="w-4 h-4" />
+                <span className="hidden md:inline">Sudah Ditambahkan</span>
+                <span className="md:hidden">Ditambahkan</span>
+              </>
+            ) : (
+              <>
+                <Plus className="w-4 h-4" />
+                <span className="hidden md:inline">
+                  Tambahkan ke Degree Planner
+                </span>
+                <span className="md:hidden">Tambah</span>
+              </>
+            )}
+          </button>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto space-y-4 pb-4">
         {currentCourse.category === "pdb_univ" && (
           <div className="bg-blue-50 border border-blue-100 rounded-xl p-4 flex items-start gap-3">
-            <div className="p-2 bg-blue-100 text-navy rounded-lg flex-shrink-0 mt-0.5">
-              <GraduationCap className="w-5 h-5" />
-            </div>
             <div>
               <h3 className="font-heading font-bold text-sm brand-gradient bg-clip-text text-transparent mb-1">
                 Pembelajaran Dasar Bersama (PDB) Tingkat Universitas
@@ -180,33 +223,6 @@ export default function CourseDetailView({
             onSelectCourse={handleSelectCourse}
           />
         </div>
-
-        {currentUser?.role === "student" && (
-          <div className="bg-surface rounded-xl border border-border p-5">
-            <button
-              onClick={() => onAdd(currentCourse)}
-              disabled={addedCourseIds.has(currentCourse.id)}
-              className={cn(
-                "w-full py-3 rounded-lg text-sm font-medium transition-all flex items-center justify-center gap-2 cursor-pointer",
-
-                addedCourseIds.has(currentCourse.id)
-                  ? "bg-teal/10 text-teal border border-teal/30 cursor-default"
-                  : "bg-navy-light text-white hover:bg-navy",
-              )}
-            >
-              {addedCourseIds.has(currentCourse.id) ? (
-                <>
-                  <CheckCircle2 className="w-4 h-4" /> Sudah Ditambahkan ke
-                  Degree Planner
-                </>
-              ) : (
-                <>
-                  <Plus className="w-4 h-4" /> Tambahkan ke Degree Planner
-                </>
-              )}
-            </button>
-          </div>
-        )}
       </div>
     </div>
   )

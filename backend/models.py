@@ -14,6 +14,7 @@ from sqlalchemy import (
     String,
     Text,
     Time,
+    UniqueConstraint,
     func,
     text,
 )
@@ -213,7 +214,6 @@ class ElectiveCourseVote(Base):
     course_code: Mapped[str] = mapped_column(String(30), nullable=False)
     course_name: Mapped[str] = mapped_column(String(200), nullable=False)
     credits: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=3)
-    priority: Mapped[int] = mapped_column(SmallInteger, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),
@@ -230,6 +230,46 @@ class ElectiveCourseVote(Base):
     polling_period: Mapped["ElectivePollingPeriod"] = relationship(
         "ElectivePollingPeriod",
         back_populates="votes",
+    )
+
+
+class ElectiveSurveyResponse(Base):
+    __tablename__ = "elective_survey_responses"
+    __table_args__ = (
+        UniqueConstraint(
+            "polling_period_id",
+            "user_id",
+            name="uq_elective_survey_responses_period_user",
+        ),
+    )
+
+    response_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+    polling_period_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("elective_polling_periods.polling_period_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.user_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    other_course_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    retake_text: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
     )
 
 
@@ -512,6 +552,55 @@ class ClassSchedule(Base):
 
     class_section: Mapped["ClassSection"] = relationship("ClassSection")
     room: Mapped[Optional["Room"]] = relationship("Room")
+
+
+class ClassMeetingPlan(Base):
+    """Rencana materi dan pengajar tiap pertemuan (M1-M16) per kelas."""
+
+    __tablename__ = "class_meeting_plans"
+
+    meeting_plan_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+    class_section_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("class_sections.class_section_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    meeting_number: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    material: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    instructor_reference_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey(
+            "course_instructor_references.instructor_reference_id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+    )
+    updated_by: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.user_id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "class_section_id",
+            "meeting_number",
+            name="uq_class_meeting_plan_number",
+        ),
+        CheckConstraint(
+            "meeting_number BETWEEN 1 AND 16",
+            name="ck_class_meeting_plan_number",
+        ),
+    )
 
 
 class Timetable(Base):

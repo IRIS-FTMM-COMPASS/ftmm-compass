@@ -1,5 +1,6 @@
 import type { ClassSection, Course, ScheduleItem } from "@/shared/domain/models"
 import { formatTime } from "@/shared/domain/models"
+import { parityOfSemester } from "@/shared/domain/academics"
 import {
   markConflicts,
   type TimetableConflict,
@@ -11,9 +12,7 @@ export interface BuilderCartItem {
   name: string
   credits: number
   semester: number
-  parity: "odd" | "even"
-  program?: string
-  prodiAbbr?: string
+  type: Course["type"]
   colorIndex: number
   enabled: boolean
   sectionId: string | null
@@ -33,19 +32,7 @@ export const BUILDER_COLOR_PALETTE = [
   "bg-success-bg text-success border-success/30",
 ]
 
-export const BUILDER_COLOR_DOTS = [
-  "bg-teal-600",
-
-  "bg-teal-500",
-
-  "bg-navy",
-
-  "bg-teal-700",
-
-  "bg-cyan-600",
-
-  "bg-success",
-]
+export const BUILDER_LABEL_CLASS = "min-h-5 px-2 py-0.5 text-[10px]"
 
 const DAY_SHORT: Record<string, string> = {
   Senin: "Sen",
@@ -57,10 +44,6 @@ const DAY_SHORT: Record<string, string> = {
   Kamis: "Kam",
 
   Jumat: "Jum",
-}
-
-export function parityLabel(parity: "odd" | "even"): string {
-  return parity === "odd" ? "Ganjil" : "Genap"
 }
 
 export function cartItemFromCourse(
@@ -79,11 +62,7 @@ export function cartItemFromCourse(
 
     semester: course.semester,
 
-    parity: course.parity,
-
-    program: course.program,
-
-    prodiAbbr: course.prodiAbbr,
+    type: course.type,
 
     colorIndex,
 
@@ -91,6 +70,31 @@ export function cartItemFromCourse(
 
     sectionId: null,
   }
+}
+
+export function activeCartParity(
+  items: BuilderCartItem[],
+): ReturnType<typeof parityOfSemester> | null {
+  const enabled = items.find((item) => item.enabled)
+  return enabled ? parityOfSemester(enabled.semester) : null
+}
+
+export function normalizeParityEnabled(
+  items: BuilderCartItem[],
+): BuilderCartItem[] {
+  let active: ReturnType<typeof parityOfSemester> | null = null
+  let changed = false
+  const next = items.map((item) => {
+    if (!item.enabled) return item
+    const parity = parityOfSemester(item.semester)
+    if (active !== null && active !== parity) {
+      changed = true
+      return { ...item, enabled: false }
+    }
+    active = parity
+    return item
+  })
+  return changed ? next : items
 }
 
 export function sectionOptionLabel(section: ClassSection): string {
@@ -201,7 +205,11 @@ function storageKey(userId: string): string {
   return `${STORAGE_PREFIX}${userId}`
 }
 
-function isCartItem(value: unknown): value is BuilderCartItem {
+type StoredCartItem = Omit<BuilderCartItem, "type"> & {
+  type?: BuilderCartItem["type"]
+}
+
+function isCartItem(value: unknown): value is StoredCartItem {
   if (!value || typeof value !== "object") return false
 
   const item = value as Record<string, unknown>
@@ -212,7 +220,9 @@ function isCartItem(value: unknown): value is BuilderCartItem {
     typeof item.name === "string" &&
     typeof item.credits === "number" &&
     typeof item.semester === "number" &&
-    (item.parity === "odd" || item.parity === "even") &&
+    (item.type === undefined ||
+      item.type === "Wajib" ||
+      item.type === "Pilihan") &&
     typeof item.colorIndex === "number" &&
     typeof item.enabled === "boolean" &&
     (item.sectionId === null || typeof item.sectionId === "string")
@@ -229,7 +239,10 @@ export function loadBuilderCart(userId: string): BuilderCartItem[] {
 
     if (!Array.isArray(parsed)) return []
 
-    return parsed.filter(isCartItem)
+    return parsed.filter(isCartItem).map((item) => ({
+      ...item,
+      type: item.type === "Wajib" ? "Wajib" : "Pilihan",
+    }))
   } catch {
     return []
   }
@@ -244,5 +257,109 @@ export function saveBuilderCart(
     window.localStorage.setItem(storageKey(userId), JSON.stringify(items))
   } catch {
     // Penyimpanan lokal penuh/dinonaktifkan: cart tetap hidup di sesi ini.
+  }
+}
+
+export interface BuilderDraft {
+  id: string
+  name: string
+  items: BuilderCartItem[]
+  updatedAt: string
+}
+
+export interface BuilderWorkspace {
+  activeDraftId: string
+  drafts: BuilderDraft[]
+}
+
+const WORKSPACE_PREFIX = "ftmm.scheduleBuilder.v2:"
+
+function workspaceKey(userId: string): string {
+  return `${WORKSPACE_PREFIX}${userId}`
+}
+
+function normalizeCartItems(value: unknown): BuilderCartItem[] {
+  if (!Array.isArray(value)) return []
+  return normalizeParityEnabled(
+    value.filter(isCartItem).map((item) => ({
+      ...item,
+      type: item.type === "Wajib" ? "Wajib" : "Pilihan",
+    })),
+  )
+}
+
+export function createBuilderDraft(
+  name: string,
+  items: BuilderCartItem[] = [],
+): BuilderDraft {
+  const id =
+    typeof crypto !== "undefined" && "randomUUID" in crypto
+      ? crypto.randomUUID()
+      : `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+  return {
+    id,
+    name: name.trim() || "Jadwal Semester 1",
+    items: normalizeParityEnabled(items),
+    updatedAt: new Date().toISOString(),
+  }
+}
+
+export function loadBuilderWorkspace(userId: string): BuilderWorkspace {
+  try {
+    const raw = window.localStorage.getItem(workspaceKey(userId))
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<BuilderWorkspace>
+      const drafts = Array.isArray(parsed.drafts)
+        ? parsed.drafts
+            .filter(
+              (draft): draft is BuilderDraft =>
+                Boolean(draft) &&
+                typeof draft.id === "string" &&
+                typeof draft.name === "string",
+            )
+            .map((draft, index) => {
+              const trimmed = draft.name.trim()
+              const legacy = /^Draft (\d+)$/.exec(trimmed)
+              return {
+                id: draft.id,
+                name: trimmed
+                  ? legacy
+                    ? `Jadwal Semester ${legacy[1]}`
+                    : trimmed
+                  : `Jadwal Semester ${index + 1}`,
+                items: normalizeCartItems(draft.items),
+                updatedAt:
+                  typeof draft.updatedAt === "string"
+                    ? draft.updatedAt
+                    : new Date().toISOString(),
+              }
+            })
+        : []
+      if (drafts.length > 0) {
+        const activeDraftId = drafts.some(
+          (draft) => draft.id === parsed.activeDraftId,
+        )
+          ? (parsed.activeDraftId as string)
+          : drafts[0].id
+        return { activeDraftId, drafts }
+      }
+    }
+  } catch {
+    // Data lokal rusak atau diblokir: mulai dari draft bersih.
+  }
+
+  const legacy = loadBuilderCart(userId)
+  const draft = createBuilderDraft("Jadwal Semester 1", legacy)
+  return { activeDraftId: draft.id, drafts: [draft] }
+}
+
+export function saveBuilderWorkspace(
+  userId: string,
+  workspace: BuilderWorkspace,
+): void {
+  try {
+    window.localStorage.setItem(workspaceKey(userId), JSON.stringify(workspace))
+  } catch {
+    // Penyimpanan lokal penuh/dinonaktifkan: draft tetap hidup di sesi ini.
   }
 }

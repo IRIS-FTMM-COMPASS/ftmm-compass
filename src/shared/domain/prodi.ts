@@ -1,3 +1,5 @@
+import { getProdiAbbreviation } from "@/shared/domain/course"
+
 export type ProdiCode = "TSD" | "RN" | "TI" | "TRKB" | "TE"
 
 export const PRODI_CODES: ProdiCode[] = ["TSD", "RN", "TI", "TRKB", "TE"]
@@ -65,4 +67,21 @@ export function prodiTone(code?: string | null): ProdiTone {
 export function prodiLabel(code?: string | null): string {
   const normalized = code?.trim().toUpperCase()
   return normalized ? normalized : "—"
+}
+
+export const MIN_GRADUATION_SKS: Record<ProdiCode, number> = {
+  TSD: 144,
+  RN: 144,
+  TI: 145,
+  TRKB: 145,
+  TE: 144,
+}
+
+export function minGraduationSksForProdi(program?: string | null): number {
+  const code = getProdiAbbreviation(program ?? "")
+    .trim()
+    .toUpperCase()
+  return code in MIN_GRADUATION_SKS
+    ? MIN_GRADUATION_SKS[code as ProdiCode]
+    : MIN_GRADUATION_SKS.TSD
 }

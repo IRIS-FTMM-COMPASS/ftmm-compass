@@ -86,7 +86,7 @@ def _assert_voters_and_votes_are_scoped(client, db_session) -> None:
     votes = _rows(
         client,
         db_session,
-        "SELECT user_id::text AS uid, course_id, priority "
+        "SELECT user_id::text AS uid, course_id "
         "FROM elective_course_votes WHERE polling_period_id = CAST(:pid AS uuid)",
         {"pid": period["id"]},
     )
@@ -95,11 +95,11 @@ def _assert_voters_and_votes_are_scoped(client, db_session) -> None:
         by_user[vote["uid"]].append(vote)
 
     catalog = _catalog_by_id()
-    max_votes = int(period["max_votes_per_student"] or 3)
+    max_votes = int(period["max_votes_per_student"] or 5)
     for voter in voters:
         own = by_user[voter["id"]]
         assert len(own) <= max_votes
-        assert sorted(vote["priority"] for vote in own) == list(range(1, len(own) + 1))
+        assert len({vote["course_id"] for vote in own}) == len(own)
         for vote in own:
             course = catalog.get(vote["course_id"])
             assert course is not None, vote
@@ -115,9 +115,7 @@ def _assert_voters_and_votes_are_scoped(client, db_session) -> None:
     assert mhs is not None
     mhs_votes = by_user[mhs["id"]]
     assert 0 < len(mhs_votes) <= max_votes
-    assert sorted(vote["priority"] for vote in mhs_votes) == list(
-        range(1, len(mhs_votes) + 1)
-    )
+    assert len({vote["course_id"] for vote in mhs_votes}) == len(mhs_votes)
     for vote in mhs_votes:
         course = catalog.get(vote["course_id"])
         assert course is not None and course.type == "Pilihan", vote
@@ -260,8 +258,9 @@ def test_seed_gives_voters_profiles_and_own_prodi_votes(client, student_headers,
     response = client.get("/api/v1/polling/my-votes", headers=student_headers)
     assert response.status_code == 200, response.text
     votes = response.json()
-    assert len(votes) <= 3
-    assert len({vote["priority"] for vote in votes}) == len(votes)
+    assert len(votes) <= 5
+    assert len({vote["course_id"] for vote in votes}) == len(votes)
+    assert all("priority" not in vote for vote in votes)
 
 
 def test_reseed_is_idempotent(client, db_session, monkeypatch):
@@ -312,13 +311,13 @@ def test_reseed_is_idempotent(client, db_session, monkeypatch):
                 "AND (u.email LIKE 'student.voter%' OR u.email = :mhs)",
                 {"pid": period["id"], "mhs": MHS_EMAIL},
             )["n"],
-            "duplicate_priorities": _one(
+            "duplicate_courses": _one(
                 client,
                 db_session,
                 "SELECT count(*) AS n FROM ("
-                "SELECT user_id, priority FROM elective_course_votes "
+                "SELECT user_id, course_id FROM elective_course_votes "
                 "WHERE polling_period_id = CAST(:pid AS uuid) "
-                "GROUP BY user_id, priority HAVING count(*) > 1) duplicates",
+                "GROUP BY user_id, course_id HAVING count(*) > 1) duplicates",
                 {"pid": period["id"]},
             )["n"],
             "preferences": _one(
@@ -362,7 +361,7 @@ def test_reseed_is_idempotent(client, db_session, monkeypatch):
     assert after_second["coordinators"] == 5
     assert after_second["voters"] == 45
     assert after_second["profiles"] == 45
-    assert after_second["duplicate_priorities"] == 0
+    assert after_second["duplicate_courses"] == 0
     _assert_voters_and_votes_are_scoped(client, db_session)
 
 

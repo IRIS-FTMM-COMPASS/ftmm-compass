@@ -8,6 +8,7 @@ export type StatusLabelVariant =
   | "danger"
   | "info"
   | "neutral"
+  | "teal"
 
 const VARIANT_CLASS: Record<StatusLabelVariant, string> = {
   qualified: "bg-teal-700 text-white",
@@ -16,6 +17,7 @@ const VARIANT_CLASS: Record<StatusLabelVariant, string> = {
   danger: "bg-danger-bg text-danger",
   info: "bg-info-bg text-navy",
   neutral: "bg-neutral-bg text-gray-600",
+  teal: "bg-teal-100 text-teal-700",
 }
 
 export interface StatusLabelProps {

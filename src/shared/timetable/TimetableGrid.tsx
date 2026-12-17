@@ -8,6 +8,7 @@ import {
   Sparkles,
 } from "lucide-react"
 import { cn } from "@/shared/utils"
+import SectionLabel from "@/shared/ui/SectionLabel"
 import type { ScheduleItem } from "@/shared/domain/models"
 import {
   copyTimetableShareUrl,
@@ -19,7 +20,20 @@ import {
 } from "@/shared/timetable/icsExport"
 import { useAcademicPeriod } from "@/shared/academic-period/academic"
 
-const HOURS = Array.from({ length: 10 }, (_, i) => i + 7)
+const JAM_KE = [
+  { ke: 1, label: "07.00", pukul: "07.00-07.50", startMin: 420 },
+  { ke: 2, label: "07.50", pukul: "07.50-08.40", startMin: 470 },
+  { ke: 3, label: "08.50", pukul: "08.50-09.40", startMin: 530 },
+  { ke: 4, label: "09.40", pukul: "09.40-10.30", startMin: 580 },
+  { ke: 5, label: "10.40", pukul: "10.40-11.30", startMin: 640 },
+  { ke: 6, label: "11.30", pukul: "11.30-12.20", startMin: 690 },
+  { ke: 7, label: "13.00", pukul: "13.00-13.50", startMin: 780 },
+  { ke: 8, label: "13.50", pukul: "13.50-14.40", startMin: 830 },
+  { ke: 9, label: "14.50", pukul: "14.50-15.40", startMin: 890 },
+  { ke: 10, label: "15.40", pukul: "15.40-16.30", startMin: 940 },
+  { ke: 11, label: "16.40", pukul: "16.40-17.30", startMin: 1000 },
+  { ke: 12, label: "17.30", pukul: "17.30-18.20", startMin: 1050 },
+] as const
 
 const EXPORT_ERROR_MESSAGES: Record<IcsExportFailure, string> = {
   "no-schedule":
@@ -42,7 +56,6 @@ interface TimetableGridProps {
   onNavigate?: (
     page: string,
     options?: {
-      tab?: "roadmap" | "timetable"
       course?: unknown
     },
   ) => void
@@ -50,6 +63,8 @@ interface TimetableGridProps {
   onItemClick?: (item: ScheduleItem) => void
   onLoadSharedSchedule?: (items: ScheduleItem[], semester?: number) => void
   showActions?: boolean
+  internalScroll?: boolean
+  showSlotNumber?: boolean
 }
 
 export default function TimetableGrid({
@@ -68,6 +83,8 @@ export default function TimetableGrid({
   onLoadSharedSchedule,
 
   showActions = true,
+  internalScroll = true,
+  showSlotNumber = true,
 }: TimetableGridProps) {
   const { period } = useAcademicPeriod()
 
@@ -99,7 +116,24 @@ export default function TimetableGrid({
 
   const hasConflict = conflictingItems.length > 0
 
-  const rowHeight = compact ? 38 : 44
+  const rowHeight = compact ? 40 : showSlotNumber ? 44 : 56
+
+  const totalHeight = JAM_KE.length * rowHeight
+
+  const minuteToY = (min: number): number => {
+    for (let i = 0; i < JAM_KE.length; i++) {
+      const slot = JAM_KE[i]
+
+      if (min < slot.startMin) {
+        return i * rowHeight
+      }
+      if (min < slot.startMin + 50) {
+        return i * rowHeight + ((min - slot.startMin) / 50) * rowHeight
+      }
+    }
+
+    return totalHeight
+  }
 
   const mobileDays = days
 
@@ -358,9 +392,7 @@ export default function TimetableGrid({
                             {item.code}
                           </span>
                           {item.sectionCode && (
-                            <span className="rounded bg-navy/10 px-1.5 py-0.5 text-[9px] font-bold text-navy">
-                              {item.sectionCode}
-                            </span>
+                            <SectionLabel>{item.sectionCode}</SectionLabel>
                           )}
                           {item.conflict && (
                             <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-danger">
@@ -412,7 +444,9 @@ export default function TimetableGrid({
 
       <div
         className={cn(
-          "hidden md:block overflow-auto print-timetable-surface print:block",
+          "hidden md:block print-timetable-surface print:block",
+
+          internalScroll ? "overflow-auto" : "overflow-visible",
 
           !compact
             ? "flex-1 bg-surface border border-border rounded-xl relative"
@@ -420,21 +454,59 @@ export default function TimetableGrid({
         )}
       >
         <div
-          className={cn("flex flex-col w-full min-w-0", !compact && "h-full")}
+          className={cn(
+            "flex flex-col w-full min-w-0",
+
+            !compact && internalScroll && "h-full",
+          )}
         >
-          <div className="flex border-b border-border bg-background/50 sticky top-0 z-20">
+          <div
+            className={cn(
+              "flex border-b border-border bg-background/50",
+              internalScroll && "sticky top-0 z-20",
+            )}
+          >
             <div
               className={cn(
-                "border-r border-border flex-shrink-0",
+                "flex flex-shrink-0 border-r border-border",
 
-                compact ? "w-14" : "w-16",
+                showSlotNumber
+                  ? compact
+                    ? "w-[180px]"
+                    : "w-[216px]"
+                  : compact
+                    ? "w-14"
+                    : "w-16",
               )}
-            />
+            >
+              {showSlotNumber && (
+                <span
+                  className={cn(
+                    "flex items-center justify-center whitespace-nowrap border-r border-border/70 text-center font-heading font-semibold text-foreground",
+
+                    compact
+                      ? "w-12 p-2.5 text-xs"
+                      : "w-16 p-2.5 text-xs lg:p-3 lg:text-sm",
+                  )}
+                >
+                  Jam ke
+                </span>
+              )}
+              <span
+                className={cn(
+                  "flex flex-1 items-center justify-center text-center font-heading font-semibold text-foreground",
+
+                  compact ? "p-2.5 text-xs" : "p-2.5 text-xs lg:p-3 lg:text-sm",
+                )}
+              >
+                Pukul
+              </span>
+            </div>
             {days.map((day) => (
               <div
                 key={day}
                 className={cn(
-                  "flex-1 text-center border-r border-border font-heading font-bold text-navy last:border-r-0",
+                  "flex-1 text-center border-r border-border font-heading text-xs font-semibold text-foreground last:border-r-0",
 
                   compact ? "p-2.5 text-xs" : "p-2.5 text-xs lg:p-3 lg:text-sm",
                 )}
@@ -447,38 +519,85 @@ export default function TimetableGrid({
           <div className={cn("flex relative", !compact && "flex-1")}>
             <div
               className={cn(
-                "border-r border-border flex flex-col flex-shrink-0 bg-background/50 sticky left-0 z-10",
+                "flex flex-shrink-0 border-r border-border bg-background/50 sticky left-0 z-10",
 
-                compact ? "w-14" : "w-16",
+                showSlotNumber
+                  ? compact
+                    ? "w-[180px]"
+                    : "w-[216px]"
+                  : compact
+                    ? "w-14"
+                    : "w-16",
               )}
+              style={{ height: `${totalHeight}px` }}
             >
-              {HOURS.map((hour) => (
+              {showSlotNumber && (
                 <div
-                  key={hour}
-                  style={{ height: `${rowHeight}px` }}
-                  className="relative"
-                >
-                  <span
-                    className={cn(
-                      "absolute font-mono text-muted",
+                  className={cn(
+                    "flex flex-col border-r border-border/70",
 
-                      compact
-                        ? "-top-2 right-1.5 text-[10px]"
-                        : "-top-2.5 right-2 text-xs",
-                    )}
-                  >
-                    {hour.toString().padStart(2, "0")}:00
-                  </span>
+                    compact ? "w-12" : "w-16",
+                  )}
+                >
+                  {JAM_KE.map((slot) => (
+                    <div
+                      key={slot.ke}
+                      style={{ height: `${rowHeight}px` }}
+                      className={cn(
+                        "flex items-center justify-center border-b border-border/50 font-mono font-semibold text-muted",
+
+                        compact ? "text-[10px]" : "text-xs",
+                      )}
+                    >
+                      {slot.ke}
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
+              <div className="flex flex-1 flex-col">
+                {JAM_KE.map((slot) => {
+                  const [start, end] = slot.pukul.split("-")
+
+                  return (
+                    <div
+                      key={slot.pukul}
+                      style={{ height: `${rowHeight}px` }}
+                      className={cn(
+                        "flex items-center justify-center border-b border-border/50 font-mono text-muted",
+
+                        compact ? "text-[10px]" : "text-xs",
+
+                        showSlotNumber
+                          ? "whitespace-nowrap"
+                          : "flex-col gap-1 px-1 py-1.5 text-center leading-tight",
+                      )}
+                    >
+                      {showSlotNumber ? (
+                        slot.pukul
+                      ) : (
+                        <>
+                          <span>{start}-</span>
+                          <span>{end}</span>
+                        </>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
             </div>
 
-            <div
-              className="flex-1 flex relative"
-              style={{
-                backgroundImage: `url("data:image/svg+xml,%3Csvg width='100%25' height='${rowHeight}' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0 ${rowHeight}H10000' stroke='%23e9ecef' stroke-width='1' fill='none'/%3E%3C/svg%3E")`,
-              }}
-            >
+            <div className="flex-1 flex relative">
+              {JAM_KE.map((slot, slotIndex) => (
+                <div
+                  key={slot.ke}
+                  className="absolute left-0 right-0 border-t border-border/50 pointer-events-none"
+                  style={{ top: `${slotIndex * rowHeight}px` }}
+                />
+              ))}
+              <div
+                className="absolute left-0 right-0 border-t border-border/50 pointer-events-none"
+                style={{ top: `${totalHeight}px` }}
+              />
               {days.map((day) => (
                 <div
                   key={day}
@@ -491,16 +610,22 @@ export default function TimetableGrid({
                     .map((item) => {
                       const minHeight = compact ? 44 : 56
 
+                      const startMin = Math.round(item.start * 60)
+
+                      const endMin = Math.round(
+                        (item.start + item.duration) * 60,
+                      )
+
                       const height = Math.max(
-                        item.duration * rowHeight,
+                        minuteToY(endMin) - minuteToY(startMin),
 
                         minHeight,
                       )
 
                       const top = Math.min(
-                        (item.start - 7) * rowHeight,
+                        Math.max(minuteToY(startMin), 0),
 
-                        HOURS.length * rowHeight - minHeight,
+                        totalHeight - minHeight,
                       )
 
                       return (
@@ -537,15 +662,13 @@ export default function TimetableGrid({
                               {item.code}
                             </span>
                             {item.sectionCode && (
-                              <span
-                                className={cn(
-                                  "font-bold px-1 py-0.2 rounded bg-navy/10 text-navy",
-
-                                  compact ? "text-[8px]" : "text-[9px]",
-                                )}
+                              <SectionLabel
+                                className={
+                                  compact ? "px-1 text-[8px]" : "text-[9px]"
+                                }
                               >
                                 {item.sectionCode}
-                              </span>
+                              </SectionLabel>
                             )}
                           </div>
                           <span
@@ -600,9 +723,7 @@ export default function TimetableGrid({
               </p>
             </div>
             <button
-              onClick={() =>
-                onNavigate?.("degree-planner", { tab: "timetable" })
-              }
+              onClick={() => onNavigate?.("schedule-builder")}
               className="min-h-9 px-2 text-xs font-medium text-danger hover:underline flex-shrink-0 whitespace-nowrap cursor-pointer"
             >
               Perbaiki &rarr;

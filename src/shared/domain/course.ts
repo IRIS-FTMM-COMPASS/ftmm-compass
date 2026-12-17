@@ -179,7 +179,7 @@ export function cleanPrerequisiteText(raw: string): string {
 }
 
 export function isAdministrativeRequirement(raw: string): boolean {
-  return /^(?:lulus\s+mini|sudah\s+menempuh|menempuh\s+mini|minimal\s+semester|minimal\s+sudah|sudah\s+lulus|\d+\s*sks)/i.test(
+  return /^(?:lulus\s+mini|sudah\s+(?:menempuh|lulus|mengambil)|menempuh\s+mini|mengambil\s+(?:minimal\s+)?\d+\s*sks|minimal\s+(?:semester|sudah|\d+\s*sks)|\d+\s*sks)/i.test(
     raw.trim(),
   )
 }
@@ -188,16 +188,24 @@ export function toPrerequisiteNodes(raw: unknown): PrerequisiteNode[] {
   if (!Array.isArray(raw)) return []
   const nodes: PrerequisiteNode[] = []
   const seen = new Set<string>()
-  for (const item of raw) {
-    if (typeof item !== "string") continue
-    const name = cleanPrerequisiteText(item)
-    if (!name || seen.has(name.toLowerCase())) continue
-    seen.add(name.toLowerCase())
+  const pushNode = (name: string, administrative?: boolean) => {
+    const key = name.toLowerCase()
+    if (!name || seen.has(key)) return
+    seen.add(key)
     nodes.push({
       id: name,
       name,
-      isAdministrative: isAdministrativeRequirement(name),
+      isAdministrative: administrative ?? isAdministrativeRequirement(name),
     })
+  }
+  for (const item of raw) {
+    if (typeof item !== "string") continue
+    const name = cleanPrerequisiteText(item)
+    pushNode(name)
+    const sksMatch = /(\d+)\s*sks\b/i.exec(item)
+    if (sksMatch && !/(\d+)\s*sks\b/i.test(name)) {
+      pushNode(`Minimal ${Number(sksMatch[1])} SKS`, true)
+    }
   }
   return nodes
 }
@@ -277,6 +285,20 @@ export function isCourseLocked(
     return { locked: true, reason: "parity" }
   }
   return { locked: false, reason: null }
+}
+
+/**
+ * MK dibuka pada semester berjalan bila tidak terkunci dan, untuk MK Pilihan,
+ * votenya mencapai kuorum minimum periode polling. Dipakai bersama oleh label
+ * Dibuka/Ditutup kartu Course Finder dan filter status kelas.
+ */
+export function isCourseOpenThisSemester(
+  course: Course,
+  pollingPeriod: PollingPeriod | null | undefined,
+  votes: number,
+): boolean {
+  if (isCourseLocked(course, pollingPeriod).locked) return false
+  return course.type === "Wajib" || votes >= (pollingPeriod?.min_quorum ?? 0)
 }
 
 /** Mencari Course resmi berdasarkan nama atau kode, mengutamakan prodi pemilik. */

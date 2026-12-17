@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react"
 import { ApiError, apiErrorMessage } from "@/shared/api/client"
 import type { Course } from "@/shared/domain/models"
-import { normalizeCourse } from "@/shared/domain/course"
-import type { DegreePlanDraft, PlanCourse } from "@/shared/domain/plan"
+import { courseReligion, normalizeCourse } from "@/shared/domain/course"
+import {
+  DRAFT_NAME_MAX_LENGTH,
+  type DegreePlanDraft,
+  type PlanCourse,
+} from "@/shared/domain/plan"
 import {
   degreePlanService,
   type DegreePlanDto,
@@ -11,6 +15,7 @@ import {
   type PlannerCatalogItemDto,
 } from "@/features/degree-planner/services/degreePlanService"
 import { useSession } from "@/features/auth/session"
+import type { AuthUser } from "@/features/auth/authService"
 import {
   initialSaveState,
   plansDiffer,
@@ -20,7 +25,7 @@ import {
 
 const LEGACY_KEY = "ftmm_compass_degree_drafts_v2"
 
-const DEFAULT_NAME = "Draft 1"
+const DEFAULT_NAME = "Rencana Studi 1"
 const SAVE_DELAY_MS = 500
 
 interface LegacyCourse {
@@ -136,6 +141,7 @@ function draftFromDto(dto: DegreePlanDto): DegreePlanDraft {
     status: dto.status,
     plan: planFromDto(dto.items),
     updatedAt: dto.updated_at,
+    createdAt: dto.created_at,
   }
 }
 
@@ -164,21 +170,26 @@ export interface DegreeDraftsReturn {
       | ((prev: Record<number, PlanCourse[]>) => Record<number, PlanCourse[]>),
   ) => void
   switchDraft: (draftId: string) => Promise<void>
-  createDraft: (name: string) => Promise<void>
-  duplicateCurrentDraft: () => Promise<void>
-  resetCurrentDraft: () => Promise<void>
+  createDraft: (name: string) => Promise<boolean>
+  renameDraft: (name: string) => Promise<boolean>
+  duplicateCurrentDraft: () => Promise<boolean>
+  resetCurrentDraft: () => Promise<boolean>
   deleteDraft: (draftId: string) => Promise<boolean>
   retrySave: () => Promise<void>
 }
 
 export function useDegreeDrafts(): DegreeDraftsReturn {
-  const { isLoggedIn } = useSession()
+  const { user, isLoggedIn } = useSession()
   const [drafts, setDrafts] = useState<DegreePlanDraft[]>([])
   const [activeDraftId, setActiveDraftId] = useState("")
   const [isLoading, setIsLoading] = useState(true)
   const [save, dispatchSave] = useReducer(saveReducer, initialSaveState)
   const [planConflict, setPlanConflict] = useState<PlanConflict | null>(null)
   const [courses, setCourses] = useState<Course[]>([])
+  const coursesRef = useRef<Course[]>([])
+  coursesRef.current = courses
+  const userRef = useRef(user)
+  userRef.current = user
 
   const draftsRef = useRef(drafts)
   draftsRef.current = drafts
@@ -350,9 +361,13 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
         degreePlanService.catalog(),
         degreePlanService.list(),
       ])
-      setCourses(catalogItems.map(toCourse))
+      const mappedCourses = catalogItems.map(toCourse)
+      setCourses(mappedCourses)
       if (response.data.length === 0) {
-        const created = await createWithName(DEFAULT_NAME, [])
+        const created = await createWithName(
+          DEFAULT_NAME,
+          defaultWajibItems(mappedCourses, userRef.current),
+        )
         await degreePlanService.update(created.id, { status: "active" })
         response.data = (await degreePlanService.list()).data
       }
@@ -447,12 +462,18 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
 
   const createDraft = useCallback(
     async (name: string) => {
+      const trimmed = name.trim().slice(0, DRAFT_NAME_MAX_LENGTH)
+      if (!trimmed) return false
       await flush()
       try {
-        const created = await createWithName(name, [])
+        const created = await createWithName(
+          trimmed,
+          defaultWajibItems(coursesRef.current, userRef.current),
+        )
         const next = draftFromDto(created)
         setDrafts((prev) => [...prev, next])
         await activate(created.id, next.plan)
+        return true
       } catch (error) {
         dispatchSave({
           type: "save-failure",
@@ -461,9 +482,40 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
             "Gagal membuat skenario rencana baru",
           ),
         })
+        return false
       }
     },
     [activate, createWithName, flush],
+  )
+
+  const renameDraft = useCallback(
+    async (name: string) => {
+      const draftId = activeIdRef.current
+      const trimmed = name.trim().slice(0, DRAFT_NAME_MAX_LENGTH)
+      if (!draftId || !trimmed) return false
+      await flush()
+      try {
+        const dto = await degreePlanService.update(draftId, { name: trimmed })
+        setDrafts((prev) =>
+          prev.map((draft) =>
+            draft.id === dto.id ? { ...draft, name: dto.name } : draft,
+          ),
+        )
+        dispatchSave({
+          type: "save-success",
+          revision: revisionRef.current,
+          at: new Date(),
+        })
+        return true
+      } catch (error) {
+        dispatchSave({
+          type: "save-failure",
+          message: apiErrorMessage(error, "Gagal mengganti nama skenario"),
+        })
+        return false
+      }
+    },
+    [flush],
   )
 
   const duplicateCurrentDraft = useCallback(async () => {
@@ -471,68 +523,50 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
     const source = draftsRef.current.find(
       (draft) => draft.id === activeIdRef.current,
     )
-    if (!source) return
+    if (!source) return false
     try {
       const created = await createWithName(
-        `${source.name} (Salinan)`,
+        `${source.name} (Salinan)`.slice(0, DRAFT_NAME_MAX_LENGTH),
         itemsFromPlan(source.plan),
       )
       const next = draftFromDto(created)
       setDrafts((prev) => [...prev, next])
       await activate(created.id, next.plan)
+      return true
     } catch (error) {
       dispatchSave({
         type: "save-failure",
         message: apiErrorMessage(error, "Gagal menyalin skenario rencana"),
       })
+      return false
     }
   }, [activate, createWithName, flush])
 
   const resetCurrentDraft = useCallback(async () => {
     clearTimer()
-    const hadPending = pendingRef.current
     pendingRef.current = false
     const draftId = activeIdRef.current
-    if (!draftId) return
-    const localPlan = planRef.current
+    if (!draftId) return false
     try {
-      const { dto, differs } = await requestCopy(draftId, localPlan)
-      const apply = async () => {
-        replaceDraft(dto)
-        dispatchSave({
-          type: "discard",
-          revision: revisionRef.current,
-          at: new Date(),
-        })
-      }
-      if (differs) {
-        openConflict(
-          {
-            title: "Versi server berbeda",
-            message:
-              "Perubahan lokal pada skenario ini berbeda dengan salinan di server. Muat salinan server dan buang perubahan lokal?",
-            confirmLabel: "Muat versi server",
-          },
-          apply,
-          hadPending,
-        )
-        return
-      }
-      await apply()
+      const dto = await degreePlanService.replaceItems(
+        draftId,
+        defaultWajibItems(coursesRef.current, userRef.current),
+      )
+      replaceDraft(dto)
+      dispatchSave({
+        type: "discard",
+        revision: revisionRef.current,
+        at: new Date(),
+      })
+      return true
     } catch (error) {
-      if (hadPending) {
-        pendingRef.current = true
-        scheduleFlush(SAVE_DELAY_MS)
-      }
       dispatchSave({
         type: "save-failure",
-        message: apiErrorMessage(
-          error,
-          "Gagal memuat ulang skenario dari server",
-        ),
+        message: apiErrorMessage(error, "Gagal mereset skenario rencana"),
       })
+      return false
     }
-  }, [clearTimer, openConflict, replaceDraft, requestCopy, scheduleFlush])
+  }, [clearTimer, replaceDraft])
 
   const deleteDraft = useCallback(
     async (draftId: string): Promise<boolean> => {
@@ -551,8 +585,15 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
         (draft) => draft.id !== draftId,
       )
       setDrafts(remaining)
-      if (draftId === activeIdRef.current) {
-        await activate(remaining[0].id, remaining[0].plan)
+      if (draftId === activeIdRef.current && remaining.length > 0) {
+        const hasCreatedAt = remaining.some((draft) => draft.createdAt)
+        const newest = hasCreatedAt
+          ? [...remaining].sort(
+              (a, b) =>
+                Date.parse(b.createdAt ?? "") - Date.parse(a.createdAt ?? ""),
+            )[0]
+          : remaining[remaining.length - 1]
+        await activate(newest.id, newest.plan)
       }
       return true
     },
@@ -627,6 +668,7 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
     setPlan,
     switchDraft,
     createDraft,
+    renameDraft,
     duplicateCurrentDraft,
     resetCurrentDraft,
     deleteDraft,
@@ -676,7 +718,7 @@ async function migrateLegacy(
       }
     }
     const created = await createWithName(
-      draft.name || `Draft ${index + 1}`,
+      draft.name || `Rencana Studi ${index + 1}`,
       items,
     )
     if (
@@ -712,5 +754,45 @@ function toCourse(item: PlannerCatalogItemDto, index: number): Course {
     parity: item.parity,
     desc: item.desc,
     program: item.program ?? "",
+    prerequisites: item.prerequisites ?? [],
   })
+}
+
+function defaultWajibItems(
+  catalogCourses: Course[],
+  user: AuthUser | null,
+): DegreePlanItemInput[] {
+  if (user?.role !== "student") return []
+  const seen = new Set<string>()
+  const religionGroups = new Map<string, Course[]>()
+  const items: DegreePlanItemInput[] = []
+  for (const course of catalogCourses) {
+    if (course.type !== "Wajib") continue
+    const religion = courseReligion(course)
+    if (religion && religion !== "Umum") {
+      const group = religionGroups.get(religion)
+      if (group) {
+        group.push(course)
+      } else {
+        religionGroups.set(religion, [course])
+      }
+      continue
+    }
+    const code = course.code || (course.id.includes(":") ? "" : course.id)
+    if (!code || seen.has(code)) continue
+    seen.add(code)
+    items.push({ course_code: code, planned_semester: course.semester })
+  }
+  const allReligions = [...religionGroups.values()]
+  const chosenReligion =
+    allReligions.find((courses) =>
+      courses.some((course) => /islam/i.test(course.name)),
+    ) ?? allReligions[0]
+  for (const chosen of chosenReligion ?? []) {
+    const code = chosen.code || (chosen.id.includes(":") ? "" : chosen.id)
+    if (!code || seen.has(code)) continue
+    seen.add(code)
+    items.push({ course_code: code, planned_semester: chosen.semester })
+  }
+  return items
 }

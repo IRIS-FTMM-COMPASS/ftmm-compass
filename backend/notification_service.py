@@ -184,14 +184,14 @@ async def materialize_deadline_reminders(db: AsyncSession, user: User) -> None:
                 db,
                 user.user_id,
                 type="deadline",
-                title=f"Deadline polling {stage}: {period.title}",
+                title=f"Deadline survei mata kuliah pilihan {stage}: {period.title}",
                 message=(
-                    f"Periode polling {period.title} "
+                    f"Periode survei mata kuliah pilihan {period.title} "
                     f"({period.academic_year} {period.target_term}) ditutup "
                     f"pada {deadline.strftime('%d %B %Y %H:%M')}. "
                     "Silahkan lengkapi pilihan mata kuliah Anda."
                 ),
-                action_url="/course-finder",
+                action_url="/survei",
             )
             created = created or row is not None
 

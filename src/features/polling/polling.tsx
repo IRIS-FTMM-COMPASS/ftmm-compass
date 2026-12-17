@@ -23,7 +23,7 @@ interface PollingContextValue {
   isLoading: boolean
   error: string | null
   loadDemand: (studyProgram: string) => Promise<void>
-  submitVote: (courseId: string, priority: 1 | 2 | 3) => Promise<void>
+  submitVote: (courseId: string) => Promise<void>
   removeVote: (courseId: string) => Promise<void>
 }
 
@@ -53,7 +53,13 @@ export function PollingProvider({ children }: { children: ReactNode }) {
         setMyVotes(votes)
       })
       .catch((cause) => {
-        if (active) setError(apiErrorMessage(cause, "Polling tidak tersedia."))
+        if (active)
+          setError(
+            apiErrorMessage(
+              cause,
+              "Survei mata kuliah pilihan tidak tersedia.",
+            ),
+          )
       })
       .finally(() => {
         if (active) setIsLoading(false)
@@ -80,23 +86,19 @@ export function PollingProvider({ children }: { children: ReactNode }) {
     [user?.role],
   )
 
-  const submitVote = useCallback(
-    async (courseId: string, priority: 1 | 2 | 3) => {
-      const vote = await pollingService.submitVote({
-        course_id: courseId,
-        priority,
-      })
-      setMyVotes((prev) => [
-        ...prev.filter(
-          (item) =>
-            item.course_id !== vote.course_id &&
-            (!vote.course_code || item.course_code !== vote.course_code),
-        ),
-        vote,
-      ])
-    },
-    [],
-  )
+  const submitVote = useCallback(async (courseId: string) => {
+    const vote = await pollingService.submitVote({
+      course_id: courseId,
+    })
+    setMyVotes((prev) => [
+      ...prev.filter(
+        (item) =>
+          item.course_id !== vote.course_id &&
+          (!vote.course_code || item.course_code !== vote.course_code),
+      ),
+      vote,
+    ])
+  }, [])
 
   const removeVote = useCallback(async (courseId: string) => {
     await pollingService.removeVote(courseId)

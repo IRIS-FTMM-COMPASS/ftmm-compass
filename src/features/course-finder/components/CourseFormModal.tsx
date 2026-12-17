@@ -502,7 +502,7 @@ export default function CourseFormModal({
               type="button"
               onClick={requestClose}
               disabled={isLoading}
-              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-navy hover:bg-background transition-colors cursor-pointer disabled:opacity-50"
+              className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-navy transition-colors hover:border-danger/40 hover:bg-danger-bg hover:text-danger cursor-pointer disabled:opacity-50"
             >
               Batal
             </button>
@@ -513,7 +513,7 @@ export default function CourseFormModal({
             >
               {isLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
               <span>
-                {isEdit ? "Simpan Perubahan" : "Tambahkan Mata Kuliah"}
+                {isEdit ? "Simpan perubahan" : "Tambahkan mata kuliah"}
               </span>
             </button>
           </div>

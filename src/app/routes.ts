@@ -7,6 +7,7 @@ export type Page =
   | "pjmk"
   | "degree-planner"
   | "schedule-builder"
+  | "survei"
   | "scheduling"
   | "teaching-team"
   | "class-assignment"
@@ -23,6 +24,7 @@ const PAGES: Page[] = [
   "pjmk",
   "degree-planner",
   "schedule-builder",
+  "survei",
   "scheduling",
   "teaching-team",
   "class-assignment",
@@ -60,6 +62,7 @@ const PAGE_TITLES: Record<Page, string> = {
   pjmk: "PJMK",
   "degree-planner": "Degree Planner",
   "schedule-builder": "Schedule Builder",
+  survei: "Survei Mata Kuliah Pilihan",
   scheduling: "Jadwal Bersama",
   "teaching-team": "Tim Pengajar",
   "class-assignment": "Penugasan Kelas",
