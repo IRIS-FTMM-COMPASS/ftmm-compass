@@ -57,3 +57,84 @@ describe("unmetPrerequisiteNames", () => {
     expect(evaluatePrerequisites(course, plan, 3)[0]?.status).toBe("satisfied")
   })
 })
+
+describe("evaluatePrerequisites SKS requirements", () => {
+  const sksCourse = {
+    prerequisites: [
+      {
+        id: "Minimal 6 SKS",
+        name: "Minimal 6 SKS",
+        isAdministrative: true,
+      },
+    ],
+  }
+
+  it("marks the SKS prerequisite satisfied from passed courses", () => {
+    const plan = {
+      1: [
+        {
+          id: "TSD101",
+          code: "TSD101",
+          name: "Dasar Data",
+          status: "completed",
+          credits: 3,
+          type: "Wajib",
+        },
+        {
+          id: "TSD102",
+          code: "TSD102",
+          name: "Statistika",
+          status: "completed",
+          credits: 3,
+          type: "Wajib",
+        },
+      ],
+    }
+    expect(evaluatePrerequisites(sksCourse, plan, 3)[0]?.status).toBe(
+      "satisfied",
+    )
+  })
+
+  it("keeps the SKS prerequisite unmet when passed credits are insufficient", () => {
+    const plan = {
+      1: [
+        {
+          id: "TSD101",
+          code: "TSD101",
+          name: "Dasar Data",
+          status: "completed",
+          credits: 3,
+          type: "Wajib",
+        },
+      ],
+    }
+    expect(evaluatePrerequisites(sksCourse, plan, 3)[0]?.status).toBe("missing")
+  })
+
+  it("counts only passed electives for elective SKS requirements", () => {
+    const electiveSksCourse = {
+      prerequisites: [
+        {
+          id: "Minimal 3 SKS MK Pilihan",
+          name: "Minimal 3 SKS MK Pilihan",
+          isAdministrative: true,
+        },
+      ],
+    }
+    const plan = {
+      1: [
+        {
+          id: "TSD101",
+          code: "TSD101",
+          name: "Dasar Data",
+          status: "completed",
+          credits: 3,
+          type: "Wajib",
+        },
+      ],
+    }
+    expect(evaluatePrerequisites(electiveSksCourse, plan, 3)[0]?.status).toBe(
+      "missing",
+    )
+  })
+})

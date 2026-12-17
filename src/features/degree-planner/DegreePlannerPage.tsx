@@ -836,15 +836,27 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
       )}
 
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-base font-semibold text-navy">
-            Jumlah SKS Direncanakan
-          </span>
-          <StatusLabel
-            variant={totalPlannedSks >= minGraduationSks ? "success" : "info"}
-          >
-            {totalPlannedSks}/{minGraduationSks} SKS
-          </StatusLabel>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-base font-semibold text-navy">
+              Jumlah SKS Direncanakan
+            </span>
+            <StatusLabel
+              variant={totalPlannedSks >= minGraduationSks ? "success" : "info"}
+            >
+              {totalPlannedSks}/{minGraduationSks} SKS
+            </StatusLabel>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-base font-semibold text-navy">
+              Jumlah SKS Lulus
+            </span>
+            <StatusLabel
+              variant={totalPassedSks >= minGraduationSks ? "success" : "info"}
+            >
+              {totalPassedSks}/{minGraduationSks} SKS
+            </StatusLabel>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
