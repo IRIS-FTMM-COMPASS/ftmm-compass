@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest"
 import type { ClassSection } from "@/shared/domain/models"
 import {
+  activeCartParity,
   buildBuilderSchedule,
   cartItemFromCourse,
   conflictingCodes,
+  normalizeParityEnabled,
   resolveSectionId,
   sectionOptionLabel,
   type BuilderCartItem,
@@ -39,7 +41,7 @@ function item(overrides: Partial<BuilderCartItem> = {}): BuilderCartItem {
     name: "Algoritma",
     credits: 3,
     semester: 1,
-    parity: "odd",
+    type: "Wajib",
     colorIndex: 0,
     enabled: true,
     sectionId: "s1",
@@ -121,6 +123,44 @@ describe("buildBuilderSchedule", () => {
   })
 })
 
+describe("parity constraints", () => {
+  it("reports the parity of the first enabled course", () => {
+    expect(activeCartParity([])).toBeNull()
+    expect(
+      activeCartParity([
+        item({ semester: 2, enabled: false }),
+        item({ courseId: "c2", semester: 3, enabled: true }),
+      ]),
+    ).toBe("odd")
+  })
+
+  it("disables opposite-parity courses while keeping the first active parity", () => {
+    const normalized = normalizeParityEnabled([
+      item({ courseId: "c1", semester: 1, enabled: true }),
+      item({ courseId: "c2", semester: 2, enabled: true }),
+      item({ courseId: "c3", semester: 3, enabled: true }),
+      item({ courseId: "c4", semester: 4, enabled: false }),
+    ])
+
+    expect(normalized.map((entry) => entry.enabled)).toEqual([
+      true,
+      false,
+      true,
+      false,
+    ])
+    expect(activeCartParity(normalized)).toBe("odd")
+  })
+
+  it("does not allocate a new array when parity is already consistent", () => {
+    const items = [
+      item({ courseId: "c1", semester: 2, enabled: true }),
+      item({ courseId: "c2", semester: 4, enabled: false }),
+    ]
+
+    expect(normalizeParityEnabled(items)).toBe(items)
+  })
+})
+
 describe("cartItemFromCourse", () => {
   it("maps a catalog course into a cart item using its official code", () => {
     const mapped = cartItemFromCourse(
@@ -143,7 +183,7 @@ describe("cartItemFromCourse", () => {
       courseId: "mk-7",
       code: "IF201",
       credits: 4,
-      prodiAbbr: "TI",
+      type: "Wajib",
       colorIndex: 3,
       enabled: true,
       sectionId: null,

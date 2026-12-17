@@ -83,17 +83,13 @@ async def build_personal_context(user: User) -> dict[str, Any] | None:
                         ElectiveCourseVote.polling_period_id
                         == period.polling_period_id,
                     )
-                    .order_by(
-                        ElectiveCourseVote.priority.asc(),
-                        ElectiveCourseVote.created_at.asc(),
-                    )
+                    .order_by(ElectiveCourseVote.created_at.asc())
                 )
             ).scalars().all()
             votes = [
                 {
                     "course_code": vote.course_code,
                     "course_name": vote.course_name,
-                    "priority": vote.priority,
                     "credits": vote.credits,
                 }
                 for vote in vote_rows

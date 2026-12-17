@@ -1,11 +1,14 @@
 import { useMemo, useState } from "react"
-import { getProdiAbbreviation, isCourseLocked } from "@/shared/domain/course"
+import {
+  getProdiAbbreviation,
+  isCourseOpenThisSemester,
+} from "@/shared/domain/course"
 import type { Course } from "@/shared/domain/models"
 import type { PollingPeriod } from "@/features/polling/pollingService"
 
 type CourseTypeFilter = "all" | "Wajib" | "Pilihan"
 type AvailabilityFilter = "all" | "open" | "closed"
-type ParityFilter = "all" | "odd" | "even"
+type SemesterFilter = string
 
 interface UseCourseFiltersArgs {
   catalogCourses: Course[]
@@ -26,16 +29,13 @@ export interface CourseFiltersReturn {
   setSelectedType: (value: CourseTypeFilter) => void
   selectedAvailability: AvailabilityFilter
   setSelectedAvailability: (value: AvailabilityFilter) => void
-  selectedParity: ParityFilter
-  setSelectedParity: (value: ParityFilter) => void
+  selectedSemester: SemesterFilter
+  setSelectedSemester: (value: SemesterFilter) => void
   selectedCredits: string
   setSelectedCredits: (value: string) => void
   selectedCategory: string
   setSelectedCategory: (value: string) => void
-  filterMostDemanded: boolean
-  setFilterMostDemanded: (value: boolean) => void
   filtered: Course[]
-  rankedCourseCodes: Record<string, number>
   hasActiveFilters: boolean
   handleResetFilters: () => void
 }
@@ -50,10 +50,10 @@ export function useCourseFilters({
   const [selectedType, setSelectedType] = useState<CourseTypeFilter>("all")
   const [selectedAvailability, setSelectedAvailability] =
     useState<AvailabilityFilter>("all")
-  const [selectedParity, setSelectedParity] = useState<ParityFilter>("all")
+  const [selectedSemester, setSelectedSemester] =
+    useState<SemesterFilter>("all")
   const [selectedCredits, setSelectedCredits] = useState<string>("all")
   const [selectedCategory, setSelectedCategory] = useState<string>("all")
-  const [filterMostDemanded, setFilterMostDemanded] = useState(false)
   const [activeProgram, setActiveProgram] = useState<string>("all")
 
   const courses = useMemo(
@@ -79,23 +79,7 @@ export function useCourseFilters({
   const voteKey = (course: Course) => course.code || course.id
   const votesFor = (course: Course) => demandStats[voteKey(course)] ?? 0
 
-  const rankedCourseCodes = useMemo(() => {
-    const list = courses
-      .map((c) => ({
-        key: c.code || c.id,
-        votes: votesFor(c),
-      }))
-      .filter((it) => it.votes > 0)
-      .sort((a, b) => b.votes - a.votes)
-    const map: Record<string, number> = {}
-    list.forEach((it, idx) => {
-      map[it.key] = idx + 1
-    })
-    return map
-  }, [courses, demandStats])
-
   const filtered = useMemo(() => {
-    const minQ = pollingPeriod?.min_quorum ?? 0
     const list = courses.filter((c) => {
       const q = searchQuery.toLowerCase().trim()
       const matchesSearch =
@@ -115,17 +99,19 @@ export function useCourseFilters({
 
       const matchesType = selectedType === "all" || c.type === selectedType
 
-      const votes = votesFor(c)
-      const { locked } = isCourseLocked(c, pollingPeriod)
-      const isCourseOpen = !locked && (c.type === "Wajib" || votes >= minQ)
+      const isCourseOpen = isCourseOpenThisSemester(
+        c,
+        pollingPeriod,
+        votesFor(c),
+      )
 
       const matchesAvailability =
         selectedAvailability === "all" ||
         (selectedAvailability === "open" && isCourseOpen) ||
         (selectedAvailability === "closed" && !isCourseOpen)
 
-      const matchesParity =
-        selectedParity === "all" || c.parity === selectedParity
+      const matchesSemester =
+        selectedSemester === "all" || c.semester === Number(selectedSemester)
 
       const matchesCredits =
         selectedCredits === "all" ||
@@ -143,21 +129,11 @@ export function useCourseFilters({
         matchesProgram &&
         matchesType &&
         matchesAvailability &&
-        matchesParity &&
+        matchesSemester &&
         matchesCredits &&
         matchesCategory
       )
     })
-
-    if (filterMostDemanded) {
-      const withVotes = list.filter((c) => votesFor(c) > 0)
-      const targetList = withVotes.length > 0 ? withVotes : list
-      return [...targetList].sort((a, b) => {
-        const aVotes = votesFor(a)
-        const bVotes = votesFor(b)
-        return bVotes - aVotes
-      })
-    }
 
     return list
   }, [
@@ -166,10 +142,9 @@ export function useCourseFilters({
     activeProgram,
     selectedType,
     selectedAvailability,
-    selectedParity,
+    selectedSemester,
     selectedCredits,
     selectedCategory,
-    filterMostDemanded,
     demandStats,
     pollingPeriod,
   ])
@@ -179,20 +154,18 @@ export function useCourseFilters({
     activeProgram !== "all" ||
     selectedType !== "all" ||
     selectedAvailability !== "all" ||
-    selectedParity !== "all" ||
+    selectedSemester !== "all" ||
     selectedCredits !== "all" ||
-    selectedCategory !== "all" ||
-    filterMostDemanded
+    selectedCategory !== "all"
 
   const handleResetFilters = () => {
     setSearchQuery("")
     setActiveProgram("all")
     setSelectedType("all")
     setSelectedAvailability("all")
-    setSelectedParity("all")
+    setSelectedSemester("all")
     setSelectedCredits("all")
     setSelectedCategory("all")
-    setFilterMostDemanded(false)
   }
 
   return {
@@ -207,17 +180,14 @@ export function useCourseFilters({
     setSelectedType,
     selectedAvailability,
     setSelectedAvailability,
-    selectedParity,
-    setSelectedParity,
+    selectedSemester,
+    setSelectedSemester,
     selectedCredits,
     setSelectedCredits,
     selectedCategory,
     setSelectedCategory,
-    filterMostDemanded,
-    setFilterMostDemanded,
     filtered,
     hasActiveFilters,
     handleResetFilters,
-    rankedCourseCodes,
   }
 }

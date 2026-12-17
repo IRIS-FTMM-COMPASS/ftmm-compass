@@ -1095,7 +1095,7 @@ export default function AdminAccountsPage() {
                                   className={cn(
                                     ADMIN_ACTION_CLASS,
 
-                                    "border border-border bg-background text-foreground hover:bg-secondary",
+                                    "border border-border bg-background text-foreground transition-colors hover:border-danger/40 hover:bg-danger-bg hover:text-danger",
                                   )}
                                 >
                                   Batal

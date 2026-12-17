@@ -36,7 +36,7 @@ def test_build_enriched_profile_computes_ips_ipk_and_sks():
     assert profile.sks_lulus == 7
     assert profile.ipk == 3.43
     assert profile.ips_terakhir == 3.0
-    assert profile.maks_sks_per_semester == 20
+    assert profile.maks_sks_per_semester == 24
     assert profile.riwayat_matkul_lulus == ["MK-p1", "MK-p2"]
 
 
@@ -52,8 +52,9 @@ def test_build_enriched_profile_without_records_keeps_request_values():
 
 def test_max_sks_boundaries():
     assert _max_sks_from_ips(3.01) == 24
-    assert _max_sks_from_ips(3.0) == 20
-    assert _max_sks_from_ips(2.51) == 20
-    assert _max_sks_from_ips(2.5) == 18
+    assert _max_sks_from_ips(3.0) == 24
+    assert _max_sks_from_ips(2.99) == 21
+    assert _max_sks_from_ips(2.5) == 21
+    assert _max_sks_from_ips(2.49) == 18
     assert _max_sks_from_ips(2.0) == 18
     assert _max_sks_from_ips(1.99) == 15

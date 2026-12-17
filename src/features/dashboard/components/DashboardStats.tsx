@@ -20,7 +20,6 @@ export default function DashboardStats({
       {dashboardData?.stats?.type === "admin" ? (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal/10 rounded-full blur-2xl group-hover:bg-teal/20 transition-colors" />
             <h3 className="text-muted text-sm font-semibold mb-1.5">
               Mahasiswa Aktif
             </h3>
@@ -38,7 +37,6 @@ export default function DashboardStats({
           </div>
 
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal-500/10 rounded-full blur-2xl group-hover:bg-teal-500/20 transition-colors" />
             <h3 className="text-muted text-sm font-semibold mb-1.5">
               Dosen Pengajar
             </h3>
@@ -52,7 +50,6 @@ export default function DashboardStats({
           </div>
 
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <div className="absolute -right-6 -top-6 w-24 h-24 bg-navy-light/10 rounded-full blur-2xl group-hover:bg-navy-light/20 transition-colors" />
             <h3 className="text-muted text-sm font-semibold mb-1.5">
               Kurikulum &amp; MK
             </h3>
@@ -68,7 +65,6 @@ export default function DashboardStats({
           </div>
 
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal-dark/10 rounded-full blur-2xl group-hover:bg-teal-dark/20 transition-colors" />
             <h3 className="text-muted text-sm font-semibold mb-1.5">
               Periode Aktif
             </h3>
@@ -78,7 +74,7 @@ export default function DashboardStats({
                   ? `${pollingPeriod.academic_year} ${
                       pollingPeriod.term === "ganjil" ? "Ganjil" : "Genap"
                     }`
-                  : "Tidak ada polling aktif"}
+                  : "Tidak ada survei aktif"}
               </span>
             </div>
             <p className="text-xs text-muted mt-3">
@@ -89,7 +85,6 @@ export default function DashboardStats({
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal-light/10 rounded-full blur-2xl group-hover:bg-teal-light/20 transition-colors" />
             <h3 className="text-muted text-sm font-semibold mb-1.5">
               SKS Ditempuh
             </h3>
@@ -127,7 +122,6 @@ export default function DashboardStats({
           </div>
 
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal-500/10 rounded-full blur-2xl group-hover:bg-teal-500/20 transition-colors" />
             <h3 className="text-muted text-sm font-semibold mb-1.5">
               Semester Aktif
             </h3>
@@ -137,44 +131,48 @@ export default function DashboardStats({
                   ? dashboardData.stats.current_semester
                   : "-"}
               </span>
-              <span className="text-muted text-sm mb-1">
-                {dashboardData?.stats?.type === "student"
-                  ? (period?.term_label ?? "")
-                  : ""}
-              </span>
             </div>
             <p className="text-xs text-muted mt-3">
               {dashboardData?.stats?.type === "student" &&
-                "Status: Mahasiswa Aktif"}
+                `Tahun Ajaran ${period?.academic_year ?? "—"}`}
             </p>
           </div>
 
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <div className="absolute -right-6 -top-6 w-24 h-24 bg-navy-light/5 rounded-full blur-2xl group-hover:bg-navy-light/10 transition-colors" />
             <h3 className="text-muted text-sm font-semibold mb-1.5">
-              Direncanakan
+              Indeks Prestasi Semester (IPS)
             </h3>
-            <div className="flex items-end gap-2 mt-2">
+            <div className="flex items-end gap-1.5 mt-2">
               <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {dashboardData?.stats?.type === "student"
-                  ? dashboardData.stats.courses_planned
+                  ? dashboardData.stats.ips.toFixed(2)
                   : "-"}
               </span>
-              <span className="text-muted text-sm mb-1">Mata Kuliah</span>
+              <span className="text-muted text-sm mb-1">/ 4.00</span>
             </div>
-            <p className="text-xs text-muted mt-3">
-              Total:{" "}
+            <div className="w-full bg-border h-1.5 rounded-full mt-3 overflow-hidden">
+              <div
+                className="bg-teal h-full rounded-full"
+                style={{
+                  width: `${
+                    dashboardData?.stats?.type === "student"
+                      ? (dashboardData.stats.ips / 4.0) * 100
+                      : 0
+                  }%`,
+                }}
+              />
+            </div>
+            <p className="text-xs text-muted mt-1.5">
+              Batas SKS semester berikutnya:{" "}
               {dashboardData?.stats?.type === "student"
-                ? dashboardData.stats.sks_planned
-                : "-"}{" "}
-              SKS
+                ? `${dashboardData.stats.maks_sks_per_semester} SKS`
+                : "-"}
             </p>
           </div>
 
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <div className="absolute -right-6 -top-6 w-24 h-24 bg-teal/10 rounded-full blur-2xl group-hover:bg-teal/20 transition-colors" />
             <h3 className="text-muted text-sm font-semibold mb-1.5">
-              IPK Kumulatif
+              Indeks Prestasi Kumulatif (IPK)
             </h3>
             <div className="flex items-end gap-1.5 mt-2">
               <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">

@@ -9,6 +9,7 @@ const EXPECTED: Record<StatusLabelVariant, string> = {
   danger: "bg-danger-bg",
   info: "bg-info-bg",
   neutral: "bg-neutral-bg",
+  teal: "bg-teal-100",
 }
 
 describe("StatusLabel", () => {

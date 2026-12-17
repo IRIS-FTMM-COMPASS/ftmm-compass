@@ -71,3 +71,6 @@ KNOWLEDGE_BASE.md
 # Local AI agent instructions & notes (AGENTS.md ter-track sebagai workflow bersama; catatan lokal personal tetap diabaikan)
 CLAUDE.md
 .omp/
+
+# Local design QA screenshots and inspection artifacts
+.taste-skill/

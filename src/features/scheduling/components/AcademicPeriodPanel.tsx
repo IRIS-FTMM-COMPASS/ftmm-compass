@@ -141,7 +141,7 @@ export default function AcademicPeriodPanel() {
                     "border border-navy bg-navy-light text-white hover:bg-navy",
                   )}
                 >
-                  Jadikan Aktif
+                  Jadikan aktif
                 </button>
               )}
             </li>
@@ -158,7 +158,7 @@ export default function AcademicPeriodPanel() {
               periode akademik aktif untuk seluruh aplikasi.
             </p>
           }
-          confirmLabel="Jadikan Aktif"
+          confirmLabel="Jadikan aktif"
           busy={isActivating}
           errorMessage={actionError}
           onCancel={() => setTarget(null)}

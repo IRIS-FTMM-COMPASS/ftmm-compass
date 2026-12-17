@@ -2,6 +2,7 @@ import { useState } from "react"
 import { AlertTriangle, ChevronDown, Clock, MapPin } from "lucide-react"
 import { cn } from "@/shared/utils"
 import { formatTime, type ScheduleItem } from "@/shared/domain/models"
+import SectionLabel from "@/shared/ui/SectionLabel"
 
 interface DailyScheduleAccordionProps {
   schedule: ScheduleItem[]
@@ -98,9 +99,9 @@ export default function DailyScheduleAccordion({
                             {item.code}
                           </span>
                           {item.sectionCode && (
-                            <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy/10 text-navy">
+                            <SectionLabel className="text-[10px]">
                               {item.sectionCode}
-                            </span>
+                            </SectionLabel>
                           )}
                           {item.conflict && (
                             <span className="text-[11px] font-semibold text-danger flex items-center gap-1">

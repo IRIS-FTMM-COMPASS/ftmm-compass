@@ -30,7 +30,7 @@ from models import (
     StudentProfile as StudentProfileModel,
     User,
 )
-from academics import grade_points
+from academics import grade_points, max_sks_from_ips
 from auth import get_current_user
 from catalog import normalize_prodi
 from sqlalchemy import select
@@ -95,13 +95,7 @@ async def _chat_scope(user_id: uuid.UUID) -> tuple[str | None, bool]:
 
 
 def _max_sks_from_ips(ips: float) -> int:
-    if ips > 3.00:
-        return 24
-    if ips >= 2.51:
-        return 20
-    if ips >= 2.00:
-        return 18
-    return 15
+    return max_sks_from_ips(ips)
 
 
 def _build_enriched_profile(

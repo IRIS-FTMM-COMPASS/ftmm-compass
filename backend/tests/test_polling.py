@@ -203,7 +203,7 @@ def test_vote_outside_period_parity_is_rejected(client, db_session):
     response = client.post(
         "/api/v1/polling/votes",
         headers=headers,
-        json={"course_id": course.id, "priority": 1},
+        json={"course_id": course.id},
     )
     _assert_error(response, 400, "parity_mismatch")
 
@@ -217,7 +217,7 @@ def test_vote_for_next_semester_is_allowed(client, db_session):
     response = client.post(
         "/api/v1/polling/votes",
         headers=headers,
-        json={"course_id": course.id, "priority": 1},
+        json={"course_id": course.id},
     )
     assert response.status_code == 200, response.text
     assert response.json()["course_code"] == course.code
@@ -256,7 +256,7 @@ def test_vote_for_course_outside_period_parity_is_rejected(
         response = client.post(
             "/api/v1/polling/votes",
             headers=headers,
-            json={"course_id": created.json()["id"], "priority": 1},
+            json={"course_id": created.json()["id"]},
         )
         _assert_error(response, 400, "parity_mismatch")
     finally:
@@ -392,7 +392,7 @@ def test_unknown_course_is_rejected(client, db_session):
     response = client.post(
         "/api/v1/polling/votes",
         headers=headers,
-        json={"course_id": "MK-TIDAK-ADA", "priority": 1},
+        json={"course_id": "MK-TIDAK-ADA"},
     )
     _assert_error(response, 422, "unknown_course")
 
@@ -410,7 +410,7 @@ def test_wajib_course_is_rejected(client, db_session):
     response = client.post(
         "/api/v1/polling/votes",
         headers=headers,
-        json={"course_id": course.id, "priority": 1},
+        json={"course_id": course.id},
     )
     _assert_error(response, 422, "course_not_elective")
 
@@ -428,7 +428,7 @@ def test_other_prodi_elective_is_rejected(client, db_session):
     response = client.post(
         "/api/v1/polling/votes",
         headers=headers,
-        json={"course_id": course.id, "priority": 1},
+        json={"course_id": course.id},
     )
     _assert_error(response, 422, "course_wrong_program")
 
@@ -455,12 +455,12 @@ def test_inactive_course_is_rejected(client, db_session):
     response = client.post(
         "/api/v1/polling/votes",
         headers=headers,
-        json={"course_id": course.id, "priority": 1},
+        json={"course_id": course.id},
     )
     _assert_error(response, 409, "course_inactive")
 
 
-def test_duplicate_priority_is_rejected(client, db_session):
+def test_distinct_courses_can_both_be_voted(client, db_session):
     period = _active_period(client, None)
     headers = _create_user(
         client,
@@ -472,14 +472,15 @@ def test_duplicate_priority_is_rejected(client, db_session):
     assert client.post(
         "/api/v1/polling/votes",
         headers=headers,
-        json={"course_id": first.id, "priority": 1},
+        json={"course_id": first.id},
     ).status_code == 200
-    duplicate = client.post(
+    assert client.post(
         "/api/v1/polling/votes",
         headers=headers,
-        json={"course_id": second.id, "priority": 1},
-    )
-    _assert_error(duplicate, 422, "duplicate_priority")
+        json={"course_id": second.id},
+    ).status_code == 200
+    votes = client.get("/api/v1/polling/my-votes", headers=headers).json()
+    assert len(votes) == 2
 
 
 def test_quota_reached_is_rejected(client, db_session):
@@ -507,17 +508,17 @@ def test_quota_reached_is_rejected(client, db_session):
     assert client.post(
         "/api/v1/polling/votes",
         headers=headers,
-        json={"course_id": first.id, "priority": 1},
+        json={"course_id": first.id},
     ).status_code == 200
     quota = client.post(
         "/api/v1/polling/votes",
         headers=headers,
-        json={"course_id": second.id, "priority": 2},
+        json={"course_id": second.id},
     )
     _assert_error(quota, 409, "quota_reached")
 
 
-def test_updating_existing_vote_changes_priority_only(client, db_session):
+def test_resubmitting_same_course_keeps_single_vote(client, db_session):
     period = _active_period(client, None)
     headers = _create_user(
         client,
@@ -529,24 +530,24 @@ def test_updating_existing_vote_changes_priority_only(client, db_session):
     client.post(
         "/api/v1/polling/votes",
         headers=headers,
-        json={"course_id": first.id, "priority": 1},
+        json={"course_id": first.id},
     )
     client.post(
         "/api/v1/polling/votes",
         headers=headers,
-        json={"course_id": second.id, "priority": 2},
+        json={"course_id": second.id},
     )
     updated = client.post(
         "/api/v1/polling/votes",
         headers=headers,
-        json={"course_id": first.id, "priority": 3},
+        json={"course_id": first.id},
     )
     assert updated.status_code == 200, updated.text
     assert updated.json()["course_id"] == first.id
-    assert updated.json()["priority"] == 3
+    assert "priority" not in updated.json()
     votes = client.get("/api/v1/polling/my-votes", headers=headers).json()
     assert len(votes) == 2
-    assert sum(vote["priority"] == 3 for vote in votes) == 1
+    assert sum(vote["course_id"] == first.id for vote in votes) == 1
 
 
 @pytest.mark.confidential
@@ -589,7 +590,6 @@ def test_delete_vote_leaves_old_periods_untouched(client, db_session):
                     course_code=course.code,
                     course_name=course.name,
                     credits=course.credits,
-                    priority=1,
                 )
             )
         await db_session.flush()
@@ -613,4 +613,55 @@ def test_delete_vote_leaves_old_periods_untouched(client, db_session):
     remaining_periods = client.portal.call(remaining)
     assert uuid.UUID(period["period_id"]) not in remaining_periods
     assert len(remaining_periods) == 1
+
+
+def test_survey_texts_roundtrip_and_upsert(client, db_session):
+    period = _active_period(client, None)
+    headers = _create_user(
+        client,
+        db_session,
+        role="student",
+        semester=_voter_semester(period["term"]),
+    )
+
+    initial = client.get("/api/v1/polling/my-survey-texts", headers=headers)
+    assert initial.status_code == 200, initial.text
+    assert initial.json() == {"other_course_text": None, "retake_text": None}
+
+    saved = client.put(
+        "/api/v1/polling/my-survey-texts",
+        headers=headers,
+        json={
+            "other_course_text": "  MK Pilihan Luar Biasa ",
+            "retake_text": "MK Metode Statistika karena nilai E",
+        },
+    )
+    assert saved.status_code == 200, saved.text
+    assert saved.json()["other_course_text"] == "MK Pilihan Luar Biasa"
+    assert saved.json()["retake_text"] == "MK Metode Statistika karena nilai E"
+
+    updated = client.put(
+        "/api/v1/polling/my-survey-texts",
+        headers=headers,
+        json={"other_course_text": "   ", "retake_text": "MK Kalkulus, mengulang"},
+    )
+    assert updated.status_code == 200, updated.text
+    assert updated.json()["other_course_text"] is None
+    assert updated.json()["retake_text"] == "MK Kalkulus, mengulang"
+
+    fetched = client.get("/api/v1/polling/my-survey-texts", headers=headers)
+    assert fetched.status_code == 200, fetched.text
+    assert fetched.json() == updated.json()
+
+
+def test_survey_texts_reject_non_student(client, pj_headers):
+    response = client.get("/api/v1/polling/my-survey-texts", headers=pj_headers)
+    assert response.status_code == 403, response.text
+
+    denied = client.put(
+        "/api/v1/polling/my-survey-texts",
+        headers=pj_headers,
+        json={"other_course_text": "X", "retake_text": "Y"},
+    )
+    _assert_error(denied, 403, "forbidden")
 

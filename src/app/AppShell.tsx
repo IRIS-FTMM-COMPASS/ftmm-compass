@@ -44,6 +44,14 @@ import {
   type Page,
 } from "@/app/routes"
 
+function historyIndexFromState(state: unknown): number | null {
+  if (!state || typeof state !== "object" || !("__ftmmIndex" in state)) {
+    return null
+  }
+  const value = state.__ftmmIndex
+  return typeof value === "number" ? value : null
+}
+
 const Dashboard = lazy(() => import("@/features/dashboard/DashboardPage"))
 const DemandRecapPage = lazy(() => import("@/features/pj/DemandRecapPage"))
 const CourseManagementPage = lazy(
@@ -58,6 +66,9 @@ const DegreePlanner = lazy(
 )
 const ScheduleBuilderPage = lazy(
   () => import("@/features/schedule-builder/ScheduleBuilderPage"),
+)
+const SurveiMataKuliahPilihanPage = lazy(
+  () => import("@/features/polling/SurveiMataKuliahPilihanPage"),
 )
 const SchedulingPage = lazy(
   () => import("@/features/scheduling/SchedulingPage"),
@@ -104,13 +115,11 @@ export default function AppShell() {
 
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false)
 
-  const [plannerInitialTab, setPlannerInitialTab] = useState<
-    "roadmap" | "timetable"
-  >("roadmap")
-
   const [finderInitialCourse, setFinderInitialCourse] = useState<Course | null>(
     null,
   )
+
+  const [finderReturnTo, setFinderReturnTo] = useState<Page | null>(null)
 
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>(
     INITIAL_CHAT_MESSAGES,
@@ -146,6 +155,22 @@ export default function AppShell() {
 
   activePageRef.current = activePage
 
+  const historyIndexRef = useRef(0)
+
+  const writeHistory = useCallback((url: string, replace: boolean) => {
+    const storedIndex = historyIndexFromState(window.history.state)
+    const currentIndex = storedIndex ?? historyIndexRef.current
+    const nextIndex = replace ? currentIndex : currentIndex + 1
+    const nextState = { __ftmmIndex: nextIndex }
+
+    if (replace) {
+      window.history.replaceState(nextState, "", url)
+    } else {
+      window.history.pushState(nextState, "", url)
+    }
+    historyIndexRef.current = nextIndex
+  }, [])
+
   const registerPageGuard = useCallback(
     (guard: { requestDispose: (dispose: () => void) => void } | null) => {
       pageGuardRef.current = guard
@@ -153,36 +178,46 @@ export default function AppShell() {
     [],
   )
 
-  const navigate = useCallback((page: Page, replace = false) => {
-    const doNavigate = () => {
-      const url = pageUrlWithContext(page)
+  const navigate = useCallback(
+    (page: Page, replace = false) => {
+      const doNavigate = () => {
+        const url = pageUrlWithContext(page)
 
-      if (replace) {
-        window.history.replaceState(null, "", url)
-      } else {
-        window.history.pushState(null, "", url)
+        writeHistory(url, replace)
+
+        setActivePage(page)
       }
 
-      setActivePage(page)
-    }
+      const guard = pageGuardRef.current
 
-    const guard = pageGuardRef.current
+      if (
+        !replace &&
+        guard &&
+        activePageRef.current === "preferences" &&
+        page !== "preferences"
+      ) {
+        guard.requestDispose(() => {
+          pageGuardRef.current = null
+          doNavigate()
+        })
+        return
+      }
 
-    if (
-      !replace &&
-      guard &&
-      activePageRef.current === "preferences" &&
-      page !== "preferences"
-    ) {
-      guard.requestDispose(() => {
-        pageGuardRef.current = null
-        doNavigate()
-      })
-      return
-    }
+      doNavigate()
+    },
+    [writeHistory],
+  )
 
-    doNavigate()
-  }, [])
+  const goBack = useCallback(
+    (fallback: Page = "dashboard") => {
+      if (historyIndexRef.current > 0) {
+        window.history.back()
+        return
+      }
+      navigate(fallback, true)
+    },
+    [navigate],
+  )
 
   const openSchedulingPanel = useCallback(
     (
@@ -206,13 +241,7 @@ export default function AppShell() {
 
       const search = query.toString()
 
-      window.history.pushState(
-        null,
-
-        "",
-
-        `/${target}${search ? `?${search}` : ""}`,
-      )
+      writeHistory(`/${target}${search ? `?${search}` : ""}`, false)
 
       setTeachingTeamView((view) => ({ ...view, page: 1 }))
 
@@ -221,7 +250,7 @@ export default function AppShell() {
       setActivePage(target)
     },
 
-    [],
+    [writeHistory],
   )
 
   useEffect(() => {
@@ -230,6 +259,11 @@ export default function AppShell() {
 
       const page = pageFromLocation()
 
+      const storedIndex = historyIndexFromState(window.history.state)
+      if (storedIndex !== null) {
+        historyIndexRef.current = storedIndex
+      }
+
       const guard = pageGuardRef.current
 
       if (
@@ -237,12 +271,12 @@ export default function AppShell() {
         activePageRef.current === "preferences" &&
         page !== "preferences"
       ) {
-        window.history.pushState(null, "", pageUrlWithContext("preferences"))
+        writeHistory(pageUrlWithContext("preferences"), false)
 
         guard.requestDispose(() => {
           pageGuardRef.current = null
 
-          window.history.pushState(null, "", pageUrlWithContext(page))
+          writeHistory(pageUrlWithContext(page), false)
 
           setActivePage(page)
         })
@@ -251,10 +285,17 @@ export default function AppShell() {
       }
 
       if (pathname !== "" && !isPage(pathname)) {
-        window.history.replaceState(null, "", pageUrlWithContext("dashboard"))
+        writeHistory(pageUrlWithContext("dashboard"), true)
       }
 
       setActivePage(page)
+    }
+
+    if (historyIndexFromState(window.history.state) === null) {
+      writeHistory(
+        `${window.location.pathname}${window.location.search}${window.location.hash}`,
+        true,
+      )
     }
 
     syncFromLocation()
@@ -262,7 +303,7 @@ export default function AppShell() {
     window.addEventListener("popstate", syncFromLocation)
 
     return () => window.removeEventListener("popstate", syncFromLocation)
-  }, [])
+  }, [writeHistory])
 
   useEffect(() => {
     if (isLoggedIn && !canAccess(activePage)) navigate("dashboard", true)
@@ -306,16 +347,16 @@ export default function AppShell() {
     page: string,
 
     options?: {
-      tab?: "roadmap" | "timetable"
-
       course?: Course
+
+      returnTo?: Page
     },
   ) => {
     const validPage = isPage(page) ? page : "dashboard"
 
-    setPlannerInitialTab(options?.tab || "roadmap")
-
     setFinderInitialCourse(options?.course || null)
+
+    setFinderReturnTo(options?.returnTo ?? null)
 
     navigate(validPage)
   }
@@ -548,12 +589,45 @@ export default function AppShell() {
                 {visiblePage === "dashboard" && (
                   <Dashboard onNavigate={handleNavigate} />
                 )}
+                {visiblePage === "survei" && (
+                  <SurveiMataKuliahPilihanPage
+                    onNavigate={handleNavigate}
+                    onBack={() => goBack("dashboard")}
+                    onOpenCourse={(course) =>
+                      handleNavigate("course-finder", {
+                        course,
+                        returnTo: "survei",
+                      })
+                    }
+                  />
+                )}
                 {visiblePage === "course-finder" && (
                   <CourseFinder
                     onAddToPlanner={planner.addPendingCourse}
                     addedCourseIds={addedCourseIds}
                     initialCourse={finderInitialCourse}
                     onClearInitialCourse={() => setFinderInitialCourse(null)}
+                    onDetailBack={
+                      finderReturnTo || finderInitialCourse
+                        ? () => {
+                            const fallback = finderReturnTo ?? "dashboard"
+                            setFinderInitialCourse(null)
+                            setFinderReturnTo(null)
+                            goBack(fallback)
+                          }
+                        : undefined
+                    }
+                    detailBackLabel={
+                      finderReturnTo === "survei"
+                        ? "Kembali ke Survei"
+                        : finderReturnTo === "schedule-builder"
+                          ? "Kembali ke Schedule Builder"
+                          : finderReturnTo === "degree-planner"
+                            ? "Kembali ke Degree Planner"
+                            : finderInitialCourse
+                              ? "Kembali"
+                              : undefined
+                    }
                   />
                 )}
                 {visiblePage === "demand-recap" && <DemandRecapPage />}
@@ -627,16 +701,24 @@ export default function AppShell() {
                 {visiblePage === "preferences" && isLecturer(user) && (
                   <PreferencePanel
                     onNavigate={handleNavigate}
+                    onBack={() => goBack("dashboard")}
                     registerGuard={registerPageGuard}
                   />
                 )}
                 {visiblePage === "degree-planner" && (
-                  <DegreePlanner
-                    onNavigate={handleNavigate}
-                    initialTab={plannerInitialTab}
+                  <DegreePlanner onNavigate={handleNavigate} />
+                )}
+                {visiblePage === "schedule-builder" && (
+                  <ScheduleBuilderPage
+                    key={user?.user_id ?? "anon"}
+                    onOpenCourse={(course) =>
+                      handleNavigate("course-finder", {
+                        course,
+                        returnTo: "schedule-builder",
+                      })
+                    }
                   />
                 )}
-                {visiblePage === "schedule-builder" && <ScheduleBuilderPage />}
                 {visiblePage === "chatbot" && (
                   <Chatbot
                     onNavigate={handleNavigate}
@@ -656,12 +738,7 @@ export default function AppShell() {
                     onApplyPlan={handleApplyPlanFromChatbot}
                   />
                 )}
-                {visiblePage === "profile" && (
-                  <Profile
-                    onNavigate={handleNavigate}
-                    onRequestLogout={() => setIsLogoutModalOpen(true)}
-                  />
-                )}
+                {visiblePage === "profile" && <Profile />}
                 {visiblePage === "admin-accounts" && isAdmin(user) && (
                   <AdminAccountsPage />
                 )}
@@ -682,7 +759,7 @@ export default function AppShell() {
             </p>
           }
           cancelLabel="Batal"
-          confirmLabel="Ya, Keluar"
+          confirmLabel="Ya, keluar"
           tone="danger"
           panelClassName="max-w-sm"
           overlayClassName="bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"

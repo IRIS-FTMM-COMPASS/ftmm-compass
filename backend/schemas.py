@@ -188,6 +188,7 @@ class DegreePlanResponse(BaseModel):
     id: str
     name: str
     status: Literal["draft", "active", "archived"]
+    created_at: datetime
     updated_at: datetime
     items: List[DegreePlanItemResponse] = Field(default_factory=list)
 
@@ -430,7 +431,6 @@ class CreatePollingPeriodRequest(BaseModel):
 
 class ElectiveVoteRequest(BaseModel):
     course_id: str
-    priority: int = Field(..., ge=1, le=3)
 
 
 class ElectiveVoteResponse(BaseModel):
@@ -438,8 +438,17 @@ class ElectiveVoteResponse(BaseModel):
     course_id: str
     course_code: Optional[str] = None
     course_name: Optional[str] = None
-    priority: int
     created_at: str
+
+
+class SurveyTextRequest(BaseModel):
+    other_course_text: Optional[str] = Field(default=None, max_length=500)
+    retake_text: Optional[str] = Field(default=None, max_length=2000)
+
+
+class SurveyTextResponse(BaseModel):
+    other_course_text: Optional[str] = None
+    retake_text: Optional[str] = None
 
 
 class CourseDemandItem(BaseModel):
@@ -451,9 +460,6 @@ class CourseDemandItem(BaseModel):
     credits: int = 3
     semester: int = 1
     total_votes: int = 0
-    priority_1_votes: int = 0
-    priority_2_votes: int = 0
-    priority_3_votes: int = 0
     min_quorum: int = 15
     status: Literal["QUALIFIED", "UNQUALIFIED"]
     projected_classes: int = 0
@@ -487,6 +493,8 @@ class StudentDashboardStats(BaseModel):
     courses_planned: int
     sks_planned: int
     gpa: float
+    ips: float = 0.0
+    maks_sks_per_semester: int = MAX_SKS_PER_SEMESTER
     predicate: str
 
 

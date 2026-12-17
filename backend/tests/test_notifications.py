@@ -151,6 +151,7 @@ def test_polling_opened_notifies_students(client, admin_headers, student_headers
     assert response.status_code == 201, response.text
     body = client.get("/api/v1/notifications/me", headers=student_headers).json()
     assert any(
-        item["title"] == "Polling MK pilihan dibuka: Polling Uji Notifikasi"
+        item["title"]
+        == "Survei mata kuliah pilihan dibuka: Polling Uji Notifikasi"
         for item in body["items"]
     )

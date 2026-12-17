@@ -18,13 +18,21 @@ export interface StudentVote {
   course_id: string
   course_code?: string
   course_name?: string
-  priority: 1 | 2 | 3
   created_at: string
 }
 
 export interface SubmitVotePayload {
   course_id: string
-  priority: 1 | 2 | 3
+}
+
+export interface SurveyTexts {
+  other_course_text: string | null
+  retake_text: string | null
+}
+
+export interface SurveyTextsPayload {
+  other_course_text: string | null
+  retake_text: string | null
 }
 
 export interface CourseDemandItem {
@@ -36,9 +44,6 @@ export interface CourseDemandItem {
   credits: number
   semester: number
   total_votes: number
-  priority_1_votes: number
-  priority_2_votes: number
-  priority_3_votes: number
   min_quorum: number
   status: "QUALIFIED" | "UNQUALIFIED"
   projected_classes: number
@@ -125,6 +130,20 @@ export const pollingService = {
       `/api/v1/polling/votes/${encodeURIComponent(courseId)}`,
       { method: "DELETE", auth: true },
     )
+  },
+
+  getMySurveyTexts(): Promise<SurveyTexts> {
+    return apiFetch<SurveyTexts>("/api/v1/polling/my-survey-texts", {
+      auth: true,
+    })
+  },
+
+  saveMySurveyTexts(payload: SurveyTextsPayload): Promise<SurveyTexts> {
+    return apiFetch<SurveyTexts>("/api/v1/polling/my-survey-texts", {
+      method: "PUT",
+      body: payload,
+      auth: true,
+    })
   },
 
   getDemandAnalytics(

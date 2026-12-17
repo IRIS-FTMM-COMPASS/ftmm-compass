@@ -2,10 +2,8 @@ import { RefreshCw } from "lucide-react"
 import { cn } from "@/shared/utils"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import type {
-  DashboardAssignedClass,
   DashboardMeResponse,
   DashboardScheduleItem,
-  LecturerDashboardStats,
 } from "@/features/dashboard/dashboardService"
 
 interface LecturerDashboardProps {
@@ -129,36 +127,6 @@ function ScheduleSection({
   )
 }
 
-function UnscheduledClass({ item }: { item: DashboardAssignedClass }) {
-  return (
-    <li className="px-4 py-4">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span className="font-mono text-sm font-semibold text-navy">
-          {item.course_code}
-        </span>
-        <span className="text-sm font-semibold text-foreground">
-          Kelas {item.class_name || "-"}
-        </span>
-        <span className="text-xs text-muted">{item.credits} SKS</span>
-      </div>
-      <p className="mt-1 text-sm font-medium text-foreground">
-        {item.course_name}
-      </p>
-      <p className="mt-1 text-xs text-muted">
-        {item.study_program_codes.length > 0
-          ? item.study_program_codes.join(", ")
-          : "Program studi belum tersedia"}
-      </p>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">
-          Belum memiliki hari, jam, dan ruang.
-        </p>
-        <ScheduleState state={item.schedule_state} />
-      </div>
-    </li>
-  )
-}
-
 function PreferencePanel({
   preference,
 
@@ -193,7 +161,7 @@ function PreferencePanel({
         </StatusLabel>
       </div>
       <dl className="mt-4 border-t border-border pt-4">
-        <dt className="text-xs font-semibold text-muted">Deadline pengisian</dt>
+        <dt className="text-xs font-semibold text-muted">Deadline Pengisian</dt>
         <dd className="mt-1 text-sm font-medium text-foreground">
           {deadline || "Deadline belum ditetapkan."}
         </dd>
@@ -204,7 +172,7 @@ function PreferencePanel({
         className={cn(
           actionClass,
 
-          "mt-4 w-full bg-navy-light text-white hover:bg-navy",
+          "mt-4 w-full border-transparent brand-gradient text-white hover:brightness-105",
         )}
       >
         {filled ? "Ubah Preferensi Jadwal" : "Atur Preferensi Jadwal"}
@@ -231,10 +199,7 @@ export default function LecturerDashboard({
         aria-live="polite"
         className="rounded-xl border border-border bg-surface p-8"
       >
-        <h2 className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent">
-          Dashboard Dosen
-        </h2>
-        <p className="mt-3 text-sm text-muted">
+        <p className="text-sm text-muted">
           Memuat penugasan, jadwal, dan status preferensi Anda...
         </p>
       </section>
@@ -247,10 +212,7 @@ export default function LecturerDashboard({
         role="alert"
         className="rounded-xl border border-orange/30 bg-orange/10 p-6"
       >
-        <h2 className="font-heading text-2xl font-bold text-navy">
-          Dashboard Dosen
-        </h2>
-        <p className="mt-3 text-sm text-foreground">{error}</p>
+        <p className="text-sm text-foreground">{error}</p>
         <button
           type="button"
           onClick={retry}
@@ -266,18 +228,9 @@ export default function LecturerDashboard({
     )
   }
 
-  const stats =
-    dashboardData?.stats.type === "lecturer"
-      ? (dashboardData.stats as LecturerDashboardStats)
-      : null
-
   const todaySchedule = dashboardData?.today_schedule ?? []
 
   const weekSchedule = dashboardData?.schedule ?? []
-
-  const unscheduled = dashboardData?.unscheduled_classes ?? []
-
-  const assigned = dashboardData?.assigned_classes ?? []
 
   const todayLabel = dashboardData?.today
     ? dateFormatter.format(new Date(`${dashboardData.today}T00:00:00`))
@@ -307,85 +260,28 @@ export default function LecturerDashboard({
         </div>
       )}
 
-      {stats && (
-        <section
-          aria-label="Ringkasan penugasan"
-          className="grid grid-cols-1 overflow-hidden rounded-xl border border-border bg-surface sm:grid-cols-3"
-        >
-          {[
-            ["Kelas ditugaskan", stats.assigned_classes],
-
-            ["Kelas terjadwal", stats.scheduled_classes],
-
-            ["Belum terjadwal", stats.unscheduled_classes],
-          ].map(([label, value]) => (
-            <div
-              key={label}
-              className="border-b border-border px-4 py-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0"
-            >
-              <p className="text-sm text-muted">{label}</p>
-              <p className="mt-1 font-heading text-2xl font-semibold brand-gradient bg-clip-text text-transparent tabular-nums">
-                {value}
-              </p>
-            </div>
-          ))}
-        </section>
+      {dashboardData?.preference && (
+        <PreferencePanel
+          preference={dashboardData.preference}
+          onNavigate={onNavigate}
+        />
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">
-        <div className="min-w-0 space-y-6">
-          <ScheduleSection
-            id="lecturer-today-title"
-            title="Jadwal Hari Ini"
-            description={todayLabel}
-            items={todaySchedule}
-            emptyMessage="Tidak ada kelas hari ini. Jadwal mingguan tetap tampil di bawah."
-          />
-          <ScheduleSection
-            id="lecturer-week-title"
-            title="Jadwal Minggu Ini"
-            description={`${weekSchedule.length} sesi pada periode aktif.`}
-            items={weekSchedule}
-            emptyMessage="Belum ada jadwal minggu ini. Kelas yang ditugaskan tetap tampil di daftar belum terjadwal."
-          />
-        </div>
-        <div className="min-w-0 space-y-6">
-          {dashboardData?.preference && (
-            <PreferencePanel
-              preference={dashboardData.preference}
-              onNavigate={onNavigate}
-            />
-          )}
-          <section
-            aria-labelledby="lecturer-unscheduled-title"
-            className="overflow-hidden rounded-xl border border-border bg-surface"
-          >
-            <div className="border-b border-border px-4 py-4">
-              <h2
-                id="lecturer-unscheduled-title"
-                className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
-              >
-                Kelas Belum Terjadwal
-              </h2>
-              <p className="mt-1 text-sm text-muted">
-                Penugasan yang menunggu penetapan hari, jam, dan ruang.
-              </p>
-            </div>
-            {unscheduled.length > 0 ? (
-              <ul className="divide-y divide-border">
-                {unscheduled.map((item) => (
-                  <UnscheduledClass key={item.assignment_id} item={item} />
-                ))}
-              </ul>
-            ) : (
-              <p className="px-4 py-6 text-sm text-muted">
-                {assigned.length === 0
-                  ? "Belum ada kelas yang ditugaskan pada periode aktif."
-                  : "Semua kelas yang ditugaskan sudah memiliki jadwal."}
-              </p>
-            )}
-          </section>
-        </div>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <ScheduleSection
+          id="lecturer-today-title"
+          title="Jadwal Hari Ini"
+          description={todayLabel}
+          items={todaySchedule}
+          emptyMessage="Tidak ada kelas hari ini. Jadwal mingguan tetap tampil di samping."
+        />
+        <ScheduleSection
+          id="lecturer-week-title"
+          title="Jadwal Minggu Ini"
+          description={`${weekSchedule.length} sesi pada periode aktif.`}
+          items={weekSchedule}
+          emptyMessage="Belum ada jadwal minggu ini. Kelas yang ditugaskan tetap tampil di daftar belum terjadwal."
+        />
       </div>
     </div>
   )

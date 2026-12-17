@@ -1,6 +1,6 @@
 import { useEffect, useState, type ComponentType, type MouseEvent } from "react"
 import { LogOut, Menu, User, X } from "lucide-react"
-import { cn } from "@/shared/utils"
+import { cn, getInitials } from "@/shared/utils"
 import BrandLogo from "@/shared/ui/BrandLogo"
 import NotificationDropdown from "@/app/components/NotificationDropdown"
 import type { AuthUser } from "@/features/auth/authService"
@@ -103,19 +103,7 @@ export default function AppNavbar({
               )}
             >
               {user?.full_name ? (
-                user.full_name
-
-                  .split(" ")
-
-                  .filter(Boolean)
-
-                  .slice(0, 2)
-
-                  .map((n) => n[0])
-
-                  .join("")
-
-                  .toUpperCase()
+                getInitials(user.full_name)
               ) : (
                 <User className="h-4 w-4" aria-hidden="true" />
               )}
@@ -125,7 +113,8 @@ export default function AppNavbar({
                 {user?.full_name || "Mahasiswa FTMM"}
               </span>
               <span className="block max-w-[150px] truncate font-mono text-[11px] text-muted">
-                {user?.student_profile?.student_number ||
+                {user?.academic_identifier ||
+                  user?.student_profile?.student_number ||
                   user?.email ||
                   user?.role}
               </span>
@@ -137,10 +126,9 @@ export default function AppNavbar({
             onClick={onLogoutRequest}
             title="Keluar / Logout dari Sesi"
             aria-label="Logout"
-            className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-input px-3 text-sm font-semibold text-muted transition-colors hover:border-danger/40 hover:bg-danger-bg hover:text-danger"
+            className="inline-flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full border border-input text-muted transition-colors hover:border-danger/40 hover:bg-danger-bg hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden xl:inline">Keluar</span>
           </button>
 
           <button

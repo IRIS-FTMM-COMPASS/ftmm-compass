@@ -1,12 +1,19 @@
 import { useEffect, useState } from "react"
 import { AlertTriangle, RefreshCw } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
-import { schedulingService } from "@/features/scheduling/schedulingService"
+import StatusLabel from "@/shared/ui/StatusLabel"
+import PjmkMeetingModal from "@/features/pj/components/PjmkMeetingModal"
+import {
+  schedulingService,
+  type MyPjmkItem,
+} from "@/features/scheduling/schedulingService"
 
 export default function PjmkPage() {
   const [state, setState] = useState<
     "loading" | "error" | "assigned" | "not-pjmk"
   >("loading")
+  const [items, setItems] = useState<MyPjmkItem[]>([])
+  const [selected, setSelected] = useState<MyPjmkItem | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
 
@@ -17,7 +24,9 @@ export default function PjmkPage() {
     schedulingService
       .getMyPjmk()
       .then((response) => {
-        if (active) setState(response.data.length > 0 ? "assigned" : "not-pjmk")
+        if (!active) return
+        setItems(response.data)
+        setState(response.data.length > 0 ? "assigned" : "not-pjmk")
       })
       .catch((cause) => {
         if (!active) return
@@ -30,14 +39,7 @@ export default function PjmkPage() {
   }, [reloadKey])
 
   return (
-    <section aria-labelledby="pjmk-title" className="space-y-6">
-      <h1
-        id="pjmk-title"
-        className="font-heading text-2xl font-bold text-foreground md:text-3xl"
-      >
-        PJMK
-      </h1>
-
+    <section aria-label="PJMK" className="space-y-6">
       {state === "loading" && (
         <p
           role="status"
@@ -56,7 +58,7 @@ export default function PjmkPage() {
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full border border-orange bg-surface px-4 text-sm font-semibold text-orange transition-colors hover:bg-orange/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+            className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-2 rounded-full border border-orange bg-surface px-4 text-sm font-semibold text-orange transition-colors hover:bg-orange/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" /> Coba lagi
           </button>
@@ -84,9 +86,41 @@ export default function PjmkPage() {
       )}
 
       {state === "assigned" && (
-        <div className="rounded-xl border border-dashed border-border bg-card px-6 py-10 text-center text-sm text-muted">
-          Halaman PJMK belum tersedia.
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {items.map((item) => (
+            <button
+              key={item.curriculum_course_id}
+              type="button"
+              onClick={() => setSelected(item)}
+              aria-label={`Atur jadwal mengajar ${item.course_code}, ${item.course_name}`}
+              className="flex min-h-36 flex-col gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-navy/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+            >
+              <span className="min-w-0">
+                <span className="block font-mono text-sm font-bold text-navy">
+                  {item.course_code}
+                </span>
+                <span className="mt-1 block text-sm font-semibold text-foreground line-clamp-2">
+                  {item.course_name}
+                </span>
+              </span>
+              <span className="flex flex-wrap items-center gap-2">
+                <StatusLabel variant="neutral">{item.type}</StatusLabel>
+              </span>
+              <span className="mt-auto flex items-baseline justify-between gap-2 border-t border-border pt-2 text-sm text-muted">
+                <span>Semester {item.semester ?? "-"}</span>
+                <span>{item.credits} SKS</span>
+              </span>
+            </button>
+          ))}
         </div>
+      )}
+
+      {selected && (
+        <PjmkMeetingModal
+          key={selected.curriculum_course_id}
+          item={selected}
+          onClose={() => setSelected(null)}
+        />
       )}
     </section>
   )

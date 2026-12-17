@@ -1,22 +1,16 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react"
 import {
   AlertCircle,
-  CheckCircle2,
   Loader2,
   Lock,
   Plus,
   RefreshCw,
   Trash2,
-  Users,
   X,
 } from "lucide-react"
 import ModalShell from "@/shared/ui/course/ModalShell"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import StatusLabel from "@/shared/ui/StatusLabel"
-import ProdiBadge from "@/shared/ui/ProdiBadge"
-import SearchableCombobox, {
-  type ComboboxOption,
-} from "@/shared/ui/SearchableCombobox"
 import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
 import { ApiError, apiErrorMessage } from "@/shared/api/client"
 import { cn } from "@/shared/utils"
@@ -26,14 +20,12 @@ import {
 } from "@/features/polling/pollingService"
 import {
   schedulingService,
-  type InstructorCandidateItem,
   type InstructorReferenceResponse,
 } from "@/features/scheduling/schedulingService"
 
 interface PjCourseManageModalProps {
   item: PjAvailabilityItem
   academicPeriodId: string
-  studyProgram: string | null
   currentTerm?: string | null
   onClose: () => void
   onSaved: (item: PjAvailabilityItem) => void
@@ -111,19 +103,16 @@ const TEAM_MEMBER_MESSAGE =
   "Anggota tim pengajar tersebut sudah terdaftar pada mata kuliah ini."
 
 const inputClass =
-  "h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+  "h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+
+const numberInputClass =
+  "h-11 w-full rounded-xl border border-border bg-background px-3 font-mono text-sm font-semibold text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
 
 export default function PjCourseManageModal({
   item,
-
   academicPeriodId,
-
-  studyProgram,
-
   currentTerm,
-
   onClose,
-
   onSaved,
 }: PjCourseManageModalProps) {
   const isReadOnly = item.lock_reason === "prodi_lain"
@@ -196,21 +185,11 @@ export default function PjCourseManageModal({
     {},
   )
 
-  const [candidates, setCandidates] = useState<InstructorCandidateItem[]>([])
-
-  const [candidatesLoading, setCandidatesLoading] = useState(true)
-
-  const [candidatesError, setCandidatesError] = useState<string | null>(null)
-
-  const [selectedUserId, setSelectedUserId] = useState("")
-
   const [instructorName, setInstructorName] = useState("")
 
   const [isAdding, setIsAdding] = useState(false)
 
   const [addError, setAddError] = useState<string | null>(null)
-
-  const [asPjmk, setAsPjmk] = useState(false)
 
   const [pjmkBusyId, setPjmkBusyId] = useState<string | null>(null)
 
@@ -226,9 +205,7 @@ export default function PjCourseManageModal({
     capacity !== String(initialCapacity) ||
     isActive !== item.is_active ||
     reason.trim() !== "" ||
-    selectedUserId !== "" ||
-    instructorName.trim() !== "" ||
-    asPjmk
+    instructorName.trim() !== ""
 
   const { requestClose, discardDialog } = useDiscardGuard({
     dirty: dirty && !isSaving,
@@ -295,58 +272,6 @@ export default function PjCourseManageModal({
     }
   }, [academicPeriodId, item.curriculum_course_id, teamReloadKey])
 
-  useEffect(() => {
-    let active = true
-
-    if (!academicPeriodId) {
-      setCandidatesLoading(false)
-
-      setCandidatesError("Periode akademik tidak tersedia.")
-
-      return () => {
-        active = false
-      }
-    }
-
-    setCandidatesLoading(true)
-
-    setCandidatesError(null)
-
-    schedulingService
-
-      .listInstructorCandidates({
-        academic_period_id: academicPeriodId,
-
-        page: 1,
-
-        page_size: 100,
-      })
-
-      .then((items) => {
-        if (!active) return
-
-        setCandidates(items.filter((candidate) => candidate.is_active))
-      })
-
-      .catch((cause) => {
-        if (!active) return
-
-        setCandidates([])
-
-        setCandidatesError(
-          apiErrorMessage(cause, "Daftar akun dosen tidak dapat dimuat."),
-        )
-      })
-
-      .finally(() => {
-        if (active) setCandidatesLoading(false)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [academicPeriodId])
-
   const totalQuota = useMemo(() => {
     const count = Number(classCount)
 
@@ -359,98 +284,23 @@ export default function PjCourseManageModal({
 
   const pjmkName = pjmk ? (pjmk.lecturer_name ?? pjmk.instructor_name) : null
 
-  const pjmkProdiCode = pjmk?.study_program_code ?? studyProgram
-
-  /** Akun yang sudah mengajar MK ini: PJMK dan anggota tim yang ada. */
-
-  const blockedAccounts = useMemo(() => {
-    const userIds = new Set<string>()
-
-    const names = new Set<string>()
-
-    const addReference = (reference: InstructorReferenceResponse) => {
-      if (reference.user_id) userIds.add(reference.user_id)
-
-      for (const value of [
-        reference.instructor_name,
-
-        reference.lecturer_name,
-      ]) {
-        const normalized = normalizeInstructorName(value)
-
-        if (normalized) names.add(normalized)
-      }
-    }
-
-    if (pjmk) addReference(pjmk)
-
-    team.forEach(addReference)
-
-    return { userIds, names }
-  }, [pjmk, team])
-
-  const candidateOptions = useMemo<ComboboxOption[]>(
-    () =>
-      candidates
-
-        .filter((candidate) => {
-          if (blockedAccounts.userIds.has(candidate.user_id)) return false
-
-          const normalized = normalizeInstructorName(candidate.full_name)
-
-          return !normalized || !blockedAccounts.names.has(normalized)
-        })
-
-        .map((candidate) => ({
-          value: candidate.user_id,
-
-          label: candidate.full_name,
-
-          hint: candidate.email,
-        })),
-
-    [blockedAccounts, candidates],
-  )
-
-  const accountOptions = useMemo<ComboboxOption[]>(
-    () => [
-      { value: "", label: "Dosen eksternal / tanpa akun" },
-
-      ...candidateOptions,
-    ],
-
-    [candidateOptions],
-  )
-
-  const duplicateMessage = (userId: string, name: string): string | null => {
+  const duplicateMessage = (name: string): string | null => {
     const normalized = normalizeInstructorName(name)
 
     if (pjmk) {
-      const samePjmkUser = Boolean(userId) && userId === pjmk.user_id
-
       const pjmkNames = [pjmk.instructor_name, pjmk.lecturer_name]
-
         .map(normalizeInstructorName)
-
         .filter(Boolean)
-
-      const samePjmkName = Boolean(normalized) && pjmkNames.includes(normalized)
-
-      if (samePjmkUser || samePjmkName) return PJMK_TEAM_MESSAGE
+      if (normalized && pjmkNames.includes(normalized)) {
+        return PJMK_TEAM_MESSAGE
+      }
     }
 
     const inTeam = team.some((member) => {
-      const sameUser = Boolean(userId) && userId === member.user_id
-
       const memberNames = [member.instructor_name, member.lecturer_name]
-
         .map(normalizeInstructorName)
-
         .filter(Boolean)
-
-      const sameName = Boolean(normalized) && memberNames.includes(normalized)
-
-      return sameUser || sameName
+      return Boolean(normalized) && memberNames.includes(normalized)
     })
 
     return inTeam ? TEAM_MEMBER_MESSAGE : null
@@ -533,18 +383,6 @@ export default function PjCourseManageModal({
     }
   }
 
-  const handleCandidateChange = (userId: string) => {
-    setSelectedUserId(userId)
-
-    const selected = candidates.find(
-      (candidate) => candidate.user_id === userId,
-    )
-
-    setInstructorName(selected?.full_name ?? "")
-
-    setAddError(null)
-  }
-
   const handleAddInstructor = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
 
@@ -558,15 +396,7 @@ export default function PjCourseManageModal({
       return
     }
 
-    if (asPjmk && !selectedUserId) {
-      setAddError(
-        "PJMK harus terhubung ke akun dosen. Pilih akun dosen terlebih dahulu.",
-      )
-
-      return
-    }
-
-    const duplicate = duplicateMessage(selectedUserId, name)
+    const duplicate = duplicateMessage(name)
 
     if (duplicate) {
       setAddError(duplicate)
@@ -581,25 +411,12 @@ export default function PjCourseManageModal({
     try {
       const created = await schedulingService.createInstructorReference({
         curriculum_course_id: item.curriculum_course_id,
-
         academic_period_id: academicPeriodId,
-
         instructor_name: name,
-
-        instructor_role: asPjmk ? "pjmk" : "teaching_team",
-
-        ...(selectedUserId ? { user_id: selectedUserId } : {}),
+        instructor_role: "teaching_team",
       })
 
-      if (created.instructor_role === "pjmk") {
-        setPjmk(created)
-        setAsPjmk(false)
-      } else {
-        setTeam((previous) => [...previous, created])
-      }
-
-      setSelectedUserId("")
-
+      setTeam((previous) => [...previous, created])
       setInstructorName("")
     } catch (cause) {
       if (cause instanceof ApiError && cause.status === 409) {
@@ -759,8 +576,8 @@ export default function PjCourseManageModal({
         panelClassName="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-border bg-surface shadow-xl"
       >
         <div className="space-y-6 p-5 md:p-6">
-          <header className="flex flex-col gap-2 border-b border-border pb-4 sm:flex-row sm:items-start sm:justify-between">
-            <div>
+          <header className="flex items-start justify-between gap-3 border-b border-border pb-4">
+            <div className="min-w-0">
               <p className="font-mono text-xs font-bold uppercase tracking-wider text-teal-700">
                 {item.course_code}
               </p>
@@ -770,34 +587,21 @@ export default function PjCourseManageModal({
               >
                 {item.course_name}
               </h2>
-              <p className="text-xs text-muted">
-                {studyProgram ?? "Program Studi"} · Semester{" "}
-                {item.semester ?? "—"} · {item.credits} SKS
-              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <StatusLabel variant="neutral">
+                  Semester {item.semester ?? "—"}
+                </StatusLabel>
+                <StatusLabel variant="neutral">{item.credits} SKS</StatusLabel>
+              </div>
             </div>
-            <div className="flex items-start gap-2 self-start">
-              <StatusLabel
-                variant={item.is_active ? "success" : "neutral"}
-                className="shrink-0"
-              >
-                <span className="inline-flex items-center gap-1">
-                  {item.is_active ? (
-                    <CheckCircle2 className="h-3 w-3" />
-                  ) : (
-                    <Lock className="h-3 w-3" />
-                  )}
-                  {item.is_active ? "Aktif" : "Nonaktif"}
-                </span>
-              </StatusLabel>
-              <button
-                type="button"
-                onClick={requestClose}
-                aria-label="Tutup"
-                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-accent hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={requestClose}
+              aria-label="Tutup"
+              className="inline-flex min-h-9 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
           </header>
 
           {isReadOnly && (
@@ -832,17 +636,12 @@ export default function PjCourseManageModal({
               availabilityLocked && "pointer-events-none opacity-60",
             )}
           >
-            <div>
-              <h3
-                id="pj-manage-quota-title"
-                className="font-heading text-sm font-bold brand-gradient bg-clip-text text-transparent"
-              >
-                Kuota Mahasiswa
-              </h3>
-              <p className="text-xs text-muted">
-                Atur jumlah kelas dan kapasitas per kelas untuk periode ini.
-              </p>
-            </div>
+            <h3
+              id="pj-manage-quota-title"
+              className="font-heading text-sm font-bold brand-gradient bg-clip-text text-transparent"
+            >
+              Kuota Mahasiswa
+            </h3>
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
@@ -877,8 +676,7 @@ export default function PjCourseManageModal({
                     }))
                   }}
                   className={cn(
-                    inputClass,
-
+                    numberInputClass,
                     fieldErrors.classCount && "border-orange",
                   )}
                 />
@@ -925,8 +723,7 @@ export default function PjCourseManageModal({
                     }))
                   }}
                   className={cn(
-                    inputClass,
-
+                    numberInputClass,
                     fieldErrors.capacity && "border-orange",
                   )}
                 />
@@ -947,7 +744,7 @@ export default function PjCourseManageModal({
                 </span>
                 <div
                   aria-live="polite"
-                  className="flex min-h-11 items-center rounded-xl border border-border bg-background px-3 font-mono text-sm font-bold text-navy"
+                  className="flex h-11 w-full items-center rounded-xl border border-border bg-background px-3 font-mono text-sm font-semibold text-navy"
                 >
                   {totalQuota ?? "—"}
                 </div>
@@ -959,27 +756,20 @@ export default function PjCourseManageModal({
             aria-labelledby="pj-manage-team-title"
             aria-disabled={availabilityLocked}
             className={cn(
-              "space-y-4 border-t border-border pt-5",
+              "space-y-4",
               availabilityLocked && "pointer-events-none opacity-60",
             )}
           >
             <div className="flex items-start justify-between gap-3">
-              <div>
-                <h3
-                  id="pj-manage-team-title"
-                  className="flex items-center gap-2 font-heading text-sm font-bold brand-gradient bg-clip-text text-transparent"
-                >
-                  <Users aria-hidden className="h-4 w-4 text-teal-700" />
-                  Tim Pengajar
-                </h3>
-                <p className="text-xs text-muted">
-                  Dosen yang mengajar MK ini bersama PJMK. Perubahan langsung
-                  tersimpan.
-                </p>
-              </div>
-              <span className="rounded-full border border-border bg-background px-2 py-0.5 font-mono text-[10px] text-muted">
+              <h3
+                id="pj-manage-team-title"
+                className="font-heading text-sm font-bold brand-gradient bg-clip-text text-transparent"
+              >
+                Tim Pengajar
+              </h3>
+              <StatusLabel variant="neutral">
                 {team.length} pengajar
-              </span>
+              </StatusLabel>
             </div>
 
             {pjmkError && (
@@ -1000,10 +790,7 @@ export default function PjCourseManageModal({
                   >
                     {pjmkName}
                   </p>
-                  <span className="inline-flex items-center rounded-full border border-teal-500/40 bg-teal-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-navy">
-                    PJ MK
-                  </span>
-                  {pjmkProdiCode && <ProdiBadge code={pjmkProdiCode} />}
+                  <StatusLabel variant="teal">PJMK</StatusLabel>
                 </div>
                 <label className="mt-2 flex w-fit cursor-pointer items-center gap-2 text-xs font-semibold text-foreground">
                   <input
@@ -1071,11 +858,6 @@ export default function PjCourseManageModal({
                             <p className="truncate text-sm font-medium text-foreground">
                               {reference.instructor_name}
                             </p>
-                            <p className="text-[11px] text-muted">
-                              {reference.is_mapped
-                                ? "Terhubung dengan akun dosen"
-                                : "Dosen eksternal — belum terhubung akun"}
-                            </p>
                             {error && (
                               <p
                                 role="alert"
@@ -1102,10 +884,12 @@ export default function PjCourseManageModal({
                             type="button"
                             disabled={isReadOnly || isDeleting}
                             aria-disabled={isReadOnly || isDeleting}
+                            aria-label={`Hapus ${reference.instructor_name}`}
+                            title="Hapus pengajar"
                             onClick={() =>
                               void handleRemoveInstructor(reference)
                             }
-                            className="inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-orange/40 px-3 text-[11px] font-semibold text-orange transition-colors hover:bg-orange/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                            className="inline-flex min-h-9 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             {isDeleting ? (
                               <Loader2
@@ -1115,7 +899,6 @@ export default function PjCourseManageModal({
                             ) : (
                               <Trash2 aria-hidden className="h-3.5 w-3.5" />
                             )}
-                            {isDeleting ? "Menghapus..." : "Hapus"}
                           </button>
                         </li>
                       )
@@ -1128,99 +911,47 @@ export default function PjCourseManageModal({
                     onSubmit={handleAddInstructor}
                     className="space-y-3 rounded-xl border border-border bg-background px-4 py-3"
                   >
-                    <p className="text-xs font-semibold text-foreground">
-                      Tambah pengajar
-                    </p>
-                    {candidatesError && (
-                      <p role="alert" className="text-[11px] text-orange">
-                        {candidatesError} Anda tetap dapat menuliskan nama dosen
-                        secara manual.
-                      </p>
-                    )}
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <div>
-                        <SearchableCombobox
-                          id="pj-manage-instructor-account"
-                          label="Akun dosen (opsional)"
-                          options={accountOptions}
-                          value={selectedUserId}
-                          onChange={handleCandidateChange}
-                          placeholder={
-                            candidatesLoading
-                              ? "Memuat akun dosen..."
-                              : "Pilih akun atau dosen eksternal"
-                          }
-                          searchPlaceholder="Cari nama atau email dosen"
-                          emptyLabel="Tidak ada akun dosen yang dapat ditambahkan."
-                          disabled={candidatesLoading || isAdding}
-                        />
-                        <p className="mt-1 text-[11px] text-muted">
-                          PJMK dan pengajar yang sudah ada tidak ditampilkan.
-                        </p>
-                      </div>
-                      <div>
-                        <label
-                          htmlFor="pj-manage-instructor-name"
-                          className="mb-1 block text-[11px] font-semibold text-foreground"
-                        >
-                          Nama pengajar
-                        </label>
-                        <input
-                          id="pj-manage-instructor-name"
-                          type="text"
-                          value={instructorName}
-                          disabled={isAdding}
-                          placeholder="Nama lengkap dosen"
-                          onChange={(event) => {
-                            setInstructorName(event.target.value)
-
-                            setSelectedUserId("")
-
-                            setAddError(null)
-                          }}
-                          className={inputClass}
-                        />
-                      </div>
-                    </div>
-                    <label className="flex w-fit cursor-pointer items-center gap-2 text-xs font-semibold text-foreground">
+                    <div>
+                      <label
+                        htmlFor="pj-manage-instructor-name"
+                        className="mb-1 block text-sm font-medium text-foreground"
+                      >
+                        Nama Pengajar
+                      </label>
                       <input
-                        type="checkbox"
-                        checked={asPjmk}
-                        disabled={Boolean(pjmk) || isAdding}
-                        onChange={(event) => setAsPjmk(event.target.checked)}
-                        className="h-4 w-4 accent-teal-700"
+                        id="pj-manage-instructor-name"
+                        type="text"
+                        value={instructorName}
+                        disabled={isAdding}
+                        placeholder="Nama lengkap pengajar"
+                        onChange={(event) => {
+                          setInstructorName(event.target.value)
+                          setAddError(null)
+                        }}
+                        className={inputClass}
                       />
-                      Tetapkan sebagai PJMK
-                    </label>
-                    {pjmk && (
-                      <p className="text-[11px] text-muted">
-                        PJMK sudah ditetapkan. Gunakan checklist PJMK pada
-                        daftar di atas untuk memindahkannya.
-                      </p>
-                    )}
+                    </div>
                     {addError && (
-                      <p role="alert" className="text-[11px] text-orange">
+                      <p role="alert" className="text-xs text-orange">
                         {addError}
                       </p>
                     )}
-                    <div className="flex justify-end">
-                      <button
-                        type="submit"
-                        disabled={isAdding}
-                        aria-disabled={isAdding}
-                        className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full border border-teal-500/40 bg-teal-100 px-4 text-xs font-semibold text-navy transition-colors hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
-                      >
-                        {isAdding ? (
-                          <Loader2
-                            aria-hidden
-                            className="h-3.5 w-3.5 animate-spin"
-                          />
-                        ) : (
-                          <Plus aria-hidden className="h-3.5 w-3.5" />
-                        )}
-                        {isAdding ? "Menambahkan..." : "Tambah pengajar"}
-                      </button>
-                    </div>
+                    <button
+                      type="submit"
+                      disabled={isAdding}
+                      aria-disabled={isAdding}
+                      className="inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                    >
+                      {isAdding ? (
+                        <Loader2
+                          aria-hidden
+                          className="h-3.5 w-3.5 animate-spin"
+                        />
+                      ) : (
+                        <Plus aria-hidden className="h-3.5 w-3.5" />
+                      )}
+                      {isAdding ? "Menambahkan..." : "Tambah pengajar"}
+                    </button>
                   </form>
                 )}
               </>
@@ -1228,7 +959,7 @@ export default function PjCourseManageModal({
           </section>
           <section
             aria-labelledby="pj-manage-status-title"
-            className="space-y-4 border-t border-border pt-5"
+            className="space-y-4"
           >
             <div>
               <h3
@@ -1237,12 +968,12 @@ export default function PjCourseManageModal({
               >
                 Status Ketersediaan MK
               </h3>
-              <p className="mt-1 text-xs text-muted">
-                {statusLocked
-                  ? statusReason ||
-                    "Status tidak dapat diubah pada periode ini."
-                  : "Atur apakah mata kuliah ini dibuka pada periode ini."}
-              </p>
+              {statusLocked && (
+                <p className="mt-1 text-xs text-muted">
+                  {statusReason ||
+                    "Status tidak dapat diubah pada periode ini."}
+                </p>
+              )}
             </div>
             <div className="space-y-3 rounded-xl border border-border bg-background px-4 py-3">
               <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -1326,7 +1057,7 @@ export default function PjCourseManageModal({
                 onClick={() => void handleSave()}
                 disabled={isReadOnly || isSaving}
                 aria-disabled={isReadOnly || isSaving}
-                className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full border border-navy bg-navy px-4 text-xs font-semibold text-surface transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+                className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full brand-gradient px-4 text-xs font-semibold text-white transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
               >
                 {isSaving && (
                   <Loader2 aria-hidden className="h-3.5 w-3.5 animate-spin" />

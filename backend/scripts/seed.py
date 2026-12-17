@@ -1636,7 +1636,7 @@ async def seed_data():
                     student_curriculum_assignment_id=(
                         assignment.student_curriculum_assignment_id
                     ),
-                    plan_name="Draft 1",
+                    plan_name="Rencana Studi 1",
                     status="active",
                 )
                 session.add(plan)
@@ -1849,11 +1849,11 @@ async def seed_data():
         polling_year = f"{polling_year_start}/{polling_year_start + 1}"
         polling_target_semester = int(active_period.semester_number or 3) + 1
         polling_title = (
-            f"Polling Peminatan MK Pilihan Semester "
+            f"Survei Mata Kuliah Pilihan Semester "
             f"{polling_target_term.capitalize()} {polling_year}"
         )
         polling_description = (
-            "Periode polling resmi mahasiswa FTMM untuk proyeksi kelas "
+            "Periode survei resmi mahasiswa FTMM untuk proyeksi kelas "
             f"pilihan semester {polling_target_term}."
         )
         stmt_poll = select(ElectivePollingPeriod).where(ElectivePollingPeriod.status == "open")
@@ -1868,7 +1868,7 @@ async def seed_data():
                 end_date=datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=30),
                 status="open",
                 min_quota_threshold=15,
-                max_votes_per_student=3,
+                max_votes_per_student=5,
                 description=polling_description,
             )
             session.add(polling_period)
@@ -1880,6 +1880,7 @@ async def seed_data():
             polling_period.target_term = polling_target_term
             polling_period.target_semester = polling_target_semester
             polling_period.description = polling_description
+            polling_period.max_votes_per_student = 5
             await session.flush()
             print(f"  [EXISTS] Active Polling Period: {polling_period.title}")
 
@@ -1972,7 +1973,7 @@ async def seed_data():
                 continue
             take = min(max_votes, len(candidates))
             offset = index % len(candidates)
-            for priority, step in enumerate(range(take), start=1):
+            for step in range(take):
                 course = candidates[(offset + step) % len(candidates)]
                 session.add(
                     ElectiveCourseVote(
@@ -1982,12 +1983,11 @@ async def seed_data():
                         course_code=course.code or course.id,
                         course_name=course.name,
                         credits=course.credits,
-                        priority=priority,
                     )
                 )
 
         mhs_candidates = elective_by_prodi["TSD"]
-        for priority, course in enumerate(mhs_candidates[:max_votes], start=1):
+        for course in mhs_candidates[:max_votes]:
             session.add(
                 ElectiveCourseVote(
                     polling_period_id=polling_period.polling_period_id,
@@ -1996,7 +1996,6 @@ async def seed_data():
                     course_code=course.code or course.id,
                     course_name=course.name,
                     credits=course.credits,
-                    priority=priority,
                 )
             )
 
@@ -2026,7 +2025,7 @@ async def seed_data():
             },
             {
                 "target_role": "student",
-                "title": "Hasil Polling Peminatan MK Pilihan",
+                "title": "Hasil Survei Mata Kuliah Pilihan",
                 "message": "Mata kuliah pilihan yang kamu vote (SIC304 - Natural Language Processing) telah memenuhi kuorum 42 mahasiswa dan siap membuka 2 kelas.",
                 "type": "info",
                 "is_read": False,
@@ -2074,7 +2073,7 @@ async def seed_data():
             },
             {
                 "target_role": "admin",
-                "title": "Monitoring Polling Pra-KRS",
+                "title": "Monitoring Survei Pra-KRS",
                 "message": "Periode pemilihan MK Pilihan Semester Genap 2024/2025 aktif: 45 mahasiswa telah submit preferensi peminatan.",
                 "type": "info",
                 "is_read": False,

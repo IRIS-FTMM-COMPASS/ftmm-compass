@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react"
-import { AlertCircle, Check, Lock } from "lucide-react"
+import { AlertCircle, Check } from "lucide-react"
 import EditProfileModal from "@/features/profile/components/EditProfileModal"
 import ProfileBody from "@/features/profile/components/ProfileBody"
 import ProfileHeader from "@/features/profile/components/ProfileHeader"
@@ -10,15 +10,9 @@ import {
   authErrorMessage,
   fieldError,
 } from "@/features/auth/authService"
-import { cn } from "@/shared/utils"
-
-interface ProfileProps {
-  onNavigate: (page: string) => void
-  onRequestLogout: () => void
-}
 
 const INPUT_CLASS =
-  "w-full min-h-11 rounded-xl border border-border bg-surface px-4 text-foreground placeholder:text-muted focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-all disabled:opacity-70"
+  "min-h-11 w-full rounded-xl border border-border bg-surface px-4 text-sm text-foreground placeholder:text-sm placeholder:text-muted transition-colors focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
 
 function FieldMessage({ message }: { message: string | null }) {
   if (!message) return null
@@ -32,27 +26,20 @@ function FieldMessage({ message }: { message: string | null }) {
 
 function ChangePasswordForm() {
   const [currentPassword, setCurrentPassword] = useState("")
-
   const [newPassword, setNewPassword] = useState("")
-
   const [confirmPassword, setConfirmPassword] = useState("")
-
   const [isSaving, setIsSaving] = useState(false)
-
   const [error, setError] = useState<unknown>(null)
-
   const [success, setSuccess] = useState(false)
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
 
     setError(null)
-
     setSuccess(false)
 
     if (newPassword !== confirmPassword) {
       setError(new Error("Konfirmasi kata sandi baru tidak sama."))
-
       return
     }
 
@@ -61,16 +48,11 @@ function ChangePasswordForm() {
     try {
       await authService.changePassword({
         current_password: currentPassword,
-
         new_password: newPassword,
       })
-
       setCurrentPassword("")
-
       setNewPassword("")
-
       setConfirmPassword("")
-
       setSuccess(true)
     } catch (err: unknown) {
       setError(err)
@@ -89,24 +71,19 @@ function ChangePasswordForm() {
   return (
     <section
       aria-labelledby="change-password-title"
-      className="rounded-2xl border border-border bg-surface p-5 md:p-6"
+      className="rounded-2xl border border-border bg-surface p-6 md:p-8"
     >
-      <div className="flex items-start gap-3 mb-5">
-        <div className="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center flex-shrink-0">
-          <Lock className="w-5 h-5" />
-        </div>
-        <div>
-          <h3
-            id="change-password-title"
-            className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
-          >
-            Ganti Kata Sandi
-          </h3>
-          <p className="text-xs text-muted mt-1">
-            Perbarui kata sandi secara berkala. Sesi Anda tetap aktif setelah
-            perubahan.
-          </p>
-        </div>
+      <div className="mb-5 border-b border-border pb-4">
+        <h3
+          id="change-password-title"
+          className="font-heading text-xl font-bold brand-gradient bg-clip-text text-transparent"
+        >
+          Ganti Kata Sandi
+        </h3>
+        <p className="mt-1 text-sm text-muted">
+          Perbarui kata sandi secara berkala. Sesi Anda tetap aktif setelah
+          perubahan.
+        </p>
       </div>
 
       {generalError && (
@@ -114,23 +91,23 @@ function ChangePasswordForm() {
           className="mb-4 flex items-start gap-2 rounded-xl border border-orange/30 bg-orange/10 p-3 text-sm text-orange"
           role="alert"
         >
-          <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{generalError}</span>
         </div>
       )}
       {success && (
         <div
-          className="mb-4 flex items-start gap-2 rounded-xl border border-teal-500/40 bg-teal-100 p-3 text-sm text-navy"
+          className="mb-4 flex items-start gap-2 rounded-xl border border-success/30 bg-success-bg p-3 text-sm text-success"
           role="status"
         >
-          <Check className="w-4 h-4 flex-shrink-0 mt-0.5" />
+          <Check className="mt-0.5 h-4 w-4 shrink-0" />
           <span>Kata sandi berhasil diperbarui.</span>
         </div>
       )}
 
       <form
         onSubmit={handleSubmit}
-        className="grid grid-cols-1 md:grid-cols-3 gap-4"
+        className="grid grid-cols-1 gap-4 md:grid-cols-3"
       >
         <div className="space-y-1.5">
           <label
@@ -198,19 +175,13 @@ function ChangePasswordForm() {
           />
         </div>
 
-        <div className="md:col-span-3 flex justify-end">
+        <div className="flex justify-end md:col-span-3">
           <button
             type="submit"
             disabled={isSaving}
-            className={cn(
-              "min-h-9 px-4 rounded-full bg-navy text-white font-medium transition-all",
-
-              "hover:bg-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2",
-
-              "disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer",
-            )}
+            className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full brand-gradient px-4 text-xs font-semibold text-white transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {isSaving ? "Menyimpan perubahan" : "Perbarui kata sandi"}
+            {isSaving ? "Menyimpan perubahan..." : "Perbarui Kata Sandi"}
           </button>
         </div>
       </form>
@@ -218,41 +189,22 @@ function ChangePasswordForm() {
   )
 }
 
-export default function Profile({ onNavigate, onRequestLogout }: ProfileProps) {
+export default function Profile() {
   const { period } = useAcademicPeriod()
-
   const editor = useProfileEditor()
 
   return (
-    <div
-      className={cn(
-        "space-y-6 w-full animate-in fade-in duration-300 pb-12",
-
-        "[&_button:not(.group)]:min-h-9 [&_button:not(.group)]:min-w-11",
-
-        "[&_button:not(.group)]:inline-flex [&_button:not(.group)]:items-center [&_button:not(.group)]:justify-center",
-
-        "[&_input]:min-h-11 [&_select]:min-h-11 [&_textarea]:min-h-11",
-      )}
-    >
+    <div className="w-full space-y-6 pb-12 animate-in fade-in duration-300">
       <ProfileHeader
         user={editor.user}
-        roleLabel={editor.roleLabel}
         academicId={editor.academicId}
-        isRefreshing={editor.isRefreshing}
-        refreshSuccess={editor.refreshSuccess}
-        refreshError={editor.refreshError}
         onOpenEditModal={editor.handleOpenEditModal}
-        onRefreshProfile={editor.handleRefreshProfile}
       />
       <ProfileBody
         user={editor.user}
         studentProfile={editor.studentProfile}
         academicId={editor.academicId}
         period={period}
-        onNavigate={onNavigate}
-        onRequestLogout={onRequestLogout}
-        onEditPreferences={editor.handleOpenEditModal}
       />
       <ChangePasswordForm />
       <EditProfileModal
@@ -261,8 +213,6 @@ export default function Profile({ onNavigate, onRequestLogout }: ProfileProps) {
         academicId={editor.academicId}
         editPhone={editor.editPhone}
         onPhoneChange={editor.setEditPhone}
-        editBio={editor.editBio}
-        onBioChange={editor.setEditBio}
         editInterests={editor.editInterests}
         onInterestsChange={editor.setEditInterests}
         isSaving={editor.isSavingProfile}

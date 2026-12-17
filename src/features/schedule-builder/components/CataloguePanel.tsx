@@ -1,74 +1,62 @@
 import { useEffect, useMemo, useState } from "react"
-import { Check, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react"
+import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Search,
+} from "lucide-react"
 import type { Course } from "@/shared/domain/models"
+import { SEMESTERS } from "@/shared/domain/academics"
+import { courseReligion } from "@/shared/domain/course"
 import { cn } from "@/shared/utils"
-import { parityLabel } from "../builder"
+import StatusLabel from "@/shared/ui/StatusLabel"
+import { BUILDER_LABEL_CLASS } from "../builder"
 
 const PAGE_SIZE = 6
 
-type ParityFilter = "all" | "odd" | "even"
-
-interface ParityOption {
-  value: ParityFilter
-  label: string
-}
-
-const PARITY_OPTIONS: ParityOption[] = [
-  { value: "all", label: "Semua" },
-
-  { value: "odd", label: "Ganjil" },
-
-  { value: "even", label: "Genap" },
-]
-
 interface CataloguePanelProps {
   courses: Course[]
-  programs: string[]
-  preferredProgram?: string
+  openCodes: ReadonlySet<string>
   inCartCodes: ReadonlySet<string>
+  activeReligion: string | null
   onAdd: (course: Course) => void
+  onOpenCourse?: (course: Course) => void
 }
 
 export default function CataloguePanel({
   courses,
 
-  programs,
-
-  preferredProgram,
+  openCodes,
 
   inCartCodes,
 
+  activeReligion,
+
   onAdd,
+  onOpenCourse,
 }: CataloguePanelProps) {
   const [query, setQuery] = useState("")
 
-  const [parity, setParity] = useState<ParityFilter>("all")
-
-  const [program, setProgram] = useState("all")
+  const [semesterFilter, setSemesterFilter] = useState("all")
 
   const [page, setPage] = useState(1)
 
   useEffect(() => {
-    if (
-      preferredProgram &&
-      programs.length > 0 &&
-      programs.includes(preferredProgram)
-    ) {
-      setProgram(preferredProgram)
-    }
-  }, [preferredProgram, programs])
-
-  useEffect(() => {
     setPage(1)
-  }, [query, parity, program])
+  }, [query, semesterFilter])
 
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase()
 
     return courses.filter((course) => {
-      if (parity !== "all" && course.parity !== parity) return false
-
-      if (program !== "all" && course.program !== program) return false
+      if (
+        semesterFilter !== "all" &&
+        course.semester !== Number(semesterFilter)
+      ) {
+        return false
+      }
 
       if (
         keyword &&
@@ -80,7 +68,7 @@ export default function CataloguePanel({
 
       return true
     })
-  }, [courses, query, parity, program])
+  }, [courses, query, semesterFilter])
 
   const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
 
@@ -98,70 +86,41 @@ export default function CataloguePanel({
         <h3 className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent">
           Katalog Mata Kuliah
         </h3>
-        <p className="mt-0.5 text-xs text-muted">
-          Tambahkan mata kuliah, lalu atur kelasnya di keranjang.
-        </p>
       </div>
 
       <div className="relative">
         <Search
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+          className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
           aria-hidden="true"
         />
         <input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Cari kode atau nama mata kuliah"
+          placeholder="Cari mata kuliah"
           aria-label="Cari mata kuliah di katalog"
-          className="min-h-11 w-full rounded-xl border border-input bg-surface py-2.5 pl-10 pr-4 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+          className="h-8 w-full rounded-xl border border-input bg-surface py-1 pl-9 pr-3 text-xs text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
         />
       </div>
 
-      <div
-        className="flex flex-wrap items-center gap-2"
-        role="group"
-        aria-label="Filter paritas semester"
-      >
-        {PARITY_OPTIONS.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={parity === option.value}
-            onClick={() => setParity(option.value)}
-            className={cn(
-              "min-h-9 cursor-pointer rounded-full px-4 text-xs font-semibold transition-colors",
-
-              parity === option.value
-                ? "brand-gradient text-white"
-                : "border border-border bg-surface text-foreground hover:bg-accent",
-            )}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-
-      <div className="space-y-1">
-        <label
-          htmlFor="sb-program-filter"
-          className="text-[10px] font-bold uppercase tracking-wider text-muted"
-        >
-          Program Studi
-        </label>
+      <div className="relative">
         <select
-          id="sb-program-filter"
-          value={program}
-          onChange={(event) => setProgram(event.target.value)}
-          className="min-h-11 w-full cursor-pointer rounded-xl border border-input bg-surface px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+          value={semesterFilter}
+          onChange={(event) => setSemesterFilter(event.target.value)}
+          aria-label="Filter semester"
+          className="h-8 w-full cursor-pointer appearance-none rounded-xl border border-input bg-surface py-1 pl-3 pr-8 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
         >
-          <option value="all">Semua Prodi</option>
-          {programs.map((name) => (
-            <option key={name} value={name}>
-              {name}
+          <option value="all">Semua Semester</option>
+          {SEMESTERS.map((semester) => (
+            <option key={semester} value={String(semester)}>
+              Semester {semester}
             </option>
           ))}
         </select>
+        <ChevronDown
+          className="pointer-events-none absolute right-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
+          aria-hidden="true"
+        />
       </div>
 
       <div className="space-y-2.5">
@@ -175,46 +134,95 @@ export default function CataloguePanel({
 
             const added = inCartCodes.has(code)
 
+            const isOpen = openCodes.has(code)
+
+            const religion = courseReligion(course)
+
+            const religionBlocked = Boolean(
+              activeReligion &&
+              religion &&
+              religion !== "Umum" &&
+              religion !== activeReligion,
+            )
+
             return (
               <article
                 key={course.id}
-                className="rounded-xl border border-border bg-surface p-3.5"
+                className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <p className="font-heading text-sm font-bold text-foreground">
-                    {code}
-                  </p>
-                  <span className="shrink-0 rounded-full bg-accent px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-navy">
-                    {parityLabel(course.parity)}
-                  </span>
+                <div className="space-y-1">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-mono text-sm font-bold text-navy">
+                      {code}
+                    </p>
+                    <StatusLabel
+                      variant={isOpen ? "success" : "neutral"}
+                      className={cn("shrink-0", BUILDER_LABEL_CLASS)}
+                    >
+                      {isOpen ? "Dibuka" : "Ditutup"}
+                    </StatusLabel>
+                  </div>
+                  {onOpenCourse ? (
+                    <button
+                      type="button"
+                      onClick={() => onOpenCourse(course)}
+                      className="block w-full rounded text-left text-sm font-semibold leading-snug text-foreground line-clamp-2 hover:text-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+                    >
+                      {course.name}
+                    </button>
+                  ) : (
+                    <p className="w-full text-sm font-semibold leading-snug text-foreground line-clamp-2">
+                      {course.name}
+                    </p>
+                  )}
                 </div>
-                <p className="mt-0.5 text-sm text-muted line-clamp-2">
-                  {course.name}
-                </p>
-                <p className="mt-1.5 font-mono text-[11px] text-muted">
-                  {course.prodiAbbr ?? "—"} • Semester {course.semester} •{" "}
-                  {course.credits} SKS • {course.type}
-                </p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <StatusLabel
+                    variant="neutral"
+                    className={BUILDER_LABEL_CLASS}
+                  >
+                    {course.type}
+                  </StatusLabel>
+                  <StatusLabel
+                    variant="neutral"
+                    className={BUILDER_LABEL_CLASS}
+                  >
+                    SEM {course.semester}
+                  </StatusLabel>
+                  <StatusLabel
+                    variant="neutral"
+                    className={BUILDER_LABEL_CLASS}
+                  >
+                    {course.credits} SKS
+                  </StatusLabel>
+                </div>
                 <button
                   type="button"
-                  disabled={added}
+                  disabled={added || religionBlocked}
+                  title={
+                    religionBlocked
+                      ? `Sudah memilih mata kuliah Agama ${activeReligion}. Maksimal 1 jenis agama per mahasiswa.`
+                      : undefined
+                  }
                   onClick={() => onAdd(course)}
                   className={cn(
-                    "mt-3 inline-flex min-h-9 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 text-sm font-semibold transition",
+                    "inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-xs font-semibold transition",
 
-                    added
+                    added || religionBlocked
                       ? "cursor-not-allowed border border-border bg-background text-muted"
                       : "brand-gradient text-white hover:brightness-105",
                   )}
                 >
                   {added ? (
                     <>
-                      <Check className="h-4 w-4" aria-hidden="true" />
-                      Sudah di Keranjang
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      Sudah Dipilih
                     </>
+                  ) : religionBlocked ? (
+                    "Agama Lain"
                   ) : (
                     <>
-                      <Plus className="h-4 w-4" aria-hidden="true" />
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                       Tambah ke Jadwal
                     </>
                   )}
@@ -230,10 +238,11 @@ export default function CataloguePanel({
           type="button"
           disabled={safePage <= 1}
           onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+          aria-label="Halaman sebelumnya"
+          title="Halaman sebelumnya"
+          className="inline-flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          Sebelumnya
         </button>
         <span className="font-mono text-xs text-muted">
           {safePage}/{pageCount}
@@ -242,9 +251,10 @@ export default function CataloguePanel({
           type="button"
           disabled={safePage >= pageCount}
           onClick={() => setPage((prev) => Math.min(pageCount, prev + 1))}
-          className="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
+          aria-label="Halaman berikutnya"
+          title="Halaman berikutnya"
+          className="inline-flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full border border-border bg-surface text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-40"
         >
-          Berikutnya
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>

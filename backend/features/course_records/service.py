@@ -17,6 +17,7 @@ from catalog import normalize_course_type
 from models import (
     AcademicPeriod,
     Course,
+    Curriculum,
     CurriculumCourse,
     StudentCourseRecord,
     User,
@@ -120,6 +121,38 @@ async def _curriculum_course(
     ).scalars().first()
     if row is not None:
         return row
+
+    # Plan items may belong to another curriculum in the same program.
+    program_id = (
+        await db.execute(
+            select(Curriculum.study_program_id).where(
+                Curriculum.curriculum_id == curriculum_id
+            )
+        )
+    ).scalar_one_or_none()
+    if program_id is not None:
+        row = (
+            await db.execute(
+                select(CurriculumCourse)
+                .join(Course, Course.course_id == CurriculumCourse.course_id)
+                .join(
+                    Curriculum,
+                    Curriculum.curriculum_id == CurriculumCourse.curriculum_id,
+                )
+                .options(selectinload(CurriculumCourse.course))
+                .where(
+                    Curriculum.study_program_id == program_id,
+                    Course.course_code == code,
+                    Course.is_active.is_(True),
+                )
+                .order_by(
+                    Curriculum.curriculum_year.desc(),
+                    CurriculumCourse.curriculum_course_id,
+                )
+            )
+        ).scalars().first()
+        if row is not None:
+            return row
 
     exists = (
         await db.execute(select(Course.course_id).where(Course.course_code == code))
