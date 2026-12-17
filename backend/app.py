@@ -5,7 +5,6 @@ Router per resource ada di `api/`; setiap router dipasang dua kali: `/api/v1`
 """
 
 import os
-import time
 from contextlib import asynccontextmanager
 
 import httpx
@@ -88,28 +87,6 @@ app = FastAPI(
 )
 
 app.state.limiter = limiter
-
-
-@app.middleware("http")
-async def log_api_request(request: Request, call_next):
-    started = time.perf_counter()
-    try:
-        response = await call_next(request)
-    except Exception:
-        elapsed_ms = (time.perf_counter() - started) * 1000
-        print(
-            f"[API] {request.method} {request.url.path} -> 500 ({elapsed_ms:.0f}ms)",
-            flush=True,
-        )
-        raise
-    elapsed_ms = (time.perf_counter() - started) * 1000
-    print(
-        f"[API] {request.method} {request.url.path} -> "
-        f"{response.status_code} ({elapsed_ms:.0f}ms)",
-        flush=True,
-    )
-    return response
-
 
 app.add_middleware(SlowAPIMiddleware)
 app.add_middleware(
