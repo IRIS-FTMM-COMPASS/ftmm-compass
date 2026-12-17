@@ -123,7 +123,7 @@ export default function CoursePickerModal({
             <span className="text-sm text-muted">
               Beban SKS semester {pickerSem}:
             </span>
-            <StatusLabel variant={plannedSKS > maxSks ? "warning" : "info"}>
+            <StatusLabel variant={plannedSKS > maxSks ? "danger" : "info"}>
               {plannedSKS}/{maxSks} SKS Direncanakan
             </StatusLabel>
           </div>

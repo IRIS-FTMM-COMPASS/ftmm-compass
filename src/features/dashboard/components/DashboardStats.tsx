@@ -131,11 +131,6 @@ export default function DashboardStats({
                   ? dashboardData.stats.current_semester
                   : "-"}
               </span>
-              <span className="text-muted text-sm mb-1">
-                {dashboardData?.stats?.type === "student"
-                  ? (period?.term_label ?? "")
-                  : ""}
-              </span>
             </div>
             <p className="text-xs text-muted mt-3">
               {dashboardData?.stats?.type === "student" &&

@@ -7,6 +7,7 @@ import {
   SEMESTERS,
 } from "@/shared/domain/academics"
 import { courseReligion } from "@/shared/domain/course"
+import { minGraduationSksForProdi } from "@/shared/domain/prodi"
 import {
   PlacedCourse,
   SemesterState,
@@ -44,6 +45,20 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
     dashboardData?.stats.type === "student"
       ? dashboardData.stats.maks_sks_per_semester
       : MAX_SKS_PER_SEMESTER
+
+  const minGraduationSks = useMemo(
+    () =>
+      minGraduationSksForProdi(
+        user?.student_profile?.program_code ||
+          user?.student_profile?.study_program ||
+          dashboardData?.study_program,
+      ),
+    [
+      dashboardData?.study_program,
+      user?.student_profile?.program_code,
+      user?.student_profile?.study_program,
+    ],
+  )
 
   const {
     drafts,
@@ -228,6 +243,15 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
   const catalogByKey = useMemo(
     () => new Map(catalog.map((course) => [courseKey(course), course])),
     [catalog],
+  )
+
+  const planHasWarning = useMemo(
+    () =>
+      Object.values(displayPlan).some(
+        (courses) =>
+          courses.reduce((sum, course) => sum + course.credits, 0) > maxSks,
+      ),
+    [displayPlan, maxSks],
   )
 
   const withCatalogCourse = useCallback(
@@ -675,6 +699,7 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
         onResetDraft={() => setPendingResetDraft(true)}
         isSaving={isSaving}
         lastSaved={lastSaved}
+        planHasWarning={planHasWarning}
         saveError={saveError}
         onRetrySave={retrySave}
       />
@@ -687,10 +712,12 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
 
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-muted">
-            Total SKS Direncanakan
+          <span className="text-base font-semibold text-navy">
+            Jumlah SKS direncanakan
           </span>
-          <StatusLabel variant="info">{totalPlannedSks} SKS</StatusLabel>
+          <StatusLabel variant="info">
+            {totalPlannedSks}/{minGraduationSks} SKS
+          </StatusLabel>
         </div>
         <button
           type="button"

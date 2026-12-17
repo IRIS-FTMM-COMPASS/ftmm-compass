@@ -2,7 +2,6 @@ import React from "react"
 import { GripVertical, Lock, X, Plus, BookOpen } from "lucide-react"
 import { cn } from "@/shared/utils"
 import { Course } from "@/shared/domain/models"
-import { BUILDER_COLOR_PALETTE } from "@/features/schedule-builder/builder"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import {
   PlacedCourse,
@@ -10,13 +9,25 @@ import {
   isCompleted,
 } from "@/features/degree-planner/types"
 
-function coursePalette(course: Pick<PlacedCourse, "code" | "id">): string {
-  const key = course.code || course.id
-  let hash = 0
-  for (let index = 0; index < key.length; index += 1) {
-    hash = (hash * 31 + key.charCodeAt(index)) >>> 0
-  }
-  return BUILDER_COLOR_PALETTE[hash % BUILDER_COLOR_PALETTE.length]
+const SEMESTER_CARD_PALETTE = [
+  "bg-teal-100 text-teal-700 border-teal-500/40",
+  "bg-cyan-100 text-navy border-cyan-400/50",
+  "bg-sky-100 text-navy border-sky-400/40",
+  "bg-teal/20 text-navy border-teal/50",
+  "bg-blue-100 text-navy border-blue-500/40",
+  "bg-blue-50 text-navy border-blue-500/30",
+  "bg-navy/5 text-navy border-navy/20",
+  "bg-navy/8 text-navy border-navy/25",
+  "bg-navy/10 text-navy border-navy/30",
+  "bg-navy/10 text-navy border-navy/40",
+] as const
+
+function semesterCardPalette(semester: number): string {
+  const index = Math.min(
+    SEMESTER_CARD_PALETTE.length - 1,
+    Math.max(0, semester - 1),
+  )
+  return SEMESTER_CARD_PALETTE[index]
 }
 
 interface PlannerCourseCardProps {
@@ -78,7 +89,7 @@ export function PlannerCourseCard({
       onDrop={(e) => onDrop(e, sem, idx)}
       className={cn(
         "group relative flex cursor-pointer select-none flex-col gap-2 rounded-xl border p-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700/60",
-        coursePalette(course),
+        semesterCardPalette(sem),
         !completed && "hover:brightness-95",
         isDropTargetTop && "border-t-2 border-t-teal ring-2 ring-teal/20",
       )}
@@ -369,7 +380,7 @@ export function ElectiveCourseBank({
               } as PlacedCourse)
             }
             className={cn(
-              coursePalette(course),
+              semesterCardPalette(course.semester || 1),
               "rounded-xl border p-3 cursor-pointer w-full sm:w-[196px] sm:flex-shrink-0 group hover:brightness-95 transition-all select-none focus-visible:ring-2 focus-visible:ring-blue-700",
             )}
           >

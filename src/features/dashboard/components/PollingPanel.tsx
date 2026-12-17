@@ -247,7 +247,7 @@ export default function PollingPanel({
             </div>
             <div className="p-3 rounded-xl bg-background border border-border">
               <span className="text-muted block text-xs">
-                Total Proyeksi Mata Kuliah Pilihan
+                Total Proyeksi Kelas Mata Kuliah Pilihan
               </span>
               <span className="mt-0.5 flex items-baseline gap-1">
                 <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent">

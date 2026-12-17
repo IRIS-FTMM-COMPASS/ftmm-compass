@@ -10,6 +10,7 @@ import {
   Trash2,
   ChevronDown,
   Pencil,
+  AlertTriangle,
 } from "lucide-react"
 import { PlacedCourse } from "@/features/degree-planner/types"
 import type { DegreePlanDraft } from "@/shared/domain/plan"
@@ -45,6 +46,7 @@ interface PlannerHeaderProps {
   onResetDraft?: () => void
   isSaving?: boolean
   lastSaved?: Date | null
+  planHasWarning?: boolean
 }
 
 export default function PlannerHeader({
@@ -72,10 +74,18 @@ export default function PlannerHeader({
 
   lastSaved,
 
+  planHasWarning,
+
   saveError,
 
   onRetrySave,
 }: PlannerHeaderProps) {
+  const savedLabel = lastSaved
+    ? `Tersimpan ${lastSaved.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`
+    : storage === "perangkat"
+      ? "Tersimpan di perangkat"
+      : "Tersimpan di server"
+
   return (
     <>
       {appliedSummary && (
@@ -209,16 +219,25 @@ export default function PlannerHeader({
                 ) : saveError ? (
                   <span className="text-orange">Gagal menyimpan</span>
                 ) : (
-                  <span className="flex items-center gap-1 text-muted">
-                    <CheckCircle2
-                      className="w-3.5 h-3.5 text-teal-dark"
-                      aria-hidden="true"
-                    />
-                    {lastSaved
-                      ? `Tersimpan ${lastSaved.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`
-                      : storage === "perangkat"
-                        ? "Tersimpan di perangkat"
-                        : "Tersimpan di server"}
+                  <span
+                    className={
+                      planHasWarning
+                        ? "flex items-center gap-1 text-danger"
+                        : "flex items-center gap-1 text-muted"
+                    }
+                  >
+                    {planHasWarning ? (
+                      <AlertTriangle
+                        className="w-3.5 h-3.5"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <CheckCircle2
+                        className="w-3.5 h-3.5 text-teal-dark"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {savedLabel}
                   </span>
                 )}
               </div>
