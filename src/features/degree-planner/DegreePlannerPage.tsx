@@ -744,11 +744,11 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
         allPlan={displayPlan}
         onClose={() => setInspectCourse(null)}
         onMarkPassed={async (course, grade) => {
-          const ok = await markPassed(course.code || course.id, grade)
+          const result = await markPassed(course.code || course.id, grade)
 
-          if (ok) setInspectCourse(null)
+          if (result.ok) setInspectCourse(null)
 
-          return ok
+          return result
         }}
         onUnmarkPassed={async (recordId) => {
           const snapshot = inspectCourse

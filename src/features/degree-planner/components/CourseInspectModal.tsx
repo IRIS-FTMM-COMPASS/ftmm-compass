@@ -13,7 +13,10 @@ interface CourseInspectModalProps {
   allPlan: Record<number, PlacedCourse[]>
   onClose: () => void
   onOpenInCourseFinder?: (course: PlacedCourse) => void
-  onMarkPassed?: (course: PlacedCourse, grade: string) => Promise<boolean>
+  onMarkPassed?: (
+    course: PlacedCourse,
+    grade: string,
+  ) => Promise<{ ok: boolean; error: string | null }>
   onUnmarkPassed?: (recordId: string) => Promise<boolean>
   isMutatingRecord?: boolean
   completedGrade?: string | null
@@ -159,11 +162,12 @@ export default function CourseInspectModal({
                     onClick={async () => {
                       setActionError(null)
 
-                      const ok = await onMarkPassed(course, grade)
+                      const result = await onMarkPassed(course, grade)
 
-                      if (!ok) {
+                      if (!result.ok) {
                         setActionError(
-                          "Gagal menandai mata kuliah selesai. Pastikan backend aktif lalu coba lagi.",
+                          result.error ??
+                            "Gagal menandai mata kuliah selesai. Coba lagi.",
                         )
                       }
                     }}

@@ -14,7 +14,10 @@ export interface CourseRecordsReturn {
   isLoading: boolean
   isMutating: boolean
   error: string | null
-  markPassed: (code: string, grade: string) => Promise<boolean>
+  markPassed: (
+    code: string,
+    grade: string,
+  ) => Promise<{ ok: boolean; error: string | null }>
   unmarkPassed: (recordId: string) => Promise<boolean>
 }
 
@@ -84,10 +87,14 @@ export function useCourseRecords(): CourseRecordsReturn {
           final_grade: grade,
         })
         await load()
-        return true
+        return { ok: true, error: null }
       } catch (caught) {
-        setError(apiErrorMessage(caught, "Gagal menandai mata kuliah selesai"))
-        return false
+        const message = apiErrorMessage(
+          caught,
+          "Gagal menandai mata kuliah selesai",
+        )
+        setError(message)
+        return { ok: false, error: message }
       } finally {
         setIsMutating(false)
       }
