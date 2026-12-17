@@ -139,7 +139,7 @@ export default function DashboardStats({
             </div>
             <p className="text-xs text-muted mt-3">
               {dashboardData?.stats?.type === "student" &&
-                "Status: Mahasiswa Aktif"}
+                `Tahun Ajaran ${period?.academic_year ?? "—"}`}
             </p>
           </div>
 

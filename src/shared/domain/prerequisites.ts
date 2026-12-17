@@ -46,7 +46,7 @@ function placementIndex(
 
 /** Status tiap prasyarat terhadap posisi mata kuliah di rencana studi. */
 export function evaluatePrerequisites(
-  course: Course,
+  course: Pick<Course, "prerequisites">,
   plan: Record<number, PlannedCourse[]>,
   currentSemester: number,
 ): PrerequisiteStatus[] {
@@ -92,4 +92,18 @@ export function evaluatePrerequisites(
       detail: `Belum terjadwal di semester 1–${Math.max(1, currentSemester - 1)}`,
     }
   })
+}
+
+export function unmetPrerequisiteNames(
+  course: Pick<Course, "prerequisites">,
+  plan: Record<number, PlannedCourse[]>,
+  currentSemester: number,
+): string[] {
+  return evaluatePrerequisites(course, plan, currentSemester)
+    .filter(
+      (item) =>
+        !item.node.isAdministrative &&
+        (item.status === "missing" || item.status === "warning"),
+    )
+    .map((item) => item.node.name)
 }

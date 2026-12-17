@@ -162,13 +162,6 @@ interface SemesterColumnProps {
   completedCourses?: PlacedCourse[]
   maxSks: number
   state: SemesterState
-  dragging: {
-    course: PlacedCourse
-    fromSem: number | "bank"
-    fromIndex?: number
-  } | null
-  draggingMinSemester?: number
-
   dropTarget: {
     sem: number
     index: number
@@ -202,10 +195,6 @@ export function SemesterColumn({
   maxSks,
 
   state,
-
-  dragging,
-
-  draggingMinSemester,
 
   dropTarget,
 
@@ -265,36 +254,10 @@ export function SemesterColumn({
         <h4 className="font-heading font-bold brand-gradient bg-clip-text text-transparent text-sm">
           Semester {sem}
         </h4>
-        <StatusLabel variant={totalSKS > maxSks ? "warning" : "neutral"}>
+        <StatusLabel variant={totalSKS > maxSks ? "danger" : "neutral"}>
           {totalSKS}/{maxSks} SKS
         </StatusLabel>
       </div>
-
-      {(state === "invalid" || state === "invalid-hover") && dragging && (
-        <div
-          className={cn(
-            "mx-2 mt-2 rounded-lg px-3 py-2 text-xs font-medium",
-
-            state === "invalid-hover"
-              ? "bg-danger-bg text-danger"
-              : "bg-background text-muted",
-          )}
-        >
-          {(() => {
-            const minSemester = draggingMinSemester ?? dragging.course.semester
-            if (sem < minSemester) {
-              return `Mata kuliah ini baru tersedia mulai semester ${minSemester}, jadi belum dapat ditempatkan di semester ${sem}.`
-            }
-            return dragging.course.parity === "odd"
-              ? `Mata kuliah ini hanya dapat ditempatkan di semester ganjil (1, 3, 5, 7)${
-                  minSemester > 1 ? ` mulai semester ${minSemester}` : ""
-                }.`
-              : `Mata kuliah ini hanya dapat ditempatkan di semester genap (2, 4, 6, 8)${
-                  minSemester > 1 ? ` mulai semester ${minSemester}` : ""
-                }.`
-          })()}
-        </div>
-      )}
 
       {(completedCourses.length > 0 || courses.length > 0) && (
         <div className="grid grid-cols-1 gap-2 p-3 sm:grid-cols-2 md:flex md:flex-col">

@@ -497,8 +497,11 @@ halaman, header ikut ter-scroll bersama konten.
 - Kartu mata kuliah di kolom semester menampilkan label `StatusLabel` netral
   untuk tipe (`Wajib`/`Pilihan`) dan jumlah SKS berdampingan di kiri, label
   `Lulus` success bila sudah lulus; total SKS kolom memakai `StatusLabel`
-  netral. Kolom semester tidak menampilkan label ganjil/genap; kolom kosong
-  hanya menampilkan tombol `Tambah Mata Kuliah`.
+  netral dan berubah `danger` (merah) bila melebihi batas SKS. Kolom semester
+  tidak menampilkan label ganjil/genap; kolom kosong hanya menampilkan tombol
+  `Tambah Mata Kuliah`. Di atas papan tersedia keterangan `Total SKS
+  Direncanakan` dan tombol `Tambah Semester` hingga maksimal 14 semester;
+  tombol `Validasi Rencana Studi` sudah dihapus.
 - Draft baru dan draft default pertama otomatis diisi MK `Wajib` program studi
   mahasiswa pada semester kurikulumnya (satu jenis agama dipilih otomatis dan
   dapat diganti/dihapus pengguna). Tombol `Reset` membuka dialog konfirmasi
@@ -509,7 +512,8 @@ halaman, header ikut ter-scroll bersama konten.
   Total SKS kolom semester ditampilkan sebagai `StatusLabel` `X/Y SKS` dengan
   `Y` = batas SKS dari IPS mahasiswa (`SKS_CAP_BY_IPS`; IPS ≥ 3.00 = 24,
   2.50–2.99 = 21, 2.00–2.49 = 18, < 2.00 = 15 SKS). Peringatan pindah semester
-  yang tidak valid memakai blok teks merah lembut tanpa ikon segitiga.
+  yang tidak valid mengikuti posisi kursor sebagai tooltip melayang agar tetap
+  terbaca saat papan digulir.
 - Popup tambah mata kuliah memakai header tanpa badge ganjil/genap dan tanpa
   paragraf aturan; beban ditulis `Beban SKS semester X:` dengan
   `StatusLabel` `X/Y SKS Direncanakan` (`Y` = batas SKS dari IPS) yang
@@ -523,8 +527,10 @@ halaman, header ikut ter-scroll bersama konten.
   yang membuka detail di Course Finder (tombol kembali `Kembali ke Degree
   Planner` memulihkan popup pada semester yang sama), label tipe dan SKS
   ber-`StatusLabel`, tanpa label semester/prodi; tombol `Tambah` memakai pil
-  `brand-gradient`. Tidak ada pemblokiran atau peringatan prasyarat saat
-  menambah MK; footer `Tekan Esc...`/`Selesai` sudah dihapus.
+  `brand-gradient`. Saat menambah MK yang prasyaratnya belum ditempatkan di
+  semester sebelumnya, modal menampilkan peringatan berisi nama mata kuliah
+  prasyarat tanpa memblokir penambahan; footer `Tekan Esc...`/`Selesai` sudah
+  dihapus.
 - Popup detail MK pada papan rencana (klik kartu) memakai header judul
   bergradasi brand dan label `StatusLabel` untuk tipe, SKS, dan status, lalu
   keterangan `Ditempatkan di semester X` tanpa ganjil/genap; tanpa label prodi,
@@ -598,7 +604,7 @@ halaman, header ikut ter-scroll bersama konten.
   `Export CSV` berupa pil putih berborder dengan hover `bg-accent`. Ketiga KPI
   memakai angka gradasi brand dengan satuan muted: `X Mahasiswa`,
   `X Mata Kuliah Pilihan` (label `Mata Kuliah Pilihan Qualified (≥ 15 Peminat)`),
-  dan `X Kelas` (label `Total Proyeksi Kelas MK Pilihan`). Kolom Semester, SKS,
+  dan `X Kelas` (label `Total Proyeksi Mata Kuliah Pilihan`). Kolom Semester, SKS,
   dan Total Peminat dapat diurutkan.
 - Halaman Kelola MK tidak menampilkan header halaman/keterangan prodi/jumlah
   MK. Searchbar penuh berada di kartu putih bersama baris filter tanpa divider:
@@ -640,7 +646,9 @@ halaman, header ikut ter-scroll bersama konten.
 ### 5.17 Dashboard dan Compass AI
 
 - Dashboard memakai judul `Jadwal Perkuliahan` untuk jadwal kuliah mahasiswa dan
-  label `Deadline Pengisian`. Di bawah jadwal tampil section `Jelajahi FTMM Compass`
+  label `Deadline Pengisian`. KPI semester menampilkan `Tahun Ajaran
+  20XX/20XX` dari periode akademik aktif tanpa label `Status: Mahasiswa Aktif`.
+  Di bawah jadwal tampil section `Jelajahi FTMM Compass`
   berisi kartu halaman sesuai peran (mahasiswa, dosen, admin) yang dapat diklik
   untuk berpindah halaman; setiap kartu menampilkan ikon Lucide outline, nama
   halaman, dan satu kalimat fungsi halaman.

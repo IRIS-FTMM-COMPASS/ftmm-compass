@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import {
   canDrop,
   courseKey,
+  dropWarningMessage,
   isCompleted,
 } from "@/features/degree-planner/types"
 import type { PlanCourse } from "@/shared/domain/plan"
@@ -45,5 +46,17 @@ describe("planner drop rules", () => {
     expect(canDrop(course({ parity: "odd" }), 3, 5, 5)).toBe(false)
     expect(canDrop(course({ parity: "odd" }), 5, 3, 5)).toBe(true)
     expect(canDrop(course({ parity: "even" }), 2, 4, 4)).toBe(false)
+  })
+
+  it("explains invalid drop reasons for the cursor warning", () => {
+    expect(
+      dropWarningMessage(course({ parity: "odd", semester: 3 }), 4, 3, 3),
+    ).toContain("semester ganjil")
+    expect(
+      dropWarningMessage(course({ parity: "odd", semester: 5 }), 3, 5, 1),
+    ).toContain("mulai semester 5")
+    expect(
+      dropWarningMessage(course({ parity: "odd", semester: 3 }), 5, 3, 3),
+    ).toBeNull()
   })
 })

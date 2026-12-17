@@ -1,6 +1,11 @@
-import { useState, useEffect, useMemo, useRef } from "react"
+import { useState, useEffect, useMemo, useRef, useCallback } from "react"
+import { Plus } from "lucide-react"
 import { Course } from "@/shared/domain/models"
-import { MAX_SKS_PER_SEMESTER, SEMESTERS } from "@/shared/domain/academics"
+import {
+  MAX_PLAN_SEMESTER,
+  MAX_SKS_PER_SEMESTER,
+  SEMESTERS,
+} from "@/shared/domain/academics"
 import { courseReligion } from "@/shared/domain/course"
 import {
   PlacedCourse,
@@ -8,6 +13,7 @@ import {
   DegreePlannerProps,
   canDrop,
   courseKey,
+  dropWarningMessage,
 } from "@/features/degree-planner/types"
 import PlannerHeader from "@/features/degree-planner/components/PlannerHeader"
 import SemesterSwitcher from "@/features/degree-planner/components/SemesterSwitcher"
@@ -18,14 +24,10 @@ import {
 import CoursePickerModal from "@/features/degree-planner/components/CoursePickerModal"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import CourseInspectModal from "@/features/degree-planner/components/CourseInspectModal"
+import StatusLabel from "@/shared/ui/StatusLabel"
 import { usePlanner } from "@/features/degree-planner/state/planner"
 import { useSession } from "@/features/auth/session"
 import { useDashboardData } from "@/features/dashboard/hooks/useDashboardData"
-import { apiErrorMessage } from "@/shared/api/client"
-import {
-  planValidationService,
-  type PlanValidationResult,
-} from "@/features/degree-planner/services/planValidationService"
 
 export type { PlacedCourse } from "@/features/degree-planner/types"
 
@@ -102,8 +104,21 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
   const [pendingResetDraft, setPendingResetDraft] = useState(false)
 
   const [activeRoadmapSem, setActiveRoadmapSem] = useState<number>(() =>
-    Math.min(8, Math.max(1, user?.student_profile?.current_semester ?? 1)),
+    Math.min(
+      MAX_PLAN_SEMESTER,
+      Math.max(1, user?.student_profile?.current_semester ?? 1),
+    ),
   )
+
+  const [semesterLimit, setSemesterLimit] = useState<number>(
+    SEMESTERS[SEMESTERS.length - 1],
+  )
+
+  const [dragWarning, setDragWarning] = useState<string | null>(null)
+
+  const dragHintRef = useRef<HTMLDivElement | null>(null)
+
+  const dragHintPos = useRef({ x: 0, y: 0 })
 
   const [pickerSem, setPickerSem] = useState<number | null>(null)
 
@@ -113,7 +128,7 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
       if (!raw) return
       window.sessionStorage.removeItem(PICKER_REOPEN_KEY)
       const sem = Number(raw)
-      if (sem >= 1 && sem <= 8) setPickerSem(sem)
+      if (sem >= 1 && sem <= MAX_PLAN_SEMESTER) setPickerSem(sem)
     } catch {
       // sessionStorage tidak tersedia: tetap di halaman tanpa modal.
     }
@@ -131,17 +146,6 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
     sem: number
   } | null>(null)
 
-  const [planValidation, setPlanValidation] =
-    useState<PlanValidationResult | null>(null)
-
-  const [planValidationPending, setPlanValidationPending] = useState(false)
-
-  const [planValidationError, setPlanValidationError] = useState<string | null>(
-    null,
-  )
-
-  const planValidationController = useRef<AbortController | null>(null)
-
   const activeReligion = useMemo(() => {
     const completed = Object.values(completedBySemester).flat()
 
@@ -155,6 +159,21 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
 
     return null
   }, [completedBySemester, plan])
+
+  const visibleSemesters = useMemo(() => {
+    const planMax = Object.keys(plan).reduce(
+      (max, key) => Math.max(max, Number(key) || 0),
+      0,
+    )
+    const requested = Math.max(
+      SEMESTERS[SEMESTERS.length - 1],
+      semesterLimit,
+      planMax,
+      user?.student_profile?.current_semester ?? 1,
+    )
+    const count = Math.min(MAX_PLAN_SEMESTER, Math.max(1, requested))
+    return Array.from({ length: count }, (_, index) => index + 1)
+  }, [plan, semesterLimit, user?.student_profile?.current_semester])
 
   const placedMap = useMemo(() => {
     const map = new Map<string, number>()
@@ -197,6 +216,28 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
 
     return merged
   }, [completedBySemester, plan])
+
+  const totalPlannedSks = useMemo(
+    () =>
+      Object.values(displayPlan)
+        .flat()
+        .reduce((sum, course) => sum + course.credits, 0),
+    [displayPlan],
+  )
+
+  const catalogByKey = useMemo(
+    () => new Map(catalog.map((course) => [courseKey(course), course])),
+    [catalog],
+  )
+
+  const withCatalogCourse = useCallback(
+    (course: PlacedCourse): PlacedCourse => {
+      const reference = catalogByKey.get(courseKey(course))
+      if (!reference?.prerequisites?.length) return course
+      return { ...course, prerequisites: reference.prerequisites }
+    },
+    [catalogByKey],
+  )
 
   useEffect(() => {
     if (completedKeys.size === 0) return
@@ -314,6 +355,40 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
     wajibCourses.forEach((course) => removePendingCourse(course.id))
   }, [pendingCourses, removePendingCourse, setPlan])
 
+  const applyDragHintPosition = useCallback(() => {
+    const node = dragHintRef.current
+    if (!node) return
+    const { x, y } = dragHintPos.current
+    const width = node.offsetWidth || 300
+    const height = node.offsetHeight || 80
+    const left = Math.max(8, Math.min(x + 16, window.innerWidth - width - 8))
+    const top = Math.max(8, Math.min(y + 16, window.innerHeight - height - 8))
+    node.style.transform = `translate3d(${left}px, ${top}px, 0)`
+  }, [])
+
+  const setDragHintNode = useCallback(
+    (node: HTMLDivElement | null) => {
+      dragHintRef.current = node
+      if (node) applyDragHintPosition()
+    },
+    [applyDragHintPosition],
+  )
+
+  const showDragWarning = useCallback(
+    (message: string | null, x?: number, y?: number) => {
+      if (x !== undefined && y !== undefined) {
+        dragHintPos.current = { x, y }
+      }
+      setDragWarning(message)
+      if (message) applyDragHintPosition()
+    },
+    [applyDragHintPosition],
+  )
+
+  useEffect(() => {
+    if (dragWarning) applyDragHintPosition()
+  }, [dragWarning, applyDragHintPosition])
+
   const semState = (sem: number): SemesterState => {
     if (!dragging) return "idle"
 
@@ -368,6 +443,8 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
 
     e.dataTransfer.dropEffect = "move"
 
+    showDragWarning(null)
+
     const rect = e.currentTarget.getBoundingClientRect()
 
     const insertAfter = e.clientY > rect.top + rect.height / 2
@@ -394,17 +471,20 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
   const handleDragOver = (e: React.DragEvent, sem: number) => {
     if (!dragging) return
 
-    if (
-      canDrop(
-        dragging.course,
-        sem,
-        dragging.fromSem,
-        earliestSemesterFor(dragging.course),
-      )
-    ) {
+    const minSemester = earliestSemesterFor(dragging.course)
+
+    if (canDrop(dragging.course, sem, dragging.fromSem, minSemester)) {
       e.preventDefault()
 
       e.dataTransfer.dropEffect = "move"
+
+      showDragWarning(null)
+    } else {
+      showDragWarning(
+        dropWarningMessage(dragging.course, sem, minSemester, dragging.fromSem),
+        e.clientX,
+        e.clientY,
+      )
     }
 
     setHoverSem(sem)
@@ -415,6 +495,8 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
       setHoverSem(null)
 
       setDropTarget(null)
+
+      showDragWarning(null)
     }
   }
 
@@ -536,6 +618,8 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
     setHoverSem(null)
 
     setDropTarget(null)
+
+    showDragWarning(null)
   }
 
   const deleteCourse = (courseId: string, sem: number) => {
@@ -546,51 +630,6 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
     }))
   }
 
-  useEffect(() => () => planValidationController.current?.abort(), [])
-
-  const handleValidatePlan = async () => {
-    planValidationController.current?.abort()
-
-    const controller = new AbortController()
-
-    planValidationController.current = controller
-
-    setPlanValidationPending(true)
-
-    setPlanValidation(null)
-
-    setPlanValidationError(null)
-
-    try {
-      const result = await planValidationService.validate(
-        {
-          program_studi:
-            user?.student_profile?.study_program ?? "Teknologi Sains Data",
-
-          semester_saat_ini: user?.student_profile?.current_semester ?? 1,
-
-          riwayat_matkul_lulus: [...completedKeys],
-
-          maks_sks_per_semester: 24,
-
-          plan,
-        },
-
-        controller.signal,
-      )
-
-      if (!controller.signal.aborted) setPlanValidation(result)
-    } catch (error) {
-      if (controller.signal.aborted) return
-
-      setPlanValidationError(
-        apiErrorMessage(error, "Validasi rencana gagal dijalankan."),
-      )
-    } finally {
-      if (!controller.signal.aborted) setPlanValidationPending(false)
-    }
-  }
-
   const renderSemesterColumn = (sem: number) => (
     <SemesterColumn
       key={sem}
@@ -599,10 +638,6 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
       completedCourses={completedBySemester[sem] || []}
       maxSks={maxSks}
       state={semState(sem)}
-      dragging={dragging}
-      draggingMinSemester={
-        dragging ? earliestSemesterFor(dragging.course) : undefined
-      }
       dropTarget={dropTarget}
       onDragOverColumn={handleDragOver}
       onDropColumn={handleDrop}
@@ -617,7 +652,9 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
 
         setPickerSearch("")
       }}
-      onSelectCourse={(c) => setInspectCourse({ course: c, sem })}
+      onSelectCourse={(c) =>
+        setInspectCourse({ course: withCatalogCourse(c), sem })
+      }
     />
   )
 
@@ -648,56 +685,50 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
         </div>
       )}
 
-      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-muted">
+            Total SKS Direncanakan
+          </span>
+          <StatusLabel variant="info">{totalPlannedSks} SKS</StatusLabel>
+        </div>
         <button
           type="button"
-          onClick={() => void handleValidatePlan()}
-          disabled={planValidationPending}
-          className="min-h-9 px-4 rounded-full brand-gradient text-white text-xs font-semibold cursor-pointer hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:opacity-60"
+          onClick={() => {
+            const next = Math.min(
+              MAX_PLAN_SEMESTER,
+              visibleSemesters.length + 1,
+            )
+            if (next === visibleSemesters.length) return
+            setSemesterLimit(next)
+            setActiveRoadmapSem(next)
+          }}
+          disabled={visibleSemesters.length >= MAX_PLAN_SEMESTER}
+          title={
+            visibleSemesters.length >= MAX_PLAN_SEMESTER
+              ? "Maksimal 14 semester"
+              : "Tambah semester rencana studi"
+          }
+          className="flex min-h-9 w-fit cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
         >
-          {planValidationPending
-            ? "Memvalidasi rencana..."
-            : "Validasi Rencana Studi"}
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+          Tambah Semester
         </button>
-        <div aria-live="polite" className="text-xs text-navy">
-          {planValidation && (
-            <p className="font-semibold">
-              Hasil validasi gateway:{" "}
-              {planValidation.isValid
-                ? `rencana valid, ${planValidation.totalCredits} SKS terencana`
-                : "rencana belum valid"}
-            </p>
-          )}
-          {planValidation?.errors.map((message, index) => (
-            <p key={`${message}-${index}`} className="mt-0.5 text-danger">
-              {message}
-            </p>
-          ))}
-          {planValidation?.warnings.map((message, index) => (
-            <p key={`${message}-${index}`} className="mt-0.5 text-foreground">
-              {message}
-            </p>
-          ))}
-          {planValidationError && (
-            <p role="alert" className="mt-0.5 font-semibold text-danger">
-              {planValidationError}
-            </p>
-          )}
-        </div>
       </div>
 
       <SemesterSwitcher
         id="roadmap-semester"
         value={activeRoadmapSem}
+        semesters={visibleSemesters}
         counts={Object.fromEntries(
-          SEMESTERS.map((sem) => [sem, (plan[sem] || []).length]),
+          visibleSemesters.map((sem) => [sem, (plan[sem] || []).length]),
         )}
         onChange={setActiveRoadmapSem}
       />
 
       <div className="hidden md:block overflow-x-auto pb-1">
         <div className="flex gap-4 min-w-max">
-          {SEMESTERS.map((sem) => renderSemesterColumn(sem))}
+          {visibleSemesters.map((sem) => renderSemesterColumn(sem))}
         </div>
       </div>
 
@@ -734,6 +765,7 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
               ]
             : []
         }
+        allPlan={displayPlan}
         maxSks={maxSks}
         activeReligion={activeReligion}
       />
@@ -786,6 +818,18 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
           onNavigate?.("course-finder", { course: c })
         }}
       />
+
+      {dragWarning && (
+        <div
+          ref={setDragHintNode}
+          role="alert"
+          aria-live="assertive"
+          style={{ maxWidth: "min(20rem, calc(100vw - 2rem))" }}
+          className="pointer-events-none fixed left-0 top-0 z-50 w-max rounded-xl border border-danger/40 bg-danger-bg px-3.5 py-2.5 text-xs font-medium leading-relaxed text-danger shadow-lg"
+        >
+          {dragWarning}
+        </div>
+      )}
 
       {pendingResetDraft && (
         <ConfirmDialog

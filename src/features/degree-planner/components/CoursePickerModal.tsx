@@ -4,6 +4,7 @@ import { cn } from "@/shared/utils"
 import { Course } from "@/shared/domain/models"
 import { parityOfSemester } from "@/shared/domain/academics"
 import { courseReligion } from "@/shared/domain/course"
+import { unmetPrerequisiteNames } from "@/shared/domain/prerequisites"
 import { PlacedCourse, courseKey } from "@/features/degree-planner/types"
 import ModalShell from "@/shared/ui/course/ModalShell"
 import StatusLabel from "@/shared/ui/StatusLabel"
@@ -31,6 +32,7 @@ interface CoursePickerModalProps {
   onAddCourse: (course: Course) => void
   onOpenCourse: (course: Course) => void
   currentSemesterCourses?: PlacedCourse[]
+  allPlan: Record<number, PlacedCourse[]>
   maxSks: number
   activeReligion?: string | null
 }
@@ -48,12 +50,18 @@ export default function CoursePickerModal({
   onAddCourse,
   onOpenCourse,
   currentSemesterCourses,
+  allPlan,
   maxSks,
   activeReligion,
 }: CoursePickerModalProps) {
   const [creditsFilter, setCreditsFilter] = useState<CreditsFilter>("all")
+  const [addWarning, setAddWarning] = useState<{
+    courseName: string
+    missing: string[]
+  } | null>(null)
 
   useEffect(() => {
+    setAddWarning(null)
     if (pickerSem !== null) {
       setCreditsFilter("all")
     }
@@ -129,6 +137,17 @@ export default function CoursePickerModal({
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
+
+      {addWarning && (
+        <div
+          role="alert"
+          className="mx-4 mt-3 rounded-xl border border-warning/40 bg-warning-bg px-3.5 py-2.5 text-xs text-warning"
+        >
+          <strong>{addWarning.courseName}</strong> belum memenuhi prasyarat:{" "}
+          {addWarning.missing.join(", ")}. Ambil mata kuliah prasyarat tersebut
+          terlebih dahulu.
+        </div>
+      )}
 
       <div className="space-y-3 border-b border-border p-4">
         <div className="relative">
@@ -291,7 +310,19 @@ export default function CoursePickerModal({
                   ) : (
                     <button
                       type="button"
-                      onClick={() => onAddCourse(course)}
+                      onClick={() => {
+                        const missing = unmetPrerequisiteNames(
+                          course,
+                          allPlan,
+                          pickerSem,
+                        )
+                        setAddWarning(
+                          missing.length > 0
+                            ? { courseName: course.name, missing }
+                            : null,
+                        )
+                        onAddCourse(course)
+                      }}
                       className="inline-flex min-h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full brand-gradient px-4 text-xs font-semibold text-white transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />

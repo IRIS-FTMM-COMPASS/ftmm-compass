@@ -319,9 +319,7 @@ export default function PlannerHeader({
           <span className="text-navy">
             <strong>{dragging.course.name}</strong> — dapat dipindah ke semester{" "}
             <strong>
-              {dragging.course.parity === "odd"
-                ? "ganjil (1, 3, 5, 7)"
-                : "genap (2, 4, 6, 8)"}
+              {dragging.course.parity === "odd" ? "ganjil" : "genap"}
             </strong>{" "}
             dan diatur urutan atas/bawah.
           </span>
