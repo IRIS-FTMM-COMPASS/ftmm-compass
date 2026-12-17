@@ -13,7 +13,7 @@ describe("unmetPrerequisiteNames", () => {
     expect(unmetPrerequisiteNames(course, {}, 3)).toEqual(["Kalkulus I"])
   })
 
-  it("accepts a prerequisite placed in an earlier semester", () => {
+  it("flags a planned prerequisite in an earlier semester until it is passed", () => {
     const plan = {
       1: [
         {
@@ -24,7 +24,23 @@ describe("unmetPrerequisiteNames", () => {
         },
       ],
     }
-    expect(unmetPrerequisiteNames(course, plan, 3)).toEqual([])
+    expect(unmetPrerequisiteNames(course, plan, 3)).toEqual(["Kalkulus I"])
+  })
+
+  it("does not mark a planned prerequisite as satisfied", () => {
+    const plan = {
+      1: [
+        {
+          id: "TSD101",
+          code: "TSD101",
+          name: "Kalkulus I",
+          status: "planned",
+        },
+      ],
+    }
+    const result = evaluatePrerequisites(course, plan, 3)[0]
+    expect(result?.status).toBe("warning")
+    expect(result?.detail).toContain("belum lulus")
   })
 
   it("flags a prerequisite placed in the same or a later semester", () => {

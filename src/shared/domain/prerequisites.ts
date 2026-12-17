@@ -124,12 +124,17 @@ export function evaluatePrerequisites(
       .map((key) => prior.get(key))
       .find((match) => match !== undefined)
     if (priorMatch) {
+      if (priorMatch.status === "completed") {
+        return {
+          node,
+          status: "satisfied",
+          detail: `Terpenuhi di Semester ${priorMatch.semester} (Lulus)`,
+        }
+      }
       return {
         node,
-        status: "satisfied",
-        detail: `Terpenuhi di Semester ${priorMatch.semester} (${
-          priorMatch.status === "completed" ? "Lulus" : "Direncanakan"
-        })`,
+        status: "warning",
+        detail: `Direncanakan di Semester ${priorMatch.semester} (belum lulus)`,
       }
     }
 
