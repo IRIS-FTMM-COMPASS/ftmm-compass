@@ -433,10 +433,13 @@ standar yang menggambar tombol panah saat hover dan mengabaikan
 `::-webkit-scrollbar-button`. Scroller kustom (mis. Radix ScrollArea) tidak dipakai di
 aplikasi; bila kelak diperkenalkan, thumb-nya wajib memakai token yang sama.
 
-Pengecualian disetujui (satu-satunya): strip chip filter di `CourseFilterBar`
+Pengecualian disetujui: strip chip filter di `CourseFilterBar`
 (`md:scrollbar-none`) — scrollbar horizontalnya disembunyikan agar baris chip bersih;
-area tetap dapat digeser. Di luar pengecualian ini tidak ada scroller dengan style
-sendiri.
+area tetap dapat digeser. Pengecualian kedua: halaman login menambahkan kelas
+`login-scrollbar-hidden` pada elemen `html` selama komponen login terpasang sehingga
+scrollbar viewport tersembunyi dan tampilan penuh tanpa garis di tepi kanan
+(`scrollbar-width: none` dan `::-webkit-scrollbar { display: none }`). Di luar dua
+pengecualian ini tidak ada scroller dengan style sendiri.
 
 ### 5.10 Tabel jadwal
 
@@ -493,14 +496,39 @@ halaman, header ikut ter-scroll bersama konten.
   `Lulus` success bila sudah lulus; total SKS kolom memakai `StatusLabel`
   netral. Kolom semester tidak menampilkan label ganjil/genap; kolom kosong
   hanya menampilkan tombol `Tambah Mata Kuliah`.
+- Draft baru dan draft default pertama otomatis diisi MK `Wajib` program studi
+  mahasiswa pada semester kurikulumnya (satu jenis agama dipilih otomatis dan
+  dapat diganti/dihapus pengguna). Tombol `Reset` membuka dialog konfirmasi
+  `Reset skenario rencana?` lalu mengembalikan draft aktif ke susunan awal
+  tersebut, mengikuti pola reset Schedule Builder. MK `Wajib` dapat dipindah
+  dan dihapus; perpindahan hanya mengikuti paritas semester (ganjil ke semester
+  ganjil, genap ke semester genap). Total SKS kolom semester ditampilkan
+  sebagai `StatusLabel` `X/Y SKS` dengan `Y` = batas SKS dari IPS mahasiswa
+  (`SKS_CAP_BY_IPS`; IPS ≥ 3.00 = 24, 2.50–2.99 = 21, 2.00–2.49 = 18,
+  < 2.00 = 15 SKS). Peringatan pindah semester yang tidak valid memakai blok
+  teks merah lembut tanpa ikon segitiga.
 - Popup tambah mata kuliah memakai header tanpa badge ganjil/genap dan tanpa
   paragraf aturan; beban ditulis `Beban SKS semester X:` dengan
-  `StatusLabel` `X SKS Direncanakan`. Searchbar memakai placeholder
+  `StatusLabel` `X/Y SKS Direncanakan` (`Y` = batas SKS dari IPS). Picker
+  menampilkan MK dengan paritas semester yang sama dan semester kurikulum
+  ≤ semester target. Searchbar memakai placeholder
   `Cari kode atau nama mata kuliah`, diikuti toggle tipe MK dan toggle SKS
-  (Semua SKS, 2 SKS, 3 SKS, 4 SKS, >4 SKS). Kartu hasil menampilkan kode MK
-  sebagai teks mono dan nama MK, label tipe dan SKS ber-`StatusLabel`, tanpa
-  label semester/prodi; tombol `Tambah` memakai pil `brand-gradient`. Footer
-  `Tekan Esc...`/`Selesai` sudah dihapus.
+  (Semua SKS, 2 SKS, 3 SKS, 4 SKS, >4 SKS) tanpa angka jumlah MK. Ukuran modal
+  dikunci (`h-[85vh] max-h-[680px]`), daftar bergulir di dalam badan modal.
+  Kartu hasil menampilkan kode MK sebagai teks mono dan nama MK sebagai tombol
+  yang membuka detail di Course Finder (tombol kembali `Kembali ke Degree
+  Planner` memulihkan popup pada semester yang sama), label tipe dan SKS
+  ber-`StatusLabel`, tanpa label semester/prodi; tombol `Tambah` memakai pil
+  `brand-gradient`. Menambah MK yang prasyaratnya belum direncanakan di
+  semester sebelumnya menampilkan peringatan berisi nama MK prasyarat dan
+  tidak menambahkan MK tersebut. Footer `Tekan Esc...`/`Selesai` sudah dihapus.
+- Popup detail MK pada papan rencana (klik kartu) memakai label
+  `StatusLabel` untuk tipe, SKS, semester, dan status, tanpa label prodi,
+  kartu KPI, deskripsi silabus, ikon subbagian, hitungan prasyarat, tombol
+  `Hapus`/`Tutup` footer, atau teks kunci kurikulum. Tombol footer hanya
+  `Detail Informasi` (`brand-gradient`); header tetap memiliki tombol tutup
+  ikon `X`. `Batalkan status lulus` mengembalikan MK ke semester asalnya di
+  papan rencana, bukan menghapusnya.
 - Schedule Builder memakai header skenario yang sama dengan Degree Planner
   berjudul `Skenario Rencana Jadwal Kuliah` (draft lokal per perangkat, ganti
   nama draft, keterangan tersimpan, `Reset`, `Hapus`, `Salin Skenario`,
@@ -531,12 +559,14 @@ halaman, header ikut ter-scroll bersama konten.
 
 - Header profil satu kartu putih polos tanpa blob dekoratif: avatar bulat
   ber-`brand-gradient` teks putih dengan inisial dari helper `getInitials`
-  (sama dengan inisial navbar), nama bergradasi brand, baris NIM/NIP dan email
-  berukuran `text-xs` muted tanpa chip, serta keterangan
-  `Bidang Minat & Karir: ...` (atau ajakan melengkapi lewat `Edit Profil`).
-  Tombol `Edit Profil` dan `Sinkronkan` berupa pil putih dengan border,
-  `rounded-full`, hover `bg-accent`, tanpa ikon; label peran/verifikasi dan
-  titik status berdenyut tidak ditampilkan.
+  (sama dengan inisial navbar), nama bergradasi brand, lalu baris info seragam
+  `text-xs` muted (warna dan ketebalan sama): `NIM`/`NIP` tanpa titik dua,
+  email, dan `Bidang Minat & Karir: ...` (atau ajakan melengkapi lewat
+  `Edit Profil`). Bidang Minat & Karir hanya tampil untuk mahasiswa. Hanya
+  tombol `Edit Profil` berupa pil putih dengan border, `rounded-full`, hover
+  `bg-accent`, tanpa ikon; tombol `Sinkronkan`, label peran/verifikasi, dan
+  titik status berdenyut tidak ditampilkan. Navbar profilen menampilkan nama
+  dan NIM/NIP (`academic_identifier`) untuk semua peran.
 - Konten profil hanya memuat dua kartu penuh di bawah header: `Identitas
   Akademik FTMM` dan `Ganti Kata Sandi` (layout satu kolom, tanpa akses cepat,
   keamanan & sesi, kontak & minat, atau pusat dukungan). Semua header section
@@ -544,11 +574,15 @@ halaman, header ikut ter-scroll bersama konten.
   dengan kartu `bg-background`, keterangan Tahun Ajaran pada semester aktif,
   tanpa label `Kurikulum Resmi UNAIR`, dan teks beban studi memakai ukuran
   `text-sm`/`text-xs` tanpa ikon. Form ganti kata sandi memakai judul yang sama
-  besar, tombol submit pil `brand-gradient` berteks `text-xs`.
+  besar, tombol submit pil `brand-gradient` berteks `text-xs`, dan teks input
+  serta placeholder berukuran `text-sm`. Keterangan kurikulum ditulis singkat
+  `Kurikulum 2021`/`Kurikulum 2025` tanpa awalan, dan blok `Tugas Pokok
+  Pembimbingan Akademik` pada profil dosen sudah dihapus.
 - Modal `Edit Profil` memakai header judul bergradasi tanpa ikon pensil,
-  tombol tutup bulat 36px, field telepon dan `Bidang Minat & Karir` berborder
-  `border-border` warna `bg-surface` tinggi 44px tanpa ikon di dalam kolom,
-  tanpa field bio. Footer memakai dua tombol pil: `Batal` putih berborder dan
+  tombol tutup bulat 36px, field telepon dan (khusus mahasiswa) `Bidang Minat &
+  Karir` berborder `border-border` warna `bg-surface` tinggi 44px tanpa ikon di
+  dalam kolom, tanpa field bio. Footer memakai dua tombol pil: `Batal` putih
+  berborder yang berubah merah lembut saat hover (seperti tombol keluar) dan
   `Simpan Perubahan` `brand-gradient`. Input minat disimpan sebagai array
   `career_interests` dan langsung tampil pada header profil.
 
@@ -557,14 +591,16 @@ halaman, header ikut ter-scroll bersama konten.
 - Halaman rekap memakai judul `Rekap Hasil Survei Mata Kuliah Pilihan` dengan
   label periode bergaya `StatusLabel` info, tanpa paragraf monitoring; tombol
   `Export CSV` berupa pil putih berborder dengan hover `bg-accent`. Ketiga KPI
-  memakai warna teks gradasi brand; label KPI berbunyi `Mata Kuliah Qualified
-  (≥ 15 Peminat)` dan `Total Proyeksi Kelas MK Pilihan`. Kolom Semester, SKS,
-  dan Total Peminat dapat diurutkan.
+  memakai angka gradasi brand dengan satuan muted: `X Mahasiswa`,
+  `X MK Pilihan` (label `MK Pilihan Qualified (≥ 15 Peminat)`), dan `X Kelas`
+  (label `Total Proyeksi Kelas MK Pilihan`). Kolom Semester, SKS, dan Total
+  Peminat dapat diurutkan.
 - Halaman Kelola MK tidak menampilkan header halaman/keterangan prodi/jumlah
   MK. Searchbar penuh berada di kartu putih bersama baris filter tanpa divider:
   segmented `Semua Tipe`/`Wajib`/`Pilihan` (aktif gradasi brand, radius mengikuti
-  wadah), dropdown `Semua Semester`, `Semua SKS`, dan `Semua Status Kelas`,
-  dengan hitungan `X dari Y mata kuliah` di kanan.
+  wadah), dropdown `Semua Semester`, `Semua SKS`, dan `Semua Status Kelas`
+  tanpa panah bawah (`appearance-none`, hanya teks status filter), dengan
+  hitungan `X dari Y mata kuliah` di kanan.
 - Modal kelola MK: header menampilkan kode MK, nama MK, dan label
   `StatusLabel` netral `Semester X` serta `X SKS` (tanpa label
   Dibuka/Ditutup dan tanpa keterangan prodi). Section Kuota Mahasiswa tanpa
@@ -578,6 +614,23 @@ halaman, header ikut ter-scroll bersama konten.
   (kecuali alasan terkunci), dan tombol `Simpan` memakai pil `brand-gradient`.
 - Error API dan notifikasi yang tampil ke pengguna memakai istilah
   `survei mata kuliah pilihan`, bukan `polling peminatan MK pilihan`.
+
+### 5.16 Halaman PJMK
+
+- Halaman PJMK hanya untuk dosen yang ditugaskan sebagai PJMK pada periode aktif
+  dan tidak menampilkan header `PJMK`. Isinya grid kartu MK yang dipertanggung-
+  jawabkan (gaya kartu sama dengan Kelola MK, tanpa label `Dibuka`/`Ditutup`).
+- Klik kartu membuka modal `max-w-4xl` berisi daftar kelas (kode section dan
+  jadwal), tim pengajar (label `PJMK` pada PJMK), lalu tabel `Pertemuan` (M1–M16),
+  `Materi` (input teks; M8 terkunci `UTS`, M16 terkunci `UAS`), dan `Pengajar`
+  (dropdown nama pengajar MK; M8/M16 tampil `-`). Bila MK punya lebih dari satu
+  kelas, tabel diulang per kelas dan kelas setelah yang pertama memiliki tombol
+  `Salin dari Kelas <kode kelas pertama>`.
+- Tombol `Simpan` (`brand-gradient`) menyimpan seluruh rencana pertemuan lewat
+  `PUT /api/v1/scheduling/my-pjmk/{curriculum_course_id}/meetings`; perubahan
+  belum tersimpan dijaga dialog `Buang perubahan?`. Data dibaca lewat
+  `GET /api/v1/scheduling/my-pjmk/{curriculum_course_id}` dan disimpan pada
+  tabel `class_meeting_plans`.
 
 ## 6. Ikon dan logo
 
@@ -690,5 +743,6 @@ palette baru — jangan menambah makna baru pada slot lama.
 
  *Terakhir diselaraskan dengan implementasi di `src/index.css`, `LoginPage.tsx`,
  `AppNavbar.tsx`, `BrandLogo.tsx`, `ScheduleBuilderPage.tsx`, `ClassSelectorPanel.tsx`,
- dan `ChatbotPage.tsx`. Perubahan guideline berikutnya wajib disertai penyesuaian
+ `ChatbotPage.tsx`, `ProfileHeader.tsx`, `PjmkPage.tsx`, `DegreePlannerPage.tsx`, dan
+ `PollingPanel.tsx`. Perubahan guideline berikutnya wajib disertai penyesuaian
  token/komponen pada commit yang sama.*

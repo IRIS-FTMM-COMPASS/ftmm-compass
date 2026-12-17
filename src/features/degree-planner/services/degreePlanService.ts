@@ -47,6 +47,7 @@ export interface PlannerCatalogItemDto {
   parity: "odd" | "even"
   desc?: string
   program?: string | null
+  prerequisites?: string[]
 }
 
 export interface DegreePlanPatch {

@@ -156,16 +156,6 @@ export default function ProfileBody({
           </div>
         </div>
 
-        <div className="rounded-xl border border-info-bg bg-info-bg/50 p-4 text-sm">
-          <p className="font-semibold text-navy">
-            Tugas Pokok Pembimbingan Akademik (Dosen Wali &amp; Pengajar)
-          </p>
-          <p className="mt-2 leading-relaxed text-muted">
-            Melakukan pembimbingan rencana studi mahasiswa perwalian,
-            memverifikasi kepatuhan prasyarat mata kuliah, dan meninjau
-            rekapitulasi kuorum peminatan MK pilihan program studi.
-          </p>
-        </div>
       </section>
     )
   }
@@ -218,7 +208,6 @@ export default function ProfileBody({
             {studentProfile?.admission_year || 2023}
           </p>
           <p className="mt-1 text-xs text-muted">
-            Kurikulum Berlaku:{" "}
             {(studentProfile?.admission_year || 2023) <= 2024
               ? "Kurikulum 2021"
               : "Kurikulum 2025"}

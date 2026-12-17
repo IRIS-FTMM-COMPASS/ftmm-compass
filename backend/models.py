@@ -554,6 +554,55 @@ class ClassSchedule(Base):
     room: Mapped[Optional["Room"]] = relationship("Room")
 
 
+class ClassMeetingPlan(Base):
+    """Rencana materi dan pengajar tiap pertemuan (M1-M16) per kelas."""
+
+    __tablename__ = "class_meeting_plans"
+
+    meeting_plan_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+    class_section_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("class_sections.class_section_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    meeting_number: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    material: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    instructor_reference_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey(
+            "course_instructor_references.instructor_reference_id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+    )
+    updated_by: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.user_id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "class_section_id",
+            "meeting_number",
+            name="uq_class_meeting_plan_number",
+        ),
+        CheckConstraint(
+            "meeting_number BETWEEN 1 AND 16",
+            name="ck_class_meeting_plan_number",
+        ),
+    )
+
+
 class Timetable(Base):
     __tablename__ = "timetables"
 

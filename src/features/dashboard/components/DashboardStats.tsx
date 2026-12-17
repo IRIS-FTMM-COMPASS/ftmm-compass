@@ -145,28 +145,39 @@ export default function DashboardStats({
 
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
             <h3 className="text-muted text-sm font-semibold mb-1.5">
-              Direncanakan
+              Indeks Prestasi Semester (IPS)
             </h3>
-            <div className="flex items-end gap-2 mt-2">
+            <div className="flex items-end gap-1.5 mt-2">
               <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
                 {dashboardData?.stats?.type === "student"
-                  ? dashboardData.stats.courses_planned
+                  ? dashboardData.stats.ips.toFixed(2)
                   : "-"}
               </span>
-              <span className="text-muted text-sm mb-1">Mata Kuliah</span>
+              <span className="text-muted text-sm mb-1">/ 4.00</span>
             </div>
-            <p className="text-xs text-muted mt-3">
-              Total:{" "}
+            <div className="w-full bg-border h-1.5 rounded-full mt-3 overflow-hidden">
+              <div
+                className="bg-teal h-full rounded-full"
+                style={{
+                  width: `${
+                    dashboardData?.stats?.type === "student"
+                      ? (dashboardData.stats.ips / 4.0) * 100
+                      : 0
+                  }%`,
+                }}
+              />
+            </div>
+            <p className="text-xs text-muted mt-1.5">
+              Batas SKS semester berikutnya:{" "}
               {dashboardData?.stats?.type === "student"
-                ? dashboardData.stats.sks_planned
-                : "-"}{" "}
-              SKS
+                ? `${dashboardData.stats.maks_sks_per_semester} SKS`
+                : "-"}
             </p>
           </div>
 
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
             <h3 className="text-muted text-sm font-semibold mb-1.5">
-              IPK Kumulatif
+              Indeks Prestasi Kumulatif (IPK)
             </h3>
             <div className="flex items-end gap-1.5 mt-2">
               <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">

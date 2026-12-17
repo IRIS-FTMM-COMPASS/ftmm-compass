@@ -4,7 +4,6 @@ import StatusLabel from "@/shared/ui/StatusLabel"
 import type {
   DashboardMeResponse,
   DashboardScheduleItem,
-  LecturerDashboardStats,
 } from "@/features/dashboard/dashboardService"
 
 interface LecturerDashboardProps {
@@ -200,10 +199,7 @@ export default function LecturerDashboard({
         aria-live="polite"
         className="rounded-xl border border-border bg-surface p-8"
       >
-        <h2 className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent">
-          Dashboard Dosen
-        </h2>
-        <p className="mt-3 text-sm text-muted">
+        <p className="text-sm text-muted">
           Memuat penugasan, jadwal, dan status preferensi Anda...
         </p>
       </section>
@@ -216,10 +212,7 @@ export default function LecturerDashboard({
         role="alert"
         className="rounded-xl border border-orange/30 bg-orange/10 p-6"
       >
-        <h2 className="font-heading text-2xl font-bold text-navy">
-          Dashboard Dosen
-        </h2>
-        <p className="mt-3 text-sm text-foreground">{error}</p>
+        <p className="text-sm text-foreground">{error}</p>
         <button
           type="button"
           onClick={retry}
@@ -234,11 +227,6 @@ export default function LecturerDashboard({
       </section>
     )
   }
-
-  const stats =
-    dashboardData?.stats.type === "lecturer"
-      ? (dashboardData.stats as LecturerDashboardStats)
-      : null
 
   const todaySchedule = dashboardData?.today_schedule ?? []
 
@@ -272,56 +260,28 @@ export default function LecturerDashboard({
         </div>
       )}
 
-      {stats && (
-        <section
-          aria-label="Ringkasan penugasan"
-          className="grid grid-cols-1 overflow-hidden rounded-xl border border-border bg-surface sm:grid-cols-3"
-        >
-          {[
-            ["Kelas ditugaskan", stats.assigned_classes],
-
-            ["Kelas terjadwal", stats.scheduled_classes],
-
-            ["Belum terjadwal", stats.unscheduled_classes],
-          ].map(([label, value]) => (
-            <div
-              key={label}
-              className="border-b border-border px-4 py-4 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0"
-            >
-              <p className="text-sm text-muted">{label}</p>
-              <p className="mt-1 font-heading text-2xl font-semibold brand-gradient bg-clip-text text-transparent tabular-nums">
-                {value}
-              </p>
-            </div>
-          ))}
-        </section>
+      {dashboardData?.preference && (
+        <PreferencePanel
+          preference={dashboardData.preference}
+          onNavigate={onNavigate}
+        />
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">
-        <div className="min-w-0 space-y-6">
-          <ScheduleSection
-            id="lecturer-today-title"
-            title="Jadwal Hari Ini"
-            description={todayLabel}
-            items={todaySchedule}
-            emptyMessage="Tidak ada kelas hari ini. Jadwal mingguan tetap tampil di bawah."
-          />
-          <ScheduleSection
-            id="lecturer-week-title"
-            title="Jadwal Minggu Ini"
-            description={`${weekSchedule.length} sesi pada periode aktif.`}
-            items={weekSchedule}
-            emptyMessage="Belum ada jadwal minggu ini. Kelas yang ditugaskan tetap tampil di daftar belum terjadwal."
-          />
-        </div>
-        <div className="min-w-0 space-y-6">
-          {dashboardData?.preference && (
-            <PreferencePanel
-              preference={dashboardData.preference}
-              onNavigate={onNavigate}
-            />
-          )}
-        </div>
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <ScheduleSection
+          id="lecturer-today-title"
+          title="Jadwal Hari Ini"
+          description={todayLabel}
+          items={todaySchedule}
+          emptyMessage="Tidak ada kelas hari ini. Jadwal mingguan tetap tampil di samping."
+        />
+        <ScheduleSection
+          id="lecturer-week-title"
+          title="Jadwal Minggu Ini"
+          description={`${weekSchedule.length} sesi pada periode aktif.`}
+          items={weekSchedule}
+          emptyMessage="Belum ada jadwal minggu ini. Kelas yang ditugaskan tetap tampil di daftar belum terjadwal."
+        />
       </div>
     </div>
   )

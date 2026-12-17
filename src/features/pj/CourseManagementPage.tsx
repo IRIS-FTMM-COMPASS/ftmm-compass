@@ -25,7 +25,7 @@ const toggleClass = (active: boolean) =>
   )
 
 const selectClass =
-  "h-9 cursor-pointer rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700"
+  "h-9 cursor-pointer appearance-none rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700"
 
 export default function CourseManagementPage() {
   const [items, setItems] = useState<PjAvailabilityItem[]>([])

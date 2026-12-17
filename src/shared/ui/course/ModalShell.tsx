@@ -22,6 +22,8 @@ export default function ModalShell({
 }: ModalShellProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLElement | null>(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
 
   useEffect(() => {
     triggerRef.current =
@@ -30,7 +32,7 @@ export default function ModalShell({
         : null
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose()
+        onCloseRef.current()
         return
       }
       if (event.key !== "Tab" || !panelRef.current) return
@@ -66,7 +68,7 @@ export default function ModalShell({
       window.removeEventListener("keydown", handleKeyDown)
       triggerRef.current?.focus()
     }
-  }, [onClose])
+  }, [])
 
   return (
     <div

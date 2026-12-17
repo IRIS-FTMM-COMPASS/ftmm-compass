@@ -911,9 +911,6 @@ export default function PjCourseManageModal({
                     onSubmit={handleAddInstructor}
                     className="space-y-3 rounded-xl border border-border bg-background px-4 py-3"
                   >
-                    <p className="text-xs font-semibold text-foreground">
-                      Tambah pengajar
-                    </p>
                     <div>
                       <label
                         htmlFor="pj-manage-instructor-name"

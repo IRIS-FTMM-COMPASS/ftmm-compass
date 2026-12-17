@@ -229,19 +229,26 @@ export default function PollingPanel({
             </div>
             <div className="p-3 rounded-xl bg-background border border-border">
               <span className="text-muted block text-xs">
-                Mata Kuliah Qualified (&ge; 15 Peminat)
+                MK Pilihan Qualified (&ge; 15 Peminat)
               </span>
-              <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent block mt-0.5">
-                {items.filter((i) => i.status === "QUALIFIED").length}
+              <span className="mt-0.5 flex items-baseline gap-1">
+                <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
+                  {items.filter((i) => i.status === "QUALIFIED").length}
+                </span>
+                <span className="text-xs font-medium text-muted">
+                  MK Pilihan
+                </span>
               </span>
             </div>
             <div className="p-3 rounded-xl bg-background border border-border">
               <span className="text-muted block text-xs">
                 Total Proyeksi Kelas MK Pilihan
               </span>
-              <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent block mt-0.5">
-                {items.reduce((acc, curr) => acc + curr.projected_classes, 0)}{" "}
-                Kelas
+              <span className="mt-0.5 flex items-baseline gap-1">
+                <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
+                  {items.reduce((acc, curr) => acc + curr.projected_classes, 0)}
+                </span>
+                <span className="text-xs font-medium text-muted">Kelas</span>
               </span>
             </div>
           </div>

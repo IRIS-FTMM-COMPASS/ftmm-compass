@@ -4,6 +4,14 @@ from datetime import date, timedelta
 
 MAX_SKS_PER_SEMESTER = 24
 HIGH_LOAD_SKS_THRESHOLD = 22
+
+# Batas SKS semester berikutnya menurut IPS (SOP Akademik FTMM UNAIR).
+SKS_CAP_BY_IPS = (
+    (3.0, 24),
+    (2.5, 21),
+    (2.0, 18),
+    (0.0, 15),
+)
 TOTAL_SKS_FOR_GRADUATION = 144
 SEMESTER_COUNT = 8
 SEMESTER_WEEKS = 16
@@ -19,6 +27,16 @@ GRADE_POINTS = {
     "D": 1.0,
     "E": 0.0,
 }
+
+
+def max_sks_from_ips(ips: float | None) -> int:
+    """Batas maksimal SKS semester berikutnya berdasarkan IPS terakhir."""
+    if ips is None:
+        return MAX_SKS_PER_SEMESTER
+    for minimum, cap in SKS_CAP_BY_IPS:
+        if ips >= minimum:
+            return cap
+    return 15
 
 
 def parity_of(semester: int) -> str:

@@ -1,6 +1,7 @@
 import { type Course } from "@/shared/domain/models"
 import { isOddSemester } from "@/shared/domain/academics"
 import type { PlanCourse } from "@/shared/domain/plan"
+import type { Page } from "@/app/routes"
 
 export type PlacedCourse = PlanCourse
 
@@ -17,8 +18,6 @@ export const courseKey = (course: CourseKeySource): string =>
 export const isCompleted = (c: PlacedCourse): boolean =>
   c.status === "completed"
 
-export const isSemLocked = (c: PlacedCourse): boolean => c.type === "Wajib"
-
 export const canDrop = (
   course: PlacedCourse,
   targetSem: number,
@@ -26,10 +25,8 @@ export const canDrop = (
 ): boolean => {
   if (isCompleted(course)) return false
   if (fromSem === targetSem) return true
-  if (isSemLocked(course)) return false
-  if (course.parity === "odd" && !isOddSemester(targetSem)) return false
-  if (course.parity === "even" && isOddSemester(targetSem)) return false
-  return true
+  if (course.parity === "odd") return isOddSemester(targetSem)
+  return !isOddSemester(targetSem)
 }
 export type SemesterState = "idle" | "valid-hover" | "invalid" | "invalid-hover"
 
@@ -38,6 +35,7 @@ export interface DegreePlannerProps {
     page: string,
     options?: {
       course?: Course
+      returnTo?: Page
     },
   ) => void
 }

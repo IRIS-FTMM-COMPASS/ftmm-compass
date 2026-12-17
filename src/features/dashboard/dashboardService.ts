@@ -9,6 +9,8 @@ export interface StudentDashboardStats {
   courses_planned: number
   sks_planned: number
   gpa: number
+  ips: number
+  maks_sks_per_semester: number
   predicate: string
 }
 

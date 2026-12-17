@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react"
+import { useEffect, useState, type FormEvent } from "react"
 import {
   AlertCircle,
   ArrowRight,
@@ -248,6 +248,13 @@ function RecoveryCodePanel({
 }
 
 export default function Login({ onLogin }: LoginProps) {
+  useEffect(() => {
+    document.documentElement.classList.add("login-scrollbar-hidden")
+    return () => {
+      document.documentElement.classList.remove("login-scrollbar-hidden")
+    }
+  }, [])
+
   const [mode, setMode] = useState<Mode>("login")
 
   const [nim, setNim] = useState("")
@@ -495,7 +502,7 @@ export default function Login({ onLogin }: LoginProps) {
           </div>
         </div>
         <footer className="border-t border-border bg-background px-6 py-5 text-center lg:bg-surface">
-          <p className="text-xs text-muted leading-relaxed">
+          <p className="text-xs text-gray-600 leading-relaxed">
             © {CURRENT_YEAR} Innovative Research on Intelligent System
             <br />
             Universitas Airlangga
@@ -533,7 +540,7 @@ export default function Login({ onLogin }: LoginProps) {
           </div>
         </div>
         <footer className="border-t border-border bg-background px-6 py-5 text-center lg:bg-surface">
-          <p className="text-xs text-muted leading-relaxed">
+          <p className="text-xs text-gray-600 leading-relaxed">
             © {CURRENT_YEAR} Innovative Research on Intelligent System
             <br />
             Universitas Airlangga
@@ -1020,7 +1027,7 @@ export default function Login({ onLogin }: LoginProps) {
         </div>
       </div>
       <footer className="border-t border-border bg-background px-6 py-5 text-center lg:bg-surface">
-        <p className="text-xs text-muted leading-relaxed">
+        <p className="text-xs text-gray-600 leading-relaxed">
           © {CURRENT_YEAR} Innovative Research on Intelligent System
           <br />
           Universitas Airlangga

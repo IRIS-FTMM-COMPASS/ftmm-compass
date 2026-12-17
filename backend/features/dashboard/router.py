@@ -10,7 +10,7 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from academics import TOTAL_SKS_FOR_GRADUATION, grade_points
+from academics import TOTAL_SKS_FOR_GRADUATION, grade_points, max_sks_from_ips
 from features.scheduling.services.schedule_reads import ensure_program_statuses
 from auth import get_current_user
 from database import get_db
@@ -574,6 +574,33 @@ async def get_dashboard_me(
         )
 
         gpa = round(quality_points / sks_completed, 2) if sks_completed else 0.0
+        passed_by_period: dict = {}
+        for record in records:
+            if record.record_status != "passed":
+                continue
+            passed_by_period.setdefault(record.academic_period_id, []).append(record)
+        ips = 0.0
+        if passed_by_period:
+            latest_records = max(
+                passed_by_period.values(),
+                key=lambda group: max(
+                    (record.completed_at for record in group if record.completed_at),
+                    default=date.min,
+                ),
+            )
+            ips_sks = sum(
+                int(record.curriculum_course.credits_total or 0)
+                for record in latest_records
+                if record.curriculum_course
+            )
+            ips_quality = sum(
+                grade_points(record.final_grade)
+                * int(record.curriculum_course.credits_total or 0)
+                for record in latest_records
+                if record.curriculum_course
+            )
+            if ips_sks:
+                ips = round(ips_quality / ips_sks, 2)
         stats = StudentDashboardStats(
             type="student",
             sks_completed=sks_completed,
@@ -587,6 +614,8 @@ async def get_dashboard_me(
             courses_planned=courses_planned,
             sks_planned=sks_planned,
             gpa=gpa,
+            ips=ips,
+            maks_sks_per_semester=max_sks_from_ips(ips if passed_by_period else None),
             predicate=(
                 "Dengan Pujian (Cumlaude)"
                 if gpa >= 3.5

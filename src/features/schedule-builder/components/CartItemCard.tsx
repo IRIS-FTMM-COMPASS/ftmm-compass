@@ -142,11 +142,6 @@ export default function CartItemCard({
           Bentrok dengan mata kuliah lain
         </p>
       )}
-      {noSections && (
-        <p className="text-[11px] leading-relaxed opacity-70">
-          Belum ada kelas terjadwal pada periode aktif.
-        </p>
-      )}
     </div>
   )
 }

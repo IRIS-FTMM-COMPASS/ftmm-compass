@@ -576,8 +576,19 @@ export default function Chatbot({
 
         {isLoading && (
           <div className="flex gap-3 max-w-[85%] md:max-w-[75%] animate-in fade-in duration-300">
-            <div className="w-8 h-8 rounded-full brand-gradient text-white flex items-center justify-center flex-shrink-0 mt-1 shadow-sm text-xs font-bold">
-              AI
+            <div className="w-8 h-8 rounded-full brand-gradient text-white flex items-center justify-center flex-shrink-0 mt-1 shadow-sm">
+              <div
+                aria-hidden="true"
+                className="h-3.5 aspect-[184/256] bg-white"
+                style={{
+                  WebkitMaskImage: `url(${ftmmCompassLogo})`,
+                  maskImage: `url(${ftmmCompassLogo})`,
+                  WebkitMaskSize: "contain",
+                  maskSize: "contain",
+                  WebkitMaskPosition: "center",
+                  maskPosition: "center",
+                }}
+              />
             </div>
             <div className="p-4 rounded-2xl bg-surface border border-border text-foreground rounded-tl-none flex items-center gap-2 min-w-0">
               <span className="w-2 h-2 rounded-full bg-teal-500 animate-pulse" />

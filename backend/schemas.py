@@ -505,6 +505,8 @@ class StudentDashboardStats(BaseModel):
     courses_planned: int
     sks_planned: int
     gpa: float
+    ips: float = 0.0
+    maks_sks_per_semester: int = MAX_SKS_PER_SEMESTER
     predicate: str
 
 

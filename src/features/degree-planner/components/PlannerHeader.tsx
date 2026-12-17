@@ -11,7 +11,7 @@ import {
   ChevronDown,
   Pencil,
 } from "lucide-react"
-import { PlacedCourse, isSemLocked } from "@/features/degree-planner/types"
+import { PlacedCourse } from "@/features/degree-planner/types"
 import type { DegreePlanDraft } from "@/shared/domain/plan"
 
 interface PlannerHeaderProps {
@@ -227,8 +227,8 @@ export default function PlannerHeader({
                 <button
                   type="button"
                   onClick={onResetDraft}
-                  title={`Muat ulang skenario ini dari ${storage}`}
-                  aria-label={`Muat ulang skenario dari ${storage}`}
+                  title="Reset skenario ke kondisi awal"
+                  aria-label="Reset skenario ke kondisi awal"
                   className="flex min-h-9 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
@@ -317,25 +317,13 @@ export default function PlannerHeader({
         <div className="mb-3 p-3 bg-navy/5 border border-navy/15 rounded-lg flex items-center gap-3 text-sm flex-shrink-0 animate-in fade-in duration-150">
           <GripVertical className="w-4 h-4 text-navy/40" />
           <span className="text-navy">
-            <strong>{dragging.course.name}</strong>
-            {isSemLocked(dragging.course) ? (
-              <>
-                {" "}
-                — matkul <strong>Wajib</strong>: hanya dapat diatur urutan
-                (atas/bawah) di <strong>Semester {dragging.fromSem}</strong>.
-              </>
-            ) : (
-              <>
-                {" "}
-                — matkul <strong>Pilihan</strong>: dapat dipindah ke semester{" "}
-                <strong>
-                  {dragging.course.parity === "odd"
-                    ? "ganjil (1, 3, 5, 7)"
-                    : "genap (2, 4, 6, 8)"}
-                </strong>{" "}
-                dan diatur urutan atas/bawah.
-              </>
-            )}
+            <strong>{dragging.course.name}</strong> — dapat dipindah ke semester{" "}
+            <strong>
+              {dragging.course.parity === "odd"
+                ? "ganjil (1, 3, 5, 7)"
+                : "genap (2, 4, 6, 8)"}
+            </strong>{" "}
+            dan diatur urutan atas/bawah.
           </span>
         </div>
       )}

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react"
 import { ApiError, apiErrorMessage } from "@/shared/api/client"
 import type { Course } from "@/shared/domain/models"
-import { normalizeCourse } from "@/shared/domain/course"
+import { courseReligion, normalizeCourse } from "@/shared/domain/course"
 import type { DegreePlanDraft, PlanCourse } from "@/shared/domain/plan"
 import {
   degreePlanService,
@@ -11,6 +11,7 @@ import {
   type PlannerCatalogItemDto,
 } from "@/features/degree-planner/services/degreePlanService"
 import { useSession } from "@/features/auth/session"
+import type { AuthUser } from "@/features/auth/authService"
 import {
   initialSaveState,
   plansDiffer,
@@ -173,13 +174,17 @@ export interface DegreeDraftsReturn {
 }
 
 export function useDegreeDrafts(): DegreeDraftsReturn {
-  const { isLoggedIn } = useSession()
+  const { user, isLoggedIn } = useSession()
   const [drafts, setDrafts] = useState<DegreePlanDraft[]>([])
   const [activeDraftId, setActiveDraftId] = useState("")
   const [isLoading, setIsLoading] = useState(true)
   const [save, dispatchSave] = useReducer(saveReducer, initialSaveState)
   const [planConflict, setPlanConflict] = useState<PlanConflict | null>(null)
   const [courses, setCourses] = useState<Course[]>([])
+  const coursesRef = useRef<Course[]>([])
+  coursesRef.current = courses
+  const userRef = useRef(user)
+  userRef.current = user
 
   const draftsRef = useRef(drafts)
   draftsRef.current = drafts
@@ -351,9 +356,13 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
         degreePlanService.catalog(),
         degreePlanService.list(),
       ])
-      setCourses(catalogItems.map(toCourse))
+      const mappedCourses = catalogItems.map(toCourse)
+      setCourses(mappedCourses)
       if (response.data.length === 0) {
-        const created = await createWithName(DEFAULT_NAME, [])
+        const created = await createWithName(
+          DEFAULT_NAME,
+          defaultWajibItems(mappedCourses, userRef.current),
+        )
         await degreePlanService.update(created.id, { status: "active" })
         response.data = (await degreePlanService.list()).data
       }
@@ -450,7 +459,10 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
     async (name: string) => {
       await flush()
       try {
-        const created = await createWithName(name, [])
+        const created = await createWithName(
+          name,
+          defaultWajibItems(coursesRef.current, userRef.current),
+        )
         const next = draftFromDto(created)
         setDrafts((prev) => [...prev, next])
         await activate(created.id, next.plan)
@@ -519,49 +531,27 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
 
   const resetCurrentDraft = useCallback(async () => {
     clearTimer()
-    const hadPending = pendingRef.current
     pendingRef.current = false
     const draftId = activeIdRef.current
     if (!draftId) return
-    const localPlan = planRef.current
     try {
-      const { dto, differs } = await requestCopy(draftId, localPlan)
-      const apply = async () => {
-        replaceDraft(dto)
-        dispatchSave({
-          type: "discard",
-          revision: revisionRef.current,
-          at: new Date(),
-        })
-      }
-      if (differs) {
-        openConflict(
-          {
-            title: "Versi server berbeda",
-            message:
-              "Perubahan lokal pada skenario ini berbeda dengan salinan di server. Muat salinan server dan buang perubahan lokal?",
-            confirmLabel: "Muat versi server",
-          },
-          apply,
-          hadPending,
-        )
-        return
-      }
-      await apply()
+      const dto = await degreePlanService.replaceItems(
+        draftId,
+        defaultWajibItems(coursesRef.current, userRef.current),
+      )
+      replaceDraft(dto)
+      dispatchSave({
+        type: "discard",
+        revision: revisionRef.current,
+        at: new Date(),
+      })
     } catch (error) {
-      if (hadPending) {
-        pendingRef.current = true
-        scheduleFlush(SAVE_DELAY_MS)
-      }
       dispatchSave({
         type: "save-failure",
-        message: apiErrorMessage(
-          error,
-          "Gagal memuat ulang skenario dari server",
-        ),
+        message: apiErrorMessage(error, "Gagal mereset skenario rencana"),
       })
     }
-  }, [clearTimer, openConflict, replaceDraft, requestCopy, scheduleFlush])
+  }, [clearTimer, replaceDraft])
 
   const deleteDraft = useCallback(
     async (draftId: string): Promise<boolean> => {
@@ -742,5 +732,45 @@ function toCourse(item: PlannerCatalogItemDto, index: number): Course {
     parity: item.parity,
     desc: item.desc,
     program: item.program ?? "",
+    prerequisites: item.prerequisites ?? [],
   })
+}
+
+function defaultWajibItems(
+  catalogCourses: Course[],
+  user: AuthUser | null,
+): DegreePlanItemInput[] {
+  if (user?.role !== "student") return []
+  const seen = new Set<string>()
+  const religionGroups = new Map<string, Course[]>()
+  const items: DegreePlanItemInput[] = []
+  for (const course of catalogCourses) {
+    if (course.type !== "Wajib") continue
+    const religion = courseReligion(course)
+    if (religion && religion !== "Umum") {
+      const group = religionGroups.get(religion)
+      if (group) {
+        group.push(course)
+      } else {
+        religionGroups.set(religion, [course])
+      }
+      continue
+    }
+    const code = course.code || (course.id.includes(":") ? "" : course.id)
+    if (!code || seen.has(code)) continue
+    seen.add(code)
+    items.push({ course_code: code, planned_semester: course.semester })
+  }
+  const allReligions = [...religionGroups.values()]
+  const chosenReligion =
+    allReligions.find((courses) =>
+      courses.some((course) => /islam/i.test(course.name)),
+    ) ?? allReligions[0]
+  for (const chosen of chosenReligion ?? []) {
+    const code = chosen.code || (chosen.id.includes(":") ? "" : chosen.id)
+    if (!code || seen.has(code)) continue
+    seen.add(code)
+    items.push({ course_code: code, planned_semester: chosen.semester })
+  }
+  return items
 }

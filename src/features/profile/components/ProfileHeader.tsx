@@ -1,15 +1,11 @@
-import { Check, User } from "lucide-react"
+import { User } from "lucide-react"
 import type { AuthUser } from "@/features/auth/authService"
 import { getInitials } from "@/shared/utils"
 
 interface ProfileHeaderProps {
   user: AuthUser | null
   academicId: string
-  isRefreshing: boolean
-  refreshSuccess: boolean
-  refreshError: string | null
   onOpenEditModal: () => void
-  onRefreshProfile: () => void
 }
 
 const actionButtonClass =
@@ -18,11 +14,7 @@ const actionButtonClass =
 export default function ProfileHeader({
   user,
   academicId,
-  isRefreshing,
-  refreshSuccess,
-  refreshError,
   onOpenEditModal,
-  onRefreshProfile,
 }: ProfileHeaderProps) {
   const initials = getInitials(user?.full_name)
   const interests = user?.career_interests ?? []
@@ -40,21 +32,20 @@ export default function ProfileHeader({
               {user?.full_name || "Civitas Academica FTMM"}
             </h2>
 
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
-              <span>
-                {user?.role === "student" ? "NIM" : "NIP"}: {academicId}
-              </span>
-              <span>{user?.email || "Belum ada email"}</span>
+            <div className="space-y-0.5 text-xs font-normal leading-relaxed text-muted">
+              <p>
+                {user?.role === "student" ? "NIM" : "NIP"} {academicId}
+              </p>
+              <p>{user?.email || "Belum ada email"}</p>
+              {user?.role === "student" && (
+                <p>
+                  Bidang Minat &amp; Karir:{" "}
+                  {interests.length > 0
+                    ? interests.join(", ")
+                    : "Belum diatur. Perbarui melalui Edit Profil."}
+                </p>
+              )}
             </div>
-
-            <p className="text-xs leading-relaxed text-muted">
-              <span className="font-medium text-foreground">
-                Bidang Minat &amp; Karir:
-              </span>{" "}
-              {interests.length > 0
-                ? interests.join(", ")
-                : "Belum diatur. Perbarui melalui Edit Profil."}
-            </p>
           </div>
         </div>
 
@@ -66,36 +57,8 @@ export default function ProfileHeader({
           >
             Edit Profil
           </button>
-          <button
-            type="button"
-            onClick={onRefreshProfile}
-            disabled={isRefreshing}
-            title="Sinkronkan data profil terbaru dari basis data lokal FTMM"
-            className={actionButtonClass}
-          >
-            {isRefreshing ? "Memperbarui..." : "Sinkronkan"}
-          </button>
         </div>
       </div>
-
-      {refreshSuccess && (
-        <div
-          role="status"
-          className="mt-4 flex items-center gap-2 rounded-xl border border-success/30 bg-success-bg px-3 py-2.5 text-xs text-success"
-        >
-          <Check className="h-4 w-4" aria-hidden="true" />
-          Data profil berhasil disinkronkan dengan basis data lokal FTMM.
-        </div>
-      )}
-
-      {refreshError && (
-        <div
-          role="alert"
-          className="mt-4 rounded-xl border border-orange/30 bg-orange/10 px-3 py-2.5 text-xs text-orange"
-        >
-          {refreshError}
-        </div>
-      )}
     </div>
   )
 }

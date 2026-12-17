@@ -349,6 +349,57 @@ export interface MyPjmkItem {
   course_name: string
   credits: number
   semester: number | null
+  type: "Wajib" | "Pilihan"
+}
+
+export interface MyPjmkClassSchedule {
+  day: string
+  start_time: string
+  end_time: string
+  room: string | null
+}
+
+export interface MyPjmkMeeting {
+  meeting_number: number
+  material: string | null
+  instructor_reference_id: string | null
+}
+
+export interface MyPjmkClass {
+  class_section_id: string
+  section_code: string
+  schedules: MyPjmkClassSchedule[]
+  meetings: MyPjmkMeeting[]
+}
+
+export interface MyPjmkInstructor {
+  instructor_reference_id: string
+  instructor_name: string
+  instructor_role: string
+  is_pjmk: boolean
+}
+
+export interface MyPjmkDetail {
+  curriculum_course_id: string
+  course_code: string
+  course_name: string
+  type: "Wajib" | "Pilihan"
+  credits: number
+  semester: number | null
+  academic_period_id: string
+  classes: MyPjmkClass[]
+  instructors: MyPjmkInstructor[]
+}
+
+export interface PjmkMeetingUpdateInput {
+  meeting_number: number
+  material: string | null
+  instructor_reference_id: string | null
+}
+
+export interface PjmkClassMeetingsUpdateInput {
+  class_section_id: string
+  meetings: PjmkMeetingUpdateInput[]
 }
 
 export interface InstructorReferenceListResponse {
@@ -646,7 +697,10 @@ export const schedulingService = {
     )
   },
 
-  getMyPjmk(): Promise<{ data: MyPjmkItem[]; meta: { total: number } }> {
+  getMyPjmk(): Promise<{
+    data: MyPjmkItem[]
+    meta: { total: number; academic_period_id: string | null }
+  }> {
     return apiFetch(`${SCHEDULING_BASE}/my-pjmk`, { auth: true })
   },
 

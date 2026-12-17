@@ -2,6 +2,7 @@
 
 import json
 import uuid
+from datetime import time
 from importlib import import_module
 from typing import Any
 
@@ -10,12 +11,17 @@ from sqlalchemy import func, select, text
 from auth import get_password_hash
 from models import (
     AcademicPeriod,
+    ClassSchedule,
+    ClassSection,
     ClassInstructorAssignment,
     Course,
     CourseInstructorReference,
+    CourseOffering,
+    CourseOfferingEligibility,
     Curriculum,
     CurriculumCourse,
     LecturerProfile,
+    OfferingComponent,
     SchedulePeriodSettings,
     StudyProgram,
     User,
@@ -1189,6 +1195,150 @@ def test_assignment_curriculum_migration_is_reversible_and_preserves_rows(
     column = ClassInstructorAssignment.__table__.c.curriculum_course_id
     assert column.nullable is True
     assert column.foreign_keys
+
+def test_my_pjmk_meeting_plan_roundtrip(
+    client, db_session, admin_headers, lecturer_headers, student_headers
+):
+    period_id = _periods(client, db_session, count=1)[0]
+    case = _course(client, db_session)
+    me = client.get(f"{V1}/auth/me", headers=lecturer_headers)
+    assert me.status_code == 200, me.text
+    user_id = (me.json().get("data") or me.json())["user_id"]
+
+    _create_reference(
+        client,
+        admin_headers,
+        case,
+        period_id,
+        role="pjmk",
+        name="Dosen PJMK Jadwal",
+        user_id=user_id,
+    )
+    team = _create_reference(
+        client,
+        admin_headers,
+        case,
+        period_id,
+        role="teaching_team",
+        name="Dosen Tim Jadwal",
+    )
+    team_reference_id = team["reference_id"]
+
+    async def create_class():
+        curriculum_course = (
+            await db_session.execute(
+                select(CurriculumCourse).where(
+                    CurriculumCourse.curriculum_course_id
+                    == uuid.UUID(case["curriculum_course_id"])
+                )
+            )
+        ).scalars().one()
+        offering = CourseOffering(
+            academic_period_id=uuid.UUID(period_id),
+            course_id=curriculum_course.course_id,
+            offering_code=f"JDL-{uuid.uuid4().hex[:6]}",
+        )
+        db_session.add(offering)
+        await db_session.flush()
+        db_session.add(
+            CourseOfferingEligibility(
+                course_offering_id=offering.course_offering_id,
+                curriculum_course_id=curriculum_course.curriculum_course_id,
+            )
+        )
+        component = OfferingComponent(
+            course_offering_id=offering.course_offering_id,
+            component_code="A",
+            component_type="lecture",
+        )
+        db_session.add(component)
+        await db_session.flush()
+        section = ClassSection(
+            offering_component_id=component.offering_component_id,
+            section_code="A1",
+        )
+        db_session.add(section)
+        await db_session.flush()
+        db_session.add(
+            ClassSchedule(
+                class_section_id=section.class_section_id,
+                day_of_week=1,
+                start_time=time(7, 0),
+                end_time=time(7, 50),
+                room_name="Ruang Uji",
+            )
+        )
+        await db_session.commit()
+        return str(section.class_section_id)
+
+    class_section_id = client.portal.call(create_class)
+
+    async def set_active(active: bool):
+        period = await db_session.get(AcademicPeriod, uuid.UUID(period_id))
+        period.is_active = active
+        await db_session.commit()
+
+    client.portal.call(set_active, True)
+    try:
+        detail = client.get(
+            f"{V1}/scheduling/my-pjmk/{case['curriculum_course_id']}",
+            headers=lecturer_headers,
+        )
+        assert detail.status_code == 200, detail.text
+        payload = detail.json()["data"]
+        assert payload["course_code"] == case["course_code"]
+        assert len(payload["classes"]) == 1
+        assert payload["classes"][0]["class_section_id"] == class_section_id
+        assert len(payload["instructors"]) == 2
+        assert any(item["is_pjmk"] for item in payload["instructors"])
+
+        forbidden = client.get(
+            f"{V1}/scheduling/my-pjmk/{case['curriculum_course_id']}",
+            headers=student_headers,
+        )
+        assert forbidden.status_code == 403
+
+        meetings = [
+            {
+                "meeting_number": number,
+                "material": f"Materi {number}",
+                "instructor_reference_id": team_reference_id,
+            }
+            for number in range(1, 17)
+        ]
+        for item in meetings:
+            if item["meeting_number"] == 8:
+                item["material"] = "Bebas"
+                item["instructor_reference_id"] = None
+            if item["meeting_number"] == 16:
+                item["material"] = "Bebas"
+                item["instructor_reference_id"] = None
+        saved = client.put(
+            f"{V1}/scheduling/my-pjmk/{case['curriculum_course_id']}/meetings",
+            headers=lecturer_headers,
+            json={
+                "classes": [
+                    {
+                        "class_section_id": class_section_id,
+                        "meetings": meetings,
+                    }
+                ]
+            },
+        )
+        assert saved.status_code == 200, saved.text
+        saved_meetings = {
+            item["meeting_number"]: item
+            for item in saved.json()["data"]["classes"][0]["meetings"]
+        }
+        assert saved_meetings[2]["material"] == "Materi 2"
+        assert saved_meetings[2]["instructor_reference_id"] == team_reference_id
+        assert saved_meetings[8]["material"] == "UTS"
+        assert saved_meetings[8]["instructor_reference_id"] is None
+        assert saved_meetings[16]["material"] == "UAS"
+        assert saved_meetings[16]["instructor_reference_id"] is None
+    finally:
+        client.portal.call(set_active, False)
+
 
 def test_my_pjmk_returns_current_lecturer_assignments(
     client, db_session, admin_headers, lecturer_headers, student_headers

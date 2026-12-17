@@ -1,12 +1,5 @@
 import React from "react"
-import {
-  GripVertical,
-  Lock,
-  X,
-  Plus,
-  AlertTriangle,
-  BookOpen,
-} from "lucide-react"
+import { GripVertical, Lock, X, Plus, BookOpen } from "lucide-react"
 import { cn } from "@/shared/utils"
 import { Course } from "@/shared/domain/models"
 import StatusLabel from "@/shared/ui/StatusLabel"
@@ -14,7 +7,6 @@ import {
   PlacedCourse,
   SemesterState,
   isCompleted,
-  isSemLocked,
 } from "@/features/degree-planner/types"
 
 interface PlannerCourseCardProps {
@@ -148,7 +140,7 @@ export function PlannerCourseCard({
         {course.name}
       </h5>
 
-      <div className="flex flex-wrap items-center gap-1.5 border-t border-border pt-2">
+      <div className="flex flex-wrap items-center gap-1.5">
         <StatusLabel variant="neutral">{course.type}</StatusLabel>
         <StatusLabel variant="neutral">{course.credits} SKS</StatusLabel>
         {completed && <StatusLabel variant="success">Lulus</StatusLabel>}
@@ -161,6 +153,7 @@ interface SemesterColumnProps {
   sem: number
   courses: PlacedCourse[]
   completedCourses?: PlacedCourse[]
+  maxSks: number
   state: SemesterState
   dragging: {
     course: PlacedCourse
@@ -197,6 +190,8 @@ export function SemesterColumn({
   courses,
 
   completedCourses = [],
+
+  maxSks,
 
   state,
 
@@ -260,25 +255,24 @@ export function SemesterColumn({
         <h4 className="font-heading font-bold brand-gradient bg-clip-text text-transparent text-sm">
           Semester {sem}
         </h4>
-        <StatusLabel variant="neutral">{totalSKS} SKS</StatusLabel>
+        <StatusLabel variant={totalSKS > maxSks ? "warning" : "neutral"}>
+          {totalSKS}/{maxSks} SKS
+        </StatusLabel>
       </div>
 
       {(state === "invalid" || state === "invalid-hover") && dragging && (
         <div
           className={cn(
-            "mx-2 mt-2 p-2 rounded-lg flex items-center gap-1.5 text-[11px] font-medium",
+            "mx-2 mt-2 rounded-lg px-3 py-2 text-xs font-medium",
 
             state === "invalid-hover"
-              ? "bg-danger/10 text-danger border border-danger/25"
-              : "bg-muted/8 text-muted",
+              ? "bg-danger-bg text-danger"
+              : "bg-background text-muted",
           )}
         >
-          <AlertTriangle className="w-3.5 h-3.5 flex-shrink-0" />
-          {isSemLocked(dragging.course)
-            ? `Khusus Semester ${dragging.fromSem}`
-            : `Hanya semester ${
-                dragging.course.parity === "odd" ? "ganjil" : "genap"
-              }`}
+          {dragging.course.parity === "odd"
+            ? "Mata kuliah ini hanya dapat ditempatkan di semester ganjil (1, 3, 5, 7)."
+            : "Mata kuliah ini hanya dapat ditempatkan di semester genap (2, 4, 6, 8)."}
         </div>
       )}
 
@@ -320,7 +314,7 @@ export function SemesterColumn({
         </div>
       )}
 
-      <div className="flex-shrink-0 rounded-b-xl border-t border-border bg-surface p-3">
+      <div className="flex-shrink-0 rounded-b-xl p-3">
         <button
           type="button"
           onClick={() => onOpenManualPicker(sem)}

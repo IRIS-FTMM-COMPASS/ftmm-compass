@@ -113,7 +113,8 @@ export default function AppNavbar({
                 {user?.full_name || "Mahasiswa FTMM"}
               </span>
               <span className="block max-w-[150px] truncate font-mono text-[11px] text-muted">
-                {user?.student_profile?.student_number ||
+                {user?.academic_identifier ||
+                  user?.student_profile?.student_number ||
                   user?.email ||
                   user?.role}
               </span>

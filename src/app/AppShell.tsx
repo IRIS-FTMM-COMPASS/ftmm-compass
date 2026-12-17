@@ -473,7 +473,9 @@ export default function AppShell() {
                       ? "Kembali ke Survei"
                       : finderReturnTo === "schedule-builder"
                         ? "Kembali ke Schedule Builder"
-                        : undefined
+                        : finderReturnTo === "degree-planner"
+                          ? "Kembali ke Degree Planner"
+                          : undefined
                   }
                 />
               )}

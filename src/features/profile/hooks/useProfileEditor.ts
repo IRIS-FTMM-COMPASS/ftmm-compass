@@ -9,9 +9,6 @@ import { useSession } from "@/features/auth/session"
 export function useProfileEditor() {
   const { user: currentUser, setUser } = useSession()
   const [user, setLocalUser] = useState<AuthUser | null>(currentUser)
-  const [isRefreshing, setIsRefreshing] = useState(false)
-  const [refreshSuccess, setRefreshSuccess] = useState(false)
-  const [refreshError, setRefreshError] = useState<string | null>(null)
 
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [editPhone, setEditPhone] = useState(user?.phone_number || "")
@@ -29,25 +26,6 @@ export function useProfileEditor() {
     setEditPhone(currentUser?.phone_number || "")
     setEditInterests(currentUser?.career_interests?.join(", ") || "")
   }, [currentUser])
-
-  const handleRefreshProfile = async () => {
-    setIsRefreshing(true)
-    setRefreshError(null)
-    setRefreshSuccess(false)
-    try {
-      const freshUser = await authService.getMe()
-      setLocalUser(freshUser)
-      setUser(freshUser)
-      setRefreshSuccess(true)
-      setTimeout(() => setRefreshSuccess(false), 3000)
-    } catch (err: unknown) {
-      setRefreshError(
-        err instanceof Error ? err.message : "Gagal memperbarui profil",
-      )
-    } finally {
-      setIsRefreshing(false)
-    }
-  }
 
   const handleOpenEditModal = () => {
     setEditPhone(user?.phone_number || "")
@@ -71,7 +49,9 @@ export function useProfileEditor() {
 
       const payload: ProfileUpdatePayload = {
         phone_number: editPhone,
-        career_interests: interestsArray,
+        ...(user?.role === "student"
+          ? { career_interests: interestsArray }
+          : {}),
       }
       const updatedUser = await authService.updateProfile(payload)
       setLocalUser(updatedUser)
@@ -100,10 +80,6 @@ export function useProfileEditor() {
     user,
     academicId,
     studentProfile,
-    isRefreshing,
-    refreshSuccess,
-    refreshError,
-    handleRefreshProfile,
     isEditModalOpen,
     editPhone,
     setEditPhone,

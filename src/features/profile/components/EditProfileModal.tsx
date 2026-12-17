@@ -124,27 +124,29 @@ export default function EditProfileModal({
             />
           </div>
 
-          <div className="space-y-1.5">
-            <label
-              htmlFor="profile-interests"
-              className="block text-sm font-medium text-foreground"
-            >
-              Bidang Minat &amp; Karir
-            </label>
-            <input
-              id="profile-interests"
-              type="text"
-              value={editInterests}
-              onChange={(e) => onInterestsChange(e.target.value)}
-              placeholder="Contoh: Machine Learning, Data Science, Web Backend"
-              className={INPUT_CLASS}
-            />
-            <p className="text-xs leading-relaxed text-muted">
-              Pisahkan beberapa bidang dengan koma. Minat ini ditampilkan pada
-              header profil dan digunakan Compass AI untuk merekomendasikan mata
-              kuliah pilihan.
-            </p>
-          </div>
+          {user?.role === "student" && (
+            <div className="space-y-1.5">
+              <label
+                htmlFor="profile-interests"
+                className="block text-sm font-medium text-foreground"
+              >
+                Bidang Minat &amp; Karir
+              </label>
+              <input
+                id="profile-interests"
+                type="text"
+                value={editInterests}
+                onChange={(e) => onInterestsChange(e.target.value)}
+                placeholder="Contoh: Machine Learning, Data Science, Web Backend"
+                className={INPUT_CLASS}
+              />
+              <p className="text-xs leading-relaxed text-muted">
+                Pisahkan beberapa bidang dengan koma. Minat ini ditampilkan pada
+                header profil dan digunakan Compass AI untuk merekomendasikan
+                mata kuliah pilihan.
+              </p>
+            </div>
+          )}
 
           {saveError && (
             <p
@@ -170,7 +172,7 @@ export default function EditProfileModal({
               type="button"
               onClick={requestClose}
               disabled={isSaving}
-              className="inline-flex min-h-9 w-full cursor-pointer items-center justify-center rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex min-h-9 w-full cursor-pointer items-center justify-center rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:border-danger/40 hover:bg-danger-bg hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               Batal
             </button>

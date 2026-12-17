@@ -12,7 +12,7 @@ import {
 } from "@/features/auth/authService"
 
 const INPUT_CLASS =
-  "min-h-11 w-full rounded-xl border border-border bg-surface px-4 text-foreground placeholder:text-muted transition-colors focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
+  "min-h-11 w-full rounded-xl border border-border bg-surface px-4 text-sm text-foreground placeholder:text-sm placeholder:text-muted transition-colors focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-70"
 
 function FieldMessage({ message }: { message: string | null }) {
   if (!message) return null
@@ -198,11 +198,7 @@ export default function Profile() {
       <ProfileHeader
         user={editor.user}
         academicId={editor.academicId}
-        isRefreshing={editor.isRefreshing}
-        refreshSuccess={editor.refreshSuccess}
-        refreshError={editor.refreshError}
         onOpenEditModal={editor.handleOpenEditModal}
-        onRefreshProfile={editor.handleRefreshProfile}
       />
       <ProfileBody
         user={editor.user}

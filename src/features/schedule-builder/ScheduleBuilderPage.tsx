@@ -452,11 +452,6 @@ export default function ScheduleBuilderPage({
                 ))}
               </div>
             )}
-
-            <p className="mt-3 text-[11px] leading-relaxed text-muted">
-              Skenario tersimpan otomatis di perangkat ini dan hanya berlaku
-              untuk akunmu.
-            </p>
           </section>
 
           <section

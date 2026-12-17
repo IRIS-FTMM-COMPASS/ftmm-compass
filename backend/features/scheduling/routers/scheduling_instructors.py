@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.errors import error_response
 from auth import get_current_user
+from catalog import normalize_course_type
 from database import get_db
 from models import (
     AcademicPeriod,
@@ -100,6 +101,7 @@ async def list_my_pjmk(
                 Course.course_name,
                 CurriculumCourse.credits_total,
                 CurriculumCourse.recommended_semester,
+                CurriculumCourse.course_type,
             )
             .join(
                 CurriculumCourse,
@@ -123,6 +125,7 @@ async def list_my_pjmk(
             "course_name": row["course_name"],
             "credits": row["credits_total"],
             "semester": row["recommended_semester"],
+            "type": normalize_course_type(row["course_type"]),
         }
         for row in rows
     ]

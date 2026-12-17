@@ -16,7 +16,9 @@ from academics import MAX_SKS_PER_SEMESTER, parity_of
 from catalog import (
     authoritative_curriculum_id,
     cohort_curriculum_id,
+    get_catalog_from_source,
     get_courses_for_curriculum,
+    get_courses_for_program,
     normalize_course_type,
 )
 from models import (
@@ -209,6 +211,41 @@ async def _resolve_courses(
 
     missing = [code for code in codes if code not in by_code]
     if missing:
+        program_id = (
+            await db.execute(
+                select(Curriculum.study_program_id).where(
+                    Curriculum.curriculum_id == curriculum_id
+                )
+            )
+        ).scalar_one_or_none()
+        if program_id is not None:
+            other_rows = (
+                await db.execute(
+                    select(CurriculumCourse)
+                    .join(Course, Course.course_id == CurriculumCourse.course_id)
+                    .join(
+                        Curriculum,
+                        Curriculum.curriculum_id == CurriculumCourse.curriculum_id,
+                    )
+                    .options(selectinload(CurriculumCourse.course))
+                    .where(
+                        Curriculum.study_program_id == program_id,
+                        Course.course_code.in_(missing),
+                        Course.is_active.is_(True),
+                    )
+                    .order_by(
+                        Curriculum.curriculum_year.desc(),
+                        CurriculumCourse.curriculum_course_id,
+                    )
+                )
+            ).scalars().all()
+            for row in other_rows:
+                code = row.course.course_code.upper()
+                if code not in by_code:
+                    by_code[code] = row
+
+    missing = [code for code in codes if code not in by_code]
+    if missing:
         other = (
             await db.execute(
                 select(Course.course_code)
@@ -274,6 +311,21 @@ async def _apply_items(
         for course in await get_courses_for_curriculum(db, curriculum_id)
         if course.code
     }
+    program_name = (
+        await db.execute(
+            select(StudyProgram.program_name)
+            .join(
+                Curriculum,
+                Curriculum.study_program_id == StudyProgram.study_program_id,
+            )
+            .where(Curriculum.curriculum_id == curriculum_id)
+        )
+    ).scalar_one_or_none()
+    if program_name:
+        full_catalog, _ = await get_catalog_from_source(db)
+        for course in get_courses_for_program(program_name, full_catalog):
+            if course.code:
+                catalog_by_code.setdefault(course.code.upper(), course)
     validation_plan: dict[int, list[PlacedCourseModel]] = {}
     for course, request_item in desired.items():
         if request_item.planning_status != "planned":

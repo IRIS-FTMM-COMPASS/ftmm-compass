@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react"
 import { Course } from "@/shared/domain/models"
-import { SEMESTERS } from "@/shared/domain/academics"
+import { MAX_SKS_PER_SEMESTER, SEMESTERS } from "@/shared/domain/academics"
 import { courseReligion } from "@/shared/domain/course"
 import {
   PlacedCourse,
@@ -20,6 +20,7 @@ import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import CourseInspectModal from "@/features/degree-planner/components/CourseInspectModal"
 import { usePlanner } from "@/features/degree-planner/state/planner"
 import { useSession } from "@/features/auth/session"
+import { useDashboardData } from "@/features/dashboard/hooks/useDashboardData"
 import { apiErrorMessage } from "@/shared/api/client"
 import {
   planValidationService,
@@ -28,12 +29,19 @@ import {
 
 export type { PlacedCourse } from "@/features/degree-planner/types"
 
+const PICKER_REOPEN_KEY = "ftmm_degree_picker_reopen_sem"
+
 export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
   const planner = usePlanner()
 
   const { user } = useSession()
 
-  const currentProgram = user?.student_profile?.study_program ?? null
+  const { dashboardData } = useDashboardData(user)
+
+  const maxSks =
+    dashboardData?.stats.type === "student"
+      ? dashboardData.stats.maks_sks_per_semester
+      : MAX_SKS_PER_SEMESTER
 
   const {
     drafts,
@@ -91,11 +99,25 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
     string | null
   >(null)
 
+  const [pendingResetDraft, setPendingResetDraft] = useState(false)
+
   const [activeRoadmapSem, setActiveRoadmapSem] = useState<number>(() =>
     Math.min(8, Math.max(1, user?.student_profile?.current_semester ?? 1)),
   )
 
   const [pickerSem, setPickerSem] = useState<number | null>(null)
+
+  useEffect(() => {
+    try {
+      const raw = window.sessionStorage.getItem(PICKER_REOPEN_KEY)
+      if (!raw) return
+      window.sessionStorage.removeItem(PICKER_REOPEN_KEY)
+      const sem = Number(raw)
+      if (sem >= 1 && sem <= 8) setPickerSem(sem)
+    } catch {
+      // sessionStorage tidak tersedia: tetap di halaman tanpa modal.
+    }
+  }, [])
 
   const [pickerSearch, setPickerSearch] = useState("")
 
@@ -207,6 +229,17 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
 
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [])
+
+  const handleOpenCourseFromPicker = (course: Course) => {
+    if (pickerSem !== null) {
+      try {
+        window.sessionStorage.setItem(PICKER_REOPEN_KEY, String(pickerSem))
+      } catch {
+        // sessionStorage tidak tersedia: kembali tanpa membuka ulang modal.
+      }
+    }
+    onNavigate?.("course-finder", { course, returnTo: "degree-planner" })
+  }
 
   const handleAddCourseFromModal = (course: Course) => {
     if (pickerSem === null) return
@@ -526,6 +559,7 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
       sem={sem}
       courses={plan[sem] || []}
       completedCourses={completedBySemester[sem] || []}
+      maxSks={maxSks}
       state={semState(sem)}
       dragging={dragging}
       dropTarget={dropTarget}
@@ -560,7 +594,7 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
         onRenameDraft={(name) => void renameDraft(name)}
         onDuplicateDraft={duplicateCurrentDraft}
         onDeleteDraft={setPendingDeleteDraftId}
-        onResetDraft={resetCurrentDraft}
+        onResetDraft={() => setPendingResetDraft(true)}
         isSaving={isSaving}
         lastSaved={lastSaved}
         saveError={saveError}
@@ -643,7 +677,6 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
         pickerSem={pickerSem}
         pickerSearch={pickerSearch}
         setPickerSearch={setPickerSearch}
-        currentProgram={currentProgram}
         pickerType={pickerType}
         setPickerType={setPickerType}
         catalog={catalog}
@@ -651,7 +684,10 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
         completedKeys={completedKeys}
         onClose={() => setPickerSem(null)}
         onAddCourse={handleAddCourseFromModal}
+        onOpenCourse={handleOpenCourseFromPicker}
         currentSemesterCourses={pickerSem !== null ? plan[pickerSem] || [] : []}
+        allPlan={displayPlan}
+        maxSks={maxSks}
         activeReligion={activeReligion}
       />
 
@@ -660,7 +696,6 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
         currentSem={inspectCourse ? inspectCourse.sem : 1}
         allPlan={displayPlan}
         onClose={() => setInspectCourse(null)}
-        onDeleteCourse={deleteCourse}
         onMarkPassed={async (course, grade) => {
           const ok = await markPassed(course.code || course.id, grade)
 
@@ -669,9 +704,27 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
           return ok
         }}
         onUnmarkPassed={async (recordId) => {
+          const snapshot = inspectCourse
           const ok = await unmarkPassed(recordId)
 
-          if (ok) setInspectCourse(null)
+          if (ok) {
+            if (snapshot) {
+              const restored: PlacedCourse = {
+                ...snapshot.course,
+                id: snapshot.course.code || snapshot.course.id,
+                semester: snapshot.sem,
+                status: "planned",
+              }
+              setPlan((prev) => {
+                const list = prev[snapshot.sem] ?? []
+                if (list.some((c) => courseKey(c) === courseKey(restored))) {
+                  return prev
+                }
+                return { ...prev, [snapshot.sem]: [...list, restored] }
+              })
+            }
+            setInspectCourse(null)
+          }
 
           return ok
         }}
@@ -686,6 +739,27 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
           onNavigate?.("course-finder", { course: c })
         }}
       />
+
+      {pendingResetDraft && (
+        <ConfirmDialog
+          labelledBy="reset-draft-title"
+          title="Reset skenario rencana?"
+          body={
+            <p className="text-sm leading-relaxed text-muted">
+              Mata kuliah pada skenario aktif akan dikembalikan ke susunan awal
+              sesuai kurikulum. Perubahan yang belum tersimpan akan hilang.
+            </p>
+          }
+          confirmLabel="Reset skenario"
+          tone="danger"
+          onConfirm={async () => {
+            await resetCurrentDraft()
+
+            setPendingResetDraft(false)
+          }}
+          onCancel={() => setPendingResetDraft(false)}
+        />
+      )}
 
       {pendingDeleteDraftId && (
         <ConfirmDialog

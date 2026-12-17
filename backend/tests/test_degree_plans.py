@@ -3,6 +3,7 @@
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
+V1 = "/api/v1"
 BASE = "/api/v1/degree-plans"
 
 
@@ -108,7 +109,7 @@ def test_replace_rejects_other_program_course(client, student_headers):
     plan = _create(client, student_headers, "Lintas Prodi")
     response = client.put(
         f"{BASE}/{plan['id']}/items",
-        json={"items": [{"course_code": "AGI101", "planned_semester": 1}]},
+        json={"items": [{"course_code": "MAA111", "planned_semester": 1}]},
         headers=student_headers,
     )
     assert response.status_code == 422, response.text
@@ -211,12 +212,20 @@ def test_legacy_alias_available(client, student_headers):
     assert plan["id"] in [item["id"] for item in response.json()["data"]]
 
 
-def test_catalog_limits_to_student_curriculum(client, student_headers):
+def test_catalog_matches_program_catalog_used_by_course_finder(
+    client, student_headers
+):
     response = client.get(f"{BASE}/catalog", headers=student_headers)
     assert response.status_code == 200, response.text
     codes = {item["code"] for item in response.json()["data"]}
-    assert "KIK101" in codes
-    assert "AGI101" not in codes
+    course_finder = client.get(f"{V1}/courses", headers=student_headers)
+    assert course_finder.status_code == 200, course_finder.text
+    finder_codes = {
+        item["code"] for item in course_finder.json()["courses"]
+    }
+    assert codes == finder_codes
+    assert "MAS204" in codes
+    assert "MAA111" not in codes
 
 
 def test_catalog_requires_authentication(client):
