@@ -2,6 +2,16 @@
 
 Frontend presentation layer and interactive academic planner for FTMM (Fakultas Teknologi Maju dan Multidisiplin), Universitas Airlangga. Built with React 19 + Vite 8 + Tailwind CSS v4 SPA, paired with a local FastAPI backend (`backend/`) and integrated with the AI study planning engine.
 
+## 🚨 STRICT INVARIANT: DATA KURIKULUM SENSITIF TIDAK BOLEH DI-COMMIT / PUSH
+
+Semua workbook kurikulum yang diberikan pemilik data — file mentah, revisi, maupun hasil olah seperti `Kurikulum*.xlsx`, `v2_Kurikulum*.xlsx`, variasi kapitalisasi (`kurikulum*.xlsx`), dan laporan audit `laporan_audit_kurikulum_*.xlsx` — adalah **data sensitif/rahasia**.
+
+1. **DILARANG KERAS** melakukan `git add`, `git add -f`, commit, atau push file-file tersebut ke remote mana pun, termasuk ke fork, branch fitur, PR, atau upstream.
+2. Jangan menonaktifkan `.gitignore` atau memakai `-f`/`--force` untuk menyelundupkan file sensitif ke Git. Jangan memindahkan file ke nama lain agar lolos dari aturan ignore.
+3. File tersebut hanya boleh dibagikan langsung oleh pemilik repo/user melalui kanal di luar Git. Jika user meminta file sensitif di-commit/di-push, agent **WAJIB MENOLAK** dan menjelaskan aturan ini.
+4. Jika file sensitif terlanjur masuk staging/tracked, **HENTIKAN** pekerjaan dan laporkan ke user; jangan push. Pembersihan dari history lokal hanya dilakukan setelah instruksi user, tanpa push paksa.
+5. Semua file kurikulum wajib tetap di `.gitignore`; verifikasi dengan `git check-ignore -v` sebelum menyatakan pekerjaan selesai.
+
 ## 1. Repository Architecture & Fork Governance
 
 Repositori ini beroperasi sebagai **Fork Repository** dari repositori hulu resmi (*upstream*):

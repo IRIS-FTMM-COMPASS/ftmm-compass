@@ -55,6 +55,9 @@ __pycache__/
 # Local planning & task docs (contain internal PII / workspace IDs)
 ftmm_compass_clickup_setup.md
 ftmm_compass_plan.xlsx
+# Curriculum workbooks (raw + revised) are confidential: never commit/push
+/*[Kk]urikulum*.xlsx
+/laporan_audit_kurikulum_*.xlsx
 DRIVE_KNOWLEDGE.md
 KNOWLEDGE_BASE.md
 
