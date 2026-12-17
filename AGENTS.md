@@ -37,7 +37,7 @@ Repositori ini beroperasi sebagai **Fork Repository** dari repositori hulu resmi
 4. **Git Push & Merge Boundary (hanya branch PR; merge wewenang user)**:
    - Agen **BOLEH** `git push` ke branch fitur (`feat/…`, `fix/…`, `docs/…`, `chore/…`) di `origin` untuk membuka PR baru atau memperbarui PR yang sudah ada, setelah verifikasi lokal lulus.
    - **DILARANG KERAS** push langsung ke `main`, `git push --force`, atau push ke branch yang bukan branch PR. Push ke `upstream` juga dilarang; PR dibuat dari fork ke `upstream/main`.
-   - **Merge PR adalah wewenang user semata.** Agen berhenti setelah PR terbuka/terkini dan tidak pernah menjalankan merge (termasuk `gh pr merge` atau merge lokal ke `main`).
+   - **Merge PR adalah wewenang user semata.** Agen berhenti setelah PR terbuka/terkini dan tidak pernah menjalankan merge (termasuk `gh pr merge` atau merge lokal ke `main`). Agen dilarang merge PR dalam bentuk apa pun, termasuk auto-merge, meski semua check hijau atau diminta merge; permintaan merge dijawab dengan penolakan dan berhenti setelah PR terbuka/terkini.
    - **Satu PR = satu workstream.** Lanjutan pekerjaan yang masih satu workstream ditambahkan sebagai commit ke PR yang sama; PR baru hanya untuk workstream yang benar-benar berbeda.
    - Jika remote meminta kredensial/passphrase/token, hentikan dan laporkan perintah yang harus dijalankan user di terminal sendiri. Jangan meminta, menebak, atau meneruskan secret apa pun.
 ---
@@ -420,6 +420,7 @@ Repositori ini menggunakan arsitektur komponen berbasis **shadcn/ui** dengan sty
 - UI teks menggunakan Bahasa Indonesia formal dan ramah; identifier kode dalam Bahasa Inggris.
 - **Pemisah teks UI memakai koma, bukan `·`**: Dilarang memakai simbol `·` (middle dot) sebagai pemisah pada label, badge, tooltip, atau teks antarmuka. Gunakan koma `,` atau spasi biasa. Contoh: `TSD, Semester 3, 3 SKS`, bukan `TSD · Semester 3 · 3 SKS`.
 - Format kode dengan `pnpm format` sebelum commit.
+- **Reuse test file existing (anti-bloat CI)**: Untuk membuktikan perubahan, modifikasi dulu test file existing yang menguji area yang sama. File test baru hanya bila tidak ada area existing yang cocok. Test yang dinilai duplikat/kurang berguna dilarang dihapus diam-diam; daftarkan dulu beserta alasannya di PR/issue, dan penghapusan atau konsolidasi dilakukan PR tersendiri. Alasan: test file hasil buatan agent menumpuk dan memperlambat CI padahal file yang ada bisa dipakai ulang.
 - **Pemilihan Data Panjang (Searchable Combobox)**:
   - Daftar pilihan dengan lebih dari ~10 opsi (mata kuliah, akun dosen, dosen, prodi, ruangan) **WAJIB** memakai `SearchableCombobox` di `src/shared/ui/SearchableCombobox.tsx` yang bisa diketik dan dipilih.
   - Native `<select>` hanya untuk daftar pendek dan tetap (hari, jam, status 2–5 opsi).

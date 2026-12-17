@@ -6,7 +6,6 @@ from fastapi import APIRouter, Body, Depends, Query, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.errors import error_response
 from auth import get_current_user
 from database import get_db
 from models import User
@@ -25,21 +24,13 @@ from ..services.preferences import (
     list_periods,
     replace_preferences,
 )
-from ._common import resolve_period
+from ._common import resolve_period, service_error_response as _failure
 
 router = APIRouter()
 
 _UNPROCESSABLE = getattr(status, "HTTP_422_UNPROCESSABLE_CONTENT", 422)
 
 
-def _failure(error: ServiceError) -> JSONResponse:
-    return error_response(
-        error.status_code,
-        error.code,
-        error.message,
-        detail=error.message,
-        details=error.details,
-    )
 
 
 def _field_error(field: str, message: str, code: str) -> JSONResponse:

@@ -7,6 +7,7 @@ import {
   type StudentProfileState,
   type ChatMessage,
   type ChatResponse,
+  type ChatWidgetPayload,
   CHAT_PATH,
   CHAT_STREAM_PATH,
   HEALTH_PATH,
@@ -17,6 +18,7 @@ import { API_BASE, ApiError, apiFetch, authHeaders } from "@/shared/api/client"
 import type { DegreePlanPayload } from "@/shared/domain/plan"
 import DegreePlanActionCard from "@/features/chatbot/components/DegreePlanActionCard"
 import ftmmCompassLogo from "@/assets/branding/logo-ftmm-compass.webp"
+import ChatWidgetCard from "@/features/chatbot/components/ChatWidgetCards"
 
 interface ApiChatErrorDetail {
   code?: string
@@ -25,6 +27,7 @@ interface ApiChatErrorDetail {
 
 interface ChatbotProps {
   onApplyPlan: (payload: DegreePlanPayload) => void
+  onNavigate?: (page: string) => void
   messages: ChatMessage[]
   onMessagesChange: React.Dispatch<React.SetStateAction<ChatMessage[]>>
   profile: StudentProfileState
@@ -36,6 +39,8 @@ interface ChatbotProps {
 
 export default function Chatbot({
   onApplyPlan,
+
+  onNavigate,
 
   messages,
 
@@ -232,7 +237,9 @@ export default function Chatbot({
 
                 updated_profile?: StudentProfileState
 
-                plan_payload?: DegreePlanPayload
+                plan_payload?: DegreePlanPayload | null
+
+                widget_payload?: ChatWidgetPayload | null
 
                 action_type?: string
 
@@ -296,6 +303,8 @@ export default function Chatbot({
 
                           plan_payload: data.plan_payload,
 
+                          widget_payload: data.widget_payload ?? null,
+
                           action_type: data.action_type || "GENERAL",
 
                           routing_mode: data.routing_mode,
@@ -334,6 +343,8 @@ export default function Chatbot({
                 content: data.reply,
 
                 plan_payload: data.plan_payload,
+
+                widget_payload: data.widget_payload ?? null,
 
                 action_type: data.action_type,
 
@@ -567,6 +578,13 @@ export default function Chatbot({
                     payload={msg.plan_payload}
                     isApplied={appliedPlanId === msg.id}
                     onApplyPlan={handleApplyPlanToVisualRoadmap}
+                  />
+                )}
+
+                {msg.widget_payload && (
+                  <ChatWidgetCard
+                    widget={msg.widget_payload}
+                    onNavigate={onNavigate}
                   />
                 )}
               </div>

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest"
-import { canAccessPage, canManageSchedule } from "@/features/auth/access"
+import {
+  canAccessPage,
+  canManageSchedule,
+  isAdmin,
+  isLecturer,
+  isPjProdi,
+} from "@/features/auth/access"
 import type { AuthUser } from "@/features/auth/authService"
 
 function user(role: string, coordinator = false): AuthUser {
@@ -58,6 +64,22 @@ describe("canAccessPage", () => {
     expect(canAccessPage(user("faculty_staff"), "dashboard")).toBe(true)
     expect(canAccessPage(user("faculty_staff"), "scheduling")).toBe(false)
     expect(canAccessPage(user("faculty_staff"), "admin-accounts")).toBe(false)
+  })
+})
+
+describe("isAdmin/isLecturer/isPjProdi", () => {
+  it("classifies roles and null", () => {
+    expect(isAdmin(user("admin"))).toBe(true)
+    expect(isAdmin(user("lecturer", true))).toBe(false)
+    expect(isAdmin(null)).toBe(false)
+    expect(isLecturer(user("lecturer"))).toBe(true)
+    expect(isLecturer(user("student"))).toBe(false)
+    expect(isLecturer(null)).toBe(false)
+    expect(isPjProdi(user("lecturer", true))).toBe(true)
+    expect(isPjProdi(user("lecturer"))).toBe(false)
+    expect(isPjProdi(user("admin"))).toBe(false)
+    expect(isPjProdi(user("faculty_staff", true))).toBe(false)
+    expect(isPjProdi(null)).toBe(false)
   })
 })
 

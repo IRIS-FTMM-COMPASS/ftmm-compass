@@ -2,6 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { apiErrorMessage } from "@/shared/api/client"
 import type { AuthUser } from "@/features/auth/authService"
 import {
+  SCHEDULING_STATUS_CHANGED_EVENT,
+  TIMETABLE_UPDATED_EVENT,
+} from "@/features/scheduling/events"
+import {
   dashboardService,
   type DashboardMeResponse,
   type DashboardScheduleItem,
@@ -104,14 +108,14 @@ export function useDashboardData(user: AuthUser | null) {
   }, [user, attempt])
 
   useEffect(() => {
-    window.addEventListener("timetable-updated", retry)
+    window.addEventListener(TIMETABLE_UPDATED_EVENT, retry)
 
-    window.addEventListener("scheduling-status-changed", retry)
+    window.addEventListener(SCHEDULING_STATUS_CHANGED_EVENT, retry)
 
     return () => {
-      window.removeEventListener("timetable-updated", retry)
+      window.removeEventListener(TIMETABLE_UPDATED_EVENT, retry)
 
-      window.removeEventListener("scheduling-status-changed", retry)
+      window.removeEventListener(SCHEDULING_STATUS_CHANGED_EVENT, retry)
     }
   }, [retry])
 

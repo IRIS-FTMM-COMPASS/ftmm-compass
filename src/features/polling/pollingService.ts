@@ -1,5 +1,4 @@
 import { apiFetch } from "@/shared/api/client"
-import { readUser } from "@/shared/api/session"
 
 export interface PollingPeriod {
   period_id: string
@@ -55,8 +54,6 @@ export interface DemandAnalyticsResponse {
   total_students_voted: number
   items: CourseDemandItem[]
 }
-
-export const ADMIN_ROLES = ["admin", "lecturer"]
 
 export interface PjAvailabilityItem {
   curriculum_course_id: string
@@ -149,15 +146,18 @@ export const pollingService = {
     })
   },
 
-  getDemandAnalytics(studyProgram?: string): Promise<DemandAnalyticsResponse> {
+  getDemandAnalytics(
+    studyProgram?: string,
+    role?: string,
+  ): Promise<DemandAnalyticsResponse> {
     const query =
       studyProgram && studyProgram !== "all"
         ? `?study_program=${encodeURIComponent(studyProgram)}`
         : ""
-    const role = readUser<{ role: string }>()?.role ?? "student"
-    const base = ADMIN_ROLES.includes(role)
-      ? "/api/v1/admin/polling/demand-analytics"
-      : "/api/v1/polling/demand-analytics"
+    const base =
+      role === "admin" || role === "lecturer"
+        ? "/api/v1/admin/polling/demand-analytics"
+        : "/api/v1/polling/demand-analytics"
     return apiFetch<DemandAnalyticsResponse>(`${base}${query}`, { auth: true })
   },
 }

@@ -6,18 +6,18 @@ from fastapi import APIRouter, Depends, Query, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.errors import error_response
 from auth import get_current_user
 from database import get_db
-from models import AcademicPeriod, User
+from models import User
 from schemas import (
     AssignmentBulkRequest,
     AssignmentBulkResponse,
     AssignmentEnvelope,
     AssignmentPreviewResponse,
 )
-from scheduling_common import current_period_id
+from authz import actor_scope
 from ..services.errors import ServiceError
+from ._common import resolve_period, service_error_response as _failure
 from ..services.lecturer_assignments import (
     AssignmentDecision,
     build_preview,
@@ -29,51 +29,19 @@ router = APIRouter()
 
 
 
-def _failure(error: ServiceError) -> JSONResponse:
-    return error_response(
-        error.status_code,
-        error.code,
-        error.message,
-        detail=error.message,
-        details=error.details,
-    )
 
 
 def _scope(current_user: User) -> UUID | None | JSONResponse:
-    if current_user.role == "admin" and current_user.is_active:
-        return None
-    profile = current_user.lecturer_profile
-    if (
-        current_user.role == "lecturer"
-        and current_user.is_active
-        and profile is not None
-        and profile.is_program_coordinator
-        and profile.study_program_id is not None
-    ):
-        return profile.study_program_id
-    return _failure(
-        ServiceError(
-            status.HTTP_403_FORBIDDEN,
-            "forbidden",
-            "Assignment pengajar hanya tersedia untuk admin dan PJ Prodi.",
-        )
-    )
-
-
-async def _period(db: AsyncSession, period_id: UUID | None) -> AcademicPeriod | JSONResponse:
-    resolved_id = period_id or await current_period_id(db)
-    if resolved_id is None:
+    actor = actor_scope(current_user)
+    if actor is None:
         return _failure(
             ServiceError(
-                404, "period_not_found", "Periode akademik aktif tidak ditemukan."
+                status.HTTP_403_FORBIDDEN,
+                "forbidden",
+                "Assignment pengajar hanya tersedia untuk admin dan PJ Prodi.",
             )
         )
-    period = await db.get(AcademicPeriod, resolved_id)
-    if period is None:
-        return _failure(
-            ServiceError(404, "period_not_found", "Periode akademik tidak ditemukan.")
-        )
-    return period
+    return actor.program_id
 
 
 @router.get(
@@ -88,7 +56,7 @@ async def preview_assignments(
     scope = _scope(current_user)
     if isinstance(scope, JSONResponse):
         return scope
-    period = await _period(db, academic_period_id)
+    period = await resolve_period(db, academic_period_id, _failure)
     if isinstance(period, JSONResponse):
         return period
     return AssignmentPreviewResponse.model_validate(

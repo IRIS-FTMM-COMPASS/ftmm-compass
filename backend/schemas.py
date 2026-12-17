@@ -1,5 +1,5 @@
 from datetime import date, datetime, time
-from typing import List, Optional, Dict, Literal, Any, Union
+from typing import List, Optional, Dict, Literal, Any
 from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from academics import MAX_SKS_PER_SEMESTER, TOTAL_SKS_FOR_GRADUATION
@@ -251,6 +251,7 @@ class ChatResponse(BaseModel):
     reply: str
     updated_profile: StudentProfile
     plan_payload: Optional[DegreePlanPayload] = None
+    widget_payload: Optional[Dict[str, Any]] = None
     action_type: Optional[str] = None
     missing_slots: List[str] = Field(default_factory=list)
     routing_mode: Optional[str] = None
@@ -467,23 +468,6 @@ class DemandAnalyticsResponse(BaseModel):
     items: List[CourseDemandItem] = Field(default_factory=list)
 
 
-class DashboardScheduleItem(BaseModel):
-    id: str
-    course_id: str
-    course_code: str
-    course_name: str
-    credits: int
-    day: str
-    start_time: str
-    end_time: str
-    time: str
-    room: str
-    lecturer: Optional[str] = None
-    class_name: Optional[str] = None
-    enrolled_students: Optional[int] = None
-    color: Optional[str] = "teal"
-
-
 class AcademicPeriodResponse(BaseModel):
     academic_year: str
     term: Literal["ganjil", "genap", "pendek"]
@@ -511,15 +495,6 @@ class StudentDashboardStats(BaseModel):
     predicate: str
 
 
-class LecturerDashboardStats(BaseModel):
-    type: Literal["lecturer"] = "lecturer"
-    courses_taught: int
-    sks_taught: int
-    total_students: int
-    advisee_students: int
-    status: str
-
-
 class AdminDashboardStats(BaseModel):
     type: Literal["admin"] = "admin"
     total_active_students: int
@@ -527,18 +502,6 @@ class AdminDashboardStats(BaseModel):
     total_courses: int
     total_study_programs: int
     system_status: str
-
-
-class DashboardMeResponse(BaseModel):
-    user_id: str
-    full_name: str
-    role: str
-    email: str
-    student_number: Optional[str] = None
-    study_program: Optional[str] = None
-    stats: Union[StudentDashboardStats, LecturerDashboardStats, AdminDashboardStats]
-    schedule: List[DashboardScheduleItem] = Field(default_factory=list)
-    schedule_status: str = "Jadwal masih dalam proses"
 
 
 class NotificationItemResponse(BaseModel):

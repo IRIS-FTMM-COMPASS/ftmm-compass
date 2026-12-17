@@ -5,7 +5,7 @@ import type {
   BoardConflictItem,
   BoardResponse,
 } from "./schedulingService"
-import { buildSchedulingModel } from "./boardModel"
+import { buildSchedulingModel, isFinalFromPrograms } from "./boardModel"
 
 function classItem(overrides: Partial<BoardClassItem> = {}): BoardClassItem {
   return {
@@ -146,6 +146,20 @@ describe("buildSchedulingModel", () => {
     expect(model.scopedClasses).toHaveLength(2)
     expect(model.finalizeBlockers).toContain("1 kelas belum terjadwal")
     expect(model.actionScopeLabel).toBe("TSD Teknologi Sains Data")
+  })
+
+  it("menandai final hanya bila semua prodi final", () => {
+    const program = board([]).data.programs[0]
+    expect(isFinalFromPrograms([])).toBe(false)
+    expect(
+      isFinalFromPrograms([{ ...program, state: "final", label: "Final" }]),
+    ).toBe(true)
+    expect(
+      isFinalFromPrograms([
+        { ...program, state: "final", label: "Final" },
+        { ...program, state: "in_progress", label: "Proses" },
+      ]),
+    ).toBe(false)
   })
 
   it("menyembunyikan bentrok di luar cakupan program", () => {

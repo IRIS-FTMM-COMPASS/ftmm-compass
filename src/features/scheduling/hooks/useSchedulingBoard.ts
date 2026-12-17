@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { apiErrorMessage } from "@/shared/api/client"
+import { isFinalFromPrograms } from "../boardModel"
 import {
   schedulingService,
   type BoardResponse,
@@ -68,5 +69,13 @@ export function useSchedulingBoard(canOperateSchedule: boolean) {
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), [])
 
-  return { board, rooms, isLoading, loadError, loadBoard, reload }
+  return {
+    board,
+    rooms,
+    isLoading,
+    loadError,
+    loadBoard,
+    reload,
+    isFinal: isFinalFromPrograms(board?.data.programs ?? []),
+  }
 }

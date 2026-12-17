@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import type { AuthUser } from "@/features/auth/authService"
+import { isPjProdi } from "@/features/auth/access"
 import { usePolling } from "@/features/polling/polling"
 import {
   PROGRAM_ABBREVIATIONS,
@@ -31,8 +32,7 @@ function coordinatorProdi(unitName?: string): string {
 export function useDemandAnalytics(user: AuthUser | null) {
   const { demand, loadDemand, isLoading } = usePolling()
   const [chosenProdi, setChosenProdi] = useState<string>("all")
-  const isProgramCoordinator =
-    user?.role === "lecturer" && Boolean(user.is_program_coordinator)
+  const isProgramCoordinator = isPjProdi(user)
   const lockedProdi = isProgramCoordinator
     ? coordinatorProdi(user?.unit_name)
     : null

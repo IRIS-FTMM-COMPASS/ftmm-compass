@@ -10,6 +10,7 @@ import {
 import StatusLabel from "@/shared/ui/StatusLabel"
 import { cn } from "@/shared/utils"
 import type { AuthUser } from "@/features/auth/authService"
+import { isPjProdi } from "@/features/auth/access"
 import type {
   CourseDemandItem,
   DemandAnalyticsResponse,
@@ -51,8 +52,7 @@ export default function PollingPanel({
 
   handleExportCSV,
 }: PollingPanelProps) {
-  const isProgramCoordinator =
-    user?.role === "lecturer" && Boolean(user?.is_program_coordinator)
+  const isProgramCoordinator = isPjProdi(user)
 
   type SortKey = "semester" | "credits" | "total_votes"
   const [sortKey, setSortKey] = useState<SortKey | null>(null)

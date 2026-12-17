@@ -8,8 +8,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.errors import error_response
 from auth import get_current_user
+from authz import actor_scope
 from catalog import normalize_course_type
 from database import get_db
 from models import (
@@ -35,15 +35,11 @@ from ..schemas import (
 )
 from ..services import instructor_catalog, instructor_references
 from ..services.errors import ServiceError
+from ._common import service_error_response as _failure
 
 router = APIRouter()
 
 
-def _failure(error: ServiceError) -> JSONResponse:
-    return error_response(
-        error.status_code, error.code, error.message,
-        detail=error.message, details=error.details
-    )
 
 
 async def _present_keys(request: Request) -> set[str]:
@@ -55,20 +51,12 @@ async def _present_keys(request: Request) -> set[str]:
 
 
 def _read_scope(current_user: User) -> UUID | None | JSONResponse:
-    if current_user.role == "admin" and current_user.is_active:
-        return None
-    profile = current_user.lecturer_profile
-    if (
-        current_user.role == "lecturer"
-        and current_user.is_active
-        and profile is not None
-        and profile.is_program_coordinator
-        and profile.study_program_id is not None
-    ):
-        return profile.study_program_id
-    return _failure(
-        ServiceError(403, "forbidden", "Referensi pengajar hanya tersedia untuk admin dan PJ Prodi.")
-    )
+    actor = actor_scope(current_user)
+    if actor is None:
+        return _failure(
+            ServiceError(403, "forbidden", "Referensi pengajar hanya tersedia untuk admin dan PJ Prodi.")
+        )
+    return actor.program_id
 
 
 @router.get("/scheduling/my-pjmk")

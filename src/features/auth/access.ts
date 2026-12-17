@@ -30,30 +30,28 @@ const SCHEDULE_MANAGE_PAGES: Record<string, true> = {
   "class-assignment": true,
 }
 
+export function isAdmin(user: AuthUser | null): boolean {
+  return user?.role === "admin"
+}
+
+export function isLecturer(user: AuthUser | null): boolean {
+  return user?.role === "lecturer"
+}
+
+export function isPjProdi(user: AuthUser | null): boolean {
+  return isLecturer(user) && user?.is_program_coordinator === true
+}
+
 export function canManageSchedule(user: AuthUser | null): boolean {
-  return (
-    user?.role === "admin" ||
-    (user?.role === "lecturer" && user.is_program_coordinator === true)
-  )
+  return isAdmin(user) || isPjProdi(user)
 }
 
 export function canAccessPage(user: AuthUser | null, page: string): boolean {
-  const role = user?.role ?? "student"
-  if (ADMIN_ONLY_PAGES[page]) return role === "admin"
-  if (STUDENT_ONLY_PAGES[page]) return role === "student"
-  if (LECTURER_ONLY_PAGES[page]) return role === "lecturer"
-  if (PJ_MANAGED_PAGES[page]) {
-    return (
-      role === "admin" ||
-      (role === "lecturer" && user?.is_program_coordinator === true)
-    )
-  }
-  if (SCHEDULING_PAGES[page]) return role === "admin" || role === "lecturer"
-  if (SCHEDULE_MANAGE_PAGES[page]) {
-    return (
-      role === "admin" ||
-      (role === "lecturer" && user?.is_program_coordinator === true)
-    )
-  }
+  if (ADMIN_ONLY_PAGES[page]) return isAdmin(user)
+  if (STUDENT_ONLY_PAGES[page]) return (user?.role ?? "student") === "student"
+  if (LECTURER_ONLY_PAGES[page]) return isLecturer(user)
+  if (PJ_MANAGED_PAGES[page]) return canManageSchedule(user)
+  if (SCHEDULING_PAGES[page]) return isAdmin(user) || isLecturer(user)
+  if (SCHEDULE_MANAGE_PAGES[page]) return canManageSchedule(user)
   return true
 }

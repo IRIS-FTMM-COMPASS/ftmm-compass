@@ -39,6 +39,7 @@ from ..scheduler import (
 )
 from . import UNPROCESSABLE
 from .errors import ServiceError
+from .periods import resolve_period as resolve_period_service
 
 
 @dataclass(frozen=True)
@@ -77,21 +78,13 @@ def parse_id(value: str, field: str) -> UUID | ServiceError:
 async def resolve_period(
     db: AsyncSession, requested: str | None
 ) -> AcademicPeriod | ServiceError:
+    period_id = None
     if requested:
-        period_id = parse_id(requested, "academic_period_id")
-        if isinstance(period_id, ServiceError):
-            return period_id
-        period = await db.get(AcademicPeriod, period_id)
-    else:
-        active_id = await current_period_id(db)
-        period = await db.get(AcademicPeriod, active_id) if active_id else None
-    if period is None:
-        return _failure(
-            status.HTTP_404_NOT_FOUND,
-            "period_not_found",
-            "Periode akademik tidak ditemukan.",
-        )
-    return period
+        parsed = parse_id(requested, "academic_period_id")
+        if isinstance(parsed, ServiceError):
+            return parsed
+        period_id = parsed
+    return await resolve_period_service(db, period_id)
 
 
 async def krs_lock_error(

@@ -69,16 +69,22 @@ export function PollingProvider({ children }: { children: ReactNode }) {
     }
   }, [user?.role])
 
-  const loadDemand = useCallback(async (studyProgram: string) => {
-    const key = studyProgram || "all"
-    try {
-      const result = await pollingService.getDemandAnalytics(studyProgram)
-      setDemand((prev) => ({ ...prev, [key]: result }))
-      setPeriod(result.period)
-    } catch (cause) {
-      setError(apiErrorMessage(cause, "Rekap peminatan tidak tersedia."))
-    }
-  }, [])
+  const loadDemand = useCallback(
+    async (studyProgram: string) => {
+      const key = studyProgram || "all"
+      try {
+        const result = await pollingService.getDemandAnalytics(
+          studyProgram,
+          user?.role,
+        )
+        setDemand((prev) => ({ ...prev, [key]: result }))
+        setPeriod(result.period)
+      } catch (cause) {
+        setError(apiErrorMessage(cause, "Rekap peminatan tidak tersedia."))
+      }
+    },
+    [user?.role],
+  )
 
   const submitVote = useCallback(async (courseId: string) => {
     const vote = await pollingService.submitVote({

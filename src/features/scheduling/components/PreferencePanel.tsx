@@ -17,6 +17,7 @@ import {
 import { apiErrorMessage } from "@/shared/api/client"
 import { useSession } from "@/features/auth/session"
 import { canManageSchedule } from "@/features/auth/access"
+import { useSchedulingPeriods } from "@/features/scheduling/hooks/useSchedulingPeriods"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
 import { cn } from "@/shared/utils"
@@ -203,15 +204,15 @@ export default function PreferencePanel({
 
   const canReadSettings = canManageSchedule(user)
 
-  const [periods, setPeriods] = useState<PreferencePeriod[]>([])
-
-  const [periodId, setPeriodId] = useState("")
-
-  const [periodsLoading, setPeriodsLoading] = useState(true)
-
-  const [periodsError, setPeriodsError] = useState<string | null>(null)
-
-  const [periodReloadKey, setPeriodReloadKey] = useState(0)
+  const {
+    periods,
+    periodId,
+    isLoading: periodsLoading,
+    error: periodsError,
+    reload: reloadPeriods,
+  } = useSchedulingPeriods({
+    load: () => schedulingService.listPreferencePeriods(),
+  })
 
   const [preference, setPreference] = useState<PreferenceResponse | null>(null)
 
@@ -245,51 +246,6 @@ export default function PreferencePanel({
   const [copying, setCopying] = useState(false)
 
   const [copyError, setCopyError] = useState<string | null>(null)
-
-  useEffect(() => {
-    let active = true
-
-    setPeriodsLoading(true)
-
-    setPeriodsError(null)
-
-    schedulingService
-
-      .listPreferencePeriods()
-
-      .then((response) => {
-        if (!active) return
-
-        setPeriods(response.data)
-
-        setPeriodId(
-          (current) =>
-            current ||
-            response.meta.current_academic_period_id ||
-            response.data[0]?.academic_period_id ||
-            "",
-        )
-      })
-
-      .catch((cause) => {
-        if (active)
-          setPeriodsError(
-            apiErrorMessage(
-              cause,
-
-              "Daftar periode akademik tidak dapat dimuat.",
-            ),
-          )
-      })
-
-      .finally(() => {
-        if (active) setPeriodsLoading(false)
-      })
-
-    return () => {
-      active = false
-    }
-  }, [periodReloadKey])
 
   useEffect(() => {
     if (!periodId || !canReadSettings) {
@@ -645,7 +601,7 @@ export default function PreferencePanel({
             <span className="text-sm text-orange">{periodsError}</span>
             <button
               type="button"
-              onClick={() => setPeriodReloadKey((key) => key + 1)}
+              onClick={reloadPeriods}
               className={cn(
                 buttonClass,
                 "border border-border bg-surface text-navy hover:bg-accent",
