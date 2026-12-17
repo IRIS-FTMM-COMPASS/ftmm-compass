@@ -9,8 +9,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from api.errors import error_response
+from academics import derive_current_semester
 from audit import record_admin_action
 from auth import bump_token_version, get_current_user
+from features.academic_periods.service import (
+    get_active_academic_period,
+    semester_for_profile,
+)
 from .service import (
     active_plan_target_semester,
     current_curriculum_id,
@@ -80,6 +85,12 @@ async def _account_payload(
 ) -> dict:
     needs_revalidation = await _user_flag(db, user.user_id, "needs_revalidation")
     anonymized_at = await _user_flag(db, user.user_id, "anonymized_at")
+    active_period = await get_active_academic_period(db)
+    current_semester = (
+        semester_for_profile(profile, active_period)
+        if profile is not None
+        else None
+    )
     data = AccountResponse(
         user_id=str(user.user_id),
         email=user.email,
@@ -92,7 +103,7 @@ async def _account_payload(
         needs_revalidation=bool(needs_revalidation),
         study_program=program.program_name if program is not None else None,
         admission_year=profile.admission_year if profile is not None else None,
-        current_semester=profile.current_semester if profile is not None else None,
+        current_semester=current_semester,
     ).model_dump()
     data.update(
         {
@@ -108,7 +119,7 @@ async def _account_payload(
                     "study_program_id": str(profile.study_program_id),
                     "program_code": program.program_code if program is not None else None,
                     "admission_year": profile.admission_year,
-                    "current_semester": profile.current_semester,
+                    "current_semester": current_semester,
                 }
                 if profile is not None
                 else None
@@ -219,6 +230,23 @@ async def update_student_profile(
             "semester_exceeds_target",
         )
 
+    active_period = await get_active_academic_period(db)
+    auto_semester = (
+        derive_current_semester(
+            payload.admission_year, active_period.academic_year_start, active_period.term
+        )
+        if active_period is not None
+        else payload.current_semester
+    )
+    if target_semester is not None and auto_semester > target_semester:
+        return _field_error(
+            "current_semester",
+            "Semester berjalan ("
+            f"{auto_semester}) tidak boleh melebihi target semester "
+            f"kelulusan ({target_semester}) pada rencana studi aktif.",
+            "semester_exceeds_target",
+        )
+
     changes: list[tuple[str, str | None, str | None]] = []
     if profile.study_program_id != payload.study_program_id:
         changes.append(
@@ -230,9 +258,9 @@ async def update_student_profile(
         )
     if profile.student_number != student_number:
         changes.append(("student_number", profile.student_number, student_number))
-    if profile.current_semester != payload.current_semester:
+    if profile.current_semester != auto_semester:
         changes.append(
-            ("current_semester", str(profile.current_semester), str(payload.current_semester))
+            ("current_semester", str(profile.current_semester), str(auto_semester))
         )
     cohort_changed = any(
         field in ("study_program_id", "admission_year") for field, _, _ in changes
@@ -284,7 +312,7 @@ async def update_student_profile(
         profile.study_program = study_program
         profile.admission_year = payload.admission_year
         profile.student_number = student_number
-        profile.current_semester = payload.current_semester
+        profile.current_semester = auto_semester
 
     # SQL function switch_student_curriculum() memeriksa program studi pada
     # student_profiles, sehingga perubahan ORM harus terlihat di session dulu.

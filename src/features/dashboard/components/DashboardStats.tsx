@@ -1,10 +1,8 @@
 import type { DashboardMeResponse } from "@/features/dashboard/dashboardService"
-import type { PollingPeriod } from "@/features/polling/pollingService"
 import type { AcademicPeriod } from "@/shared/academic-period/academicService"
 
 interface DashboardStatsProps {
   dashboardData: DashboardMeResponse | null
-  pollingPeriod: PollingPeriod | null
   period: AcademicPeriod | null
 }
 
@@ -12,8 +10,6 @@ const TARGET_SEMESTER = 8
 
 export default function DashboardStats({
   dashboardData,
-
-  pollingPeriod,
 
   period,
 }: DashboardStatsProps) {
@@ -81,11 +77,15 @@ export default function DashboardStats({
             </h3>
             <div className="flex items-end gap-1.5 mt-2">
               <span className="text-2xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
-                {pollingPeriod
-                  ? `${pollingPeriod.academic_year} ${
-                      pollingPeriod.term === "ganjil" ? "Ganjil" : "Genap"
+                {period
+                  ? `${period.academic_year} ${
+                      period.term === "ganjil"
+                        ? "Ganjil"
+                        : period.term === "genap"
+                          ? "Genap"
+                          : "Pendek"
                     }`
-                  : "Tidak ada survei aktif"}
+                  : "Belum ada periode"}
               </span>
             </div>
             <p className="text-xs text-muted mt-3">

@@ -335,6 +335,13 @@ export interface AdminAcademicPeriodItem {
   start_date: string | null
   end_date: string | null
   is_active: boolean
+  is_pre_krs: boolean
+  availability_term?: "ganjil" | "genap" | null
+}
+
+export interface AcademicPeriodUpdatePayload {
+  term?: "ganjil" | "genap"
+  is_pre_krs?: boolean
 }
 
 export interface MyPjmkItem {
@@ -692,6 +699,16 @@ export const schedulingService = {
     return apiFetch(
       `/api/v1/admin/academic-periods/${encodeURIComponent(periodId)}/activate`,
       { method: "PATCH", auth: true },
+    )
+  },
+
+  updateAcademicPeriod(
+    periodId: string,
+    payload: AcademicPeriodUpdatePayload,
+  ): Promise<{ data: AdminAcademicPeriodItem }> {
+    return apiFetch(
+      `/api/v1/admin/academic-periods/${encodeURIComponent(periodId)}`,
+      { method: "PATCH", body: payload, auth: true },
     )
   },
 

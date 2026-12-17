@@ -83,6 +83,8 @@ export interface PjAvailabilityMeta {
   total: number
   current_term?: string | null
   current_semester_number?: number | null
+  is_pre_krs?: boolean
+  availability_term?: "ganjil" | "genap" | null
 }
 
 export interface PjAvailabilityResponse {

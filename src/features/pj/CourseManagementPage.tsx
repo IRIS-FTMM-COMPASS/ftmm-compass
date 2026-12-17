@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { RefreshCw, Search } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
+import { semesterMatchesTerm } from "@/shared/domain/academics"
 import { cn } from "@/shared/utils"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import {
@@ -40,6 +41,11 @@ export default function CourseManagementPage() {
   const [semesterFilter, setSemesterFilter] = useState<SemesterFilter>("all")
   const [creditsFilter, setCreditsFilter] = useState<CreditsFilter>("all")
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("all")
+  const effectiveTerm =
+    meta?.availability_term ??
+    (meta?.current_term === "ganjil" || meta?.current_term === "genap"
+      ? meta.current_term
+      : null)
 
   useEffect(() => {
     let active = true
@@ -102,11 +108,24 @@ export default function CourseManagementPage() {
           if (credits <= 4) return false
         } else if (credits !== Number(creditsFilter)) return false
       }
-      if (statusFilter === "open" && !item.is_active) return false
-      if (statusFilter === "closed" && item.is_active) return false
+      const parityOpen =
+        item.semester === null ||
+        item.semester === undefined ||
+        semesterMatchesTerm(item.semester, effectiveTerm)
+      const isOpen = item.is_active && parityOpen
+      if (statusFilter === "open" && !isOpen) return false
+      if (statusFilter === "closed" && isOpen) return false
       return true
     })
-  }, [items, query, typeFilter, semesterFilter, creditsFilter, statusFilter])
+  }, [
+    items,
+    query,
+    typeFilter,
+    semesterFilter,
+    creditsFilter,
+    statusFilter,
+    effectiveTerm,
+  ])
 
   const handleSaved = (updated: PjAvailabilityItem) => {
     setItems((previous) =>
@@ -244,7 +263,13 @@ export default function CourseManagementPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {filtered.map((item) => (
+          {filtered.map((item) => {
+            const isOpen =
+              item.is_active &&
+              (item.semester === null ||
+                item.semester === undefined ||
+                semesterMatchesTerm(item.semester, effectiveTerm))
+            return (
             <button
               key={item.curriculum_course_id}
               type="button"
@@ -294,7 +319,7 @@ export default function CourseManagementPage() {
         <PjCourseManageModal
           key={manageItem.curriculum_course_id}
           item={manageItem}
-          currentTerm={meta?.current_term ?? null}
+          currentTerm={effectiveTerm}
           academicPeriodId={academicPeriodId}
           onClose={() => setManageItem(null)}
           onSaved={handleSaved}

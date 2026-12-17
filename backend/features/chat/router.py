@@ -31,6 +31,10 @@ from models import (
     User,
 )
 from academics import grade_points, max_sks_from_ips
+from features.academic_periods.service import (
+    get_active_academic_period,
+    semester_for_profile,
+)
 from auth import get_current_user
 from catalog import normalize_prodi
 from sqlalchemy import select
@@ -99,14 +103,21 @@ def _max_sks_from_ips(ips: float) -> int:
 
 
 def _build_enriched_profile(
-    profile: StudentProfile | None, student, records
+    profile: StudentProfile | None,
+    student,
+    records,
+    active_period=None,
 ) -> StudentProfile:
     data = profile.model_dump() if profile else {}
 
     if student is not None:
         if student.study_program and student.study_program.program_name:
             data["program_studi"] = student.study_program.program_name
-        data["semester_saat_ini"] = student.current_semester
+        data["semester_saat_ini"] = (
+            semester_for_profile(student, active_period)
+            if active_period is not None
+            else student.current_semester
+        )
 
     passed = [
         record
@@ -183,7 +194,8 @@ async def _enrich_student_profile(
                 .where(StudentCourseRecord.user_id == user_id)
             )
         ).scalars().all()
-    return _build_enriched_profile(profile, student, records)
+        active_period = await get_active_academic_period(db_session)
+    return _build_enriched_profile(profile, student, records, active_period)
 
 
 async def log_chat_metadata(

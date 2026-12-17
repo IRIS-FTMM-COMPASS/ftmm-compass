@@ -1,5 +1,6 @@
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -17,6 +18,7 @@ interface AcademicPeriodContextValue {
   period: AcademicPeriod | null
   isLoading: boolean
   error: string | null
+  refresh: () => void
 }
 
 const AcademicPeriodContext = createContext<AcademicPeriodContextValue | null>(
@@ -28,6 +30,8 @@ export function AcademicPeriodProvider({ children }: { children: ReactNode }) {
   const [period, setPeriod] = useState<AcademicPeriod | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
+  const refresh = useCallback(() => setReloadKey((key) => key + 1), [])
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -58,11 +62,18 @@ export function AcademicPeriodProvider({ children }: { children: ReactNode }) {
     return () => {
       active = false
     }
+  }, [isLoggedIn, reloadKey])
+
+  useEffect(() => {
+    if (!isLoggedIn) return
+    const handleFocus = () => setReloadKey((key) => key + 1)
+    window.addEventListener("focus", handleFocus)
+    return () => window.removeEventListener("focus", handleFocus)
   }, [isLoggedIn])
 
   const value = useMemo(
-    () => ({ period, isLoading, error }),
-    [period, isLoading, error],
+    () => ({ period, isLoading, error, refresh }),
+    [period, isLoading, error, refresh],
   )
 
   return (

@@ -366,6 +366,16 @@ Backend Gateway mengimplementasikan arsitektur dual-tier: rute kanonik versi mod
 
 ---
 
+## Aturan Periode Akademik, Semester Otomatis, dan Ketersediaan MK (WAJIB)
+
+1. **Satu sumber periode aktif**: `academic_periods` dengan tepat satu baris `is_active=true`. Admin mengatur semester aktif lewat aktivasi periode atau `PATCH /api/v1/admin/academic-periods/{period_id}` (field `term` dan `is_pre_krs`). Jangan hardcode semester atau paritas ganjil/genap di komponen UI.
+2. **Semester aktif mahasiswa dihitung otomatis** dari `student_profiles.admission_year` dan periode akademik aktif memakai `derive_current_semester()` di `backend/academics.py` (`base = (academic_year_start - admission_year) * 2`; tambah 1 bila term `ganjil`, 0 bila `genap`, clamp 1..14). Contoh: angkatan 2023 pada TA 2026/2027 = semester 7 saat ganjil atau semester 6 saat genap. Semua respons backend (`auth/me`, login, dashboard, admin accounts, chat) wajib memakai nilai turunan ini; jangan hanya membaca `student_profiles.current_semester` yang bisa basi.
+3. **Ketersediaan MK universal**: default mata kuliah yang dibuka mengikuti term periode aktif (ganjil membuka MK paritas odd, genap membuka MK paritas even). Saat `is_pre_krs=true`, paritas dibalik: MK semester berikutnya dibuka dan MK semester aktif ditutup agar mahasiswa dapat menyiapkan rencana. Aturan ini dipakai bersama oleh Course Finder, Schedule Builder, dan tampilan ketersediaan PJ lewat `availabilityTermOf()` di frontend dan `availability_term()` di backend. MK Pilihan tetap memerlukan kuorum survei.
+4. **Notifikasi global**: setiap pergantian periode aktif, perubahan `term` periode aktif, atau perubahan `is_pre_krs` wajib membuat notifikasi untuk semua pengguna (`notify_all` di `notification_service.py`) dan menyinkronkan ulang `current_semester` seluruh mahasiswa (`sync_student_semesters`).
+5. **Kontrak respons**: `GET /api/v1/academic-periods/current` mengembalikan `term`, `is_pre_krs`, `availability_term`, dan `semester_number`; frontend wajib memakai `AcademicPeriodProvider` dan helper domain, bukan aturan paritas lokal per halaman.
+
+---
+
 ## Database Baseline — V2.1 RC1
 
 `database/schema_v2_1_rc1.sql` adalah canonical baseline PostgreSQL 16+ formal (38 tabel — 36 baseline + 2 tabel polling —, 26 fungsi PL/pgSQL, 44 trigger, 2 views, lulus 97/97 static audit checks di `docs/database/SCHEMA_VALIDATION_V2_1_RC1.md`). `docs/database/DATABASE_SCHEMA_V2_1_RC1.md` adalah design record utamanya, sedangkan `RANCANGAN DIAGRAM AWAL.sql` & `SCHEMA_REVIEW.md` dipertahankan sebagai arsip v2.

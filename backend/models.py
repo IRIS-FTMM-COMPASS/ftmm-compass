@@ -287,6 +287,9 @@ class AcademicPeriod(Base):
     start_date: Mapped[Optional[datetime]] = mapped_column(Date, nullable=True)
     end_date: Mapped[Optional[datetime]] = mapped_column(Date, nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    is_pre_krs: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

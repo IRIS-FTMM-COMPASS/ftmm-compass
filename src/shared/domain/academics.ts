@@ -25,3 +25,35 @@ export function parityOfSemester(semester: number): "odd" | "even" {
 export function termOfSemester(semester: number): AcademicTerm {
   return isOddSemester(semester) ? "ganjil" : "genap"
 }
+
+export function semesterMatchesTerm(
+  semester: number,
+  term: AcademicTerm | null | undefined,
+): boolean {
+  return !term || termOfSemester(semester) === term
+}
+
+export interface AcademicTermSource {
+  term: string
+  is_pre_krs?: boolean | null
+  availability_term?: string | null
+}
+
+/**
+ * Term yang mata kuliahnya dibuka. Saat masa pra-KRS, paritas dibalik agar
+ * mahasiswa dapat menyiapkan rencana semester berikutnya.
+ */
+export function availabilityTermOf(
+  period: AcademicTermSource | null | undefined,
+): AcademicTerm | null {
+  if (!period) return null
+  if (
+    period.availability_term === "ganjil" ||
+    period.availability_term === "genap"
+  ) {
+    return period.availability_term
+  }
+  if (period.term !== "ganjil" && period.term !== "genap") return null
+  if (!period.is_pre_krs) return period.term
+  return period.term === "ganjil" ? "genap" : "ganjil"
+}

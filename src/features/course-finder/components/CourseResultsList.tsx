@@ -1,6 +1,6 @@
 import { BookOpen, CheckCircle2, Edit3 } from "lucide-react"
 import type { AuthUser } from "@/features/auth/authService"
-import type { PollingPeriod } from "@/features/polling/pollingService"
+import type { AcademicTerm } from "@/shared/domain/academics"
 import { isCourseOpenThisSemester } from "@/shared/domain/course"
 import type { Course } from "@/shared/domain/models"
 import StatusLabel from "@/shared/ui/StatusLabel"
@@ -12,7 +12,8 @@ interface CourseResultsListProps {
   currentUser: AuthUser | null
   onEditCourse: (course: Course) => void
   votesFor: (course: Course) => number
-  pollingPeriod: PollingPeriod | null
+  effectiveTerm: AcademicTerm | null
+  minQuorum: number
   addedCourseIds: Set<string>
 }
 
@@ -29,7 +30,9 @@ export default function CourseResultsList({
 
   votesFor,
 
-  pollingPeriod,
+  effectiveTerm,
+
+  minQuorum,
 
   addedCourseIds,
 }: CourseResultsListProps) {
@@ -49,8 +52,9 @@ export default function CourseResultsList({
           {filtered.map((course) => {
             const isOpen = isCourseOpenThisSemester(
               course,
-              pollingPeriod,
+              effectiveTerm,
               votesFor(course),
+              minQuorum,
             )
 
             return (

@@ -8,6 +8,7 @@ import {
 } from "@/features/degree-planner/services/classSectionService"
 import PlannerHeader from "@/features/degree-planner/components/PlannerHeader"
 import { usePolling } from "@/features/polling/polling"
+import { useAcademicPeriod } from "@/shared/academic-period/academic"
 import { ApiError } from "@/shared/api/client"
 import type { ClassSection, Course } from "@/shared/domain/models"
 import { formatTime, TIMETABLE_DAYS } from "@/shared/domain/models"
@@ -33,7 +34,7 @@ import {
   type BuilderCartItem,
   type BuilderWorkspace,
 } from "./builder"
-import { parityOfSemester } from "@/shared/domain/academics"
+import { availabilityTermOf, parityOfSemester } from "@/shared/domain/academics"
 import CartItemCard from "./components/CartItemCard"
 import CataloguePanel from "./components/CataloguePanel"
 
@@ -49,6 +50,8 @@ export default function ScheduleBuilderPage({
   const { user } = useSession()
   const userId = user?.user_id ?? "anon"
   const { period: pollingPeriod, demand, loadDemand } = usePolling()
+  const { period: academicPeriod } = useAcademicPeriod()
+  const effectiveTerm = availabilityTermOf(academicPeriod)
 
   const [workspace, setWorkspace] = useState<BuilderWorkspace>(() =>
     loadBuilderWorkspace(userId),
@@ -157,13 +160,14 @@ export default function ScheduleBuilderPage({
           .filter((course) =>
             isCourseOpenThisSemester(
               course,
-              pollingPeriod,
+              effectiveTerm,
               demandStats[course.code || course.id] ?? 0,
+              pollingPeriod?.min_quorum ?? 0,
             ),
           )
           .map((course) => course.code || course.id),
       ),
-    [courses, pollingPeriod, demandStats],
+    [courses, effectiveTerm, pollingPeriod, demandStats],
   )
 
   useEffect(() => {

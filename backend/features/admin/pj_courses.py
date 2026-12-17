@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from academics import availability_term
 from api.errors import error_response
 from audit import record_admin_action
 from auth import get_current_user
@@ -432,6 +433,14 @@ async def get_course_availability(
             "current_term": current_academic.term if current_academic else None,
             "current_semester_number": (
                 current_academic.semester_number if current_academic else None
+            ),
+            "is_pre_krs": bool(current_academic.is_pre_krs) if current_academic else False,
+            "availability_term": (
+                availability_term(
+                    current_academic.term, bool(current_academic.is_pre_krs)
+                )
+                if current_academic
+                else None
             ),
         },
     }

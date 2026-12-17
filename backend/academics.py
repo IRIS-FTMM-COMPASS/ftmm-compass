@@ -48,6 +48,25 @@ def term_of(semester: int) -> str:
     return "ganjil" if semester % 2 == 1 else "genap"
 
 
+def derive_current_semester(
+    admission_year: int, academic_year_start: int, term: str | None
+) -> int:
+    """Semester aktif mahasiswa dari angkatan dan periode akademik aktif."""
+    base = (academic_year_start - admission_year) * 2
+    offset = 1 if str(term or "").strip().lower() == "ganjil" else 0
+    return max(1, min(14, base + offset))
+
+
+def availability_term(term: str | None, is_pre_krs: bool = False) -> str | None:
+    """Term MK yang dibuka; masa pra-KRS membuka term semester berikutnya."""
+    normalized = str(term or "").strip().lower()
+    if normalized not in ("ganjil", "genap"):
+        return None
+    if not is_pre_krs:
+        return normalized
+    return "genap" if normalized == "ganjil" else "ganjil"
+
+
 def grade_points(grade: str | None) -> float:
     """Poin mutu untuk nilai huruf; nilai tak dikenal dianggap 0 (bukan A)."""
     return GRADE_POINTS.get((grade or "").strip().upper(), 0.0)
@@ -97,6 +116,8 @@ def period_payload(
     end_date: date | None,
     today: date,
     semester_number: int | None = None,
+    is_pre_krs: bool = False,
+    open_term: str | None = None,
 ) -> dict:
     start = start_date or semester_start(academic_year_start, term)
     end = end_date or semester_end(academic_year_start, term)
@@ -118,4 +139,10 @@ def period_payload(
         "end_date": end,
         "first_week_monday": first_monday(start),
         "semester_weeks": SEMESTER_WEEKS,
+        "is_pre_krs": bool(is_pre_krs),
+        "availability_term": (
+            open_term
+            if open_term is not None
+            else availability_term(term, bool(is_pre_krs))
+        ),
     }

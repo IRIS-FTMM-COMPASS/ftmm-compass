@@ -11,6 +11,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from academics import TOTAL_SKS_FOR_GRADUATION, grade_points, max_sks_from_ips
+from features.academic_periods.service import (
+    get_active_academic_period,
+    semester_for_profile,
+)
 from features.scheduling.services.schedule_reads import ensure_program_statuses
 from auth import get_current_user
 from database import get_db
@@ -548,6 +552,7 @@ async def get_dashboard_me(
                 .where(StudentProfileModel.user_id == current_user.user_id)
             )
         ).scalars().first()
+        active_period = await get_active_academic_period(db)
 
         records = (
             await db.execute(
@@ -643,7 +648,9 @@ async def get_dashboard_me(
             )
             if sks_completed
             else 0.0,
-            current_semester=profile.current_semester if profile else 1,
+            current_semester=(
+                semester_for_profile(profile, active_period) if profile else 1
+            ),
             courses_planned=courses_planned,
             sks_planned=sks_planned,
             gpa=gpa,

@@ -8,7 +8,12 @@ import sys
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import selectinload
 
-from academics import current_period, semester_end, semester_start
+from academics import (
+    current_period,
+    derive_current_semester,
+    semester_end,
+    semester_start,
+)
 from auth import get_password_hash
 from catalog import get_all_courses, prodi_code, refresh_from_db
 from database import AsyncSessionLocal
@@ -685,6 +690,9 @@ async def seed_data():
             existing.is_active = False
         active_period = period_map[f"{current_year}_{current_term}"]
         active_period.is_active = True
+        active_cohort_semester = derive_current_semester(
+            2023, active_period.academic_year_start, active_period.term
+        )
 
         print("\n[SEED 3/8] Checking and seeding Test Users...")
 
@@ -731,7 +739,7 @@ async def seed_data():
                 study_program_id=tsd_prodi.study_program_id,
                 student_number="164231001",
                 admission_year=2023,
-                current_semester=3,
+                current_semester=active_cohort_semester,
             )
             session.add(profile)
             print(f"  [CREATED] Mahasiswa user: {mhs_email} with NIM 164231001")
@@ -744,9 +752,11 @@ async def seed_data():
                     study_program_id=tsd_prodi.study_program_id,
                     student_number="164231001",
                     admission_year=2023,
-                    current_semester=3,
+                    current_semester=active_cohort_semester,
                 )
                 session.add(profile)
+            else:
+                mhs_user.student_profile.current_semester = active_cohort_semester
             print(f"  [EXISTS] Mahasiswa user: {mhs_email}")
 
         demo_students = [
@@ -780,7 +790,7 @@ async def seed_data():
                         study_program_id=prodi_map[code].study_program_id,
                         student_number=nim,
                         admission_year=2023,
-                        current_semester=3,
+                        current_semester=active_cohort_semester,
                     )
                 )
                 print(f"  [CREATED] Mahasiswa user: {demo_email} with NIM {nim}")
@@ -796,8 +806,12 @@ async def seed_data():
                             study_program_id=prodi_map[code].study_program_id,
                             student_number=nim,
                             admission_year=2023,
-                            current_semester=3,
+                            current_semester=active_cohort_semester,
                         )
+                    )
+                else:
+                    demo_user.student_profile.current_semester = (
+                        active_cohort_semester
                     )
                 print(f"  [EXISTS] Mahasiswa user: {demo_email}")
 
@@ -1894,7 +1908,12 @@ async def seed_data():
         )
         if (target_semester % 2 == 1) != (target_parity == "odd"):
             target_semester += 1
-        voter_semester = target_semester - 1
+        voter_admission_year = today.year - 2
+        voter_semester = derive_current_semester(
+            voter_admission_year,
+            active_period.academic_year_start,
+            active_period.term,
+        )
         max_votes = max(1, int(polling_period.max_votes_per_student or 3))
 
         await refresh_from_db(session)
@@ -1936,7 +1955,7 @@ async def seed_data():
                         user_id=vu.user_id,
                         study_program_id=prodi.study_program_id,
                         student_number=f"VOTER{i:04d}",
-                        admission_year=today.year - 2,
+                        admission_year=voter_admission_year,
                         current_semester=voter_semester,
                     )
                 )
@@ -1948,7 +1967,7 @@ async def seed_data():
                             user_id=vu.user_id,
                             study_program_id=prodi.study_program_id,
                             student_number=f"VOTER{i:04d}",
-                            admission_year=today.year - 2,
+                            admission_year=voter_admission_year,
                             current_semester=voter_semester,
                         )
                     )

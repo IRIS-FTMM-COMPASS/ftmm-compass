@@ -29,7 +29,7 @@ class StudentProfile(BaseModel):
         None, description="Nama program studi resmi FTMM (e.g. Rekayasa Perangkat Lunak, Teknologi Sains Data)"
     )
     semester_saat_ini: Optional[int] = Field(
-        None, ge=1, le=8, description="Semester yang sedang ditempuh mahasiswa (1-8)"
+        None, ge=1, le=14, description="Semester yang sedang ditempuh mahasiswa (1-14)"
     )
     riwayat_matkul_lulus: List[str] = Field(
         default_factory=list, description="Daftar nama atau kode mata kuliah yang sudah lulus"
@@ -482,6 +482,15 @@ class AcademicPeriodResponse(BaseModel):
     first_week_monday: date
     semester_weeks: int
     semester_number: Optional[int] = None
+    is_pre_krs: bool = False
+    availability_term: Optional[Literal["ganjil", "genap"]] = None
+
+
+class AcademicPeriodUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    term: Optional[Literal["ganjil", "genap"]] = None
+    is_pre_krs: Optional[bool] = None
 
 
 class StudentDashboardStats(BaseModel):

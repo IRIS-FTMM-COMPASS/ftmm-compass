@@ -3,8 +3,8 @@ import {
   getProdiAbbreviation,
   isCourseOpenThisSemester,
 } from "@/shared/domain/course"
+import type { AcademicTerm } from "@/shared/domain/academics"
 import type { Course } from "@/shared/domain/models"
-import type { PollingPeriod } from "@/features/polling/pollingService"
 
 type CourseTypeFilter = "all" | "Wajib" | "Pilihan"
 type AvailabilityFilter = "all" | "open" | "closed"
@@ -14,7 +14,8 @@ interface UseCourseFiltersArgs {
   catalogCourses: Course[]
   programs: string[]
   demandStats: Record<string, number>
-  pollingPeriod: PollingPeriod | null
+  effectiveTerm: AcademicTerm | null
+  minQuorum: number
 }
 
 export interface CourseFiltersReturn {
@@ -44,7 +45,8 @@ export function useCourseFilters({
   catalogCourses,
   programs,
   demandStats,
-  pollingPeriod,
+  effectiveTerm,
+  minQuorum,
 }: UseCourseFiltersArgs) {
   const [searchQuery, setSearchQuery] = useState("")
   const [selectedType, setSelectedType] = useState<CourseTypeFilter>("all")
@@ -101,8 +103,9 @@ export function useCourseFilters({
 
       const isCourseOpen = isCourseOpenThisSemester(
         c,
-        pollingPeriod,
+        effectiveTerm,
         votesFor(c),
+        minQuorum,
       )
 
       const matchesAvailability =
@@ -146,7 +149,8 @@ export function useCourseFilters({
     selectedCredits,
     selectedCategory,
     demandStats,
-    pollingPeriod,
+    effectiveTerm,
+    minQuorum,
   ])
 
   const hasActiveFilters =

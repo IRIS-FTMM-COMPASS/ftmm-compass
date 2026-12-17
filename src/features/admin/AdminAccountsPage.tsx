@@ -1010,22 +1010,15 @@ export default function AdminAccountsPage() {
                                   htmlFor={`identity-semester-${account.user_id}`}
                                   className="block text-xs font-semibold text-foreground"
                                 >
-                                  Semester aktif *
+                                  Semester aktif (otomatis)
                                 </label>
                                 <input
                                   id={`identity-semester-${account.user_id}`}
-                                  type="number"
-                                  min={1}
-                                  max={14}
-                                  required
+                                  type="text"
+                                  inputMode="numeric"
+                                  readOnly
                                   value={identityForm.current_semester}
-                                  onChange={(event) =>
-                                    setIdentityForm((previous) => ({
-                                      ...previous,
-
-                                      current_semester: event.target.value,
-                                    }))
-                                  }
+                                  aria-readonly="true"
                                   aria-invalid={Boolean(
                                     fieldError(
                                       identityError,
@@ -1033,7 +1026,10 @@ export default function AdminAccountsPage() {
                                       "current_semester",
                                     ),
                                   )}
-                                  className={ADMIN_INPUT_CLASS}
+                                  className={cn(
+                                    ADMIN_INPUT_CLASS,
+                                    "cursor-not-allowed bg-background",
+                                  )}
                                 />
                                 <AdminFieldMessage
                                   message={fieldError(

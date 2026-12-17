@@ -1,16 +1,26 @@
 import { useEffect, useState } from "react"
 import { RefreshCw } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
+import { useAcademicPeriod } from "@/shared/academic-period/academic"
 import { cn } from "@/shared/utils"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import {
   schedulingService,
+  type AcademicPeriodUpdatePayload,
   type AdminAcademicPeriodItem,
 } from "../schedulingService"
 
 const buttonClass =
   "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+
+const segmentClass = (active: boolean) =>
+  cn(
+    "inline-flex min-h-9 items-center justify-center rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer",
+    active
+      ? "brand-gradient text-white"
+      : "text-muted hover:bg-accent hover:text-navy",
+  )
 
 function periodLabel(period: AdminAcademicPeriodItem): string {
   const term = period.term
@@ -19,14 +29,32 @@ function periodLabel(period: AdminAcademicPeriodItem): string {
   return `${period.academic_year_start}/${period.academic_year_start + 1} ${term}`.trim()
 }
 
+function termLabel(term: string): string {
+  return term.charAt(0).toUpperCase() + term.slice(1)
+}
+
+function oppositeTerm(term: string): "ganjil" | "genap" {
+  return term === "genap" ? "ganjil" : "genap"
+}
+
+interface PendingPeriodUpdate {
+  period: AdminAcademicPeriodItem
+  payload: AcademicPeriodUpdatePayload
+}
+
 export default function AcademicPeriodPanel() {
+  const { refresh: refreshAcademicPeriod } = useAcademicPeriod()
   const [periods, setPeriods] = useState<AdminAcademicPeriodItem[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
   const [target, setTarget] = useState<AdminAcademicPeriodItem | null>(null)
+  const [pendingUpdate, setPendingUpdate] =
+    useState<PendingPeriodUpdate | null>(null)
   const [isActivating, setIsActivating] = useState(false)
+  const [isUpdating, setIsUpdating] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [updateError, setUpdateError] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
@@ -51,6 +79,21 @@ export default function AcademicPeriodPanel() {
     }
   }, [reloadKey])
 
+  const applyUpdatedPeriod = (updated: AdminAcademicPeriodItem) => {
+    setPeriods((previous) =>
+      previous.map((period) => {
+        if (period.academic_period_id === updated.academic_period_id) {
+          return updated
+        }
+        if (updated.is_active && period.is_active) {
+          return { ...period, is_active: false, is_pre_krs: false }
+        }
+        return period
+      }),
+    )
+    refreshAcademicPeriod()
+  }
+
   const handleActivate = async () => {
     if (!target || isActivating) return
     setIsActivating(true)
@@ -61,13 +104,7 @@ export default function AcademicPeriodPanel() {
           target.academic_period_id,
         )
       ).data
-      setPeriods((previous) =>
-        previous.map((period) =>
-          period.academic_period_id === updated.academic_period_id
-            ? updated
-            : { ...period, is_active: false },
-        ),
-      )
+      applyUpdatedPeriod(updated)
       setTarget(null)
     } catch (cause) {
       setActionError(apiErrorMessage(cause, "Periode aktif gagal diubah."))
@@ -86,7 +123,8 @@ export default function AcademicPeriodPanel() {
           Periode Akademik Aktif
         </h2>
         <p className="mt-1 text-sm text-muted">
-          Periode aktif menentukan semester berjalan untuk seluruh aplikasi.
+          Periode aktif menentukan semester berjalan dan ketersediaan mata
+          kuliah untuk seluruh aplikasi.
         </p>
       </div>
 
@@ -155,7 +193,9 @@ export default function AcademicPeriodPanel() {
           body={
             <p className="text-sm text-muted">
               Periode <strong>{periodLabel(target)}</strong> akan menjadi
-              periode akademik aktif untuk seluruh aplikasi.
+              periode akademik aktif untuk seluruh aplikasi. Semester aktif
+              mahasiswa disesuaikan otomatis dan semua pengguna menerima
+              notifikasi.
             </p>
           }
           confirmLabel="Jadikan aktif"
@@ -163,6 +203,18 @@ export default function AcademicPeriodPanel() {
           errorMessage={actionError}
           onCancel={() => setTarget(null)}
           onConfirm={() => void handleActivate()}
+        />
+      )}
+
+      {pendingUpdate && confirmCopy && (
+        <ConfirmDialog
+          title={confirmCopy.title}
+          body={confirmCopy.body}
+          confirmLabel={confirmCopy.confirmLabel}
+          busy={isUpdating}
+          errorMessage={updateError}
+          onCancel={() => setPendingUpdate(null)}
+          onConfirm={() => void handlePeriodUpdate()}
         />
       )}
     </section>

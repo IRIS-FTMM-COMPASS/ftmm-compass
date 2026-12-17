@@ -83,11 +83,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
           </button>
         </div>
       )}
-      <DashboardStats
-        dashboardData={dashboardData}
-        pollingPeriod={pollingPeriod}
-        period={period}
-      />
+      <DashboardStats dashboardData={dashboardData} period={period} />
       {user?.role === "student" && pollingError && (
         <div
           role="status"
