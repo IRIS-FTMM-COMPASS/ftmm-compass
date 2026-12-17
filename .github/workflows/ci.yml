@@ -186,7 +186,6 @@ jobs:
     name: End-to-End Tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    needs: [frontend]
     services:
       postgres:
         image: postgres:16-alpine
@@ -275,7 +274,6 @@ jobs:
     name: Docker Image Build Guard
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    needs: [frontend, backend, database]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
