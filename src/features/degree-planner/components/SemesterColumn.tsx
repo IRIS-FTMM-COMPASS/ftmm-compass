@@ -6,27 +6,19 @@ import StatusLabel from "@/shared/ui/StatusLabel"
 import {
   PlacedCourse,
   SemesterState,
+  courseKey,
   isCompleted,
 } from "@/features/degree-planner/types"
 
+// Tiga warna lama yang dipakai semester 1, 3, dan 6; diulang tiap tiga semester.
 const SEMESTER_CARD_PALETTE = [
   "bg-teal-100 text-teal-700 border-teal-500/40",
-  "bg-cyan-100 text-navy border-cyan-400/50",
   "bg-sky-100 text-navy border-sky-400/40",
-  "bg-teal/20 text-navy border-teal/50",
-  "bg-blue-100 text-navy border-blue-500/40",
   "bg-blue-50 text-navy border-blue-500/30",
-  "bg-navy/5 text-navy border-navy/20",
-  "bg-navy/8 text-navy border-navy/25",
-  "bg-navy/10 text-navy border-navy/30",
-  "bg-navy/10 text-navy border-navy/40",
 ] as const
 
 function semesterCardPalette(semester: number): string {
-  const index = Math.min(
-    SEMESTER_CARD_PALETTE.length - 1,
-    Math.max(0, semester - 1),
-  )
+  const index = ((Math.max(1, Math.trunc(semester)) - 1) % 3) as 0 | 1 | 2
   return SEMESTER_CARD_PALETTE[index]
 }
 
@@ -140,14 +132,15 @@ export function PlannerCourseCard({
         {!completed && (
           <button
             type="button"
+            onKeyDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation()
 
-              onDelete(course.id, sem)
+              onDelete(courseKey(course), sem)
             }}
             title="Hapus dari rencana semester"
             aria-label={`Hapus ${course.name} dari semester ${sem}`}
-            className="-mr-1 -mt-1 z-10 inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100"
+            className="-mr-1 -mt-1 z-10 inline-flex min-h-8 min-w-8 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-danger/10 hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
             <X className="h-3.5 w-3.5" />
           </button>

@@ -342,12 +342,13 @@ ikon `LogOut` tanpa teks `Keluar` (`min-h-9 min-w-11`, pil, hover merah pudar).
     label status `Dibuka`/`Ditutup` memakai `StatusLabel` success/neutral di kanan
     atas, dan footer meta terpisah border tipis berisi `Semester X` serta `X SKS`.
   - **Kartu Degree Planner (pastel):** kartu mata kuliah di kolom semester dan
-    Bank Matkul Pilihan memakai palet pastel yang sama dengan kartu Schedule
-    Builder, tetapi warna ditentukan seragam per semester (semester 1 teal,
-    semester 2 cyan, lalu bergradasi bertahap ke navy pada semester akhir);
-    Bank Matkul Pilihan mengikuti warna semester kurikulum mata kuliah. Kartu di
-    kolom semester memakai handle drag, tombol hapus ikon, serta label `Lulus`
-    success untuk MK yang sudah lulus.
+    Bank Matkul Pilihan memakai 3 warna lama dari semester 1, 3, dan 6
+    (`bg-teal-100`, `bg-sky-100`, `bg-blue-50`) yang diulang bergiliran tiap
+    tiga semester mulai semester 1; Bank Matkul Pilihan mengikuti warna
+    semester kurikulum mata kuliah. Kartu di kolom semester memakai handle
+    drag, tombol hapus silang yang selalu terlihat dan menghapus MK dari plan
+    berdasarkan kode/ID, serta label `Lulus` success untuk MK yang sudah
+    lulus.
   - **Kartu Course Finder:** mengikuti pola kartu Kelola MK — kode mono navy bold,
     nama semibold foreground, pill status Dibuka/Ditutup di kanan atas, pill
     tipe netral lembut (`StatusLabel` neutral) disertai label cakupan (§5.5),
@@ -504,10 +505,11 @@ halaman, header ikut ter-scroll bersama konten.
   netral dan berubah `danger` (merah) bila melebihi batas SKS. Kolom semester
   tidak menampilkan label ganjil/genap; kolom kosong hanya menampilkan tombol
   `Tambah Mata Kuliah`. Di atas papan tersedia keterangan `Jumlah SKS
-  direncanakan` berukuran `text-base` (huruf d lowercase) dengan
-  `StatusLabel` `X/Y SKS` (`Y` = batas minimal lulus prodi: 144 untuk TSD, RN,
-  TE dan 145 untuk TI, TRKB) serta tombol `Tambah Semester` hingga maksimal 14
-  semester; tombol `Validasi Rencana Studi` sudah dihapus.
+  Direncanakan` berukuran `text-base` dengan `StatusLabel` `X/Y SKS` (`Y` =
+  batas minimal lulus prodi: 144 untuk TSD, RN, TE dan 145 untuk TI, TRKB)
+  yang memakai varian `success` (hijau) saat `X >= Y`, varian `info` sebelum
+  memenuhi syarat, serta tombol `Tambah Semester` hingga maksimal 14 semester;
+  tombol `Validasi Rencana Studi` sudah dihapus.
 - Draft baru dan draft default pertama otomatis diisi MK `Wajib` program studi
   mahasiswa pada semester kurikulumnya (satu jenis agama dipilih otomatis dan
   dapat diganti/dihapus pengguna). Tombol `Reset` membuka dialog konfirmasi

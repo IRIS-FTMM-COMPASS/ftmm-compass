@@ -646,11 +646,11 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
     showDragWarning(null)
   }
 
-  const deleteCourse = (courseId: string, sem: number) => {
+  const deleteCourse = (targetKey: string, sem: number) => {
     setPlan((prev) => ({
       ...prev,
 
-      [sem]: (prev[sem] || []).filter((c) => c.id !== courseId),
+      [sem]: (prev[sem] || []).filter((c) => courseKey(c) !== targetKey),
     }))
   }
 
@@ -713,9 +713,11 @@ export default function DegreePlanner({ onNavigate }: DegreePlannerProps) {
       <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-base font-semibold text-navy">
-            Jumlah SKS direncanakan
+            Jumlah SKS Direncanakan
           </span>
-          <StatusLabel variant="info">
+          <StatusLabel
+            variant={totalPlannedSks >= minGraduationSks ? "success" : "info"}
+          >
             {totalPlannedSks}/{minGraduationSks} SKS
           </StatusLabel>
         </div>
