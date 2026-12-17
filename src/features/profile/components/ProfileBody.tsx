@@ -155,7 +155,6 @@ export default function ProfileBody({
             <p className="mt-1 text-xs text-muted">{period?.label ?? "—"}</p>
           </div>
         </div>
-
       </section>
     )
   }

@@ -223,8 +223,13 @@ export default function PollingPanel({
               <span className="text-muted block text-xs">
                 Total Mahasiswa Partisipan
               </span>
-              <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent block mt-0.5">
-                {demandAnalytics?.total_students_voted || 0}
+              <span className="mt-0.5 flex items-baseline gap-1">
+                <span className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
+                  {demandAnalytics?.total_students_voted || 0}
+                </span>
+                <span className="text-xs font-medium text-muted">
+                  Mahasiswa
+                </span>
               </span>
             </div>
             <div className="p-3 rounded-xl bg-background border border-border">

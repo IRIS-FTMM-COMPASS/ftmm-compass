@@ -704,6 +704,23 @@ export const schedulingService = {
     return apiFetch(`${SCHEDULING_BASE}/my-pjmk`, { auth: true })
   },
 
+  getMyPjmkDetail(curriculumCourseId: string): Promise<{ data: MyPjmkDetail }> {
+    return apiFetch(
+      `${SCHEDULING_BASE}/my-pjmk/${encodeURIComponent(curriculumCourseId)}`,
+      { auth: true },
+    )
+  },
+
+  saveMyPjmkMeetings(
+    curriculumCourseId: string,
+    classes: PjmkClassMeetingsUpdateInput[],
+  ): Promise<{ data: MyPjmkDetail }> {
+    return apiFetch(
+      `${SCHEDULING_BASE}/my-pjmk/${encodeURIComponent(curriculumCourseId)}/meetings`,
+      { method: "PUT", body: { classes }, auth: true },
+    )
+  },
+
   listInstructorReferences(
     params: InstructorReferenceListParams,
   ): Promise<InstructorReferenceResponse[]> {
