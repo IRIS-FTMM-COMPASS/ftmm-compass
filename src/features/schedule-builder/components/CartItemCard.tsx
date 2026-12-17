@@ -157,13 +157,9 @@ export default function CartItemCard({
       {parityWarning && (
         <p
           id={`sb-parity-warning-${item.courseId}`}
-          className="flex items-start gap-1.5 rounded-lg bg-warning-bg px-2.5 py-1.5 text-[11px] font-medium leading-snug text-warning"
+          className="rounded-lg bg-danger/10 px-2.5 py-1.5 text-[11px] font-medium leading-snug text-danger"
         >
-          <AlertTriangle
-            className="mt-0.5 h-3.5 w-3.5 shrink-0"
-            aria-hidden="true"
-          />
-          <span>{parityWarning}</span>
+          {parityWarning}
         </p>
       )}
     </div>

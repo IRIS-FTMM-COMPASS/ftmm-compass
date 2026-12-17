@@ -21,7 +21,7 @@ import {
 
 const LEGACY_KEY = "ftmm_compass_degree_drafts_v2"
 
-const DEFAULT_NAME = "Draft 1"
+const DEFAULT_NAME = "Rencana Studi 1"
 const SAVE_DELAY_MS = 500
 
 interface LegacyCourse {
@@ -696,7 +696,7 @@ async function migrateLegacy(
       }
     }
     const created = await createWithName(
-      draft.name || `Draft ${index + 1}`,
+      draft.name || `Rencana Studi ${index + 1}`,
       items,
     )
     if (

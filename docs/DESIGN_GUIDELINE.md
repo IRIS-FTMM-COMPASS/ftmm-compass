@@ -592,7 +592,12 @@ halaman, header ikut ter-scroll bersama konten.
   ditambahkan dalam keadaan tidak dicentang selama paritas lawan masih aktif;
   `normalizeParityEnabled` merapikan data lama yang memiliki dua paritas
   aktif. Header panel kiri berjudul `MK Dipilih` dengan `StatusLabel` total
-  SKS; tombol daftar berlabel `Sudah Dipilih`.
+  SKS; tombol daftar berlabel `Sudah Dipilih`. Draft lokal Schedule Builder
+  memakai nama default `Jadwal Semester 1`, `Jadwal Semester 2`, dst.; draft
+  server Degree Planner memakai `Rencana Studi 1`, `Rencana Studi 2`, dst.
+  Warning paritas semester tampil merah tanpa ikon (`bg-danger/10`
+  `text-danger`) dengan teks `Mata kuliah ini tidak dibuka bersamaan dengan
+  mata kuliah yang sudah dipilih.`
 
 ### 5.13 Panel notifikasi
 

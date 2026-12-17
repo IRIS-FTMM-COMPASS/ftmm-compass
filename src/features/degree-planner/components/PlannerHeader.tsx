@@ -36,6 +36,7 @@ interface PlannerHeaderProps {
   activeDraftId?: string
   title?: string
   storage?: "server" | "perangkat"
+  draftNamePrefix?: string
   onSwitchDraft?: (draftId: string) => void
   onCreateDraft?: (name: string) => void
   onRenameDraft?: (name: string) => void
@@ -61,6 +62,7 @@ export default function PlannerHeader({
   activeDraftId,
   title = "Skenario Rencana Studi",
   storage = "server",
+  draftNamePrefix = "Rencana Studi",
   onSwitchDraft,
   onCreateDraft,
   onRenameDraft,
@@ -80,6 +82,17 @@ export default function PlannerHeader({
 
   onRetrySave,
 }: PlannerHeaderProps) {
+  const nextDraftName = (): string => {
+    const prefix = draftNamePrefix.trim() || "Rencana Studi"
+    const escaped = prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+    const pattern = new RegExp(`^${escaped} (\\d+)$`)
+    const highest = (drafts ?? []).reduce((max, draft) => {
+      const match = pattern.exec(draft.name.trim())
+      return match ? Math.max(max, Number(match[1])) : max
+    }, 0)
+    return `${prefix} ${Math.max(highest, drafts?.length ?? 0) + 1}`
+  }
+
   const savedLabel = lastSaved
     ? `Tersimpan ${lastSaved.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })}`
     : storage === "perangkat"
@@ -188,7 +201,7 @@ export default function PlannerHeader({
                     onClick={() => {
                       const current =
                         drafts.find((draft) => draft.id === activeDraftId)
-                          ?.name || "Draft 1"
+                          ?.name || `${draftNamePrefix} 1`
                       const name = window.prompt(
                         "Ganti nama skenario / draft:",
                         current,
@@ -292,8 +305,7 @@ export default function PlannerHeader({
                   onClick={() => {
                     const name = window.prompt(
                       "Nama skenario / draft baru:",
-
-                      `Draft ${(drafts?.length || 0) + 1}`,
+                      nextDraftName(),
                     )
 
                     if (name && name.trim()) {

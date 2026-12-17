@@ -298,7 +298,7 @@ export function createBuilderDraft(
       : `draft-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   return {
     id,
-    name: name.trim() || "Draft 1",
+    name: name.trim() || "Jadwal Semester 1",
     items: normalizeParityEnabled(items),
     updatedAt: new Date().toISOString(),
   }
@@ -317,15 +317,23 @@ export function loadBuilderWorkspace(userId: string): BuilderWorkspace {
                 typeof draft.id === "string" &&
                 typeof draft.name === "string",
             )
-            .map((draft) => ({
-              id: draft.id,
-              name: draft.name.trim() || "Draft 1",
-              items: normalizeCartItems(draft.items),
-              updatedAt:
-                typeof draft.updatedAt === "string"
-                  ? draft.updatedAt
-                  : new Date().toISOString(),
-            }))
+            .map((draft, index) => {
+              const trimmed = draft.name.trim()
+              const legacy = /^Draft (\d+)$/.exec(trimmed)
+              return {
+                id: draft.id,
+                name: trimmed
+                  ? legacy
+                    ? `Jadwal Semester ${legacy[1]}`
+                    : trimmed
+                  : `Jadwal Semester ${index + 1}`,
+                items: normalizeCartItems(draft.items),
+                updatedAt:
+                  typeof draft.updatedAt === "string"
+                    ? draft.updatedAt
+                    : new Date().toISOString(),
+              }
+            })
         : []
       if (drafts.length > 0) {
         const activeDraftId = drafts.some(
@@ -341,7 +349,7 @@ export function loadBuilderWorkspace(userId: string): BuilderWorkspace {
   }
 
   const legacy = loadBuilderCart(userId)
-  const draft = createBuilderDraft("Draft 1", legacy)
+  const draft = createBuilderDraft("Jadwal Semester 1", legacy)
   return { activeDraftId: draft.id, drafts: [draft] }
 }
 

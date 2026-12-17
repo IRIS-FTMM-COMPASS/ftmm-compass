@@ -375,6 +375,7 @@ export default function ScheduleBuilderPage({
       <PlannerHeader
         title="Skenario Rencana Jadwal Kuliah"
         storage="perangkat"
+        draftNamePrefix="Jadwal Semester"
         dragging={null}
         drafts={drafts}
         activeDraftId={activeDraftId}
@@ -450,17 +451,10 @@ export default function ScheduleBuilderPage({
               <div className="space-y-3">
                 {cart.map((item) => {
                   const itemParity = parityOfSemester(item.semester)
-                  const blockedParity =
+                  const parityWarning =
                     activeParity && activeParity !== itemParity
-                      ? activeParity
+                      ? "Mata kuliah ini tidak dibuka bersamaan dengan mata kuliah yang sudah dipilih."
                       : null
-                  const parityWarning = blockedParity
-                    ? `Tidak bisa dimasukkan ke jadwal karena MK semester ${
-                        blockedParity === "odd" ? "ganjil" : "genap"
-                      } sudah dicentang. Nonaktifkan MK semester ${
-                        blockedParity === "odd" ? "ganjil" : "genap"
-                      } terlebih dahulu.`
-                    : null
                   return (
                     <CartItemCard
                       key={item.courseId}

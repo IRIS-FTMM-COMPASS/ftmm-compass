@@ -1613,7 +1613,7 @@ async def seed_data():
                     student_curriculum_assignment_id=(
                         assignment.student_curriculum_assignment_id
                     ),
-                    plan_name="Draft 1",
+                    plan_name="Rencana Studi 1",
                     status="active",
                 )
                 session.add(plan)
