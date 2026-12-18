@@ -106,7 +106,6 @@ const lecturerPages = [
   },
 ]
 
-
 export default function CompassExploreSection({
   user,
   onNavigate,
@@ -114,11 +113,7 @@ export default function CompassExploreSection({
   if (user?.role === "admin") return null
 
   const pages = (
-    user?.role === "admin"
-      ? adminPages
-      : user?.role === "lecturer"
-        ? lecturerPages
-        : studentPages
+    user?.role === "lecturer" ? lecturerPages : studentPages
   ).filter((page) => canAccessPage(user, page.id))
 
   if (pages.length === 0) return null

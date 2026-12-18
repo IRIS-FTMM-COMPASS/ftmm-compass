@@ -24,139 +24,137 @@ export default function DashboardStats({
 
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <h3 className="text-muted text-sm font-semibold mb-1.5">
+      <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
+        <h3 className="text-muted text-sm font-semibold mb-1.5">
+          SKS Ditempuh
+        </h3>
+        <div className="flex items-end gap-2 mt-2">
+          <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
+            {dashboardData?.stats?.type === "student"
+              ? dashboardData.stats.sks_completed
+              : "-"}
+          </span>
+          <span className="text-muted text-sm mb-1">
+            /{" "}
+            {dashboardData?.stats?.type === "student"
+              ? dashboardData.stats.sks_target
+              : "-"}{" "}
+            SKS
+          </span>
         </div>
-              SKS Ditempuh
-            </h3>
-            <div className="flex items-end gap-2 mt-2">
-              <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
-                {dashboardData?.stats?.type === "student"
-                  ? dashboardData.stats.sks_completed
-                  : "-"}
-              </span>
-              <span className="text-muted text-sm mb-1">
-                /{" "}
-                {dashboardData?.stats?.type === "student"
-                  ? dashboardData.stats.sks_target
-                  : "-"}{" "}
-                SKS
-              </span>
-            </div>
-            <div className="w-full bg-border h-1.5 rounded-full mt-3 overflow-hidden">
-              <div
-                className="bg-teal h-full rounded-full transition-all"
-                style={{
-                  width: `${
-                    dashboardData?.stats?.type === "student"
-                      ? dashboardData.stats.completion_percentage
-                      : 0
-                  }%`,
-                }}
-              />
-            </div>
-            <p className="text-xs text-muted mt-1.5">
-              {dashboardData?.stats?.type === "student"
-                ? `${dashboardData.stats.completion_percentage.toFixed(1)}% selesai`
-                : ""}
-            </p>
-          </div>
-
-          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <h3 className="text-muted text-sm font-semibold mb-1.5">
-              Semester Aktif
-            </h3>
-            <div className="flex items-end gap-2 mt-2">
-              <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
-                {currentSemester !== null ? currentSemester : "-"}
-              </span>
-              <span className="text-muted text-sm mb-1">
-                / {TARGET_SEMESTER} Semester
-              </span>
-            </div>
-            <div
-              className="w-full bg-border h-1.5 rounded-full mt-3 overflow-hidden"
-              role="progressbar"
-              aria-label="Progres menuju 8 semester"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(semesterProgress)}
-            >
-              <div
-                className="bg-teal h-full rounded-full transition-all"
-                style={{ width: `${semesterProgress}%` }}
-              />
-            </div>
-            <p className="text-xs text-muted mt-1.5">
-              {currentSemester !== null &&
-                `Tahun ajaran ${period?.academic_year ?? "—"}`}
-            </p>
-          </div>
-
-          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <h3 className="text-muted text-sm font-semibold mb-1.5">
-              Indeks Prestasi Semester (IPS)
-            </h3>
-            <div className="flex items-end gap-1.5 mt-2">
-              <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
-                {dashboardData?.stats?.type === "student"
-                  ? dashboardData.stats.ips.toFixed(2)
-                  : "-"}
-              </span>
-              <span className="text-muted text-sm mb-1">/ 4.00</span>
-            </div>
-            <div className="w-full bg-border h-1.5 rounded-full mt-3 overflow-hidden">
-              <div
-                className="bg-teal h-full rounded-full"
-                style={{
-                  width: `${
-                    dashboardData?.stats?.type === "student"
-                      ? (dashboardData.stats.ips / 4.0) * 100
-                      : 0
-                  }%`,
-                }}
-              />
-            </div>
-            <p className="text-xs text-muted mt-1.5">
-              Batas SKS semester berikutnya:{" "}
-              {dashboardData?.stats?.type === "student"
-                ? `${dashboardData.stats.maks_sks_per_semester} SKS`
-                : "-"}
-            </p>
-          </div>
-
-          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <h3 className="text-muted text-sm font-semibold mb-1.5">
-              Indeks Prestasi Kumulatif (IPK)
-            </h3>
-            <div className="flex items-end gap-1.5 mt-2">
-              <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
-                {dashboardData?.stats?.type === "student"
-                  ? dashboardData.stats.gpa.toFixed(2)
-                  : "-"}
-              </span>
-              <span className="text-muted text-sm mb-1">/ 4.00</span>
-            </div>
-            <div className="w-full bg-border h-1.5 rounded-full mt-3 overflow-hidden">
-              <div
-                className="bg-teal h-full rounded-full"
-                style={{
-                  width: `${
-                    dashboardData?.stats?.type === "student"
-                      ? (dashboardData.stats.gpa / 4.0) * 100
-                      : 0
-                  }%`,
-                }}
-              />
-            </div>
-            <p className="text-xs text-muted mt-1.5">
-              Predikat:{" "}
-              {dashboardData?.stats?.type === "student"
-                ? dashboardData.stats.predicate
-                : "-"}
-            </p>
-          </div>
+        <div className="w-full bg-border h-1.5 rounded-full mt-3 overflow-hidden">
+          <div
+            className="bg-teal h-full rounded-full transition-all"
+            style={{
+              width: `${
+                dashboardData?.stats?.type === "student"
+                  ? dashboardData.stats.completion_percentage
+                  : 0
+              }%`,
+            }}
+          />
         </div>
+        <p className="text-xs text-muted mt-1.5">
+          {dashboardData?.stats?.type === "student"
+            ? `${dashboardData.stats.completion_percentage.toFixed(1)}% selesai`
+            : ""}
+        </p>
+      </div>
+
+      <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
+        <h3 className="text-muted text-sm font-semibold mb-1.5">
+          Semester Aktif
+        </h3>
+        <div className="flex items-end gap-2 mt-2">
+          <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
+            {currentSemester !== null ? currentSemester : "-"}
+          </span>
+          <span className="text-muted text-sm mb-1">
+            / {TARGET_SEMESTER} Semester
+          </span>
+        </div>
+        <div
+          className="w-full bg-border h-1.5 rounded-full mt-3 overflow-hidden"
+          role="progressbar"
+          aria-label="Progres menuju 8 semester"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(semesterProgress)}
+        >
+          <div
+            className="bg-teal h-full rounded-full transition-all"
+            style={{ width: `${semesterProgress}%` }}
+          />
+        </div>
+        <p className="text-xs text-muted mt-1.5">
+          {currentSemester !== null &&
+            `Tahun ajaran ${period?.academic_year ?? "—"}`}
+        </p>
+      </div>
+
+      <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
+        <h3 className="text-muted text-sm font-semibold mb-1.5">
+          Indeks Prestasi Semester (IPS)
+        </h3>
+        <div className="flex items-end gap-1.5 mt-2">
+          <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
+            {dashboardData?.stats?.type === "student"
+              ? dashboardData.stats.ips.toFixed(2)
+              : "-"}
+          </span>
+          <span className="text-muted text-sm mb-1">/ 4.00</span>
+        </div>
+        <div className="w-full bg-border h-1.5 rounded-full mt-3 overflow-hidden">
+          <div
+            className="bg-teal h-full rounded-full"
+            style={{
+              width: `${
+                dashboardData?.stats?.type === "student"
+                  ? (dashboardData.stats.ips / 4.0) * 100
+                  : 0
+              }%`,
+            }}
+          />
+        </div>
+        <p className="text-xs text-muted mt-1.5">
+          Batas SKS semester berikutnya:{" "}
+          {dashboardData?.stats?.type === "student"
+            ? `${dashboardData.stats.maks_sks_per_semester} SKS`
+            : "-"}
+        </p>
+      </div>
+
+      <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
+        <h3 className="text-muted text-sm font-semibold mb-1.5">
+          Indeks Prestasi Kumulatif (IPK)
+        </h3>
+        <div className="flex items-end gap-1.5 mt-2">
+          <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
+            {dashboardData?.stats?.type === "student"
+              ? dashboardData.stats.gpa.toFixed(2)
+              : "-"}
+          </span>
+          <span className="text-muted text-sm mb-1">/ 4.00</span>
+        </div>
+        <div className="w-full bg-border h-1.5 rounded-full mt-3 overflow-hidden">
+          <div
+            className="bg-teal h-full rounded-full"
+            style={{
+              width: `${
+                dashboardData?.stats?.type === "student"
+                  ? (dashboardData.stats.gpa / 4.0) * 100
+                  : 0
+              }%`,
+            }}
+          />
+        </div>
+        <p className="text-xs text-muted mt-1.5">
+          Predikat:{" "}
+          {dashboardData?.stats?.type === "student"
+            ? dashboardData.stats.predicate
+            : "-"}
+        </p>
+      </div>
     </div>
   )
 }

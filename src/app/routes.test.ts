@@ -4,7 +4,7 @@ import {
   readTabParam,
   ADMIN_COURSE_TABS,
 } from "@/app/adminRoutes"
-import { pageTitle, pageUrlWithContext } from "@/app/routes"
+import { defaultPageForRole, pageTitle, pageUrlWithContext } from "@/app/routes"
 
 describe("pageTitle", () => {
   it("labels the admin management pages", () => {
