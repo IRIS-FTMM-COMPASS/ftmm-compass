@@ -43,8 +43,18 @@ export default function LecturerDirectoryTab() {
     setLoadError(null)
     authService
       .listAccounts({ role: "lecturer", page: 1, page_size: 100 })
-      .then((response) => {
-        if (active) setAccounts(response.items)
+      .then(async (first) => {
+        const items = [...first.items]
+        for (let page = 2; page <= first.pages; page += 1) {
+          const next = await authService.listAccounts({
+            role: "lecturer",
+            page,
+            page_size: 100,
+          })
+          if (!active) return
+          items.push(...next.items)
+        }
+        if (active) setAccounts(items)
       })
       .catch((cause) => {
         if (active) {

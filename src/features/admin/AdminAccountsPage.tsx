@@ -603,7 +603,7 @@ export default function AdminAccountsPage() {
             <input
               id="account-search"
               type="search"
-              placeholder="Cari nama atau email"
+              placeholder="Cari nama, email, atau NIM/NIP"
               className={cn(ADMIN_INPUT_CLASS, "pl-9")}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}

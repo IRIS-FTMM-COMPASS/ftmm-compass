@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 import {
   legacyAdminRedirect,
   readTabParam,
   ADMIN_COURSE_TABS,
 } from "@/app/adminRoutes"
-import { pageTitle } from "@/app/routes"
+import { pageTitle, pageUrlWithContext } from "@/app/routes"
 
 describe("pageTitle", () => {
   it("labels the admin management pages", () => {
@@ -26,6 +26,25 @@ describe("pageTitle", () => {
 
   it("labels the faculty schedule page consistently", () => {
     expect(pageTitle("scheduling")).toBe("Jadwal Fakultas")
+  })
+})
+
+describe("pageUrlWithContext", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it("keeps timetable context without leaking page-specific query params", () => {
+    vi.stubGlobal("window", {
+      location: {
+        search: "?tab=teaching-team&period=p1&timetable=abc&tt=def",
+        hash: "#timetable=abc",
+      },
+    })
+
+    expect(pageUrlWithContext("dashboard")).toBe(
+      "/dashboard?timetable=abc&tt=def#timetable=abc",
+    )
   })
 })
 

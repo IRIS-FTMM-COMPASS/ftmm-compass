@@ -475,6 +475,14 @@ def test_admin_update_and_reset_account(client, admin_headers, db_session):
     assert row["employee_number"] == employee_number
     assert row["is_program_coordinator"] is True
 
+    by_nip = client.get(
+        "/api/v1/admin/accounts",
+        params={"search": employee_number, "role": "lecturer"},
+        headers=admin_headers,
+    )
+    assert by_nip.status_code == 200
+    assert any(item["user_id"] == user_id for item in by_nip.json()["data"])
+
     deactivated = client.patch(
         f"/api/v1/admin/accounts/{user_id}",
         headers=admin_headers,

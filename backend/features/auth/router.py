@@ -546,11 +546,16 @@ async def list_accounts(
     page = max(1, page)
     page_size = max(1, min(100, page_size))
 
-    base = select(User).outerjoin(
-        StudentProfileModel, User.user_id == StudentProfileModel.user_id
+    base = (
+        select(User)
+        .outerjoin(StudentProfileModel, User.user_id == StudentProfileModel.user_id)
+        .outerjoin(LecturerProfile, User.user_id == LecturerProfile.user_id)
     )
-    count_stmt = select(func.count()).select_from(User).outerjoin(
-        StudentProfileModel, User.user_id == StudentProfileModel.user_id
+    count_stmt = (
+        select(func.count())
+        .select_from(User)
+        .outerjoin(StudentProfileModel, User.user_id == StudentProfileModel.user_id)
+        .outerjoin(LecturerProfile, User.user_id == LecturerProfile.user_id)
     )
 
     if search.strip():
@@ -559,6 +564,7 @@ async def list_accounts(
             User.email.ilike(term),
             User.full_name.ilike(term),
             StudentProfileModel.student_number.ilike(term),
+            LecturerProfile.employee_number.ilike(term),
         )
         base = base.where(condition)
         count_stmt = count_stmt.where(condition)

@@ -57,8 +57,19 @@ export function pageUrl(page: Page): string {
   return `/${page}`
 }
 
+const PRESERVED_QUERY_KEYS = ["timetable", "tt"] as const
+
 export function pageUrlWithContext(page: Page): string {
-  return pageUrl(page) + window.location.search + window.location.hash
+  const params = new URLSearchParams(window.location.search)
+  const preserved = new URLSearchParams()
+
+  for (const key of PRESERVED_QUERY_KEYS) {
+    const value = params.get(key)
+    if (value !== null) preserved.set(key, value)
+  }
+
+  const search = preserved.toString()
+  return pageUrl(page) + (search ? `?${search}` : "") + window.location.hash
 }
 
 const PAGE_TITLES: Record<Page, string> = {

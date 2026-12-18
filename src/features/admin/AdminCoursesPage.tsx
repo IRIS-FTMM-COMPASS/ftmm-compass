@@ -32,6 +32,15 @@ export default function AdminCoursesPage({
   onOpenAssignment,
 }: AdminCoursesPageProps) {
   const [activeTab, setActiveTab] = useState<AdminCoursesTab>(initialTab)
+  const [mountedTabs, setMountedTabs] = useState<AdminCoursesTab[]>([
+    initialTab,
+  ])
+  const [teachingTeamBootstrap, setTeachingTeamBootstrap] = useState({
+    period: initialTab === "teaching-team" ? initialAcademicPeriodId : null,
+    course: initialTab === "teaching-team" ? initialCurriculumCourseId : null,
+    reference: initialTab === "teaching-team" ? initialReferenceId : null,
+    key: 0,
+  })
   const [teachingTeamView, setTeachingTeamView] = useState({
     page: 1,
     courseFilter: "all",
@@ -40,12 +49,53 @@ export default function AdminCoursesPage({
 
   useEffect(() => {
     setActiveTab(initialTab)
+    setMountedTabs((previous) =>
+      previous.includes(initialTab) ? previous : [...previous, initialTab],
+    )
   }, [initialTab])
+
+  useEffect(() => {
+    if (initialTab !== "teaching-team") return
+    if (
+      !initialAcademicPeriodId &&
+      !initialCurriculumCourseId &&
+      !initialReferenceId
+    ) {
+      return
+    }
+    setTeachingTeamBootstrap((previous) => {
+      if (
+        previous.key > 0 &&
+        previous.period === initialAcademicPeriodId &&
+        previous.course === initialCurriculumCourseId &&
+        previous.reference === initialReferenceId
+      ) {
+        return previous
+      }
+      return {
+        period: initialAcademicPeriodId,
+        course: initialCurriculumCourseId,
+        reference: initialReferenceId,
+        key: previous.key + 1,
+      }
+    })
+  }, [
+    initialAcademicPeriodId,
+    initialCurriculumCourseId,
+    initialReferenceId,
+    initialTab,
+  ])
 
   const selectTab = (tab: AdminCoursesTab) => {
     setActiveTab(tab)
+    setMountedTabs((previous) =>
+      previous.includes(tab) ? previous : [...previous, tab],
+    )
     const url = new URL(window.location.href)
     url.searchParams.set("tab", tab)
+    url.searchParams.delete("period")
+    url.searchParams.delete("course")
+    url.searchParams.delete("reference")
     window.history.replaceState(window.history.state, "", url)
   }
 
@@ -114,48 +164,47 @@ export default function AdminCoursesPage({
         ))}
       </div>
 
-      <div
-        role="tabpanel"
-        id={`admin-courses-panel-${activeTab}`}
-        aria-labelledby={`admin-courses-tab-${activeTab}`}
-      >
-        {activeTab === "catalog" && <AdminCourseCatalogTab />}
-        {activeTab === "availability" && (
-          <CourseManagementPage hideTeamManagement />
-        )}
-        {activeTab === "demand" && <DemandRecapPage embedded />}
-        {activeTab === "teaching-team" && (
-          <InstructorMappingPanel
-            key={`${initialAcademicPeriodId ?? "none"}-${initialCurriculumCourseId ?? "none"}-${initialReferenceId ?? "none"}`}
-            initialAcademicPeriodId={initialAcademicPeriodId}
-            initialCurriculumCourseId={initialCurriculumCourseId}
-            initialReferenceId={initialReferenceId}
-            bootstrapKey={
-              initialAcademicPeriodId ||
-              initialCurriculumCourseId ||
-              initialReferenceId
-                ? 1
-                : 0
-            }
-            page={teachingTeamView.page}
-            onPageChange={(page) =>
-              setTeachingTeamView((view) => ({ ...view, page }))
-            }
-            courseFilter={teachingTeamView.courseFilter}
-            onCourseFilterChange={(courseFilter) =>
-              setTeachingTeamView((view) => ({
-                ...view,
-                page: 1,
-                courseFilter,
-              }))
-            }
-            onContinueToAssignment={({
-              academicPeriodId,
-              curriculumCourseId,
-            }) => onOpenAssignment?.({ academicPeriodId, curriculumCourseId })}
-          />
-        )}
-      </div>
+      {mountedTabs.map((tab) => (
+        <div
+          key={tab}
+          role="tabpanel"
+          id={`admin-courses-panel-${tab}`}
+          aria-labelledby={`admin-courses-tab-${tab}`}
+          hidden={activeTab !== tab}
+        >
+          {tab === "catalog" && <AdminCourseCatalogTab />}
+          {tab === "availability" && (
+            <CourseManagementPage hideTeamManagement />
+          )}
+          {tab === "demand" && <DemandRecapPage embedded />}
+          {tab === "teaching-team" && (
+            <InstructorMappingPanel
+              initialAcademicPeriodId={teachingTeamBootstrap.period}
+              initialCurriculumCourseId={teachingTeamBootstrap.course}
+              initialReferenceId={teachingTeamBootstrap.reference}
+              bootstrapKey={teachingTeamBootstrap.key}
+              page={teachingTeamView.page}
+              onPageChange={(page) =>
+                setTeachingTeamView((view) => ({ ...view, page }))
+              }
+              courseFilter={teachingTeamView.courseFilter}
+              onCourseFilterChange={(courseFilter) =>
+                setTeachingTeamView((view) => ({
+                  ...view,
+                  page: 1,
+                  courseFilter,
+                }))
+              }
+              onContinueToAssignment={({
+                academicPeriodId,
+                curriculumCourseId,
+              }) =>
+                onOpenAssignment?.({ academicPeriodId, curriculumCourseId })
+              }
+            />
+          )}
+        </div>
+      ))}
     </div>
   )
 }

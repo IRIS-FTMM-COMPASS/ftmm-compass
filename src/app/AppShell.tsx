@@ -185,7 +185,10 @@ export default function AppShell() {
   const navigate = useCallback(
     (page: Page, replace = false) => {
       const doNavigate = () => {
-        const url = pageUrlWithContext(page)
+        const url =
+          page === activePageRef.current
+            ? `${window.location.pathname}${window.location.search}${window.location.hash}`
+            : pageUrlWithContext(page)
 
         writeHistory(url, replace)
 

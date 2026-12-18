@@ -798,6 +798,8 @@ export default function InstructorMappingPanel({
 
     initialAcademicPeriodId,
 
+    initialCurriculumCourseId,
+
     initialReferenceId,
 
     initialRole,

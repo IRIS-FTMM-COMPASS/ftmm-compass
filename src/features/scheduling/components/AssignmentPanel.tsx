@@ -593,6 +593,8 @@ export default function AssignmentPanel({
 
     initialAcademicPeriodId,
 
+    initialCurriculumCourseId,
+
     periodId,
 
     periodsError,

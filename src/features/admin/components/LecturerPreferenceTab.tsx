@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { AlertCircle, RefreshCw } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
 import { useSchedulingPeriods } from "@/features/scheduling/hooks/useSchedulingPeriods"
@@ -39,28 +39,37 @@ export default function LecturerPreferenceTab() {
     "all",
   )
 
-  const loadSummary = useCallback(async () => {
-    if (!periodId) return
+  useEffect(() => {
+    if (!periodId) {
+      setSummary(null)
+      setLoading(false)
+      return
+    }
+
+    let active = true
     setLoading(true)
     setError(null)
-    try {
-      const response = await schedulingService.getPreferenceSummary({
-        academic_period_id: periodId,
-      })
-      setSummary(response)
-    } catch (cause) {
-      setSummary(null)
-      setError(
-        apiErrorMessage(cause, "Rekap preferensi dosen tidak dapat dimuat."),
-      )
-    } finally {
-      setLoading(false)
-    }
-  }, [periodId])
 
-  useEffect(() => {
-    void loadSummary()
-  }, [loadSummary, reloadKey])
+    schedulingService
+      .getPreferenceSummary({ academic_period_id: periodId })
+      .then((response) => {
+        if (active) setSummary(response)
+      })
+      .catch((cause) => {
+        if (!active) return
+        setSummary(null)
+        setError(
+          apiErrorMessage(cause, "Rekap preferensi dosen tidak dapat dimuat."),
+        )
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [periodId, reloadKey])
 
   const items = summary?.data ?? []
 

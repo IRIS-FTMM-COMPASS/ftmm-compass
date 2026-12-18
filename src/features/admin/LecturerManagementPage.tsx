@@ -17,14 +17,23 @@ export default function LecturerManagementPage({
   initialTab = "directory",
 }: LecturerManagementPageProps) {
   const [activeTab, setActiveTab] = useState<AdminLecturersTab>(initialTab)
+  const [mountedTabs, setMountedTabs] = useState<AdminLecturersTab[]>([
+    initialTab,
+  ])
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([])
 
   useEffect(() => {
     setActiveTab(initialTab)
+    setMountedTabs((previous) =>
+      previous.includes(initialTab) ? previous : [...previous, initialTab],
+    )
   }, [initialTab])
 
   const selectTab = (tab: AdminLecturersTab) => {
     setActiveTab(tab)
+    setMountedTabs((previous) =>
+      previous.includes(tab) ? previous : [...previous, tab],
+    )
     const url = new URL(window.location.href)
     url.searchParams.set("tab", tab)
     window.history.replaceState(window.history.state, "", url)
@@ -95,14 +104,18 @@ export default function LecturerManagementPage({
         ))}
       </div>
 
-      <div
-        role="tabpanel"
-        id={`admin-lecturers-panel-${activeTab}`}
-        aria-labelledby={`admin-lecturers-tab-${activeTab}`}
-      >
-        {activeTab === "directory" && <LecturerDirectoryTab />}
-        {activeTab === "preferences" && <LecturerPreferenceTab />}
-      </div>
+      {mountedTabs.map((tab) => (
+        <div
+          key={tab}
+          role="tabpanel"
+          id={`admin-lecturers-panel-${tab}`}
+          aria-labelledby={`admin-lecturers-tab-${tab}`}
+          hidden={activeTab !== tab}
+        >
+          {tab === "directory" && <LecturerDirectoryTab />}
+          {tab === "preferences" && <LecturerPreferenceTab />}
+        </div>
+      ))}
     </div>
   )
 }

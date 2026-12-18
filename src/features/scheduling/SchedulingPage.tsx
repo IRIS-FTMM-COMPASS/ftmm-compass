@@ -67,8 +67,8 @@ export default function SchedulingPage({
   })
 
   const [assignmentBootstrap, setAssignmentBootstrap] = useState({
-    period: initialAcademicPeriodId,
-    course: initialCurriculumCourseId,
+    period: initialTab === "assignment" ? initialAcademicPeriodId : null,
+    course: initialTab === "assignment" ? initialCurriculumCourseId : null,
     key: 0,
   })
 
@@ -116,13 +116,23 @@ export default function SchedulingPage({
   }, [model.canOperateSchedule])
 
   useEffect(() => {
+    if (initialTab !== "assignment") return
     if (!initialAcademicPeriodId && !initialCurriculumCourseId) return
-    setAssignmentBootstrap((previous) => ({
-      period: initialAcademicPeriodId,
-      course: initialCurriculumCourseId,
-      key: previous.key + 1,
-    }))
-  }, [initialAcademicPeriodId, initialCurriculumCourseId])
+    setAssignmentBootstrap((previous) => {
+      if (
+        previous.key > 0 &&
+        previous.period === initialAcademicPeriodId &&
+        previous.course === initialCurriculumCourseId
+      ) {
+        return previous
+      }
+      return {
+        period: initialAcademicPeriodId,
+        course: initialCurriculumCourseId,
+        key: previous.key + 1,
+      }
+    })
+  }, [initialAcademicPeriodId, initialCurriculumCourseId, initialTab])
 
   const selectTab = (tab: SchedulingTabId) => {
     setActiveTab(tab)
@@ -131,6 +141,10 @@ export default function SchedulingPage({
       url.searchParams.delete("tab")
     } else {
       url.searchParams.set("tab", tab)
+    }
+    if (tab !== "assignment") {
+      url.searchParams.delete("period")
+      url.searchParams.delete("course")
     }
     window.history.replaceState(window.history.state, "", url)
   }
@@ -247,16 +261,26 @@ export default function SchedulingPage({
       return
     }
 
+    const course =
+      item.eligible_curriculum_contexts.length === 1
+        ? item.eligible_curriculum_contexts[0].curriculum_course_id
+        : null
     setAssignmentBootstrap((previous) => ({
       period: model.periodId,
-      course:
-        item.eligible_curriculum_contexts.length === 1
-          ? item.eligible_curriculum_contexts[0].curriculum_course_id
-          : null,
+      course,
       key: previous.key + 1,
     }))
     setAssignmentView({ page: 1, contextFilter: "" })
-    selectTab("assignment")
+    const url = new URL(window.location.href)
+    url.searchParams.set("tab", "assignment")
+    url.searchParams.set("period", model.periodId)
+    if (course) {
+      url.searchParams.set("course", course)
+    } else {
+      url.searchParams.delete("course")
+    }
+    window.history.replaceState(window.history.state, "", url)
+    setActiveTab("assignment")
   }
 
   return (
@@ -458,7 +482,7 @@ export default function SchedulingPage({
         hidden={activeTab !== "assignment"}
         className="space-y-4"
       >
-        {activeTab === "assignment" && model.isAdmin && (
+        {model.isAdmin && (
           <AssignmentPanel
             embedded
             initialAcademicPeriodId={assignmentBootstrap.period}
