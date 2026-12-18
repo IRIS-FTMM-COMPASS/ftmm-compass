@@ -1,6 +1,5 @@
 """End-to-end HTTP workflow for period-scoped lecturer scheduling."""
 
-import json
 import uuid
 from datetime import time
 from typing import Any
