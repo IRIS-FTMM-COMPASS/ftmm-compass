@@ -50,6 +50,7 @@ export interface SchedulingModel {
   scopedProgram?: BoardProgramStatus
   scopedPrograms: BoardProgramStatus[]
   actorStudyProgramId: string | null
+  lecturerStudyProgramId: string | null
   effectiveProgramId: string
   isAdmin: boolean
   isPjProdi: boolean
@@ -165,6 +166,10 @@ export function buildSchedulingModel({
   const actorStudyProgramId =
     typeof boardMeta?.actor_study_program_id === "string"
       ? boardMeta.actor_study_program_id
+      : null
+  const lecturerStudyProgramId =
+    typeof boardMeta?.lecturer_study_program_id === "string"
+      ? boardMeta.lecturer_study_program_id
       : null
   const scopedProgram = isPjProdi
     ? programs.find(
@@ -334,6 +339,7 @@ export function buildSchedulingModel({
     scopedProgram,
     scopedPrograms,
     actorStudyProgramId,
+    lecturerStudyProgramId,
     effectiveProgramId,
     isAdmin,
     isPjProdi,

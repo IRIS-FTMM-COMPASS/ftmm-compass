@@ -103,12 +103,19 @@ function programNamesFor(item: BoardClassItem): string {
     .join(", ")
 }
 
+function matchesProgramId(item: BoardClassItem, programId: string): boolean {
+  return programsFor(item).some(
+    (program) => program.study_program_id === programId,
+  )
+}
+
 export interface BoardGridProps {
   classes: BoardClassItem[]
   conflicts?: BoardConflictItem[]
   selectedProgramId?: string | null
   mineOnly?: boolean
   assignedLecturerId?: string | null
+  highlightProgramId?: string | null
   canEditClass?: (item: BoardClassItem) => boolean
   onEditClass?: (item: BoardClassItem) => void
   className?: string
@@ -124,6 +131,8 @@ export default function BoardGrid({
   mineOnly = false,
 
   assignedLecturerId = null,
+
+  highlightProgramId = null,
 
   canEditClass,
 
@@ -215,10 +224,23 @@ export default function BoardGrid({
           Papan Jadwal Fakultas
         </h3>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-muted">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-sm border border-navy/25 bg-accent" />
-            Terjadwal
-          </span>
+          {highlightProgramId ? (
+            <>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded-sm border border-navy/25 bg-teal/20" />
+                MK Prodi Anda
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-3 w-3 rounded-sm border border-border bg-neutral-bg" />
+                MK Prodi Lain
+              </span>
+            </>
+          ) : (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded-sm border border-navy/25 bg-accent" />
+              Terjadwal
+            </span>
+          )}
           <span className="inline-flex items-center gap-1.5">
             <span className="h-3 w-3 rounded-sm border border-danger/40 bg-danger/10" />
             Bentrok
@@ -324,6 +346,9 @@ export default function BoardGrid({
                           conflictsBySection.get(item.class_section_id) ?? []
                         const isConflict = itemConflicts.length > 0
                         const extra = starting.length - 1
+                        const isHighlighted =
+                          highlightProgramId === null ||
+                          matchesProgramId(item, highlightProgramId)
                         return (
                           <td
                             key={roomKey}
@@ -332,7 +357,9 @@ export default function BoardGrid({
                               "border-b border-l border-border p-1 align-top",
                               isConflict
                                 ? "border-danger/50 bg-danger-bg"
-                                : courseColor.get(item.course_id),
+                                : isHighlighted
+                                  ? courseColor.get(item.course_id)
+                                  : "bg-neutral-bg",
                             )}
                           >
                             <button

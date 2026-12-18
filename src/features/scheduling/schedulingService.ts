@@ -554,6 +554,8 @@ export interface BoardMeta {
   input_revision: number
   stale_count: number
   released?: boolean
+  actor_study_program_id?: string | null
+  lecturer_study_program_id?: string | null
   [key: string]: unknown
 }
 

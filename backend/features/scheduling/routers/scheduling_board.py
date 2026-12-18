@@ -29,6 +29,15 @@ def _scope(user: User) -> tuple[bool, str | None, bool]:
     return False, str(actor.program_id), True
 
 
+def _lecturer_program_id(user: User) -> str | None:
+    if user.role != "lecturer" or not user.is_active:
+        return None
+    profile = user.lecturer_profile
+    if profile is None:
+        return None
+    return str(profile.study_program_id)
+
+
 @router.get("/scheduling/board", response_model=BoardResponse)
 async def get_board(
     period_id: str | None = Query(default=None),
@@ -50,7 +59,12 @@ async def get_board(
             programs=context.programs,
             unassigned=context.unassigned,
         ),
-        meta=reads.board_meta(context, actor, can_edit),
+        meta=reads.board_meta(
+            context,
+            actor,
+            can_edit,
+            lecturer_program_id=_lecturer_program_id(current_user),
+        ),
     )
     return JSONResponse(content=response.model_dump(mode="json"))
 
@@ -68,5 +82,11 @@ async def get_conflicts(
     if isinstance(context, ServiceError):
         return _reject(context)
     return ConflictListResponse(
-        data=context.conflicts, meta=reads.board_meta(context, actor, can_edit)
+        data=context.conflicts,
+        meta=reads.board_meta(
+            context,
+            actor,
+            can_edit,
+            lecturer_program_id=_lecturer_program_id(current_user),
+        ),
     )

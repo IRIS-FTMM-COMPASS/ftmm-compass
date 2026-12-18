@@ -24,7 +24,7 @@ from models import (
     User,
 )
 from schemas import BoardConflictItem
-from scheduling_common import university_course_ids
+from scheduling_common import non_scheduled_course_ids, university_course_ids
 
 from ..conflicts import ConflictBlock, detect_conflicts
 
@@ -204,7 +204,10 @@ async def load_blocks(
             ),
         )
         .outerjoin(User, user_join)
-        .where(CourseOffering.academic_period_id == period_id)
+        .where(
+            CourseOffering.academic_period_id == period_id,
+            Course.course_id.not_in(non_scheduled_course_ids()),
+        )
         .order_by(
             StudyProgram.program_code,
             Course.course_code,

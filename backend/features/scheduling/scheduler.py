@@ -58,6 +58,7 @@ from scheduling_common import (
     hour_end,
     is_pdb_scope,
     is_valid_block,
+    non_scheduled_course_ids,
     university_course_ids,
 )
 from schemas import (
@@ -170,6 +171,7 @@ async def load_curriculum_contexts(
         .join(StudyProgram, StudyProgram.study_program_id == Curriculum.study_program_id)
         .where(CourseOffering.academic_period_id == period_id)
         .where(Course.course_id.not_in(university_course_ids()))
+        .where(Course.course_id.not_in(non_scheduled_course_ids()))
         .order_by(
             ClassSection.class_section_id,
             StudyProgram.program_code,
@@ -1104,6 +1106,27 @@ async def generate_schedule(
     )
     db.add(run)
     await db.flush()
+    excluded_section_ids = select(ClassSection.class_section_id).join(
+        OfferingComponent,
+        OfferingComponent.offering_component_id
+        == ClassSection.offering_component_id,
+    ).join(
+        CourseOffering,
+        CourseOffering.course_offering_id == OfferingComponent.course_offering_id,
+    ).where(
+        CourseOffering.academic_period_id == period.academic_period_id,
+        CourseOffering.course_id.in_(non_scheduled_course_ids()),
+    )
+    await db.execute(
+        delete(ClassSchedule).where(
+            ClassSchedule.class_section_id.in_(excluded_section_ids)
+        )
+    )
+    await db.execute(
+        delete(UnassignedClass).where(
+            UnassignedClass.class_section_id.in_(excluded_section_ids)
+        )
+    )
     protected_schedule_ids: set[UUID] = set()
     if mode == "full_reset":
         section_ids = await _period_section_ids(db, period.academic_period_id)
@@ -1154,6 +1177,7 @@ async def generate_schedule(
                 CourseOffering.academic_period_id == period.academic_period_id,
                 Course.is_active.is_(True),
                 Course.course_id.not_in(university_course_ids()),
+                Course.course_id.not_in(non_scheduled_course_ids()),
             )
             .order_by(Course.course_code, CourseOffering.offering_code)
         )

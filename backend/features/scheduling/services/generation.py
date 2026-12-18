@@ -28,6 +28,7 @@ from models import (
 )
 from schemas import GenerateRequest, GenerateResponse
 from scheduling_common import (
+    non_scheduled_course_ids,
     all_study_program_ids,
     current_period_id,
     university_course_ids,
@@ -499,6 +500,7 @@ async def list_unassigned(
             .where(
                 UnassignedClass.run_id == latest_run.run_id,
                 Course.course_id.not_in(university_course_ids()),
+                Course.course_id.not_in(non_scheduled_course_ids()),
             )
             .order_by(Course.course_code, ClassSection.section_code)
         )

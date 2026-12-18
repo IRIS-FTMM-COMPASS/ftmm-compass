@@ -30,6 +30,7 @@ from schemas import (
 from scheduling_common import (
     all_study_program_ids,
     is_period_released,
+    non_scheduled_course_ids,
     status_label,
     university_course_ids,
 )
@@ -191,6 +192,7 @@ async def _unassigned(db: AsyncSession, period_id: UUID) -> list[UnassignedItem]
                 ScheduleRun.academic_period_id == period_id,
                 ScheduleRun.status == "completed",
                 Course.course_id.not_in(university_course_ids()),
+                Course.course_id.not_in(non_scheduled_course_ids()),
             )
             .order_by(
                 func.coalesce(ScheduleRun.ended_at, ScheduleRun.started_at).desc(),
@@ -374,7 +376,10 @@ async def build_board_context(
 
 
 def board_meta(
-    context: BoardContext, actor_program_id: str | None, can_edit: bool
+    context: BoardContext,
+    actor_program_id: str | None,
+    can_edit: bool,
+    lecturer_program_id: str | None = None,
 ) -> dict[str, Any]:
     return {
         "period_label": period_label(context.period),
@@ -399,6 +404,7 @@ def board_meta(
             1 for item in context.classes if item.day_of_week == 0
         ),
         "actor_study_program_id": actor_program_id,
+        "lecturer_study_program_id": lecturer_program_id,
         "can_edit": can_edit,
         "read_only": not can_edit,
         "released": context.released,

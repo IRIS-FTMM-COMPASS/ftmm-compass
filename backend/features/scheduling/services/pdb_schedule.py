@@ -33,6 +33,7 @@ from scheduling_common import (
     PDB_SCOPES,
     blocks_overlap,
     current_period_id,
+    non_scheduled_course_ids,
 )
 
 from ..scheduler import bump_input_revisions, generate_schedule, scheduling_input_lock
@@ -71,6 +72,7 @@ async def _pdb_courses(db: AsyncSession) -> list[dict[str, str]]:
             .where(
                 CurriculumCourse.course_scope.in_(PDB_SCOPES),
                 Course.is_active.is_(True),
+                Course.course_id.not_in(non_scheduled_course_ids()),
             )
             .order_by(Course.course_code, CurriculumCourse.course_scope)
         )
@@ -109,6 +111,7 @@ async def _serialized_entries(db: AsyncSession) -> list[dict[str, Any]]:
             select(PdbScheduleEntry, Course, User)
             .join(Course, Course.course_id == PdbScheduleEntry.course_id)
             .outerjoin(User, User.user_id == PdbScheduleEntry.lecturer_id)
+            .where(Course.course_id.not_in(non_scheduled_course_ids()))
             .order_by(
                 PdbScheduleEntry.day_of_week,
                 PdbScheduleEntry.start_hour,
@@ -188,6 +191,7 @@ async def _detect_conflicts(db: AsyncSession, period_id: UUID | None) -> list[di
         await db.execute(
             select(PdbScheduleEntry, Course)
             .join(Course, Course.course_id == PdbScheduleEntry.course_id)
+            .where(Course.course_id.not_in(non_scheduled_course_ids()))
         )
     ).all()
     if not entries:

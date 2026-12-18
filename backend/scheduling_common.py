@@ -7,10 +7,16 @@ jadwal, dan admin tanpa siklus impor.
 
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from models import AcademicPeriod, CurriculumCourse, SchedulePeriodLock, StudyProgram
+from models import (
+    AcademicPeriod,
+    Course,
+    CurriculumCourse,
+    SchedulePeriodLock,
+    StudyProgram,
+)
 
 DAY_NAMES = {1: "Senin", 2: "Selasa", 3: "Rabu", 4: "Kamis", 5: "Jumat"}
 
@@ -27,6 +33,24 @@ def university_course_ids():
     """Subquery course_id MK PDB untuk dikecualikan dari penjadwalan prodi."""
     return select(CurriculumCourse.course_id).where(
         CurriculumCourse.course_scope.in_(PDB_SCOPES)
+    )
+
+
+NON_SCHEDULED_COURSE_TERMS = (
+    "skripsi",
+    "kkn",
+    "kuliah kerja nyata",
+    "pkl",
+    "kerja lapangan",
+    "magang",
+)
+
+
+def non_scheduled_course_ids():
+    """Subquery course_id MK yang tidak memerlukan jadwal kuliah."""
+    lowered = func.lower(func.coalesce(Course.course_name, ""))
+    return select(Course.course_id).where(
+        or_(*(lowered.contains(term) for term in NON_SCHEDULED_COURSE_TERMS))
     )
 
 
