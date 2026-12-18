@@ -88,14 +88,14 @@ const lecturerPages = [
   },
   {
     id: "scheduling" as Page,
-    title: "Jadwal Bersama",
+    title: "Jadwal Fakultas",
     description:
       "Lihat jadwal kelas bersama lintas program studi pada periode aktif.",
     icon: CalendarDays,
   },
   {
     id: "pjmk" as Page,
-    title: "PJMK",
+    title: "Tim Pengajar",
     description:
       "Susun rencana pertemuan M1–M16 untuk mata kuliah yang Anda pimpin.",
     icon: ClipboardList,
@@ -138,7 +138,7 @@ const adminPages = [
   },
   {
     id: "scheduling" as Page,
-    title: "Jadwal Bersama",
+    title: "Jadwal Fakultas",
     description:
       "Pantau jadwal kelas bersama lintas program studi pada periode aktif.",
     icon: CalendarDays,

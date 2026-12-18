@@ -212,7 +212,7 @@ export default function BoardGrid({
           id="board-grid-title"
           className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
         >
-          Papan Jadwal Bersama
+          Papan Jadwal Fakultas
         </h3>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-muted">
           <span className="inline-flex items-center gap-1.5">

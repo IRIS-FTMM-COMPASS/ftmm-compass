@@ -53,7 +53,7 @@ export default function PjmkPage() {
   }, [reloadKey])
 
   return (
-    <section aria-label="PJMK" className="space-y-6">
+    <section aria-label="Tim Pengajar" className="space-y-6">
       {state === "assigned" && (
         <div
           className={

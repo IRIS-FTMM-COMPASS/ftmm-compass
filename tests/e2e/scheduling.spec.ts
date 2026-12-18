@@ -22,7 +22,7 @@ test.describe("Penjadwalan admin", () => {
   })
 
   test("memuat papan dan kontrol penjadwalan", async ({ page }) => {
-    await expect(page.getByText("Papan Jadwal Bersama")).toBeVisible()
+    await expect(page.getByText("Papan Jadwal Fakultas")).toBeVisible()
     await expect(page.getByText("Kontrol Penjadwalan")).toBeVisible()
     await expect(page.getByLabel("Filter program studi")).toBeVisible()
     await expect(
@@ -160,10 +160,10 @@ test.describe("Penjadwalan mobile", () => {
     await page.getByRole("button", { name: "Buka menu" }).click()
     await expect(page.getByRole("button", { name: "Tutup menu" })).toBeVisible()
     await page
-      .getByRole("link", { name: "Jadwal Bersama", exact: true })
+      .getByRole("link", { name: "Jadwal Fakultas", exact: true })
       .click()
 
-    await expect(page.getByText("Papan Jadwal Bersama")).toBeVisible()
+    await expect(page.getByText("Papan Jadwal Fakultas")).toBeVisible()
 
     const overflow = await page.evaluate(() => {
       const root = document.documentElement

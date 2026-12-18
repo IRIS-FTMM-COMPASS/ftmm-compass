@@ -302,7 +302,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
           model.canOperateSchedule ? "scheduling-tab-board" : undefined
         }
         aria-label={
-          model.canOperateSchedule ? undefined : "Papan jadwal bersama"
+          model.canOperateSchedule ? undefined : "Papan Jadwal Fakultas"
         }
         hidden={activeTab !== "board"}
         className="space-y-6"

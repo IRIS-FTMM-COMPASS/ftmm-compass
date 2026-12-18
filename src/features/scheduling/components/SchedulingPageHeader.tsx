@@ -88,7 +88,7 @@ export default function SchedulingPageHeader({
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h1 className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent md:text-3xl">
-            Jadwal Bersama
+            Jadwal Fakultas
           </h1>
           <p className="text-sm text-muted">
             {periodLabel || "Periode akademik aktif"},{" "}

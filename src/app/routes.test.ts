@@ -14,6 +14,10 @@ describe("pageTitle", () => {
   it("labels the restructured lecturer pages", () => {
     expect(pageTitle("demand-recap")).toBe("Rekap Peminatan")
     expect(pageTitle("course-management")).toBe("Kelola MK")
-    expect(pageTitle("pjmk")).toBe("PJMK")
+    expect(pageTitle("pjmk")).toBe("Tim Pengajar")
+  })
+
+  it("labels the faculty schedule page consistently", () => {
+    expect(pageTitle("scheduling")).toBe("Jadwal Fakultas")
   })
 })
