@@ -154,6 +154,7 @@ export interface PdbScheduleEntry {
 }
 
 export interface PdbScheduleEntryInput {
+  entry_id?: string | null
   course_id: string
   class_label: string
   day_of_week: number

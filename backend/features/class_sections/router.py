@@ -17,6 +17,7 @@ from models import (
     Course,
     CourseOffering,
     OfferingComponent,
+    PdbScheduleEntry,
     User,
 )
 from scheduling_common import (
@@ -133,7 +134,46 @@ async def list_class_sections(
         )
 
     if course.is_university:
-        return ClassSectionListResponse(data=[], meta={"total": 0, "released": 0})
+        pdb_rows = (
+            await db.execute(
+                select(PdbScheduleEntry)
+                .where(PdbScheduleEntry.course_id == course.course_id)
+                .order_by(
+                    PdbScheduleEntry.day_of_week,
+                    PdbScheduleEntry.start_hour,
+                    PdbScheduleEntry.class_label,
+                )
+            )
+        ).scalars().all()
+        payload = [
+            ClassSectionResponse(
+                section_id=str(entry.entry_id),
+                section_code=entry.class_label,
+                component_code="PDB",
+                component_type="pdb",
+                capacity=None,
+                enrollment_status="open",
+                schedules=[
+                    SectionScheduleResponse(
+                        day_of_week=entry.day_of_week,
+                        day=DAY_NAMES[entry.day_of_week - 1]
+                        if 1 <= entry.day_of_week <= 5
+                        else str(entry.day_of_week),
+                        start_time=f"{entry.start_hour:02d}:00",
+                        end_time=f"{entry.end_hour:02d}:00",
+                        room=entry.room_name,
+                    )
+                ],
+            )
+            for entry in pdb_rows
+        ]
+        return ClassSectionListResponse(
+            data=payload,
+            meta={
+                "total": len(payload),
+                "released": 1 if payload else 0,
+            },
+        )
     period_id = await _resolve_period_id(db, academic_period_id)
     if period_id is not None and current_user.role != "admin":
         released = await is_period_released(db, period_id)

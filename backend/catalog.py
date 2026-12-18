@@ -667,6 +667,8 @@ async def get_courses_for_curriculum(
                 CurriculumCourse.term,
                 CurriculumCourse.course_type,
                 CurriculumCourse.description,
+                CurriculumCourse.course_scope,
+                CurriculumCourse.is_active,
                 Course.course_code,
                 Course.course_name,
             )
@@ -698,6 +700,8 @@ async def get_courses_for_curriculum(
             desc=row["description"] or "",
             prerequisites=leaves.get(str(row["curriculum_course_id"]), []),
             used_ids=used_ids,
+            is_active=row["is_active"],
+            course_scope=row["course_scope"],
             curriculum_year=row["curriculum_year"],
             semester_fixed=row["recommended_semester"] is not None and row["term"] is not None,
         )

@@ -2,7 +2,7 @@
 
 import uuid
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -152,9 +152,18 @@ async def create_degree_plan(
 
 @router.get("/degree-plans/catalog", response_model=DegreePlanCatalogResponse)
 async def get_degree_plan_catalog(
+    assigned: bool = Query(False),
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
+    if assigned and current_user.role == "student":
+        try:
+            assignment = await ensure_assignment(db, current_user)
+        except NoCurriculumAssignment:
+            return _item_error(NoCurriculumAssignment())
+        courses = await get_courses_for_curriculum(db, assignment.curriculum_id)
+        return DegreePlanCatalogResponse(data=courses)
+
     scoped = resolve_catalog_prodi(current_user)
     if isinstance(scoped, JSONResponse):
         return scoped

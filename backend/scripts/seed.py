@@ -41,8 +41,6 @@ from models import (
     ClassSection,
     ClassSchedule,
     Room,
-    Timetable,
-    TimetableItem,
     ElectivePollingPeriod,
     ElectiveCourseVote,
     UserNotification,
@@ -98,9 +96,9 @@ COURSES_DATA = [
     {"code": "KIK101", "name": "Kalkulus I", "credits": 3, "sem": 1, "term": "ganjil", "type": "wajib"},
     {"code": "KIK102", "name": "Fisika Dasar", "credits": 3, "sem": 1, "term": "ganjil", "type": "wajib"},
     {"code": "TSD101", "name": "Pengantar Sains Data", "credits": 3, "sem": 1, "term": "ganjil", "type": "wajib"},
-    {"code": "PDB101", "name": "Bahasa Indonesia Akademik", "credits": 2, "sem": 1, "term": "ganjil", "type": "wajib"},
-    {"code": "PDB102", "name": "Pendidikan Kewarganegaraan", "credits": 2, "sem": 1, "term": "ganjil", "type": "wajib"},
-    {"code": "PDB103", "name": "Agama Islam I", "credits": 2, "sem": 1, "term": "ganjil", "type": "wajib"},
+    {"code": "PDB101", "name": "Bahasa Indonesia Akademik", "credits": 2, "sem": 1, "term": "ganjil", "type": "wajib", "scope": "universitas"},
+    {"code": "PDB102", "name": "Pendidikan Kewarganegaraan", "credits": 2, "sem": 1, "term": "ganjil", "type": "wajib", "scope": "universitas"},
+    {"code": "PDB103", "name": "Agama Islam I", "credits": 2, "sem": 1, "term": "ganjil", "type": "wajib", "scope": "universitas"},
     {"code": "KIK104", "name": "Kimia Dasar", "credits": 3, "sem": 1, "term": "ganjil", "type": "wajib"},
     {"code": "TSD103", "name": "Logika Pemrograman", "credits": 4, "sem": 1, "term": "ganjil", "type": "wajib"},
 
@@ -108,8 +106,8 @@ COURSES_DATA = [
     {"code": "TSD102", "name": "Statistika Deskriptif", "credits": 3, "sem": 2, "term": "genap", "type": "wajib"},
     {"code": "TSD104", "name": "Pemrograman Python Lanjut", "credits": 3, "sem": 2, "term": "genap", "type": "wajib"},
     {"code": "TSD105", "name": "Aljabar Linier Elementer", "credits": 3, "sem": 2, "term": "genap", "type": "wajib"},
-    {"code": "PDB104", "name": "Bahasa Inggris Komunikasi", "credits": 2, "sem": 2, "term": "genap", "type": "wajib"},
-    {"code": "PDB105", "name": "Pancasila", "credits": 2, "sem": 2, "term": "genap", "type": "wajib"},
+    {"code": "PDB104", "name": "Bahasa Inggris Komunikasi", "credits": 2, "sem": 2, "term": "genap", "type": "wajib", "scope": "universitas"},
+    {"code": "PDB105", "name": "Pancasila", "credits": 2, "sem": 2, "term": "genap", "type": "wajib", "scope": "universitas"},
     {"code": "TSD106", "name": "Etika & Regulasi Data", "credits": 2, "sem": 2, "term": "genap", "type": "wajib"},
     {"code": "TSD107", "name": "Komputasi Numerik", "credits": 4, "sem": 2, "term": "genap", "type": "wajib"},
 
@@ -1075,6 +1073,7 @@ async def seed_data():
                 CurriculumCourse.course_id == c_obj.course_id,
             )
             cc_obj = (await session.execute(stmt_cc)).scalars().first()
+            course_scope = cdata.get("scope", "program_studi")
             if not cc_obj:
                 cc_obj = CurriculumCourse(
                     curriculum_id=curriculum.curriculum_id,
@@ -1083,11 +1082,13 @@ async def seed_data():
                     recommended_semester=cdata["sem"],
                     term=cdata["term"],
                     course_type=cdata["type"],
-                    course_scope="program_studi",
+                    course_scope=course_scope,
                     is_active=True,
                 )
                 session.add(cc_obj)
                 await session.flush()
+            elif cc_obj.course_scope != course_scope:
+                cc_obj.course_scope = course_scope
             curriculum_course_map[cdata["code"]] = cc_obj
 
         print(f"  [OK] Verified and mapped {len(COURSES_DATA)} courses in curriculum")
@@ -1179,23 +1180,7 @@ async def seed_data():
         await session.flush()
         print("  [OK] Seeded 16 passed records (44 SKS lulus, IPK 3.82) and 6 active records (20 SKS taking)")
 
-        print("\n[SEED 6/8] Checking and seeding Timetables & Class Schedules...")
-        stmt_tt = select(Timetable).where(
-            Timetable.user_id == mhs_user.user_id,
-            Timetable.academic_period_id == active_period.academic_period_id,
-        )
-        timetable = (await session.execute(stmt_tt)).scalars().first()
-        if not timetable:
-            timetable = Timetable(
-                user_id=mhs_user.user_id,
-                student_curriculum_assignment_id=assignment.student_curriculum_assignment_id,
-                academic_period_id=active_period.academic_period_id,
-                timetable_name="Jadwal Utama Semester 3",
-                is_active=False,
-            )
-            session.add(timetable)
-            await session.flush()
-            print("  [CREATED] Timetable for student")
+        print("\n[SEED 6/8] Checking and seeding Class Schedules...")
 
         # Day: 1=Senin, 2=Selasa, 3=Rabu, 4=Kamis, 5=Jumat
         schedule_configs = [
@@ -1347,24 +1332,8 @@ async def seed_data():
                 session.add(cs)
                 await session.flush()
 
-            if scfg["code"] in sem3_codes:
-                stmt_ti = select(TimetableItem).where(
-                    TimetableItem.timetable_id == timetable.timetable_id,
-                    TimetableItem.class_section_id == sec.class_section_id,
-                )
-                ti = (await session.execute(stmt_ti)).scalars().first()
-                if not ti:
-                    ti = TimetableItem(
-                        timetable_id=timetable.timetable_id,
-                        class_section_id=sec.class_section_id,
-                    )
-                    session.add(ti)
-
         await session.flush()
-        timetable.is_active = True
-        await session.flush()
-        print("  [OK] Activated student timetable with scheduled class items")
-        print("  [OK] Seeded course offerings, sections, schedules, and timetable items")
+        print("  [OK] Seeded course offerings, sections, and schedules")
 
         # Seluruh MK wajib pada periode aktif dari semua kurikulum aktif mendapat
         # satu penawaran per course_id; eligibility dibuat per curriculum_course
@@ -1720,152 +1689,9 @@ async def seed_data():
             f"  [OK] Active degree plans ready for {len(demo_plan_users)} demo students "
             f"({plans_created} plans, {items_created} items created)"
         )
-        # Jadwal demo mengikuti rencana studi aktif. Seksi dipilih hanya jika
-        # penawarannya memenuhi syarat kurikulum pada item rencana tersebut.
-        timetables_reconciled = 0
-        for user in demo_plan_users:
-            stmt_demo_plan = select(DegreePlan).where(
-                DegreePlan.user_id == user.user_id,
-                DegreePlan.status == "active",
-            ).order_by(DegreePlan.created_at)
-            plan = (await session.execute(stmt_demo_plan)).scalars().first()
-            if plan is None:
-                continue
-
-            stmt_plan_course_ids = select(DegreePlanItem.curriculum_course_id).where(
-                DegreePlanItem.degree_plan_id == plan.degree_plan_id
-            )
-            plan_course_ids = (
-                (await session.execute(stmt_plan_course_ids)).scalars().all()
-            )
-            desired_sections: list[tuple[str, object]] = []
-            seen_course_codes: set[str] = set()
-            if plan_course_ids:
-                stmt_eligible_sections = (
-                    select(
-                        CurriculumCourse,
-                        Course.course_code,
-                        ClassSection.class_section_id,
-                    )
-                    .join(Course, Course.course_id == CurriculumCourse.course_id)
-                    .join(
-                        CourseOfferingEligibility,
-                        CourseOfferingEligibility.curriculum_course_id
-                        == CurriculumCourse.curriculum_course_id,
-                    )
-                    .join(
-                        CourseOffering,
-                        CourseOffering.course_offering_id
-                        == CourseOfferingEligibility.course_offering_id,
-                    )
-                    .join(
-                        OfferingComponent,
-                        OfferingComponent.course_offering_id
-                        == CourseOffering.course_offering_id,
-                    )
-                    .join(
-                        ClassSection,
-                        ClassSection.offering_component_id
-                        == OfferingComponent.offering_component_id,
-                    )
-                    .where(
-                        CurriculumCourse.curriculum_course_id.in_(plan_course_ids),
-                        CourseOffering.academic_period_id
-                        == active_period.academic_period_id,
-                    )
-                    .order_by(
-                        Course.course_code,
-                        OfferingComponent.component_code,
-                        ClassSection.section_code,
-                        ClassSection.class_section_id,
-                    )
-                )
-                for _cc, course_code, section_id in (
-                    await session.execute(stmt_eligible_sections)
-                ).all():
-                    if course_code in seen_course_codes:
-                        continue
-                    seen_course_codes.add(course_code)
-                    desired_sections.append((course_code, section_id))
-
-            stmt_existing = (
-                select(Timetable)
-                .where(
-                    Timetable.user_id == user.user_id,
-                    Timetable.academic_period_id
-                    == active_period.academic_period_id,
-                )
-                .order_by(Timetable.is_active.desc())
-            )
-            existing = (await session.execute(stmt_existing)).scalars().all()
-            active_timetables = [t for t in existing if t.is_active]
-
-            if not desired_sections:
-                if active_timetables:
-                    for timetable in active_timetables:
-                        timetable.is_active = False
-                    await session.flush()
-                    timetables_reconciled += 1
-                continue
-
-            desired_ids = {section_id for _, section_id in desired_sections}
-            timetable = (
-                active_timetables[0]
-                if active_timetables
-                else (existing[0] if existing else None)
-            )
-            if timetable is not None and timetable.is_active:
-                stmt_current = select(TimetableItem.class_section_id).where(
-                    TimetableItem.timetable_id == timetable.timetable_id
-                )
-                current_ids = set((await session.execute(stmt_current)).scalars().all())
-                if current_ids == desired_ids:
-                    continue
-
-            if timetable is None:
-                timetable = Timetable(
-                    user_id=user.user_id,
-                    student_curriculum_assignment_id=(
-                        plan.student_curriculum_assignment_id
-                    ),
-                    academic_period_id=active_period.academic_period_id,
-                    timetable_name="Jadwal Utama",
-                    is_active=False,
-                )
-                session.add(timetable)
-            else:
-                for active in active_timetables:
-                    active.is_active = False
-                if (
-                    timetable.student_curriculum_assignment_id
-                    != plan.student_curriculum_assignment_id
-                ):
-                    timetable.student_curriculum_assignment_id = (
-                        plan.student_curriculum_assignment_id
-                    )
-            # Trigger menolak perubahan item pada timetable aktif.
-            await session.flush()
-
-            await session.execute(
-                delete(TimetableItem).where(
-                    TimetableItem.timetable_id == timetable.timetable_id
-                )
-            )
-            await session.flush()
-            for _course_code, section_id in desired_sections:
-                session.add(
-                    TimetableItem(
-                        timetable_id=timetable.timetable_id,
-                        class_section_id=section_id,
-                    )
-                )
-            await session.flush()
-            timetable.is_active = True
-            await session.flush()
-            timetables_reconciled += 1
         print(
-            f"  [OK] Demo timetables reconciled from active degree plans "
-            f"({timetables_reconciled} updated)"
+            "  [OK] Student timetables left empty; schedules are activated "
+            "from Schedule Builder"
         )
 
         print("\n[SEED 7/8] Checking and seeding Active Polling Period & Votes Peminatan...")

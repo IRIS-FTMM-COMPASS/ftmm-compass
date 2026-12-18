@@ -458,6 +458,7 @@ export default function SchedulingPage({
                 highlightProgramId={
                   model.isOrdinaryLecturer ? model.lecturerStudyProgramId : null
                 }
+                showConflictIndicators={!model.isOrdinaryLecturer}
                 canEditClass={model.canEditClass}
                 onEditClass={actions.openEdit}
               />

@@ -59,6 +59,7 @@ function toDraft(response: PdbScheduleResponse): DraftEntry[] {
 
 function toPayload(entries: DraftEntry[]): PdbScheduleEntryInput[] {
   return entries.map((entry) => ({
+    entry_id: entry.key,
     course_id: entry.course_id,
     class_label: entry.class_label.trim() || "A",
     day_of_week: entry.day_of_week,

@@ -32,6 +32,7 @@ from models import (
     DegreePlanItem,
     LecturerSchedulePreference,
     OfferingComponent,
+    PdbScheduleEntry,
     Room,
     SchedulePeriodSettings,
     ScheduleProgramStatus,
@@ -41,6 +42,7 @@ from models import (
     StudyProgram,
     Timetable,
     TimetableItem,
+    TimetablePdbItem,
     User,
 )
 from schemas import AdminDashboardStats, StudentDashboardStats
@@ -527,7 +529,7 @@ async def _student_schedule(db: AsyncSession, user_id) -> list[DashboardSchedule
             .order_by(ClassSchedule.day_of_week, ClassSchedule.start_time)
         )
     ).all()
-    return [
+    items = [
         _schedule_item(
             index,
             schedule,
@@ -538,6 +540,55 @@ async def _student_schedule(db: AsyncSession, user_id) -> list[DashboardSchedule
         )
         for index, (schedule, section, _component, _offering, course, credits) in enumerate(rows)
     ]
+    pdb_rows = (
+        await db.execute(
+            select(
+                PdbScheduleEntry,
+                Course,
+                User.full_name,
+                credits_subquery.label("credits"),
+            )
+            .join(
+                TimetablePdbItem,
+                TimetablePdbItem.pdb_entry_id == PdbScheduleEntry.entry_id,
+            )
+            .join(Course, Course.course_id == PdbScheduleEntry.course_id)
+            .outerjoin(User, User.user_id == PdbScheduleEntry.lecturer_id)
+            .where(TimetablePdbItem.timetable_id == timetable.timetable_id)
+        )
+    ).all()
+    for index, (entry, course, lecturer_name, credits) in enumerate(pdb_rows):
+        start = f"{entry.start_hour:02d}:00"
+        end = f"{entry.end_hour:02d}:00"
+        items.append(
+            DashboardScheduleItem(
+                id=f"pdb-{entry.entry_id}",
+                class_section_id=str(entry.entry_id),
+                course_id=str(course.course_id),
+                course_code=course.course_code,
+                course_name=course.course_name,
+                credits=int(credits or 0),
+                schedule_state="final",
+                day=DAY_NAMES.get(entry.day_of_week, ""),
+                day_of_week=entry.day_of_week,
+                start_time=start,
+                end_time=end,
+                time=f"{start} - {end}",
+                room=entry.room_name,
+                lecturer=lecturer_name,
+                class_name=entry.class_label,
+                color=COLOR_PALETTE[index % len(COLOR_PALETTE)],
+            )
+        )
+    items.sort(
+        key=lambda item: (
+            item.day_of_week,
+            item.start_time,
+            item.course_code,
+            item.class_name or "",
+        )
+    )
+    return items
 
 
 async def _schedule_status(db: AsyncSession) -> str:

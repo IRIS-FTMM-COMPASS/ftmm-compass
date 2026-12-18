@@ -116,6 +116,7 @@ export interface BoardGridProps {
   mineOnly?: boolean
   assignedLecturerId?: string | null
   highlightProgramId?: string | null
+  showConflictIndicators?: boolean
   canEditClass?: (item: BoardClassItem) => boolean
   onEditClass?: (item: BoardClassItem) => void
   className?: string
@@ -133,6 +134,8 @@ export default function BoardGrid({
   assignedLecturerId = null,
 
   highlightProgramId = null,
+
+  showConflictIndicators = true,
 
   canEditClass,
 
@@ -164,21 +167,23 @@ export default function BoardGrid({
 
   const conflictsBySection = new Map<string, BoardConflictItem[]>()
 
-  conflicts.forEach((conflict) => {
-    const sectionIds = [
-      conflict.class_section_a_id,
+  if (showConflictIndicators) {
+    conflicts.forEach((conflict) => {
+      const sectionIds = [
+        conflict.class_section_a_id,
 
-      conflict.class_section_b_id,
-    ].filter((id) => visibleIds.has(id))
+        conflict.class_section_b_id,
+      ].filter((id) => visibleIds.has(id))
 
-    sectionIds.forEach((id) => {
-      const sectionConflicts = conflictsBySection.get(id) ?? []
+      sectionIds.forEach((id) => {
+        const sectionConflicts = conflictsBySection.get(id) ?? []
 
-      sectionConflicts.push(conflict)
+        sectionConflicts.push(conflict)
 
-      conflictsBySection.set(id, sectionConflicts)
+        conflictsBySection.set(id, sectionConflicts)
+      })
     })
-  })
+  }
 
   const [dialogItem, setDialogItem] = useState<BoardClassItem | null>(null)
 
@@ -227,11 +232,11 @@ export default function BoardGrid({
           {highlightProgramId ? (
             <>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded-sm border border-navy/25 bg-teal/20" />
+                <span className="h-3 w-3 rounded-sm border border-teal/40 bg-teal/20" />
                 MK Prodi Anda
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded-sm border border-border bg-neutral-bg" />
+                <span className="h-3 w-3 rounded-sm border border-border bg-surface" />
                 MK Prodi Lain
               </span>
             </>
@@ -241,10 +246,12 @@ export default function BoardGrid({
               Terjadwal
             </span>
           )}
-          <span className="inline-flex items-center gap-1.5">
-            <span className="h-3 w-3 rounded-sm border border-danger/40 bg-danger/10" />
-            Bentrok
-          </span>
+          {showConflictIndicators && (
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-3 w-3 rounded-sm border border-danger/40 bg-danger/10" />
+              Bentrok
+            </span>
+          )}
         </div>
       </div>
 
@@ -342,13 +349,21 @@ export default function BoardGrid({
                         for (let offset = 1; offset < duration; offset += 1) {
                           covered.add(`${roomKey}-${hour + offset}`)
                         }
-                        const itemConflicts =
-                          conflictsBySection.get(item.class_section_id) ?? []
+                        const itemConflicts = showConflictIndicators
+                          ? (conflictsBySection.get(item.class_section_id) ??
+                            [])
+                          : []
                         const isConflict = itemConflicts.length > 0
                         const extra = starting.length - 1
                         const isHighlighted =
                           highlightProgramId === null ||
                           matchesProgramId(item, highlightProgramId)
+                        const cellTone =
+                          highlightProgramId !== null
+                            ? isHighlighted
+                              ? "bg-teal/20"
+                              : "bg-surface"
+                            : (courseColor.get(item.course_id) ?? "bg-surface")
                         return (
                           <td
                             key={roomKey}
@@ -357,9 +372,7 @@ export default function BoardGrid({
                               "border-b border-l border-border p-1 align-top",
                               isConflict
                                 ? "border-danger/50 bg-danger-bg"
-                                : isHighlighted
-                                  ? courseColor.get(item.course_id)
-                                  : "bg-neutral-bg",
+                                : cellTone,
                             )}
                           >
                             <button
@@ -373,12 +386,12 @@ export default function BoardGrid({
                               <span
                                 className={cn(
                                   "block text-[11px] font-semibold leading-tight",
-                                  isHighlighted ? "text-navy" : "text-gray-600",
+                                  isHighlighted ? "text-navy" : "text-muted",
                                 )}
                               >
                                 {item.course_name} {item.section_code}
                               </span>
-                              {extra > 0 && (
+                              {showConflictIndicators && extra > 0 && (
                                 <span className="block text-[10px] font-semibold text-danger">
                                   +{extra} kelas bentrok
                                 </span>
@@ -399,7 +412,11 @@ export default function BoardGrid({
       {dialogItem && (
         <ClassDetailDialog
           item={dialogItem}
-          conflicts={conflictsBySection.get(dialogItem.class_section_id) ?? []}
+          conflicts={
+            showConflictIndicators
+              ? (conflictsBySection.get(dialogItem.class_section_id) ?? [])
+              : []
+          }
           canEdit={canEditClass?.(dialogItem) ?? false}
           onEdit={onEditClass}
           onClose={() => setDialogItem(null)}

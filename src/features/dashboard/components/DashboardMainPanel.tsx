@@ -19,12 +19,13 @@ export default function DashboardMainPanel({
 
   onNavigate,
 }: DashboardMainPanelProps) {
+  const isLecturer = dashboardData?.stats?.type === "lecturer"
   return (
     <div className="bg-surface rounded-xl border border-border overflow-hidden">
       <div className="p-5 border-b border-border flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
-            {dashboardData?.stats?.type === "lecturer"
+            {isLecturer
               ? "Jadwal Mengajar Dosen Minggu Ini"
               : "Jadwal Perkuliahan"}
           </h3>
@@ -37,13 +38,32 @@ export default function DashboardMainPanel({
       </div>
 
       <div className="p-4">
-        <TimetableGrid
-          schedule={displayedSchedule}
-          days={TIMETABLE_DAYS}
-          showActions={false}
-          internalScroll={false}
-          onNavigate={onNavigate}
-        />
+        {!isLecturer && displayedSchedule.length === 0 ? (
+          <div
+            role="status"
+            className="flex min-h-[200px] items-center justify-center rounded-xl border border-dashed border-border bg-background px-6 py-10 text-center"
+          >
+            <p className="max-w-md text-sm leading-relaxed text-muted">
+              Aktifkan jadwal di{" "}
+              <button
+                type="button"
+                onClick={() => onNavigate("schedule-builder")}
+                className="cursor-pointer rounded-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Schedule Builder
+              </button>{" "}
+              untuk menampilkan jadwal.
+            </p>
+          </div>
+        ) : (
+          <TimetableGrid
+            schedule={displayedSchedule}
+            days={TIMETABLE_DAYS}
+            showActions={false}
+            internalScroll={false}
+            onNavigate={onNavigate}
+          />
+        )}
       </div>
     </div>
   )

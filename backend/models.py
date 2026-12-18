@@ -655,6 +655,34 @@ class TimetableItem(Base):
     class_section: Mapped["ClassSection"] = relationship("ClassSection")
 
 
+class TimetablePdbItem(Base):
+    __tablename__ = "timetable_pdb_items"
+
+    timetable_pdb_item_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4,
+    )
+    timetable_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("timetables.timetable_id", ondelete="RESTRICT"),
+        nullable=False,
+    )
+    pdb_entry_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("pdb_schedule_entries.entry_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "timetable_id",
+            "pdb_entry_id",
+            name="timetable_pdb_items_entry_unique",
+        ),
+    )
+
+
 class UserNotification(Base):
     __tablename__ = "user_notifications"
 

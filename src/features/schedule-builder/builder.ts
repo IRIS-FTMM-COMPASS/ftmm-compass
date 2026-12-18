@@ -303,6 +303,7 @@ export interface BuilderDraft {
 
 export interface BuilderWorkspace {
   activeDraftId: string
+  activatedDraftId: string | null
   drafts: BuilderDraft[]
 }
 
@@ -375,7 +376,12 @@ export function loadBuilderWorkspace(userId: string): BuilderWorkspace {
         )
           ? (parsed.activeDraftId as string)
           : drafts[0].id
-        return { activeDraftId, drafts }
+        const activatedDraftId = drafts.some(
+          (draft) => draft.id === parsed.activatedDraftId,
+        )
+          ? (parsed.activatedDraftId as string)
+          : null
+        return { activeDraftId, activatedDraftId, drafts }
       }
     }
   } catch {
@@ -384,7 +390,7 @@ export function loadBuilderWorkspace(userId: string): BuilderWorkspace {
 
   const legacy = loadBuilderCart(userId)
   const draft = createBuilderDraft("Jadwal Semester 1", legacy)
-  return { activeDraftId: draft.id, drafts: [draft] }
+  return { activeDraftId: draft.id, activatedDraftId: null, drafts: [draft] }
 }
 
 export function saveBuilderWorkspace(

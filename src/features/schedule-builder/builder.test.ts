@@ -6,8 +6,11 @@ import {
   buildBuilderSchedule,
   cartItemFromCourse,
   conflictingCodes,
+  createBuilderDraft,
+  loadBuilderWorkspace,
   normalizeParityEnabled,
   resolveSectionId,
+  saveBuilderWorkspace,
   sectionOptionLabel,
   type BuilderCartItem,
 } from "./builder"
@@ -229,6 +232,44 @@ describe("parity constraints", () => {
     ]
 
     expect(normalizeParityEnabled(items)).toBe(items)
+  })
+})
+
+describe("builder workspace activation", () => {
+  it("keeps one activated scenario and clears unknown ids", () => {
+    const store = new Map<string, string>()
+    const target = globalThis as { window?: unknown }
+    const previousWindow = target.window
+    target.window = {
+      localStorage: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          store.set(key, String(value))
+        },
+        removeItem: (key: string) => {
+          store.delete(key)
+        },
+      },
+    }
+    try {
+      const first = createBuilderDraft("Skenario A")
+      const second = createBuilderDraft("Skenario B")
+      saveBuilderWorkspace("u1", {
+        activeDraftId: first.id,
+        activatedDraftId: second.id,
+        drafts: [first, second],
+      })
+      expect(loadBuilderWorkspace("u1").activatedDraftId).toBe(second.id)
+
+      saveBuilderWorkspace("u1", {
+        activeDraftId: first.id,
+        activatedDraftId: "missing",
+        drafts: [first, second],
+      })
+      expect(loadBuilderWorkspace("u1").activatedDraftId).toBeNull()
+    } finally {
+      target.window = previousWindow
+    }
   })
 })
 

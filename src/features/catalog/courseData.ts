@@ -24,21 +24,18 @@ interface ApiCoursesResponse {
   data?: ApiCourseItem[]
 }
 
+interface ApiCurriculumCatalogResponse {
+  data?: ApiCourseItem[]
+}
+
 interface CatalogResult {
   courses: Course[]
   programs: string[]
 }
 
-/** Katalog resmi dari backend; melempar ApiError bila backend tidak tersedia. */
-export async function fetchCatalog(program?: string): Promise<CatalogResult> {
-  const query =
-    program && program !== "all" ? `?prodi=${encodeURIComponent(program)}` : ""
-  const data = await apiFetch<ApiCoursesResponse>(`/api/v1/courses${query}`, {
-    auth: true,
-  })
-  const rawList = data.courses ?? data.data ?? []
+function normalizeCatalogItems(rawList: ApiCourseItem[]): Course[] {
   const usedIds = new Set<string>()
-  const courses = rawList.map((item, index) =>
+  return rawList.map((item, index) =>
     normalizeCourse(
       {
         code: item.code ?? item.id,
@@ -50,7 +47,7 @@ export async function fetchCatalog(program?: string): Promise<CatalogResult> {
         type: item.type,
         parity: item.parity,
         desc: item.desc,
-        program: item.program,
+        program: item.program ?? "",
         prerequisites: item.prerequisites,
         is_active: item.is_active ?? undefined,
         course_scope: item.course_scope ?? undefined,
@@ -58,11 +55,38 @@ export async function fetchCatalog(program?: string): Promise<CatalogResult> {
       usedIds,
     ),
   )
+}
 
+function normalizePrograms(programs: string[], courses: Course[]): string[] {
+  const source = programs.length > 0 ? programs : courses.map((c) => c.program)
+  return Array.from(new Set(source.map(normalizeProgramName)))
+    .filter(Boolean)
+    .sort((a, b) => a.localeCompare(b))
+}
+
+/** Katalog resmi dari backend; melempar ApiError bila backend tidak tersedia. */
+export async function fetchCatalog(program?: string): Promise<CatalogResult> {
+  const query =
+    program && program !== "all" ? `?prodi=${encodeURIComponent(program)}` : ""
+  const data = await apiFetch<ApiCoursesResponse>(`/api/v1/courses${query}`, {
+    auth: true,
+  })
+  const courses = normalizeCatalogItems(data.courses ?? data.data ?? [])
   return {
     courses,
-    programs: Array.from(
-      new Set((data.programs ?? []).map(normalizeProgramName)),
-    ).sort((a, b) => a.localeCompare(b)),
+    programs: normalizePrograms(data.programs ?? [], courses),
+  }
+}
+
+/** Katalog kurikulum yang sedang ditempuh mahasiswa, termasuk MK PDB. */
+export async function fetchCurriculumCatalog(): Promise<CatalogResult> {
+  const data = await apiFetch<ApiCurriculumCatalogResponse>(
+    "/api/v1/degree-plans/catalog?assigned=true",
+    { auth: true },
+  )
+  const courses = normalizeCatalogItems(data.data ?? [])
+  return {
+    courses,
+    programs: normalizePrograms([], courses),
   }
 }

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { AlertTriangle, Download } from "lucide-react"
 import { useSession } from "@/features/auth/session"
-import { fetchCatalog } from "@/features/catalog/courseData"
+import { cn } from "@/shared/utils"
+import { fetchCurriculumCatalog } from "@/features/catalog/courseData"
 import {
   classSectionService,
   mapClassSection,
@@ -69,10 +70,16 @@ export default function ScheduleBuilderPage({
 
   const { toast, showToast, dismissToast } = useToast()
 
-  const { drafts, activeDraftId } = workspace
+  const { drafts, activeDraftId, activatedDraftId } = workspace
   const activeDraft =
     drafts.find((draft) => draft.id === activeDraftId) ?? drafts[0]
   const cart = activeDraft?.items ?? []
+  const isViewingActivated = Boolean(
+    activeDraft && activatedDraftId === activeDraft.id,
+  )
+  const hasOtherActivated = Boolean(
+    activatedDraftId && activeDraft && activatedDraftId !== activeDraft.id,
+  )
   const lastSaved = activeDraft?.updatedAt
     ? new Date(activeDraft.updatedAt)
     : null
@@ -188,7 +195,7 @@ export default function ScheduleBuilderPage({
     const controller = new AbortController()
     setCatalogLoading(true)
     setCatalogError(null)
-    fetchCatalog()
+    fetchCurriculumCatalog()
       .then((result) => {
         if (controller.signal.aborted) return
         setCourses(result.courses)
@@ -293,6 +300,11 @@ export default function ScheduleBuilderPage({
           : conflicts.length > 0
             ? "Selesaikan bentrok jadwal terlebih dahulu."
             : null
+  const activeButtonBlockedReason = isViewingActivated
+    ? null
+    : hasOtherActivated
+      ? "Nonaktifkan skenario yang sedang aktif terlebih dahulu."
+      : activeScheduleBlockedReason
 
   const inCartCodes = useMemo(
     () => new Set(cart.map((item) => item.code)),
@@ -383,6 +395,7 @@ export default function ScheduleBuilderPage({
       name.trim().slice(0, DRAFT_NAME_MAX_LENGTH),
     )
     commitWorkspace((prev) => ({
+      ...prev,
       activeDraftId: draft.id,
       drafts: [...prev.drafts, draft],
     }))
@@ -414,6 +427,7 @@ export default function ScheduleBuilderPage({
         source.items.map((item) => ({ ...item })),
       )
       return {
+        ...prev,
         activeDraftId: copy.id,
         drafts: [...prev.drafts, copy],
       }
@@ -424,13 +438,23 @@ export default function ScheduleBuilderPage({
   const handleConfirmDelete = () => {
     const draftId = pendingDeleteDraftId
     if (!draftId) return
+    if (draftId === workspace.activatedDraftId) {
+      setPendingDeleteDraftId(null)
+      showToast(
+        "Nonaktifkan jadwal aktif terlebih dahulu sebelum menghapus skenario ini.",
+      )
+      return
+    }
     commitWorkspace((prev) => {
       if (prev.drafts.length <= 1) return prev
       const remaining = prev.drafts.filter((draft) => draft.id !== draftId)
       const newest = remaining[remaining.length - 1]
       return {
+        ...prev,
         activeDraftId:
           prev.activeDraftId === draftId ? newest.id : prev.activeDraftId,
+        activatedDraftId:
+          prev.activatedDraftId === draftId ? null : prev.activatedDraftId,
         drafts: remaining,
       }
     })
@@ -439,22 +463,51 @@ export default function ScheduleBuilderPage({
   }
 
   const handleConfirmReset = () => {
+    if (activeDraft && activeDraft.id === workspace.activatedDraftId) {
+      setPendingResetDraft(false)
+      showToast(
+        "Nonaktifkan jadwal aktif terlebih dahulu sebelum mereset skenario ini.",
+      )
+      return
+    }
     updateCart([])
     setPendingResetDraft(false)
     showToast("Skenario berhasil direset.")
   }
 
-  const handleSetActiveSchedule = async () => {
-    if (isSettingActiveSchedule || activeScheduleBlockedReason) return
+  const handleToggleActiveSchedule = async () => {
+    if (isSettingActiveSchedule || !activeDraft) return
+    if (isViewingActivated) {
+      setIsSettingActiveSchedule(true)
+      try {
+        await timetableService.replace([])
+        commitWorkspace((prev) => ({ ...prev, activatedDraftId: null }))
+        window.dispatchEvent(new Event(TIMETABLE_UPDATED_EVENT))
+        showToast("Jadwal aktif berhasil dinonaktifkan.")
+      } catch (error) {
+        showToast(
+          apiErrorMessage(
+            error,
+            "Gagal menonaktifkan jadwal aktif. Coba lagi.",
+          ),
+        )
+      } finally {
+        setIsSettingActiveSchedule(false)
+      }
+      return
+    }
+    if (activeButtonBlockedReason) return
     setIsSettingActiveSchedule(true)
     try {
       await timetableService.replace(activeSelections)
+      commitWorkspace((prev) => ({
+        ...prev,
+        activatedDraftId: activeDraft.id,
+      }))
       window.dispatchEvent(new Event(TIMETABLE_UPDATED_EVENT))
-      showToast("Jadwal aktif berhasil diperbarui.")
+      showToast("Jadwal aktif berhasil diaktifkan.")
     } catch (error) {
-      showToast(
-        apiErrorMessage(error, "Gagal mengatur jadwal aktif. Coba lagi."),
-      )
+      showToast(apiErrorMessage(error, "Gagal mengaktifkan jadwal. Coba lagi."))
     } finally {
       setIsSettingActiveSchedule(false)
     }
@@ -618,17 +671,24 @@ export default function ScheduleBuilderPage({
               <div className="flex flex-wrap items-center justify-end gap-2 print:hidden">
                 <button
                   type="button"
-                  onClick={() => void handleSetActiveSchedule()}
+                  onClick={() => void handleToggleActiveSchedule()}
                   disabled={
                     isSettingActiveSchedule ||
-                    activeScheduleBlockedReason !== null
+                    activeButtonBlockedReason !== null
                   }
-                  title={activeScheduleBlockedReason ?? undefined}
-                  className="inline-flex h-8 cursor-pointer items-center rounded-full bg-navy px-3 text-xs font-semibold text-white transition-colors hover:bg-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  title={activeButtonBlockedReason ?? undefined}
+                  className={cn(
+                    "inline-flex h-8 cursor-pointer items-center rounded-full border bg-white px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+                    isViewingActivated
+                      ? "border-danger/40 text-danger hover:border-danger/60 hover:bg-danger/10"
+                      : "border-border text-navy hover:border-navy/30 hover:bg-secondary",
+                  )}
                 >
                   {isSettingActiveSchedule
                     ? "Menyimpan..."
-                    : "Atur sebagai Jadwal Aktif"}
+                    : isViewingActivated
+                      ? "Nonaktifkan Jadwal"
+                      : "Aktifkan Jadwal"}
                 </button>
                 <button
                   type="button"
@@ -641,6 +701,21 @@ export default function ScheduleBuilderPage({
                 </button>
               </div>
             </div>
+            {hasOtherActivated && (
+              <p
+                role="status"
+                className="mb-3 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-bg px-3 py-2.5 text-xs leading-relaxed text-navy"
+              >
+                <AlertTriangle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-warning"
+                  aria-hidden="true"
+                />
+                <span>
+                  Nonaktifkan skenario yang sedang aktif terlebih dahulu untuk
+                  mengaktifkan skenario ini.
+                </span>
+              </p>
+            )}
             <TimetableGrid
               schedule={schedule}
               days={TIMETABLE_DAYS}

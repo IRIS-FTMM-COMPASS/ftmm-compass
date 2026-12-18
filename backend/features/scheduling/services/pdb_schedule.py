@@ -26,6 +26,9 @@ from models import (
     OfferingComponent,
     PdbScheduleEntry,
     ScheduleEditLog,
+    Timetable,
+    TimetableItem,
+    TimetablePdbItem,
     User,
 )
 from scheduling_common import (
@@ -307,6 +310,7 @@ async def replace_pdb_schedule(
     lecturer_ids = {item["user_id"] for item in await _lecturers(db)}
 
     normalized: list[dict[str, Any]] = []
+    seen_keys: set[tuple[str, str]] = set()
     for index, item in enumerate(raw_entries):
         course_id = str(item.course_id)
         if course_id not in allowed_courses:
@@ -328,10 +332,20 @@ async def replace_pdb_schedule(
                 "Nama ruang PDB wajib diisi.",
                 "required",
             )
+        class_label = item.class_label.strip() or "A"
+        key = (course_id, class_label.lower())
+        if key in seen_keys:
+            return _field_error(
+                f"entries[{index}].class_label",
+                "Label kelas PDB tidak boleh duplikat untuk mata kuliah yang sama.",
+                "duplicate_class_label",
+            )
+        seen_keys.add(key)
         normalized.append(
             {
+                "entry_id": item.entry_id,
                 "course_id": item.course_id,
-                "class_label": item.class_label.strip() or "A",
+                "class_label": class_label,
                 "day_of_week": item.day_of_week,
                 "start_hour": item.start_hour,
                 "end_hour": item.end_hour,
@@ -360,21 +374,112 @@ async def replace_pdb_schedule(
             code, message = locked
             return ServiceError(409, code, message)
 
-    await db.execute(delete(PdbScheduleEntry))
-    for entry in normalized:
-        db.add(
-            PdbScheduleEntry(
-                course_id=entry["course_id"],
-                class_label=entry["class_label"],
-                day_of_week=entry["day_of_week"],
-                start_hour=entry["start_hour"],
-                end_hour=entry["end_hour"],
-                room_name=entry["room_name"],
-                lecturer_id=entry["lecturer_id"],
-                notes=entry["notes"],
+    existing_entries = (
+        await db.execute(select(PdbScheduleEntry))
+    ).scalars().all()
+    by_id = {entry.entry_id: entry for entry in existing_entries}
+    by_key = {
+        (str(entry.course_id), entry.class_label.strip().lower()): entry
+        for entry in existing_entries
+    }
+    used_ids: set[UUID] = set()
+    for payload_entry in normalized:
+        matched = None
+        requested_id = payload_entry.get("entry_id")
+        if requested_id is not None and requested_id in by_id:
+            matched = by_id[requested_id]
+        if matched is None:
+            matched = by_key.get(
+                (
+                    str(payload_entry["course_id"]),
+                    payload_entry["class_label"].lower(),
+                )
+            )
+        if matched is not None and matched.entry_id in used_ids:
+            matched = None
+        if matched is None:
+            matched = PdbScheduleEntry(
+                course_id=payload_entry["course_id"],
+                class_label=payload_entry["class_label"],
+                day_of_week=payload_entry["day_of_week"],
+                start_hour=payload_entry["start_hour"],
+                end_hour=payload_entry["end_hour"],
+                room_name=payload_entry["room_name"],
+                lecturer_id=payload_entry["lecturer_id"],
+                notes=payload_entry["notes"],
                 updated_by=current_user.user_id,
             )
+            db.add(matched)
+            await db.flush()
+        else:
+            matched.course_id = payload_entry["course_id"]
+            matched.class_label = payload_entry["class_label"]
+            matched.day_of_week = payload_entry["day_of_week"]
+            matched.start_hour = payload_entry["start_hour"]
+            matched.end_hour = payload_entry["end_hour"]
+            matched.room_name = payload_entry["room_name"]
+            matched.lecturer_id = payload_entry["lecturer_id"]
+            matched.notes = payload_entry["notes"]
+            matched.updated_by = current_user.user_id
+        used_ids.add(matched.entry_id)
+
+    removed_ids = [
+        entry.entry_id for entry in existing_entries if entry.entry_id not in used_ids
+    ]
+    if removed_ids:
+        affected_timetable_ids = set(
+            (
+                await db.execute(
+                    select(TimetablePdbItem.timetable_id).where(
+                        TimetablePdbItem.pdb_entry_id.in_(removed_ids)
+                    )
+                )
+            ).scalars().all()
         )
+        active_affected: list[Timetable] = []
+        if affected_timetable_ids:
+            active_affected = list(
+                (
+                    await db.execute(
+                        select(Timetable).where(
+                            Timetable.timetable_id.in_(affected_timetable_ids),
+                            Timetable.is_active.is_(True),
+                        )
+                    )
+                ).scalars().all()
+            )
+            for timetable in active_affected:
+                timetable.is_active = False
+            await db.flush()
+            await db.execute(
+                delete(TimetablePdbItem).where(
+                    TimetablePdbItem.pdb_entry_id.in_(removed_ids)
+                )
+            )
+        await db.execute(
+            delete(PdbScheduleEntry).where(
+                PdbScheduleEntry.entry_id.in_(removed_ids)
+            )
+        )
+        await db.flush()
+        for timetable in active_affected:
+            has_section_items = (
+                await db.execute(
+                    select(TimetableItem.timetable_item_id)
+                    .where(TimetableItem.timetable_id == timetable.timetable_id)
+                    .limit(1)
+                )
+            ).scalar_one_or_none()
+            has_pdb_items = (
+                await db.execute(
+                    select(TimetablePdbItem.timetable_pdb_item_id)
+                    .where(TimetablePdbItem.timetable_id == timetable.timetable_id)
+                    .limit(1)
+                )
+            ).scalar_one_or_none()
+            if has_section_items is not None or has_pdb_items is not None:
+                timetable.is_active = True
+        await db.flush()
     await db.flush()
 
     if period_id is not None:
