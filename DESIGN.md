@@ -203,7 +203,7 @@ Elective courses are constrained by academic parity rules (odd semester courses 
 
 ### 6.3 Loading & Asynchronous Feedback
 
-* **Login Submission:** Clicking *Masuk ke Dashboard* simulates a 1000ms asynchronous authentication flow. The submit button disables (`disabled:opacity-70`) and renders an animated CSS border spinner (`w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin`).
+* **Login Submission:** Clicking *Masuk* simulates a 1000ms asynchronous authentication flow. The submit button disables (`disabled:opacity-70`) and renders an animated CSS border spinner (`w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin`).
 * **Chatbot Response:** Simulates a 1000ms delay before appending assistant replies (`src/features/chatbot/ChatbotPage.tsx:24`).
 
 ### 6.4 Empty, Disabled & Locked States

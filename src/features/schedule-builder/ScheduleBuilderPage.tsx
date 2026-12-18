@@ -505,7 +505,7 @@ export default function ScheduleBuilderPage({
         activatedDraftId: activeDraft.id,
       }))
       window.dispatchEvent(new Event(TIMETABLE_UPDATED_EVENT))
-      showToast("Jadwal aktif berhasil diaktifkan.")
+      showToast("Jadwal berhasil diaktifkan.")
     } catch (error) {
       showToast(apiErrorMessage(error, "Gagal mengaktifkan jadwal. Coba lagi."))
     } finally {
@@ -694,7 +694,7 @@ export default function ScheduleBuilderPage({
                   type="button"
                   onClick={() => void handleDownloadSchedule()}
                   disabled={isExportingSchedule}
-                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 print:hidden"
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-navy transition-colors hover:bg-secondary hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 print:hidden"
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
                   {isExportingSchedule ? "Menyiapkan PDF..." : "Unduh Jadwal"}

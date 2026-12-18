@@ -236,7 +236,7 @@ export default function BoardGrid({
                 MK Prodi Anda
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded-sm border border-border bg-surface" />
+                <span className="h-3 w-3 rounded-sm border border-border bg-gray-50" />
                 MK Prodi Lain
               </span>
             </>
@@ -288,13 +288,13 @@ export default function BoardGrid({
                   <tr className="bg-background">
                     <th
                       scope="col"
-                      className="w-16 border-b border-r border-border px-2 py-2 text-center font-semibold text-muted"
+                      className="w-16 border-b border-r border-border px-2 py-2 text-center font-heading text-xs font-semibold text-foreground"
                     >
                       Jam ke
                     </th>
                     <th
                       scope="col"
-                      className="w-28 border-b border-r border-border px-2 py-2 text-center font-semibold text-muted"
+                      className="w-28 border-b border-r border-border px-2 py-2 text-center font-heading text-xs font-semibold text-foreground"
                     >
                       Pukul
                     </th>
@@ -362,7 +362,7 @@ export default function BoardGrid({
                           highlightProgramId !== null
                             ? isHighlighted
                               ? "bg-teal/20"
-                              : "bg-surface"
+                              : "bg-gray-50"
                             : (courseColor.get(item.course_id) ?? "bg-surface")
                         return (
                           <td
@@ -389,7 +389,16 @@ export default function BoardGrid({
                                   isHighlighted ? "text-navy" : "text-muted",
                                 )}
                               >
-                                {item.course_name} {item.section_code}
+                                {item.course_name}
+                              </span>
+                              <span
+                                className={cn(
+                                  "mt-0.5 block text-[10px] leading-tight",
+                                  isHighlighted ? "text-navy/75" : "text-muted",
+                                )}
+                              >
+                                {item.section_code},{" "}
+                                {item.room_code ?? "Tanpa ruangan"}
                               </span>
                               {showConflictIndicators && extra > 0 && (
                                 <span className="block text-[10px] font-semibold text-danger">

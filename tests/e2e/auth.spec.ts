@@ -11,7 +11,7 @@ test.describe("Kredensial", () => {
       identifier: ACCOUNTS.admin.identifier,
       password: "kata-sandi-salah",
     })
-    await page.getByRole("button", { name: "Masuk ke Dashboard" }).click()
+    await page.getByRole("button", { name: "Masuk", exact: true }).click()
 
     await expect(
       page.getByText("NIM/Email atau kata sandi tidak valid"),
@@ -37,7 +37,7 @@ test.describe("Sesi mahasiswa", () => {
       page.getByRole("heading", { name: "Selamat Datang" }),
     ).toBeVisible()
     await expect(
-      page.getByRole("button", { name: "Masuk ke Dashboard" }),
+      page.getByRole("button", { name: "Masuk", exact: true }),
     ).toBeVisible()
   })
 })
