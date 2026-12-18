@@ -160,9 +160,12 @@ export default function CourseFilterBar({
                       : "bg-surface border border-border text-muted hover:text-navy hover:bg-navy/5",
                   )}
                 >
-                  <span className="font-mono font-bold">{abbr}</span>
-                  <span className="hidden sm:inline font-normal text-[11px] opacity-80">
-                    &bull; {p}
+                  <span className="font-mono font-bold">
+                    {abbr}
+                    <span className="hidden sm:inline">,</span>
+                  </span>
+                  <span className="hidden font-normal text-[11px] opacity-80 sm:inline">
+                    {p}
                   </span>
                 </button>
               )
@@ -225,6 +228,7 @@ export default function CourseFilterBar({
                 aria-label="Filter Semester"
               >
                 <option value="all">Semua Semester</option>
+                <option value="flexible">Semester fleksibel</option>
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((semester) => (
                   <option key={semester} value={String(semester)}>
                     Semester {semester}

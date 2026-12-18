@@ -5,24 +5,77 @@ tidak mengimpor modul router/endpoint lain agar dapat dipakai solver, papan
 jadwal, dan admin tanpa siklus impor.
 """
 
+import re
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from models import AcademicPeriod, CurriculumCourse, StudyProgram
+from models import (
+    AcademicPeriod,
+    Course,
+    CurriculumCourse,
+    SchedulePeriodLock,
+    StudyProgram,
+)
 
 DAY_NAMES = {1: "Senin", 2: "Selasa", 3: "Rabu", 4: "Kamis", 5: "Jumat"}
 
-# MK universitas di luar wewenang FTMM: tidak dibuatkan kelas, tidak masuk jadwal bersama.
+# MK PDB (universitas dan saintek/fakultas) dijadwalkan oleh universitas, bukan solver prodi.
 UNIVERSITY_SCOPE = "universitas"
+PDB_SCOPES = ("universitas", "fakultas")
+
+
+def is_pdb_scope(scope: str | None) -> bool:
+    return (scope or "").strip().lower() in PDB_SCOPES
 
 
 def university_course_ids():
-    """Subquery course_id MK universitas untuk dikecualikan dari penjadwalan."""
+    """Subquery course_id MK PDB untuk dikecualikan dari penjadwalan prodi."""
     return select(CurriculumCourse.course_id).where(
-        CurriculumCourse.course_scope == UNIVERSITY_SCOPE
+        CurriculumCourse.course_scope.in_(PDB_SCOPES)
     )
+
+
+NON_SCHEDULED_COURSE_TERMS = (
+    "skripsi",
+    "kkn",
+    "kuliah kerja nyata",
+    "pkl",
+    "kerja lapangan",
+    "magang",
+)
+
+
+def non_scheduled_course_ids():
+    """Subquery course_id MK yang tidak memerlukan jadwal kuliah."""
+    lowered = func.lower(func.coalesce(Course.course_name, ""))
+    return select(Course.course_id).where(
+        or_(*(lowered.contains(term) for term in NON_SCHEDULED_COURSE_TERMS))
+    )
+
+
+def is_practical_course_name(course_name: str | None) -> bool:
+    """MK praktikum wajib dijadwalkan di ruang laboratorium."""
+    normalized = " ".join((course_name or "").lower().split())
+    return bool(re.search(r"\bpraktikum\b", normalized))
+
+
+def is_lab_room_code(room_code: str | None) -> bool:
+    """Ruang lab: kode berawalan LAB- atau ruang lab gedung Nani berpola 10.RN."""
+    code = (room_code or "").strip().upper()
+    return code.startswith("LAB-") or bool(re.fullmatch(r"\d+\.[A-Z]{2,5}", code))
+
+
+def lab_room_matches_program(
+    room_code: str | None, program_code: str | None
+) -> bool:
+    """Lab prodi sendiri: LAB-<PRODI> atau ruang berpola <nomor>.<PRODI>."""
+    code = (room_code or "").strip().upper()
+    program = (program_code or "").strip().upper()
+    if not code or not program:
+        return False
+    return code == f"LAB-{program}" or code.endswith(f".{program}")
 
 
 START_HOUR_MIN = 7
@@ -59,6 +112,12 @@ def is_valid_block(start_hour: int, credits: int) -> bool:
 def status_label(state: str) -> str:
     """Label status jadwal untuk PJ Prodi dan PJ MK."""
     return _STATUS_LABELS.get(state, "Jadwal masih dalam proses")
+
+
+async def is_period_released(db: AsyncSession, period_id: UUID) -> bool:
+    """Jadwal resmi rilis setelah admin memvalidasi periode (kunci KRS terbuka)."""
+    lock = await db.get(SchedulePeriodLock, period_id)
+    return bool(lock and lock.krs_open)
 
 
 async def current_period_id(db: AsyncSession) -> UUID | None:

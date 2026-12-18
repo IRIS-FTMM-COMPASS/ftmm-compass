@@ -22,6 +22,7 @@ from models import (
     Room,
     ScheduleEditLog,
     SchedulePeriodLock,
+    SchedulePeriodSettings,
     ScheduleProgramStatus,
     ScheduleRun,
     StudyProgram,
@@ -30,6 +31,7 @@ from models import (
     User,
 )
 from rate_limit import limiter
+from tests.conftest import ensure_generation_ready
 
 V1 = "/api/v1"
 BASE = f"{V1}/scheduling"
@@ -353,6 +355,14 @@ def scheduling_data(client, db_session):
                 ended_at=now,
             )
         )
+        await db_session.execute(
+            delete(SchedulePeriodSettings).where(
+                SchedulePeriodSettings.academic_period_id
+                == period.academic_period_id
+            )
+        )
+        await db_session.flush()
+        await ensure_generation_ready(db_session, period.academic_period_id)
         await db_session.flush()
 
         return {
@@ -387,17 +397,17 @@ def test_move_denied_for_pj_of_other_prodi(client, other_pj_headers, scheduling_
         headers=other_pj_headers,
     )
     assert response.status_code == 403, response.text
-    assert response.json()["error"]["code"] == "akses_prodi_ditolak"
+    assert response.json()["error"]["code"] == "forbidden"
 
 
 def test_conflicting_move_is_saved_reported_and_audited(
-    client, pj_headers, db_session, scheduling_data
+    client, admin_headers, db_session, scheduling_data
 ):
     data = scheduling_data
     response = client.patch(
         f"{BASE}/classes/{data['section_a']}",
         json=_move_payload(data, room_id=data["room_b"], day=2, start=9),
-        headers=pj_headers,
+        headers=admin_headers,
     )
     assert response.status_code == 200, response.text
     body = response.json()
@@ -443,12 +453,12 @@ def test_conflicting_move_is_saved_reported_and_audited(
     client.portal.call(inspect)
 
 
-def test_move_denied_for_room_of_other_prodi(client, pj_headers, scheduling_data):
+def test_move_denied_for_room_of_other_prodi(client, admin_headers, scheduling_data):
     data = scheduling_data
     response = client.patch(
         f"{BASE}/classes/{data['section_a']}",
         json=_move_payload(data, room_id=data["room_trkb"]),
-        headers=pj_headers,
+        headers=admin_headers,
     )
     assert response.status_code == 403, response.text
     assert response.json()["error"]["code"] == "invalid_room_owner"
@@ -463,7 +473,7 @@ def test_move_denied_for_room_of_other_prodi(client, pj_headers, scheduling_data
     ],
 )
 def test_move_validates_capacity_block_and_reason(
-    client, pj_headers, scheduling_data, field, override, expected_detail
+    client, admin_headers, scheduling_data, field, override, expected_detail
 ):
     data = scheduling_data
     payload = _move_payload(data, **override)
@@ -472,7 +482,7 @@ def test_move_validates_capacity_block_and_reason(
     response = client.patch(
         f"{BASE}/classes/{data['section_a']}",
         json=payload,
-        headers=pj_headers,
+        headers=admin_headers,
     )
     assert response.status_code == 422, response.text
     body = response.json()
@@ -481,8 +491,8 @@ def test_move_validates_capacity_block_and_reason(
     assert body["error"]["details"][0]["code"] == expected_detail
 
 
-def test_finalize_blocked_by_conflict_and_scoped_to_own_prodi(
-    client, pj_headers, other_pj_headers, db_session, scheduling_data
+def test_finalize_is_admin_only_and_blocked_by_conflict(
+    client, admin_headers, pj_headers, db_session, scheduling_data
 ):
     data = scheduling_data
 
@@ -502,64 +512,70 @@ def test_finalize_blocked_by_conflict_and_scoped_to_own_prodi(
 
     client.portal.call(make_conflict)
 
-    blocked = client.post(
+    denied = client.post(
         f"{BASE}/periods/{data['period_id']}/finalize", headers=pj_headers
+    )
+    assert denied.status_code == 403, denied.text
+
+    blocked = client.post(
+        f"{BASE}/periods/{data['period_id']}/finalize", headers=admin_headers
     )
     assert blocked.status_code == 422, blocked.text
     assert blocked.json()["error"]["code"] == "conflicts_exist"
 
-    allowed = client.post(
-        f"{BASE}/periods/{data['period_id']}/finalize", headers=other_pj_headers
-    )
-    assert allowed.status_code == 200, allowed.text
-    assert allowed.json()["study_program_id"] == data["program_trkb"]
-    assert allowed.json()["all_final"] is False
 
-
-def test_finalize_per_program_all_final_and_krs_lock(
-    client, pj_headers, other_pj_headers, scheduling_data
+def test_admin_validate_releases_all_programs_and_locks_edit(
+    client, admin_headers, pj_headers, db_session, scheduling_data
 ):
     data = scheduling_data
-    first = client.post(
+    denied = client.post(
         f"{BASE}/periods/{data['period_id']}/finalize", headers=pj_headers
     )
-    assert first.status_code == 200, first.text
-    assert first.json()["study_program_id"] == data["program_tsd"]
-    assert first.json()["all_final"] is False
+    assert denied.status_code == 403, denied.text
 
-    locked_by_status = client.patch(
-        f"{BASE}/classes/{data['section_a']}",
-        json=_move_payload(data),
-        headers=pj_headers,
+    validated = client.post(
+        f"{BASE}/periods/{data['period_id']}/finalize", headers=admin_headers
     )
-    assert locked_by_status.status_code == 409, locked_by_status.text
-    assert locked_by_status.json()["error"]["code"] == "schedule_final"
+    assert validated.status_code == 200, validated.text
+    assert validated.json()["all_final"] is True
+    assert validated.json()["state"] == "final"
 
-    second = client.post(
-        f"{BASE}/periods/{data['period_id']}/finalize", headers=other_pj_headers
-    )
-    assert second.status_code == 200, second.text
-    assert second.json()["all_final"] is True
+    async def statuses():
+        rows = (
+            await db_session.execute(
+                select(ScheduleProgramStatus).where(
+                    ScheduleProgramStatus.academic_period_id
+                    == uuid.UUID(data["period_id"])
+                )
+            )
+        ).scalars().all()
+        lock = await db_session.get(
+            SchedulePeriodLock, uuid.UUID(data["period_id"])
+        )
+        return {row.state for row in rows}, lock
+
+    states, lock = client.portal.call(statuses)
+    assert states == {"final"}
+    assert lock is not None and lock.krs_open is True
 
     locked_by_krs = client.patch(
         f"{BASE}/classes/{data['section_c']}",
         json=_move_payload(data, room_id=data["room_trkb"], day=4),
-        headers=other_pj_headers,
+        headers=admin_headers,
     )
     assert locked_by_krs.status_code == 409, locked_by_krs.text
     assert locked_by_krs.json()["error"]["code"] == "krs_open"
 
 
 def test_unlock_requires_reason_and_resets_final_statuses(
-    client, admin_headers, pj_headers, other_pj_headers, db_session, scheduling_data
+    client, admin_headers, pj_headers, db_session, scheduling_data
 ):
     data = scheduling_data
-    for headers in (pj_headers, other_pj_headers):
-        response = client.post(
-            f"{BASE}/periods/{data['period_id']}/finalize", headers=headers
-        )
-        assert response.status_code == 200, response.text
-        assert response.json()["all_final"] is (headers is other_pj_headers)
+    response = client.post(
+        f"{BASE}/periods/{data['period_id']}/finalize", headers=admin_headers
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["all_final"] is True
 
     blank = client.post(
         f"{BASE}/periods/{data['period_id']}/unlock",
@@ -619,7 +635,7 @@ def test_unlock_requires_reason_and_resets_final_statuses(
     editable = client.patch(
         f"{BASE}/classes/{data['section_a']}",
         json=_move_payload(data),
-        headers=pj_headers,
+        headers=admin_headers,
     )
     assert editable.status_code == 200, editable.text
 
@@ -643,20 +659,20 @@ def test_student_cannot_move_class(client, student_headers, scheduling_data):
     assert response.status_code == 403, response.text
 
 
-def test_edit_log_scoped_by_role_and_program(
+def test_edit_log_is_admin_only(
     client, admin_headers, pj_headers, other_pj_headers, student_headers, scheduling_data
 ):
     data = scheduling_data
     moved_own = client.patch(
         f"{BASE}/classes/{data['section_a']}",
         json=_move_payload(data, room_id=data["room_a"], day=4, start=8),
-        headers=pj_headers,
+        headers=admin_headers,
     )
     assert moved_own.status_code == 200, moved_own.text
     moved_other = client.patch(
         f"{BASE}/classes/{data['section_c']}",
         json=_move_payload(data, room_id=data["room_trkb"], day=5, start=9),
-        headers=other_pj_headers,
+        headers=admin_headers,
     )
     assert moved_other.status_code == 200, moved_other.text
 
@@ -679,20 +695,9 @@ def test_edit_log_scoped_by_role_and_program(
     assert sample["after_state"]["day_of_week"] == 4
     assert sample["created_at"]
 
-    tsd = client.get(f"{BASE}/edit-log", params=params, headers=pj_headers)
-    assert tsd.status_code == 200, tsd.text
-    tsd_sections = {row["class_section_id"] for row in tsd.json()["data"]}
-    assert data["section_a"] in tsd_sections
-    assert data["section_c"] not in tsd_sections
-
-    trkb = client.get(f"{BASE}/edit-log", params=params, headers=other_pj_headers)
-    assert trkb.status_code == 200, trkb.text
-    trkb_sections = {row["class_section_id"] for row in trkb.json()["data"]}
-    assert data["section_c"] in trkb_sections
-    assert data["section_a"] not in trkb_sections
-
-    denied = client.get(f"{BASE}/edit-log", params=params, headers=student_headers)
-    assert denied.status_code == 403, denied.text
+    for headers in (pj_headers, other_pj_headers, student_headers):
+        denied = client.get(f"{BASE}/edit-log", params=params, headers=headers)
+        assert denied.status_code == 403, denied.text
 
     filtered = client.get(
         f"{BASE}/edit-log",

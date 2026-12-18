@@ -1,6 +1,7 @@
 """Orkestrasi domain pembangkitan jadwal, override jumlah kelas, dan diagnosis."""
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Any
 from uuid import UUID
 
@@ -18,6 +19,7 @@ from models import (
     Curriculum,
     CurriculumCourse,
     OfferingComponent,
+    PdbScheduleEntry,
     SchedulePeriodLock,
     ScheduleProgramStatus,
     ScheduleRun,
@@ -26,6 +28,7 @@ from models import (
 )
 from schemas import GenerateRequest, GenerateResponse
 from scheduling_common import (
+    non_scheduled_course_ids,
     all_study_program_ids,
     current_period_id,
     university_course_ids,
@@ -40,6 +43,87 @@ from ..scheduler import (
 from . import UNPROCESSABLE
 from .errors import ServiceError
 from .periods import resolve_period as resolve_period_service
+from .period_settings import global_settings
+
+
+def _as_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value.astimezone(timezone.utc)
+
+
+async def readiness_blockers(
+    db: AsyncSession, period: AcademicPeriod
+) -> list[dict[str, str]]:
+    """Alasan pembangkit jadwal belum boleh mulai untuk satu periode."""
+    blockers: list[dict[str, str]] = []
+    now = datetime.now(timezone.utc)
+    settings = await global_settings(db, period.academic_period_id)
+
+    def check_deadline(field: str, label: str, missing_code: str, pending_code: str):
+        value = getattr(settings, field) if settings is not None else None
+        if value is None:
+            blockers.append(
+                {
+                    "code": missing_code,
+                    "message": f"Batas waktu {label} belum ditetapkan admin.",
+                }
+            )
+        elif now < _as_utc(value):
+            blockers.append(
+                {
+                    "code": pending_code,
+                    "message": f"Batas waktu {label} belum lewat.",
+                }
+            )
+
+    check_deadline(
+        "preference_deadline",
+        "pengisian preferensi jadwal dosen",
+        "preference_deadline_missing",
+        "preference_deadline_pending",
+    )
+    check_deadline(
+        "course_management_deadline",
+        "pengelolaan Kelola MK",
+        "course_management_deadline_missing",
+        "course_management_deadline_pending",
+    )
+    pdb_count = (
+        await db.execute(select(func.count()).select_from(PdbScheduleEntry))
+    ).scalar_one()
+    if not pdb_count:
+        blockers.append(
+            {
+                "code": "pdb_schedule_missing",
+                "message": "Jadwal PDB universitas/saintek belum diisi admin.",
+            }
+        )
+    return blockers
+
+
+async def readiness_status(
+    db: AsyncSession, period: AcademicPeriod
+) -> dict[str, Any]:
+    blockers = await readiness_blockers(db, period)
+    settings = await global_settings(db, period.academic_period_id)
+    pdb_count = (
+        await db.execute(select(func.count()).select_from(PdbScheduleEntry))
+    ).scalar_one()
+    return {
+        "academic_period_id": str(period.academic_period_id),
+        "ready": not blockers,
+        "blockers": blockers,
+        "preference_deadline": (
+            settings.preference_deadline if settings is not None else None
+        ),
+        "course_management_deadline": (
+            settings.course_management_deadline if settings is not None else None
+        ),
+        "pjmk_deadline": settings.pjmk_deadline if settings is not None else None,
+        "pdb_schedule_count": int(pdb_count),
+        "pdb_schedule_known": bool(pdb_count),
+    }
 
 
 @dataclass(frozen=True)
@@ -198,6 +282,15 @@ async def generate(
     )
     if locked is not None:
         return locked
+    blockers = await readiness_blockers(db, period)
+    if blockers:
+        return ServiceError(
+            status.HTTP_409_CONFLICT,
+            "scheduling_not_ready",
+            "Penjadwalan belum dapat dimulai: "
+            + " ".join(item["message"] for item in blockers),
+            blockers,
+        )
     if scope is not None or payload.mode == "full_reset":
         locked = await scheduling_input_lock(
             db,
@@ -407,6 +500,7 @@ async def list_unassigned(
             .where(
                 UnassignedClass.run_id == latest_run.run_id,
                 Course.course_id.not_in(university_course_ids()),
+                Course.course_id.not_in(non_scheduled_course_ids()),
             )
             .order_by(Course.course_code, ClassSection.section_code)
         )

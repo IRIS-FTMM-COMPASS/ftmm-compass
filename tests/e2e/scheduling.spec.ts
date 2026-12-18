@@ -17,12 +17,12 @@ test.describe("Penjadwalan admin", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/scheduling")
     await expect(
-      page.getByRole("heading", { name: "Penjadwalan", exact: true }),
+      page.getByRole("heading", { name: "Jadwal Fakultas", exact: true }),
     ).toBeVisible()
   })
 
   test("memuat papan dan kontrol penjadwalan", async ({ page }) => {
-    await expect(page.getByText("Papan Jadwal Bersama")).toBeVisible()
+    await expect(page.getByText("Papan Jadwal Fakultas")).toBeVisible()
     await expect(page.getByText("Kontrol Penjadwalan")).toBeVisible()
     await expect(page.getByLabel("Filter program studi")).toBeVisible()
     await expect(
@@ -34,19 +34,16 @@ test.describe("Penjadwalan admin", () => {
     await page.getByRole("tab", { name: "Papan Jadwal" }).focus()
     await page.keyboard.press("ArrowRight")
 
-    await expect(page.getByRole("tab", { name: "Ruangan" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    )
     await expect(
-      page.getByRole("heading", { name: "Kelola Ruangan" }),
+      page.getByRole("tab", { name: "Penugasan Kelas" }),
+    ).toHaveAttribute("aria-selected", "true")
+    await expect(
+      page.getByRole("heading", { name: "Penugasan Kelas" }),
     ).toBeVisible()
 
-    await page.getByRole("tab", { name: "Deadline Preferensi" }).click()
+    await page.getByRole("tab", { name: "Jadwal PDB" }).click()
     await expect(
-      page.getByRole("heading", {
-        name: "Deadline dan Kelengkapan Preferensi",
-      }),
+      page.getByRole("heading", { name: /Jadwal PDB/ }),
     ).toBeVisible()
   })
 
@@ -154,16 +151,16 @@ test.describe("Penjadwalan mobile", () => {
   test("navigasi mobile dan papan tidak meluber", async ({ page }) => {
     await page.goto("/scheduling")
     await expect(
-      page.getByRole("heading", { name: "Penjadwalan", exact: true }),
+      page.getByRole("heading", { name: "Jadwal Fakultas", exact: true }),
     ).toBeVisible()
 
     await page.getByRole("button", { name: "Buka menu" }).click()
     await expect(page.getByRole("button", { name: "Tutup menu" })).toBeVisible()
     await page
-      .getByRole("link", { name: "Jadwal Bersama", exact: true })
+      .getByRole("link", { name: "Jadwal Fakultas", exact: true })
       .click()
 
-    await expect(page.getByText("Papan Jadwal Bersama")).toBeVisible()
+    await expect(page.getByText("Papan Jadwal Fakultas")).toBeVisible()
 
     const overflow = await page.evaluate(() => {
       const root = document.documentElement

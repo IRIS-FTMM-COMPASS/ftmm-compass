@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
-import { AlertCircle, Pencil, Plus, RefreshCw } from "lucide-react"
+import { AlertCircle, RefreshCw } from "lucide-react"
 import { useSession } from "@/features/auth/session"
 import {
   canManageSchedule,
   isAdmin as userIsAdmin,
   isPjProdi as userIsPjProdi,
 } from "@/features/auth/access"
-import { authService } from "@/features/auth/authService"
 import {
   schedulingService,
   type RoomCreateRequest,
@@ -20,6 +19,7 @@ import {
   TablePager,
   TableSearchInput,
 } from "@/shared/ui/TableControls"
+import StatusLabel from "@/shared/ui/StatusLabel"
 import { cn } from "@/shared/utils"
 
 interface RoomFormValues {
@@ -50,9 +50,9 @@ const EMPTY_FORM: RoomFormValues = {
 }
 
 const inputClass =
-  "min-h-11 w-full rounded-lg border border-input bg-surface px-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground placeholder:text-muted focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-colors"
 const buttonClass =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 function validate(values: RoomFormValues): FieldErrors {
   const errors: FieldErrors = {}
@@ -69,8 +69,8 @@ function validate(values: RoomFormValues): FieldErrors {
     errors.capacity = "Kapasitas wajib diisi."
   } else {
     const capacity = Number(values.capacity)
-    if (!Number.isInteger(capacity) || capacity < 1) {
-      errors.capacity = "Kapasitas harus bilangan bulat minimal 1."
+    if (!Number.isInteger(capacity) || capacity < 1 || capacity > 32767) {
+      errors.capacity = "Kapasitas harus bilangan bulat antara 1 dan 32767."
     }
   }
   return errors
@@ -81,7 +81,7 @@ function roomLocation(room: RoomResponse): string {
   if (room.building?.trim()) parts.push(room.building.trim())
   if (room.floor?.trim()) parts.push(`Lantai ${room.floor.trim()}`)
   parts.push(room.room_code)
-  return parts.join(" · ")
+  return parts.join(", ")
 }
 
 const ROOM_SEARCH_FIELDS = (room: RoomResponse) => [
@@ -108,8 +108,7 @@ function RoleNotice() {
         Kelola Ruangan
       </h2>
       <p className="mx-auto mt-2 max-w-lg text-sm text-muted">
-        Pengelolaan ruangan tersedia bagi admin FTMM Compass dan PJ Prodi. PJ
-        Prodi hanya dapat mengelola ruangan milik program studinya sendiri.
+        Pengelolaan ruangan hanya tersedia untuk admin FTMM Compass.
       </p>
     </section>
   )
@@ -127,12 +126,13 @@ export default function RoomAdminPanel() {
   const [reloadKey, setReloadKey] = useState(0)
   const [ownProgramId, setOwnProgramId] = useState<string | null>(null)
   const [ownProgramResolved, setOwnProgramResolved] = useState(!isPjProdi)
+  const [roomStatus, setRoomStatus] = useState<"active" | "inactive" | "all">(
+    "active",
+  )
+  const [buildingFilter, setBuildingFilter] = useState("all")
+  const [floorFilter, setFloorFilter] = useState("all")
+  const [programFilter, setProgramFilter] = useState("all")
   const canManage = isAdmin || (isPjProdi && ownProgramId !== null)
-  const roomTable = useTableControls(rooms, {
-    searchFields: ROOM_SEARCH_FIELDS,
-    sorters: ROOM_SORTERS,
-    initialSort: { key: "room_code", order: "asc" },
-  })
 
   const [accountPrograms, setAccountPrograms] = useState<ProgramOption[]>([])
   const [accountFailed, setAccountFailed] = useState(false)
@@ -208,23 +208,20 @@ export default function RoomAdminPanel() {
   useEffect(() => {
     if (!isAdmin) return
     let active = true
-    authService
-      .listAccounts({ role: "lecturer", page: 1, page_size: 100 })
-      .then((result) => {
+    schedulingService
+      .getBoard()
+      .then((board) => {
         if (!active) return
-        const byId = new Map<string, string>()
-        for (const account of result.items) {
-          if (account.study_program_id) {
-            byId.set(
-              account.study_program_id,
-              account.study_program?.trim() || account.study_program_id,
-            )
-          }
-        }
         setAccountPrograms(
-          Array.from(byId, ([id, label]) => ({ id, label })).sort((a, b) =>
-            a.label.localeCompare(b.label),
-          ),
+          board.data.programs
+            .map((program) => ({
+              id: program.study_program_id,
+              label:
+                [program.study_program_code, program.study_program_name]
+                  .filter(Boolean)
+                  .join(" ") || program.study_program_id,
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label)),
         )
         setAccountFailed(false)
       })
@@ -258,6 +255,64 @@ export default function RoomAdminPanel() {
       a.label.localeCompare(b.label),
     )
   }, [accountPrograms, rooms, isPjProdi, ownProgramId, user?.unit_name])
+
+  const buildingOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          rooms
+            .map((room) => room.building?.trim() ?? "")
+            .filter((building) => building.length > 0),
+        ),
+      ).sort((a, b) => a.localeCompare(b)),
+    [rooms],
+  )
+
+  const floorOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          rooms
+            .map((room) => room.floor?.trim() ?? "")
+            .filter((floor) => floor.length > 0),
+        ),
+      ).sort((a, b) => a.localeCompare(b, "id", { numeric: true })),
+    [rooms],
+  )
+
+  const visibleRooms = useMemo(
+    () =>
+      rooms.filter((room) => {
+        if (roomStatus === "active" && !room.is_active) return false
+        if (roomStatus === "inactive" && room.is_active) return false
+        if (
+          buildingFilter !== "all" &&
+          (room.building ?? "").trim() !== buildingFilter
+        ) {
+          return false
+        }
+        if (
+          floorFilter !== "all" &&
+          (room.floor ?? "").trim() !== floorFilter
+        ) {
+          return false
+        }
+        if (
+          programFilter !== "all" &&
+          (room.owner_study_program_id ?? "shared") !== programFilter
+        ) {
+          return false
+        }
+        return true
+      }),
+    [rooms, roomStatus, buildingFilter, floorFilter, programFilter],
+  )
+
+  const roomTable = useTableControls(visibleRooms, {
+    searchFields: ROOM_SEARCH_FIELDS,
+    sorters: ROOM_SORTERS,
+    initialSort: { key: "room_code", order: "asc" },
+  })
 
   const useProgramSelect = !accountFailed && programOptions.length > 0
 
@@ -309,7 +364,11 @@ export default function RoomAdminPanel() {
     setFormError(null)
   }
 
-  const { requestClose: requestCloseForm, discardDialog } = useDiscardGuard({
+  const {
+    requestClose: requestCloseForm,
+    requestDispose: requestDisposeForm,
+    discardDialog,
+  } = useDiscardGuard({
     dirty:
       formOpen &&
       initialFormSnapshot !== "" &&
@@ -317,6 +376,11 @@ export default function RoomAdminPanel() {
       !isSaving,
     onClose: closeForm,
   })
+
+  const requestOpenCreate = () => requestDisposeForm(openCreate)
+
+  const requestOpenEdit = (room: RoomResponse) =>
+    requestDisposeForm(() => openEdit(room))
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -368,7 +432,7 @@ export default function RoomAdminPanel() {
         <div>
           <h2
             id="room-admin-title"
-            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
           >
             Kelola Ruangan
           </h2>
@@ -384,16 +448,15 @@ export default function RoomAdminPanel() {
             </p>
           )}
         </div>
-        {canManage && (
+        {canManage && !formOpen && (
           <button
             type="button"
-            onClick={openCreate}
+            onClick={requestOpenCreate}
             className={cn(
               buttonClass,
-              "border border-navy bg-navy-light text-white hover:bg-navy",
+              "brand-gradient text-white hover:brightness-105",
             )}
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
             Tambah ruangan
           </button>
         )}
@@ -402,7 +465,7 @@ export default function RoomAdminPanel() {
       {canManage && success && (
         <p
           role="status"
-          className="rounded-lg border border-border bg-accent px-4 py-2.5 text-xs text-navy"
+          className="rounded-xl border border-teal/40 bg-teal/15 px-4 py-3 text-sm text-navy"
         >
           {success}
         </p>
@@ -683,7 +746,7 @@ export default function RoomAdminPanel() {
               disabled={isSaving}
               className={cn(
                 buttonClass,
-                "border border-navy bg-navy-light text-white hover:bg-navy disabled:cursor-not-allowed disabled:opacity-60",
+                "brand-gradient text-white hover:brightness-105",
               )}
             >
               {isSaving ? "Menyimpan..." : "Simpan ruangan"}
@@ -694,7 +757,7 @@ export default function RoomAdminPanel() {
               disabled={isSaving}
               className={cn(
                 buttonClass,
-                "border border-border bg-surface text-navy hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60",
+                "border border-border bg-surface text-navy hover:bg-accent",
               )}
             >
               Batal
@@ -704,10 +767,11 @@ export default function RoomAdminPanel() {
       )}
 
       {isLoading && (
-        <div className="rounded-xl border border-border bg-surface px-4 py-10 text-center">
-          <p className="font-mono text-xs text-muted">
-            Memuat daftar ruangan...
-          </p>
+        <div
+          role="status"
+          className="rounded-xl border border-border bg-surface px-4 py-10 text-center text-sm text-muted"
+        >
+          Memuat daftar ruangan...
         </div>
       )}
 
@@ -747,7 +811,7 @@ export default function RoomAdminPanel() {
 
       {!isLoading && !loadError && rooms.length > 0 && (
         <div className="rounded-xl border border-border bg-surface">
-          <div className="border-b border-border p-3">
+          <div className="flex flex-wrap items-end gap-3 border-b border-border p-3">
             <TableSearchInput
               id="room-admin-search"
               label="Cari ruangan"
@@ -755,15 +819,120 @@ export default function RoomAdminPanel() {
               value={roomTable.search}
               onChange={roomTable.setSearch}
             />
+            <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto">
+              <label
+                htmlFor="room-filter-building"
+                className="text-xs font-semibold text-foreground"
+              >
+                Gedung
+              </label>
+              <select
+                id="room-filter-building"
+                value={buildingFilter}
+                onChange={(event) => setBuildingFilter(event.target.value)}
+                className="h-11 w-full min-w-0 cursor-pointer rounded-lg border border-border bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 sm:w-auto"
+              >
+                <option value="all">Semua gedung</option>
+                {buildingOptions.map((building) => (
+                  <option key={building} value={building}>
+                    {building}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto">
+              <label
+                htmlFor="room-filter-floor"
+                className="text-xs font-semibold text-foreground"
+              >
+                Lantai
+              </label>
+              <select
+                id="room-filter-floor"
+                value={floorFilter}
+                onChange={(event) => setFloorFilter(event.target.value)}
+                className="h-11 w-full min-w-0 cursor-pointer rounded-lg border border-border bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 sm:w-auto"
+              >
+                <option value="all">Semua lantai</option>
+                {floorOptions.map((floor) => (
+                  <option key={floor} value={floor}>
+                    Lantai {floor}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto">
+              <label
+                htmlFor="room-filter-program"
+                className="text-xs font-semibold text-foreground"
+              >
+                Prodi pemilik
+              </label>
+              <select
+                id="room-filter-program"
+                value={programFilter}
+                onChange={(event) => setProgramFilter(event.target.value)}
+                className="h-11 w-full min-w-0 cursor-pointer rounded-lg border border-border bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 sm:w-auto"
+              >
+                <option value="all">Semua prodi</option>
+                <option value="shared">Bersama</option>
+                {programOptions.map((program) => (
+                  <option key={program.id} value={program.id}>
+                    {program.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex w-full flex-col gap-1 sm:w-auto">
+              <span className="text-xs font-semibold text-foreground">
+                Status
+              </span>
+              <div
+                role="group"
+                aria-label="Filter status ruangan"
+                className="inline-flex h-11 items-stretch rounded-lg border border-border bg-surface p-0.5"
+              >
+                {(
+                  [
+                    ["active", "Aktif"],
+                    ["inactive", "Nonaktif"],
+                    ["all", "Semua"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={roomStatus === value}
+                    onClick={() => setRoomStatus(value)}
+                    className={cn(
+                      "cursor-pointer rounded-md px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700",
+                      roomStatus === value
+                        ? "brand-gradient text-white"
+                        : "text-muted hover:text-navy",
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[50rem] table-fixed text-left text-sm">
+          <p className="border-b border-border px-4 py-2 text-[11px] text-muted md:hidden">
+            Geser tabel ke samping untuk melihat seluruh kolom dan aksi.
+          </p>
+          <div
+            role="region"
+            aria-label="Tabel daftar ruangan"
+            tabIndex={0}
+            className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <table className="w-full min-w-[52rem] table-fixed text-left text-sm">
               <caption className="sr-only">
                 Daftar ruangan beserta gedung, lantai, kapasitas, dan statusnya
               </caption>
               <colgroup>
                 <col className="w-[18rem]" />
-                <col className="w-[7rem]" />
+                <col className="w-[9rem]" />
                 <col className="w-[11rem]" />
                 <col className="w-[7rem]" />
                 {canManage && <col className="w-[7rem]" />}
@@ -804,7 +973,7 @@ export default function RoomAdminPanel() {
                       colSpan={canManage ? 5 : 4}
                       className="px-4 py-10 text-center text-sm text-muted"
                     >
-                      Tidak ada ruangan yang cocok dengan pencarian.
+                      Tidak ada ruangan yang cocok dengan pencarian atau filter.
                     </td>
                   </tr>
                 ) : (
@@ -834,33 +1003,24 @@ export default function RoomAdminPanel() {
                           {owner}
                         </td>
                         <td className="px-4 py-3">
-                          <span
-                            className={cn(
-                              "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold",
-                              room.is_active
-                                ? "bg-accent text-navy"
-                                : "bg-secondary text-muted",
-                            )}
+                          <StatusLabel
+                            variant={room.is_active ? "success" : "neutral"}
                           >
                             {room.is_active ? "Aktif" : "Nonaktif"}
-                          </span>
+                          </StatusLabel>
                         </td>
                         {canManage && (
                           <td className="px-4 py-3">
                             {editable ? (
                               <button
                                 type="button"
-                                onClick={() => openEdit(room)}
+                                onClick={() => requestOpenEdit(room)}
                                 aria-label={`Ubah ruangan ${room.room_code}`}
                                 className={cn(
                                   buttonClass,
-                                  "min-w-11 border border-border bg-surface px-2.5 text-navy hover:bg-accent",
+                                  "min-w-11 border border-border bg-surface px-3 text-navy hover:bg-accent",
                                 )}
                               >
-                                <Pencil
-                                  className="h-3.5 w-3.5"
-                                  aria-hidden="true"
-                                />
                                 Ubah
                               </button>
                             ) : (
@@ -880,7 +1040,7 @@ export default function RoomAdminPanel() {
               </tbody>
             </table>
           </div>
-          {rooms.length > 10 && (
+          {roomTable.total > 10 && (
             <TablePager
               page={roomTable.page}
               pageCount={roomTable.pageCount}

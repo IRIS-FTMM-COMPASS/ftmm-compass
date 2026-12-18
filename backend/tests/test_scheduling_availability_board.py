@@ -281,32 +281,30 @@ def _ordinary_lecturer_headers(client) -> dict[str, str]:
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
 
 
-def test_ordinary_lecturer_reads_shared_board_but_cannot_mutate(client):
+def test_ordinary_lecturer_cannot_read_unreleased_board_or_mutate(
+    client, admin_headers
+):
     headers = _ordinary_lecturer_headers(client)
     board = client.get(f"{V1}/scheduling/board", headers=headers)
     assert board.status_code == 200, board.text
     body = board.json()
-    assert len(body["data"]["programs"]) == 5
     assert body["meta"]["read_only"] is True
     assert body["meta"]["can_edit"] is False
-    assert body["data"]["classes"]
-    for item in body["data"]["classes"]:
-        assert item["can_edit"] is False
-        assert item["read_only"] is True
-        assert item["programs"]
-        assert all(
-            program["study_program_id"]
-            and program["study_program_code"]
-            and program["study_program_name"]
-            for program in item["programs"]
-        )
+    assert body["meta"]["released"] is False
+    assert body["data"]["classes"] == []
+    assert body["data"]["programs"] == []
 
+    admin_board = client.get(f"{V1}/scheduling/board", headers=admin_headers)
+    assert admin_board.status_code == 200
+    admin_body = admin_board.json()
+    assert len(admin_body["data"]["programs"]) == 5
     assigned = next(
-        item for item in body["data"]["classes"] if item["assigned_lecturer_id"]
+        item
+        for item in admin_body["data"]["classes"]
+        if item["assigned_lecturer_id"]
     )
-    assert assigned["assigned_lecturer_name"] in assigned["lecturers"]
-    section_id = body["data"]["classes"][0]["class_section_id"]
-    period_id = body["data"]["academic_period_id"]
+    section_id = assigned["class_section_id"]
+    period_id = admin_body["data"]["academic_period_id"]
     mutations = (
         client.post(
             f"{V1}/scheduling/generate",

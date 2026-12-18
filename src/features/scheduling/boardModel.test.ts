@@ -132,20 +132,41 @@ const pj: AuthUser = {
   is_program_coordinator: true,
 }
 
+const admin: AuthUser = {
+  user_id: "admin-1",
+  email: "admin@ftmm.unair.ac.id",
+  full_name: "Admin FTMM",
+  role: "admin",
+}
+
 describe("buildSchedulingModel", () => {
-  it("mengunci cakupan PJ Prodi ke program studinya", () => {
+  it("menjadikan PJ Prodi hanya-baca pada papan jadwal", () => {
     const model = buildSchedulingModel({
       board: board([classItem(), classItem({ class_section_id: "section-2" })]),
       user: pj,
-      selectedProgramId: "ti",
+      selectedProgramId: "",
       classScope: "all",
       isFinal: false,
     })
 
-    expect(model.effectiveProgramId).toBe("tsd")
-    expect(model.scopedClasses).toHaveLength(2)
+    expect(model.canOperateSchedule).toBe(false)
+    expect(model.canGenerate).toBe(false)
+    expect(model.canEditClass(classItem())).toBe(false)
+  })
+
+  it("memberi admin kontrol penuh penjadwalan", () => {
+    const model = buildSchedulingModel({
+      board: board([classItem(), classItem({ class_section_id: "section-2" })]),
+      user: admin,
+      selectedProgramId: "",
+      classScope: "all",
+      isFinal: false,
+    })
+
+    expect(model.canOperateSchedule).toBe(true)
+    expect(model.canGenerate).toBe(true)
     expect(model.finalizeBlockers).toContain("1 kelas belum terjadwal")
-    expect(model.actionScopeLabel).toBe("TSD Teknologi Sains Data")
+    expect(model.canEditClass(classItem())).toBe(true)
   })
 
   it("menandai final hanya bila semua prodi final", () => {

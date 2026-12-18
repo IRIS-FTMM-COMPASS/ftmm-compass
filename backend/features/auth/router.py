@@ -63,6 +63,11 @@ from auth import (
 from audit import record_admin_action
 from api.errors import error_response
 from catalog import cohort_curriculum_id
+from academics import current_period, derive_current_semester
+from features.academic_periods.service import (
+    get_active_academic_period,
+    semester_for_profile,
+)
 from rate_limit import limiter
 from slowapi.errors import RateLimitExceeded
 
@@ -123,14 +128,6 @@ def _field_error(field: str, message: str, code: str) -> JSONResponse:
     )
 
 
-def _derive_current_semester(admission_year: int, period) -> int:
-    now = datetime.now()
-    year = period.academic_year_start if period is not None else now.year
-    term = period.term if period is not None else ("ganjil" if now.month < 8 else "genap")
-    offset = 1 if str(term).lower() == "ganjil" else 2
-    return max(1, min(14, (year - admission_year) * 2 + offset))
-
-
 def _require_admin(current_user: User) -> None:
     if current_user.role != "admin":
         raise HTTPException(
@@ -140,18 +137,41 @@ def _require_admin(current_user: User) -> None:
 
 
 def _account_response(
-    user: User, student_number: str | None = None
+    user: User,
+    student_number: str | None = None,
+    active_period: AcademicPeriod | None = None,
 ) -> AccountResponse:
     profile = None
     if "student_profile" not in inspect(user).unloaded:
         profile = user.student_profile
         if profile is not None and student_number is None:
             student_number = profile.student_number
+    lecturer_profile = None
+    if "lecturer_profile" not in inspect(user).unloaded:
+        lecturer_profile = user.lecturer_profile
     study_program = None
+    study_program_id = None
     if profile is not None and "study_program" not in inspect(profile).unloaded:
         program = profile.study_program
         if program is not None:
             study_program = program.program_name or program.program_code
+        if "study_program_id" not in inspect(profile).unloaded and profile.study_program_id:
+            study_program_id = str(profile.study_program_id)
+    elif (
+        lecturer_profile is not None
+        and "study_program" not in inspect(lecturer_profile).unloaded
+    ):
+        program = lecturer_profile.study_program
+        if program is not None:
+            study_program = program.program_name or program.program_code
+        if (
+            "study_program_id" not in inspect(lecturer_profile).unloaded
+            and lecturer_profile.study_program_id
+        ):
+            study_program_id = str(lecturer_profile.study_program_id)
+    anonymized_at = None
+    if "anonymized_at" not in inspect(user).unloaded and user.anonymized_at:
+        anonymized_at = user.anonymized_at.isoformat()
     return AccountResponse(
         user_id=str(user.user_id),
         email=user.email,
@@ -160,9 +180,25 @@ def _account_response(
         is_active=user.is_active,
         status="active" if user.is_active else "inactive",
         student_number=student_number,
+        employee_number=(
+            lecturer_profile.employee_number
+            if lecturer_profile is not None
+            else None
+        ),
+        is_program_coordinator=bool(
+            lecturer_profile.is_program_coordinator
+            if lecturer_profile is not None
+            else False
+        ),
         study_program=study_program,
+        study_program_id=study_program_id,
         admission_year=profile.admission_year if profile is not None else None,
-        current_semester=profile.current_semester if profile is not None else None,
+        anonymized_at=anonymized_at,
+        current_semester=(
+            semester_for_profile(profile, active_period)
+            if profile is not None
+            else None
+        ),
         needs_revalidation=getattr(user, "needs_revalidation", False),
         created_at=user.created_at.isoformat() if user.created_at else None,
     )
@@ -172,7 +208,9 @@ def _temporary_password() -> str:
     return f"Tmp{secrets.token_urlsafe(9)}!"
 
 
-def _build_user_response(user: User) -> UserResponse:
+def _build_user_response(
+    user: User, active_period: AcademicPeriod | None = None
+) -> UserResponse:
     student_profile_data = None
     is_program_coordinator = False
     if user.student_profile:
@@ -182,7 +220,7 @@ def _build_user_response(user: User) -> UserResponse:
             study_program=sp.study_program.program_name if sp.study_program else None,
             program_code=sp.study_program.program_code if sp.study_program else None,
             admission_year=sp.admission_year,
-            current_semester=sp.current_semester,
+            current_semester=semester_for_profile(sp, active_period),
         )
 
     if user.role == "student":
@@ -261,12 +299,13 @@ async def v1_login(
     access_token = create_access_token(
         data={"sub": str(user.user_id), "role": user.role, "ver": version}
     )
+    active_period = await get_active_academic_period(db)
 
     return LoginResponse(
         access_token=access_token,
         token_type="bearer",
         expires_in=ACCESS_TOKEN_EXPIRE_SECONDS,
-        user=_build_user_response(user),
+        user=_build_user_response(user, active_period),
     )
 
 
@@ -338,14 +377,12 @@ async def v1_register(
             "unknown_study_program",
         )
 
-    active_period = (
-        await db.execute(
-            select(AcademicPeriod)
-            .where(AcademicPeriod.is_active.is_(True))
-            .order_by(AcademicPeriod.academic_year_start.desc())
-        )
-    ).scalars().first()
-    semester = _derive_current_semester(payload.admission_year, active_period)
+    active_period = await get_active_academic_period(db)
+    if active_period is not None:
+        year_start, term = active_period.academic_year_start, active_period.term
+    else:
+        year_start, term = current_period(datetime.now().date())
+    semester = derive_current_semester(payload.admission_year, year_start, term)
 
     recovery_code = new_recovery_code()
     user = User(
@@ -391,7 +428,7 @@ async def v1_register(
         access_token=access_token,
         token_type="bearer",
         expires_in=ACCESS_TOKEN_EXPIRE_SECONDS,
-        user=_build_user_response(user),
+        user=_build_user_response(user, active_period),
         recovery_code=recovery_code,
     )
 
@@ -470,8 +507,12 @@ async def v1_change_password(
 
 
 @router.get("/auth/me", response_model=UserResponse)
-async def v1_me(current_user: User = Depends(get_current_user)):
-    return _build_user_response(current_user)
+async def v1_me(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    active_period = await get_active_academic_period(db)
+    return _build_user_response(current_user, active_period)
 
 
 @router.patch("/auth/me/profile", response_model=UserResponse)
@@ -500,7 +541,8 @@ async def v1_update_profile(
     )
     res = await db.execute(stmt)
     refreshed_user = res.scalars().first() or current_user
-    return _build_user_response(refreshed_user)
+    active_period = await get_active_academic_period(db)
+    return _build_user_response(refreshed_user, active_period)
 
 
 @router.get("/admin/accounts", response_model=AccountListResponse)
@@ -517,11 +559,16 @@ async def list_accounts(
     page = max(1, page)
     page_size = max(1, min(100, page_size))
 
-    base = select(User).outerjoin(
-        StudentProfileModel, User.user_id == StudentProfileModel.user_id
+    base = (
+        select(User)
+        .outerjoin(StudentProfileModel, User.user_id == StudentProfileModel.user_id)
+        .outerjoin(LecturerProfile, User.user_id == LecturerProfile.user_id)
     )
-    count_stmt = select(func.count()).select_from(User).outerjoin(
-        StudentProfileModel, User.user_id == StudentProfileModel.user_id
+    count_stmt = (
+        select(func.count())
+        .select_from(User)
+        .outerjoin(StudentProfileModel, User.user_id == StudentProfileModel.user_id)
+        .outerjoin(LecturerProfile, User.user_id == LecturerProfile.user_id)
     )
 
     if search.strip():
@@ -530,6 +577,7 @@ async def list_accounts(
             User.email.ilike(term),
             User.full_name.ilike(term),
             StudentProfileModel.student_number.ilike(term),
+            LecturerProfile.employee_number.ilike(term),
         )
         base = base.where(condition)
         count_stmt = count_stmt.where(condition)
@@ -547,15 +595,19 @@ async def list_accounts(
             base.options(
                 selectinload(User.student_profile).selectinload(
                     StudentProfileModel.study_program
-                )
+                ),
+                selectinload(User.lecturer_profile).selectinload(
+                    LecturerProfile.study_program
+                ),
             )
             .order_by(User.created_at.desc())
             .offset((page - 1) * page_size)
             .limit(page_size)
         )
     ).scalars().unique().all()
+    active_period = await get_active_academic_period(db)
     return AccountListResponse(
-        data=[_account_response(user) for user in users],
+        data=[_account_response(user, active_period=active_period) for user in users],
         meta={
             "total": total,
             "page": page,
@@ -599,7 +651,10 @@ async def update_account(
             .options(
                 selectinload(User.student_profile).selectinload(
                     StudentProfileModel.study_program
-                )
+                ),
+                selectinload(User.lecturer_profile).selectinload(
+                    LecturerProfile.study_program
+                ),
             )
             .where(User.user_id == user_id)
         )
@@ -649,7 +704,8 @@ async def update_account(
     user.is_active = payload.is_active
     await bump_token_version(db, user.user_id)
     await db.commit()
-    return AccountUpdateResponse(data=_account_response(user))
+    active_period = await get_active_academic_period(db)
+    return AccountUpdateResponse(data=_account_response(user, active_period=active_period))
 
 
 @router.post(

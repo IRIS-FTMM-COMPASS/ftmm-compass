@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { AlertTriangle, Download } from "lucide-react"
 import { useSession } from "@/features/auth/session"
-import { fetchCatalog } from "@/features/catalog/courseData"
+import { cn } from "@/shared/utils"
+import { fetchCurriculumCatalog } from "@/features/catalog/courseData"
 import {
   classSectionService,
   mapClassSection,
 } from "@/features/degree-planner/services/classSectionService"
 import PlannerHeader from "@/features/degree-planner/components/PlannerHeader"
 import { usePolling } from "@/features/polling/polling"
-import { ApiError } from "@/shared/api/client"
+import { useAcademicPeriod } from "@/shared/academic-period/academic"
+import { ApiError, apiErrorMessage } from "@/shared/api/client"
 import type { ClassSection, Course } from "@/shared/domain/models"
 import { formatTime, TIMETABLE_DAYS } from "@/shared/domain/models"
 import {
@@ -21,8 +23,11 @@ import Toast, { useToast } from "@/shared/ui/Toast"
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
 import { DRAFT_NAME_MAX_LENGTH } from "@/shared/domain/plan"
 import { exportSchedulePdf } from "@/features/schedule-builder/utils/exportSchedulePdf"
+import { timetableService } from "@/features/degree-planner/services/timetableService"
+import { TIMETABLE_UPDATED_EVENT } from "@/features/scheduling/events"
 import {
   activeCartParity,
+  buildActiveTimetableSelections,
   buildBuilderSchedule,
   cartItemFromCourse,
   conflictingCodes,
@@ -33,7 +38,7 @@ import {
   type BuilderCartItem,
   type BuilderWorkspace,
 } from "./builder"
-import { parityOfSemester } from "@/shared/domain/academics"
+import { availabilityTermOf, parityOfSemester } from "@/shared/domain/academics"
 import CartItemCard from "./components/CartItemCard"
 import CataloguePanel from "./components/CataloguePanel"
 
@@ -49,6 +54,8 @@ export default function ScheduleBuilderPage({
   const { user } = useSession()
   const userId = user?.user_id ?? "anon"
   const { period: pollingPeriod, demand, loadDemand } = usePolling()
+  const { period: academicPeriod } = useAcademicPeriod()
+  const effectiveTerm = availabilityTermOf(academicPeriod)
 
   const [workspace, setWorkspace] = useState<BuilderWorkspace>(() =>
     loadBuilderWorkspace(userId),
@@ -59,13 +66,20 @@ export default function ScheduleBuilderPage({
   const [pendingResetDraft, setPendingResetDraft] = useState(false)
 
   const [isExportingSchedule, setIsExportingSchedule] = useState(false)
+  const [isSettingActiveSchedule, setIsSettingActiveSchedule] = useState(false)
 
   const { toast, showToast, dismissToast } = useToast()
 
-  const { drafts, activeDraftId } = workspace
+  const { drafts, activeDraftId, activatedDraftId } = workspace
   const activeDraft =
     drafts.find((draft) => draft.id === activeDraftId) ?? drafts[0]
   const cart = activeDraft?.items ?? []
+  const isViewingActivated = Boolean(
+    activeDraft && activatedDraftId === activeDraft.id,
+  )
+  const hasOtherActivated = Boolean(
+    activatedDraftId && activeDraft && activatedDraftId !== activeDraft.id,
+  )
   const lastSaved = activeDraft?.updatedAt
     ? new Date(activeDraft.updatedAt)
     : null
@@ -142,9 +156,19 @@ export default function ScheduleBuilderPage({
       let changed = false
       const next = prev.map((item) => {
         const course = courseByCode.get(item.code)
-        if (!course || course.type === item.type) return item
+        if (
+          !course ||
+          (course.type === item.type &&
+            course.semester_fixed === item.semester_fixed)
+        ) {
+          return item
+        }
         changed = true
-        return { ...item, type: course.type }
+        return {
+          ...item,
+          type: course.type,
+          semester_fixed: course.semester_fixed,
+        }
       })
       return changed ? next : prev
     })
@@ -157,20 +181,21 @@ export default function ScheduleBuilderPage({
           .filter((course) =>
             isCourseOpenThisSemester(
               course,
-              pollingPeriod,
+              effectiveTerm,
               demandStats[course.code || course.id] ?? 0,
+              pollingPeriod?.min_quorum ?? 0,
             ),
           )
           .map((course) => course.code || course.id),
       ),
-    [courses, pollingPeriod, demandStats],
+    [courses, effectiveTerm, pollingPeriod, demandStats],
   )
 
   useEffect(() => {
     const controller = new AbortController()
     setCatalogLoading(true)
     setCatalogError(null)
-    fetchCatalog()
+    fetchCurriculumCatalog()
       .then((result) => {
         if (controller.signal.aborted) return
         setCourses(result.courses)
@@ -260,6 +285,27 @@ export default function ScheduleBuilderPage({
     [conflicts],
   )
 
+  const { selections: activeSelections, unresolvedCodes } = useMemo(
+    () => buildActiveTimetableSelections(cart, sectionsByCode),
+    [cart, sectionsByCode],
+  )
+
+  const activeScheduleBlockedReason =
+    sectionsLoading && unresolvedCodes.length > 0
+      ? "Memuat jadwal kelas."
+      : activeSelections.length === 0
+        ? "Pilih minimal satu mata kuliah yang memiliki kelas."
+        : unresolvedCodes.length > 0
+          ? `Pilih kelas untuk ${unresolvedCodes.join(", ")}.`
+          : conflicts.length > 0
+            ? "Selesaikan bentrok jadwal terlebih dahulu."
+            : null
+  const activeButtonBlockedReason = isViewingActivated
+    ? null
+    : hasOtherActivated
+      ? "Nonaktifkan skenario yang sedang aktif terlebih dahulu."
+      : activeScheduleBlockedReason
+
   const inCartCodes = useMemo(
     () => new Set(cart.map((item) => item.code)),
     [cart],
@@ -294,7 +340,9 @@ export default function ScheduleBuilderPage({
       const next = cartItemFromCourse(course, prev.length % 6)
       const active = activeCartParity(prev)
       const canEnable =
-        active === null || active === parityOfSemester(course.semester)
+        course.semester_fixed === false ||
+        active === null ||
+        active === parityOfSemester(course.semester)
       return [...prev, { ...next, enabled: canEnable }]
     })
   }
@@ -307,14 +355,19 @@ export default function ScheduleBuilderPage({
     updateCart((prev) => {
       const target = prev.find((item) => item.courseId === courseId)
       if (!target) return prev
+      const targetParity =
+        target.semester_fixed === false
+          ? null
+          : parityOfSemester(target.semester)
       if (
         enabled &&
+        targetParity &&
         prev.some(
           (item) =>
             item.courseId !== courseId &&
             item.enabled &&
-            parityOfSemester(item.semester) !==
-              parityOfSemester(target.semester),
+            item.semester_fixed !== false &&
+            parityOfSemester(item.semester) !== targetParity,
         )
       ) {
         return prev
@@ -342,6 +395,7 @@ export default function ScheduleBuilderPage({
       name.trim().slice(0, DRAFT_NAME_MAX_LENGTH),
     )
     commitWorkspace((prev) => ({
+      ...prev,
       activeDraftId: draft.id,
       drafts: [...prev.drafts, draft],
     }))
@@ -373,6 +427,7 @@ export default function ScheduleBuilderPage({
         source.items.map((item) => ({ ...item })),
       )
       return {
+        ...prev,
         activeDraftId: copy.id,
         drafts: [...prev.drafts, copy],
       }
@@ -383,13 +438,23 @@ export default function ScheduleBuilderPage({
   const handleConfirmDelete = () => {
     const draftId = pendingDeleteDraftId
     if (!draftId) return
+    if (draftId === workspace.activatedDraftId) {
+      setPendingDeleteDraftId(null)
+      showToast(
+        "Nonaktifkan jadwal aktif terlebih dahulu sebelum menghapus skenario ini.",
+      )
+      return
+    }
     commitWorkspace((prev) => {
       if (prev.drafts.length <= 1) return prev
       const remaining = prev.drafts.filter((draft) => draft.id !== draftId)
       const newest = remaining[remaining.length - 1]
       return {
+        ...prev,
         activeDraftId:
           prev.activeDraftId === draftId ? newest.id : prev.activeDraftId,
+        activatedDraftId:
+          prev.activatedDraftId === draftId ? null : prev.activatedDraftId,
         drafts: remaining,
       }
     })
@@ -398,9 +463,54 @@ export default function ScheduleBuilderPage({
   }
 
   const handleConfirmReset = () => {
+    if (activeDraft && activeDraft.id === workspace.activatedDraftId) {
+      setPendingResetDraft(false)
+      showToast(
+        "Nonaktifkan jadwal aktif terlebih dahulu sebelum mereset skenario ini.",
+      )
+      return
+    }
     updateCart([])
     setPendingResetDraft(false)
     showToast("Skenario berhasil direset.")
+  }
+
+  const handleToggleActiveSchedule = async () => {
+    if (isSettingActiveSchedule || !activeDraft) return
+    if (isViewingActivated) {
+      setIsSettingActiveSchedule(true)
+      try {
+        await timetableService.replace([])
+        commitWorkspace((prev) => ({ ...prev, activatedDraftId: null }))
+        window.dispatchEvent(new Event(TIMETABLE_UPDATED_EVENT))
+        showToast("Jadwal aktif berhasil dinonaktifkan.")
+      } catch (error) {
+        showToast(
+          apiErrorMessage(
+            error,
+            "Gagal menonaktifkan jadwal aktif. Coba lagi.",
+          ),
+        )
+      } finally {
+        setIsSettingActiveSchedule(false)
+      }
+      return
+    }
+    if (activeButtonBlockedReason) return
+    setIsSettingActiveSchedule(true)
+    try {
+      await timetableService.replace(activeSelections)
+      commitWorkspace((prev) => ({
+        ...prev,
+        activatedDraftId: activeDraft.id,
+      }))
+      window.dispatchEvent(new Event(TIMETABLE_UPDATED_EVENT))
+      showToast("Jadwal berhasil diaktifkan.")
+    } catch (error) {
+      showToast(apiErrorMessage(error, "Gagal mengaktifkan jadwal. Coba lagi."))
+    } finally {
+      setIsSettingActiveSchedule(false)
+    }
   }
 
   const handleDownloadSchedule = async () => {
@@ -508,9 +618,12 @@ export default function ScheduleBuilderPage({
             ) : (
               <div className="space-y-3">
                 {cart.map((item) => {
-                  const itemParity = parityOfSemester(item.semester)
+                  const itemParity =
+                    item.semester_fixed === false
+                      ? null
+                      : parityOfSemester(item.semester)
                   const parityWarning =
-                    activeParity && activeParity !== itemParity
+                    itemParity && activeParity && activeParity !== itemParity
                       ? "Mata kuliah ini tidak dibuka bersamaan dengan mata kuliah yang sudah dipilih."
                       : null
                   return (
@@ -555,16 +668,54 @@ export default function ScheduleBuilderPage({
               >
                 Pratinjau Jadwal Mingguan
               </h3>
-              <button
-                type="button"
-                onClick={() => void handleDownloadSchedule()}
-                disabled={isExportingSchedule}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 print:hidden"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                {isExportingSchedule ? "Menyiapkan PDF..." : "Unduh Jadwal"}
-              </button>
+              <div className="flex flex-wrap items-center justify-end gap-2 print:hidden">
+                <button
+                  type="button"
+                  onClick={() => void handleToggleActiveSchedule()}
+                  disabled={
+                    isSettingActiveSchedule ||
+                    activeButtonBlockedReason !== null
+                  }
+                  title={activeButtonBlockedReason ?? undefined}
+                  className={cn(
+                    "inline-flex h-8 cursor-pointer items-center rounded-full border bg-white px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+                    isViewingActivated
+                      ? "border-danger/40 text-danger hover:border-danger/60 hover:bg-danger/10"
+                      : "border-border text-navy hover:border-navy/30 hover:bg-secondary",
+                  )}
+                >
+                  {isSettingActiveSchedule
+                    ? "Menyimpan..."
+                    : isViewingActivated
+                      ? "Nonaktifkan Jadwal"
+                      : "Aktifkan Jadwal"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleDownloadSchedule()}
+                  disabled={isExportingSchedule}
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-navy transition-colors hover:bg-secondary hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 print:hidden"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  {isExportingSchedule ? "Menyiapkan PDF..." : "Unduh Jadwal"}
+                </button>
+              </div>
             </div>
+            {hasOtherActivated && (
+              <p
+                role="status"
+                className="mb-3 flex items-start gap-2 rounded-xl border border-warning/40 bg-warning-bg px-3 py-2.5 text-xs leading-relaxed text-navy"
+              >
+                <AlertTriangle
+                  className="mt-0.5 h-4 w-4 shrink-0 text-warning"
+                  aria-hidden="true"
+                />
+                <span>
+                  Nonaktifkan skenario yang sedang aktif terlebih dahulu untuk
+                  mengaktifkan skenario ini.
+                </span>
+              </p>
+            )}
             <TimetableGrid
               schedule={schedule}
               days={TIMETABLE_DAYS}

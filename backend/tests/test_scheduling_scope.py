@@ -18,12 +18,18 @@ from models import (
     OfferingComponent,
     StudyProgram,
 )
-from scheduling_common import UNIVERSITY_SCOPE
+from scheduling_common import PDB_SCOPES, UNIVERSITY_SCOPE
 
 V1 = "/api/v1"
 
 
-def _create_university_class(client, db_session) -> dict[str, str]:
+def _create_university_class(
+    client,
+    db_session,
+    *,
+    course_name_prefix: str = "MK Universitas Uji",
+    course_scope: str = UNIVERSITY_SCOPE,
+) -> dict[str, str]:
     async def setup():
         period_id = (
             await db_session.execute(
@@ -41,18 +47,28 @@ def _create_university_class(client, db_session) -> dict[str, str]:
         suffix = uuid.uuid4().hex[:8]
         course = Course(
             course_code=f"UM{int(suffix, 16) % 9000 + 1000}",
-            course_name=f"MK Universitas Uji {suffix}",
+            course_name=f"{course_name_prefix} {suffix}",
             is_active=True,
         )
-        curriculum = Curriculum(
-            study_program_id=program.study_program_id,
-            curriculum_name=f"Kurikulum Universitas Uji {suffix}",
-            curriculum_year=2099,
-            minimum_graduation_credits=144,
-            standard_duration_semesters=8,
-            is_active=True,
-        )
-        db_session.add_all([course, curriculum])
+        curriculum = (
+            await db_session.execute(
+                select(Curriculum).where(
+                    Curriculum.study_program_id == program.study_program_id,
+                    Curriculum.curriculum_year == 2099,
+                )
+            )
+        ).scalars().first()
+        if curriculum is None:
+            curriculum = Curriculum(
+                study_program_id=program.study_program_id,
+                curriculum_name=f"Kurikulum Universitas Uji {suffix}",
+                curriculum_year=2099,
+                minimum_graduation_credits=144,
+                standard_duration_semesters=8,
+                is_active=True,
+            )
+            db_session.add(curriculum)
+        db_session.add(course)
         await db_session.flush()
         curriculum_course = CurriculumCourse(
             curriculum_id=curriculum.curriculum_id,
@@ -61,7 +77,7 @@ def _create_university_class(client, db_session) -> dict[str, str]:
             recommended_semester=1,
             term="ganjil",
             course_type="wajib",
-            course_scope=UNIVERSITY_SCOPE,
+            course_scope=course_scope,
             is_active=True,
         )
         offering = CourseOffering(
@@ -189,9 +205,9 @@ def test_board_excludes_university_scope_classes(client, db_session, admin_heade
     assert created["class_section_id"] not in {
         item["class_section_id"] for item in classes
     }
-    university_ids = _course_ids(client, db_session, (UNIVERSITY_SCOPE,))
-    assert all(item["course_id"] not in university_ids for item in classes)
-    regular_ids = _course_ids(client, db_session, ("fakultas", "program_studi"))
+    pdb_ids = _course_ids(client, db_session, PDB_SCOPES)
+    assert all(item["course_id"] not in pdb_ids for item in classes)
+    regular_ids = _course_ids(client, db_session, ("program_studi",))
     assert any(item["course_id"] in regular_ids for item in classes)
 
 
@@ -203,17 +219,15 @@ def test_preview_excludes_university_scope_classes(client, db_session, admin_hea
     groups = response.json()["data"]
     if not groups:
         pytest.skip("Preview kosong; pengecualian tidak dapat dibuktikan.")
-    university_ids = _curriculum_course_ids(client, db_session, (UNIVERSITY_SCOPE,))
-    assert all(group["curriculum_course_id"] not in university_ids for group in groups)
+    pdb_ids = _curriculum_course_ids(client, db_session, PDB_SCOPES)
+    assert all(group["curriculum_course_id"] not in pdb_ids for group in groups)
     assert all(
-        item["curriculum_course_id"] not in university_ids
+        item["curriculum_course_id"] not in pdb_ids
         for group in groups
         for item in group["classes"]
     )
-    assert created["curriculum_course_id"] in university_ids
-    regular_ids = _curriculum_course_ids(
-        client, db_session, ("fakultas", "program_studi")
-    )
+    assert created["curriculum_course_id"] in pdb_ids
+    regular_ids = _curriculum_course_ids(client, db_session, ("program_studi",))
     assert any(group["curriculum_course_id"] in regular_ids for group in groups)
 
 
@@ -270,3 +284,95 @@ def test_instructor_candidates_reject_university_course(
     )
     assert response.status_code == 403, response.text
     assert response.json()["error"]["code"] == "university_scope"
+
+
+def test_pdb_schedule_is_admin_managed(
+    client, admin_headers, student_headers
+):
+    path = f"{V1}/scheduling/pdb-schedule"
+    denied = client.get(path, headers=student_headers)
+    assert denied.status_code == 403, denied.text
+
+    initial = client.get(path, headers=admin_headers)
+    assert initial.status_code == 200, initial.text
+    body = initial.json()
+    assert body["data"] == []
+    courses = body["meta"]["courses"]
+    assert courses
+    course = next(
+        item for item in courses if item["course_scope"] in PDB_SCOPES
+    )
+    payload = {
+        "entries": [
+            {
+                "course_id": course["course_id"],
+                "class_label": "A",
+                "day_of_week": 5,
+                "start_hour": 16,
+                "end_hour": 17,
+                "room_name": "Ruang PDB 3.01",
+            }
+        ]
+    }
+    saved = client.put(path, json=payload, headers=admin_headers)
+    assert saved.status_code == 200, saved.text
+    saved_body = saved.json()
+    assert saved_body["meta"]["total"] == 1
+    assert saved_body["data"][0]["course_code"] == course["course_code"]
+    assert saved_body["data"][0]["room_name"] == "Ruang PDB 3.01"
+
+    reloaded = client.get(path, headers=admin_headers)
+    assert reloaded.status_code == 200, reloaded.text
+    assert reloaded.json()["data"][0]["course_code"] == course["course_code"]
+
+
+def test_board_and_pdb_exclude_non_scheduled_courses(
+    client, db_session, admin_headers
+):
+    """MK skripsi/KKN/PKL/magang tidak masuk papan jadwal maupun daftar PDB."""
+    regular = _create_university_class(
+        client,
+        db_session,
+        course_name_prefix="Skripsi",
+        course_scope="program_studi",
+    )
+    pdb = _create_university_class(
+        client,
+        db_session,
+        course_name_prefix="Magang",
+        course_scope=UNIVERSITY_SCOPE,
+    )
+
+    board_response = client.get(f"{V1}/scheduling/board", headers=admin_headers)
+    assert board_response.status_code == 200, board_response.text
+    board_ids = {
+        item["class_section_id"] for item in board_response.json()["data"]["classes"]
+    }
+    assert regular["class_section_id"] not in board_ids
+
+    pdb_response = client.get(
+        f"{V1}/scheduling/pdb-schedule", headers=admin_headers
+    )
+    assert pdb_response.status_code == 200, pdb_response.text
+    pdb_body = pdb_response.json()
+    assert pdb["course_id"] not in {
+        item["course_id"] for item in pdb_body["meta"]["courses"]
+    }
+    rejected = client.put(
+        f"{V1}/scheduling/pdb-schedule",
+        json={
+            "entries": [
+                {
+                    "course_id": pdb["course_id"],
+                    "class_label": "A",
+                    "day_of_week": 1,
+                    "start_hour": 8,
+                    "end_hour": 10,
+                    "room_name": "Ruang PDB 3.01",
+                }
+            ]
+        },
+        headers=admin_headers,
+    )
+    assert rejected.status_code == 422, rejected.text
+    assert rejected.json()["error"]["code"] == "validation_error"

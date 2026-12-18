@@ -429,6 +429,9 @@ def to_response(plan: DegreePlan) -> DegreePlanResponse:
     items = []
     for item in plan.items:
         course = item.curriculum_course
+        semester_fixed = (
+            course.recommended_semester is not None and course.term is not None
+        )
         items.append(
             DegreePlanItemResponse(
                 id=str(course.curriculum_course_id),
@@ -437,6 +440,7 @@ def to_response(plan: DegreePlan) -> DegreePlanResponse:
                 name=course.course.course_name,
                 credits=course.credits_total,
                 semester=item.planned_semester,
+                semester_fixed=semester_fixed,
                 type=normalize_course_type(course.course_type),
                 parity=(
                     "odd"

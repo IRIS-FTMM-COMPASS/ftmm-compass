@@ -97,6 +97,8 @@ export interface AdminAccount {
   is_active: boolean
   status: "active" | "inactive"
   student_number: string | null
+  employee_number: string | null
+  is_program_coordinator: boolean
   study_program_id: string | null
   study_program: string | null
   admission_year: number | null
@@ -254,6 +256,8 @@ function normalizeAccount(value: unknown): AdminAccount {
     is_active: isActive,
     status: isActive ? "active" : "inactive",
     student_number: nullableString(pick("student_number")),
+    employee_number: nullableString(item.employee_number),
+    is_program_coordinator: item.is_program_coordinator === true,
     study_program_id: nullableString(pick("study_program_id")),
     study_program: nullableString(pick("study_program")),
     admission_year: nullableInteger(pick("admission_year")),

@@ -29,7 +29,7 @@ class StudentProfile(BaseModel):
         None, description="Nama program studi resmi FTMM (e.g. Rekayasa Perangkat Lunak, Teknologi Sains Data)"
     )
     semester_saat_ini: Optional[int] = Field(
-        None, ge=1, le=8, description="Semester yang sedang ditempuh mahasiswa (1-8)"
+        None, ge=1, le=14, description="Semester yang sedang ditempuh mahasiswa (1-14)"
     )
     riwayat_matkul_lulus: List[str] = Field(
         default_factory=list, description="Daftar nama atau kode mata kuliah yang sudah lulus"
@@ -178,6 +178,7 @@ class DegreePlanItemResponse(BaseModel):
     name: str
     credits: int
     semester: int
+    semester_fixed: bool = True
     type: Literal["Wajib", "Pilihan"]
     parity: Literal["odd", "even"]
     desc: str = ""
@@ -218,6 +219,7 @@ class CourseRecordResponse(BaseModel):
     name: str
     credits: int
     semester: int
+    semester_fixed: bool = True
     type: Literal["Wajib", "Pilihan"]
     parity: Literal["odd", "even"]
     desc: str = ""
@@ -347,11 +349,15 @@ class AccountResponse(BaseModel):
     is_active: bool = True
     status: str = "active"
     student_number: Optional[str] = None
+    employee_number: Optional[str] = None
+    is_program_coordinator: bool = False
     created_at: Optional[str] = None
     needs_revalidation: bool = False
     study_program: Optional[str] = None
+    study_program_id: Optional[str] = None
     admission_year: Optional[int] = None
     current_semester: Optional[int] = None
+    anonymized_at: Optional[str] = None
 
 
 class AccountListResponse(BaseModel):
@@ -410,6 +416,7 @@ class PollingPeriodResponse(BaseModel):
     target_semester_type: Literal["ganjil", "genap"]
     start_date: str
     end_date: str
+    status: Literal["upcoming", "open", "closed"] = "open"
     is_active: bool
     min_quorum: int
     max_votes_per_student: int
@@ -426,6 +433,21 @@ class CreatePollingPeriodRequest(BaseModel):
     status: Literal["upcoming", "open", "closed"] = "upcoming"
     min_quota_threshold: int = 15
     max_votes_per_student: int = 3
+    description: Optional[str] = None
+
+
+class UpdatePollingPeriodRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    title: Optional[str] = Field(None, min_length=1, max_length=200)
+    academic_year: Optional[str] = Field(None, min_length=1, max_length=20)
+    target_term: Optional[Literal["ganjil", "genap"]] = None
+    target_semester: Optional[int] = Field(None, ge=1, le=8)
+    start_date: Optional[str] = None
+    end_date: Optional[str] = None
+    status: Optional[Literal["upcoming", "open", "closed"]] = None
+    min_quota_threshold: Optional[int] = Field(None, ge=0)
+    max_votes_per_student: Optional[int] = Field(None, ge=1, le=10)
     description: Optional[str] = None
 
 
@@ -459,6 +481,7 @@ class CourseDemandItem(BaseModel):
     program_code: Optional[str] = None
     credits: int = 3
     semester: int = 1
+    semester_fixed: bool = True
     total_votes: int = 0
     min_quorum: int = 15
     status: Literal["QUALIFIED", "UNQUALIFIED"]
@@ -482,6 +505,15 @@ class AcademicPeriodResponse(BaseModel):
     first_week_monday: date
     semester_weeks: int
     semester_number: Optional[int] = None
+    is_pre_krs: bool = False
+    availability_term: Optional[Literal["ganjil", "genap"]] = None
+
+
+class AcademicPeriodUpdateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    term: Optional[Literal["ganjil", "genap"]] = None
+    is_pre_krs: Optional[bool] = None
 
 
 class StudentDashboardStats(BaseModel):
@@ -574,6 +606,75 @@ class RoomResponse(BaseModel):
 class RoomListResponse(BaseModel):
     data: List[RoomResponse] = Field(default_factory=list)
     meta: Dict[str, Any] = Field(default_factory=dict)
+
+
+class PdbScheduleEntryInput(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    entry_id: Optional[UUID] = None
+    course_id: UUID
+    class_label: str = Field(default="A", min_length=1, max_length=30)
+    day_of_week: int = Field(..., ge=1, le=5)
+    start_hour: int = Field(..., ge=7, le=16)
+    end_hour: int = Field(..., ge=8, le=17)
+    room_name: str = Field(..., min_length=1, max_length=100)
+    lecturer_id: Optional[UUID] = None
+    notes: Optional[str] = Field(None, max_length=500)
+
+    @model_validator(mode="after")
+    def validate_hours(self) -> "PdbScheduleEntryInput":
+        if self.end_hour <= self.start_hour:
+            raise ValueError("end_hour harus lebih besar dari start_hour")
+        return self
+
+
+class PdbScheduleReplaceRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    entries: list[PdbScheduleEntryInput] = Field(default_factory=list, max_length=500)
+
+
+class PdbScheduleEntryResponse(BaseModel):
+    entry_id: str
+    course_id: str
+    course_code: str
+    course_name: str
+    course_scope: str
+    class_label: str
+    day_of_week: int
+    day_name: str
+    start_hour: int
+    end_hour: int
+    room_name: str
+    lecturer_id: Optional[str] = None
+    lecturer_name: Optional[str] = None
+    notes: Optional[str] = None
+
+
+class PdbCourseOption(BaseModel):
+    course_id: str
+    course_code: str
+    course_name: str
+    course_scope: str
+
+
+class PdbLecturerOption(BaseModel):
+    user_id: str
+    full_name: str
+
+
+class PdbScheduleMeta(BaseModel):
+    total: int = 0
+    conflict_count: int = 0
+    conflicts: list[dict[str, Any]] = Field(default_factory=list)
+    courses: list[PdbCourseOption] = Field(default_factory=list)
+    lecturers: list[PdbLecturerOption] = Field(default_factory=list)
+    auto_adjusted: bool = False
+
+
+class PdbScheduleResponse(BaseModel):
+    data: list[PdbScheduleEntryResponse] = Field(default_factory=list)
+    meta: PdbScheduleMeta = Field(default_factory=PdbScheduleMeta)
 
 
 class InstructorReferenceResponse(BaseModel):
@@ -1085,6 +1186,8 @@ class PeriodSettingsRequest(BaseModel):
     academic_period_id: UUID
     study_program_id: UUID | None = None
     preference_deadline: datetime | None = None
+    course_management_deadline: datetime | None = None
+    pjmk_deadline: datetime | None = None
 
 
 class PeriodSettingsResponse(BaseModel):
@@ -1093,6 +1196,8 @@ class PeriodSettingsResponse(BaseModel):
     study_program_code: str | None
     study_program_name: str | None
     preference_deadline: datetime | None
+    course_management_deadline: datetime | None = None
+    pjmk_deadline: datetime | None = None
     input_revision: int
     finalized_at: datetime | None
     updated_at: datetime | None

@@ -13,6 +13,7 @@ export interface CourseRecordDto {
   name: string
   credits: number
   semester: number
+  semester_fixed?: boolean
   type: "Wajib" | "Pilihan"
   parity: "odd" | "even"
   desc: string

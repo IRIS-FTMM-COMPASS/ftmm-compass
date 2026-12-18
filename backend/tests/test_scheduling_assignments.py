@@ -412,6 +412,7 @@ async def _assignment_audit(db_session, actor_id: uuid.UUID) -> list[dict[str, A
                 "FROM admin_authority_traces "
                 "WHERE actor_user_id = CAST(:actor_id AS uuid) "
                 "AND action LIKE 'class_instructor_assignment_%' "
+                "AND action <> 'class_instructor_assignment_solver_fallback' "
                 "ORDER BY created_at, action"
             ),
             {"actor_id": str(actor_id)},
@@ -605,18 +606,16 @@ def test_bulk_save_rejects_invalid_accounts_pool_and_duplicate_classes(client, d
     assert _state(client, db_session, case)["assignments"] == []
 
 
-def test_pj_scope_uses_session_and_admin_can_cross_programs(client, db_session, admin_headers, pj_headers):
+def test_pj_is_denied_and_admin_can_cross_programs(client, db_session, admin_headers):
     case = _case(client, db_session)
     pj_headers = _login(client, case["lead_email"])
-    pj_preview = _preview(client, pj_headers, case)
-    assert [group["curriculum_course_id"] for group in pj_preview["data"]] == [str(case["curriculum_course_id"])]
-    assert pj_preview["meta"]["input_revision"] == 4
     foreign_decision = {
         "class_section_id": str(case["foreign_class_id"]),
         "user_id": str(case["foreign_id"]),
         "source": "auto",
         "is_pinned": False,
     }
+    assert client.get(PREVIEW, headers=pj_headers).status_code == 403
     assert _save(client, pj_headers, [foreign_decision]).status_code == 403
     assert client.delete(f"{SAVE}/{case['foreign_class_id']}", headers=pj_headers).status_code == 403
     admin_preview = _preview(client, admin_headers, case)
@@ -624,7 +623,6 @@ def test_pj_scope_uses_session_and_admin_can_cross_programs(client, db_session, 
         str(case["curriculum_course_id"]), str(case["foreign_curriculum_course_id"])
     }
     assert _save(client, admin_headers, [foreign_decision]).status_code == 200
-    assert client.delete(f"{SAVE}/{case['foreign_class_id']}", headers=pj_headers).status_code == 403
     assert next(
         group for group in _preview(client, admin_headers, case)["data"]
         if group["curriculum_course_id"] == str(case["foreign_curriculum_course_id"])
@@ -632,30 +630,34 @@ def test_pj_scope_uses_session_and_admin_can_cross_programs(client, db_session, 
     assert client.delete(f"{SAVE}/{case['foreign_class_id']}", headers=admin_headers).status_code == 200
 
 
-def test_delete_clears_only_scoped_active_assignment_and_is_audited_idempotently(client, db_session, admin_headers, pj_headers):
+def test_delete_clears_assignment_and_is_audited_idempotently(client, db_session, admin_headers):
     case = _case(client, db_session)
-    pj_headers = _login(client, case["lead_email"])
     saved = _save(client, admin_headers, [_decision(case, "A", case["lead_id"], source="manual", pinned=True)])
     assert saved.status_code == 200, saved.text
-    before_revision = _preview(client, pj_headers, case)["meta"]["input_revision"]
-    response = client.delete(f"{LEGACY}/scheduling/assignments/{case['classes']['A']}", headers=pj_headers)
+    state_before = _state(client, db_session, case)
+    before_revisions = dict(state_before["revisions"])
+    response = client.delete(f"{LEGACY}/scheduling/assignments/{case['classes']['A']}", headers=admin_headers)
     assert response.status_code == 200, response.text
     assert response.json() == {"data": None}
-    assert _preview(client, pj_headers, case)["meta"]["input_revision"] == before_revision + 1
     state = _state(client, db_session, case)
+    after_revisions = dict(state["revisions"])
+    program_key = str(case["program_id"])
+    assert after_revisions[program_key] == before_revisions[program_key] + 1
+    assert _preview(client, admin_headers, case)["meta"]["input_revision"] >= 0
     assert len(state["assignments"]) == 1
     assert state["assignments"][0][5] is False
     admin_audits = _audit(client, db_session, _admin_id(client, db_session))
-    assert len(admin_audits) == 1
-    delete_audits = _audit(client, db_session, _actor_id(client, db_session, case["lead_email"]))
+    delete_audits = [
+        row for row in admin_audits
+        if row["action"] == "class_instructor_assignment_delete"
+    ]
     assert len(delete_audits) == 1
-    assert delete_audits[0]["action"] == "class_instructor_assignment_delete"
     assert json.loads(delete_audits[0]["old_value"])["is_active"] is True
     assert json.loads(delete_audits[0]["new_value"])["is_active"] is False
-    assert client.delete(f"{SAVE}/{case['classes']['A']}", headers=pj_headers).json() == {"data": None}
+    assert client.delete(f"{SAVE}/{case['classes']['A']}", headers=admin_headers).json() == {"data": None}
     assert _state(client, db_session, case) == state
-    assert len(_audit(client, db_session, _actor_id(client, db_session, case["lead_email"]))) == 1
-    group = _own_group(_preview(client, pj_headers, case), case)
+    assert len(_audit(client, db_session, _admin_id(client, db_session))) == len(admin_audits)
+    group = _own_group(_preview(client, admin_headers, case), case)
     assert next(item for item in group["classes"] if item["section_code"] == "A")["existing_assignment"] is None
 
 
@@ -823,19 +825,32 @@ def test_ambiguous_cross_program_context_requires_explicit_lead_scope(
             group["curriculum_course_id"] for group in filtered.json()["data"]
         } == {str(case["curriculum_course_id"])}
 
-    for headers in (admin_headers, pj_headers, other_pj_headers):
-        visible = _preview(client, headers, case)
-        assert any(
-            group["curriculum_course_id"] == str(other_context)
-            for group in visible["data"]
-        )
-        denied = _save(client, headers, [_decision(case, "A", case["lead_id"])])
-        assert denied.status_code == 409
-        assert denied.json()["error"]["code"] == "curriculum_context_required"
+    visible = _preview(client, admin_headers, case)
+    assert any(
+        group["curriculum_course_id"] == str(other_context)
+        for group in visible["data"]
+    )
+    denied = _save(client, admin_headers, [_decision(case, "A", case["lead_id"])])
+    assert denied.status_code == 409
+    assert denied.json()["error"]["code"] == "curriculum_context_required"
 
-    other_pj_save = _save(
+    for headers in (pj_headers, other_pj_headers):
+        assert client.get(
+            PREVIEW,
+            headers=headers,
+            params={"academic_period_id": str(case["period_id"])},
+        ).status_code == 403
+        assert _save(
+            client, headers, [_decision(case, "A", case["lead_id"])]
+        ).status_code == 403
+        assert client.delete(
+            f"{SAVE}/{case['classes']['A']}",
+            headers=headers,
+        ).status_code == 403
+
+    other_save = _save(
         client,
-        other_pj_headers,
+        admin_headers,
         [
             _decision(
                 case,
@@ -845,36 +860,15 @@ def test_ambiguous_cross_program_context_requires_explicit_lead_scope(
             )
         ],
     )
-    assert other_pj_save.status_code == 200, other_pj_save.text
-    assert other_pj_save.json()["data"][0]["curriculum_course_id"] == str(
+    assert other_save.status_code == 200, other_save.text
+    assert other_save.json()["data"][0]["curriculum_course_id"] == str(
         other_context
     )
-    denied = _save(
-        client,
-        pj_headers,
-        [
-            _decision(
-                case,
-                "A",
-                case["lead_id"],
-                curriculum_course_id=other_context,
-            )
-        ],
-    )
-    assert denied.status_code == 403
     assert (
         client.delete(
             f"{SAVE}/{case['classes']['A']}",
             params={"curriculum_course_id": str(other_context)},
-            headers=pj_headers,
-        ).status_code
-        == 403
-    )
-    assert (
-        client.delete(
-            f"{SAVE}/{case['classes']['A']}",
-            params={"curriculum_course_id": str(other_context)},
-            headers=other_pj_headers,
+            headers=admin_headers,
         ).status_code
         == 200
     )

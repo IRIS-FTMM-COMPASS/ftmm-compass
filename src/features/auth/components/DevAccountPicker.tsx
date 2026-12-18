@@ -126,7 +126,7 @@ export default function DevAccountPicker({
         <div>
           <p className="text-sm font-semibold text-navy">Akun demo</p>
           <p className="mt-0.5 text-xs leading-relaxed text-muted">
-            Pilih peran untuk masuk cepat ke dashboard.
+            Pilih peran untuk masuk cepat.
           </p>
         </div>
         <span className="shrink-0 rounded-full border border-blue-100 bg-surface px-2.5 py-1 text-[11px] font-medium text-muted">

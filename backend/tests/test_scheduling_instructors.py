@@ -312,7 +312,7 @@ def test_student_cannot_read_or_map_references(
         headers=pj_headers,
         params={"academic_period_id": reference["academic_period_id"]},
     )
-    assert pj_list.status_code == 200, pj_list.text
+    assert pj_list.status_code == 403, pj_list.text
 
     student_patch = client.patch(
         url,
@@ -332,20 +332,31 @@ def test_student_cannot_read_or_map_references(
             "user_id": str(uuid.uuid4()),
         },
     )
-    assert pj_patch.status_code == 422, pj_patch.text
-    assert pj_patch.json()["error"]["code"] == "not_lecturer"
+    assert pj_patch.status_code == 403, pj_patch.text
 
 
-def test_admin_and_pj_can_create_and_delete_references(
+def test_admin_can_create_and_delete_references(
     client, admin_headers, pj_headers, db_session
 ):
     reference = _create_reference(client, db_session)
     curriculum_course_id = reference["curriculum_course_id"]
     period_id = reference["academic_period_id"]
 
-    created = client.post(
+    denied = client.post(
         PATH,
         headers=pj_headers,
+        json={
+            "curriculum_course_id": curriculum_course_id,
+            "academic_period_id": period_id,
+            "instructor_name": "Dosen Uji Tambah",
+            "instructor_role": "teaching_team",
+        },
+    )
+    assert denied.status_code == 403, denied.text
+
+    created = client.post(
+        PATH,
+        headers=admin_headers,
         json={
             "curriculum_course_id": curriculum_course_id,
             "academic_period_id": period_id,

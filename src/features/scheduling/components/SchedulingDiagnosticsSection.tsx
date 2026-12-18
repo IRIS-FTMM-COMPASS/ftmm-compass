@@ -1,3 +1,4 @@
+import StatusLabel from "@/shared/ui/StatusLabel"
 import UnassignedClassList from "./UnassignedClassList"
 import type { UnassignedItem } from "../schedulingService"
 
@@ -23,9 +24,7 @@ export default function SchedulingDiagnosticsSection({
         >
           Kelas Belum Terjadwal
         </h2>
-        <span className="rounded-full border border-orange/30 bg-orange/10 px-2.5 py-1 text-[11px] font-semibold text-orange">
-          {items.length} kelas
-        </span>
+        <StatusLabel variant="warning">{items.length} kelas</StatusLabel>
       </div>
       <UnassignedClassList
         items={items}

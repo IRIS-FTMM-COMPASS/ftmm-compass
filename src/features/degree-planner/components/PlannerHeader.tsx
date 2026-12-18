@@ -362,10 +362,17 @@ export default function PlannerHeader({
         <div className="mb-3 p-3 bg-navy/5 border border-navy/15 rounded-lg flex items-center gap-3 text-sm flex-shrink-0 animate-in fade-in duration-150">
           <GripVertical className="w-4 h-4 text-navy/40" />
           <span className="text-navy">
-            <strong>{dragging.course.name}</strong> — dapat dipindah ke semester{" "}
-            <strong>
-              {dragging.course.parity === "odd" ? "ganjil" : "genap"}
-            </strong>{" "}
+            <strong>{dragging.course.name}</strong> — dapat dipindah ke{" "}
+            {dragging.course.semester_fixed === false ? (
+              <strong>semester mana pun</strong>
+            ) : (
+              <>
+                semester{" "}
+                <strong>
+                  {dragging.course.parity === "odd" ? "ganjil" : "genap"}
+                </strong>
+              </>
+            )}{" "}
             dan diatur urutan atas/bawah.
           </span>
         </div>

@@ -5,6 +5,7 @@ import { canManageSchedule } from "@/features/auth/access"
 import ConfirmDialog, {
   type ConfirmDialogValues,
 } from "@/shared/ui/ConfirmDialog"
+import type { SchedulingAdminTab } from "@/app/adminRoutes"
 import type { ComboboxOption } from "@/shared/ui/SearchableCombobox"
 import BoardGrid from "./components/BoardGrid"
 import ClassEditSection from "./components/ClassEditSection"
@@ -15,14 +16,17 @@ import SchedulingLifecycleStatus from "./components/SchedulingLifecycleStatus"
 import SchedulingPageHeader, {
   type SchedulingTabId,
 } from "./components/SchedulingPageHeader"
-import RoomAdminPanel from "./components/RoomAdminPanel"
-import PreferenceDeadlinePanel from "./components/PreferenceDeadlinePanel"
-import AcademicPeriodPanel from "./components/AcademicPeriodPanel"
+import AssignmentPanel from "./components/AssignmentPanel"
+import PdbSchedulePanel from "./components/PdbSchedulePanel"
 import UnassignedDiagnosticDialog from "./components/UnassignedDiagnosticDialog"
 import { useSchedulingBoard } from "./hooks/useSchedulingBoard"
 import { useSchedulingActions } from "./hooks/useSchedulingActions"
 import { buildSchedulingModel, type ClassScope } from "./boardModel"
-import type { UnassignedItem } from "./schedulingService"
+import {
+  schedulingService,
+  type SchedulingReadiness,
+  type UnassignedItem,
+} from "./schedulingService"
 
 interface SchedulingPageProps {
   onOpenPanel?: (
@@ -33,9 +37,17 @@ interface SchedulingPageProps {
       reference?: string | null
     },
   ) => void
+  initialTab?: SchedulingAdminTab
+  initialAcademicPeriodId?: string | null
+  initialCurriculumCourseId?: string | null
 }
 
-export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
+export default function SchedulingPage({
+  onOpenPanel,
+  initialTab = "board",
+  initialAcademicPeriodId = null,
+  initialCurriculumCourseId = null,
+}: SchedulingPageProps) {
   const { user } = useSession()
 
   const canOperateSchedule = canManageSchedule(user)
@@ -47,7 +59,20 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
 
   const [classScope, setClassScope] = useState<ClassScope>("all")
 
-  const [activeTab, setActiveTab] = useState<SchedulingTabId>("board")
+  const [activeTab, setActiveTab] = useState<SchedulingTabId>(initialTab)
+
+  const [assignmentView, setAssignmentView] = useState({
+    page: 1,
+    contextFilter: "",
+  })
+
+  const [assignmentBootstrap, setAssignmentBootstrap] = useState({
+    period: initialTab === "assignment" ? initialAcademicPeriodId : null,
+    course: initialTab === "assignment" ? initialCurriculumCourseId : null,
+    key: 0,
+  })
+
+  const [readiness, setReadiness] = useState<SchedulingReadiness | null>(null)
 
   const [diagnosticItem, setDiagnosticItem] = useState<UnassignedItem | null>(
     null,
@@ -73,8 +98,6 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
   const actions = useSchedulingActions({
     isAdmin: model.isAdmin,
 
-    isPjProdi: model.isPjProdi,
-
     canGenerate: model.canGenerate,
 
     generationTargetProgramId: model.generationTargetProgramId,
@@ -91,6 +114,56 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
   useEffect(() => {
     if (!model.canOperateSchedule) setActiveTab("board")
   }, [model.canOperateSchedule])
+
+  useEffect(() => {
+    if (initialTab !== "assignment") return
+    if (!initialAcademicPeriodId && !initialCurriculumCourseId) return
+    setAssignmentBootstrap((previous) => {
+      if (
+        previous.key > 0 &&
+        previous.period === initialAcademicPeriodId &&
+        previous.course === initialCurriculumCourseId
+      ) {
+        return previous
+      }
+      return {
+        period: initialAcademicPeriodId,
+        course: initialCurriculumCourseId,
+        key: previous.key + 1,
+      }
+    })
+  }, [initialAcademicPeriodId, initialCurriculumCourseId, initialTab])
+
+  const selectTab = (tab: SchedulingTabId) => {
+    setActiveTab(tab)
+    const url = new URL(window.location.href)
+    if (tab === "board") {
+      url.searchParams.delete("tab")
+    } else {
+      url.searchParams.set("tab", tab)
+    }
+    if (tab !== "assignment") {
+      url.searchParams.delete("period")
+      url.searchParams.delete("course")
+    }
+    window.history.replaceState(window.history.state, "", url)
+  }
+
+  useEffect(() => {
+    if (!model.isAdmin) return
+    let active = true
+    schedulingService
+      .getReadiness(model.periodId || null)
+      .then((response) => {
+        if (active) setReadiness(response.data)
+      })
+      .catch(() => {
+        if (active) setReadiness(null)
+      })
+    return () => {
+      active = false
+    }
+  }, [model.isAdmin, model.periodId, actions.actionNotice])
 
   useEffect(() => {
     if (!board) return
@@ -188,14 +261,26 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
       return
     }
 
-    onOpenPanel?.("class-assignment", {
+    const course =
+      item.eligible_curriculum_contexts.length === 1
+        ? item.eligible_curriculum_contexts[0].curriculum_course_id
+        : null
+    setAssignmentBootstrap((previous) => ({
       period: model.periodId,
-
-      course:
-        item.eligible_curriculum_contexts.length === 1
-          ? item.eligible_curriculum_contexts[0].curriculum_course_id
-          : null,
-    })
+      course,
+      key: previous.key + 1,
+    }))
+    setAssignmentView({ page: 1, contextFilter: "" })
+    const url = new URL(window.location.href)
+    url.searchParams.set("tab", "assignment")
+    url.searchParams.set("period", model.periodId)
+    if (course) {
+      url.searchParams.set("course", course)
+    } else {
+      url.searchParams.delete("course")
+    }
+    window.history.replaceState(window.history.state, "", url)
+    setActiveTab("assignment")
   }
 
   return (
@@ -208,12 +293,24 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
           statusLabel={model.statusLabel}
           isCurrentScopeFinal={model.isCurrentScopeFinal}
           isAdmin={model.isAdmin}
-          isPjProdi={model.isPjProdi}
           activeTab={activeTab}
-          onSelectTab={setActiveTab}
+          onSelectTab={selectTab}
           onReload={reload}
         />
       )}
+
+      {!isLoading &&
+        !model.isAdmin &&
+        board &&
+        board.meta.released === false && (
+          <div
+            role="status"
+            className="rounded-xl border border-border bg-surface px-4 py-3 text-sm text-navy"
+          >
+            Jadwal periode ini belum dirilis. Jadwal akan tampil setelah admin
+            memvalidasi hasil pembagian jadwal.
+          </div>
+        )}
 
       {isLoading && (
         <div
@@ -240,7 +337,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
           <button
             type="button"
             onClick={reload}
-            className="min-h-9 rounded-full border border-orange/40 px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/20 cursor-pointer"
+            className="min-h-9 rounded-full border border-orange bg-surface px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
           >
             Coba lagi
           </button>
@@ -250,7 +347,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
       {model.canOperateSchedule && actions.actionError && (
         <div
           role="alert"
-          className="rounded-xl border border-orange/30 bg-orange/10 px-4 py-2.5 text-xs text-navy"
+          className="rounded-xl border border-orange/30 bg-orange/10 px-4 py-3 text-sm text-navy"
         >
           {actions.actionError}
         </div>
@@ -258,7 +355,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
       {model.canOperateSchedule && actions.actionNotice && (
         <div
           role="status"
-          className="rounded-xl border border-teal/40 bg-teal/15 px-4 py-2.5 text-xs text-navy"
+          className="rounded-xl border border-teal/40 bg-teal/15 px-4 py-3 text-sm text-navy"
         >
           {actions.actionNotice}
         </div>
@@ -271,13 +368,33 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
           model.canOperateSchedule ? "scheduling-tab-board" : undefined
         }
         aria-label={
-          model.canOperateSchedule ? undefined : "Papan jadwal bersama"
+          model.canOperateSchedule ? undefined : "Papan Jadwal Fakultas"
         }
         hidden={activeTab !== "board"}
         className="space-y-6"
       >
         {activeTab === "board" && !isLoading && !loadError && (
           <>
+            {model.isAdmin && readiness && !readiness.ready && (
+              <section
+                role="status"
+                className="rounded-xl border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-navy"
+              >
+                <p className="font-semibold">
+                  Penjadwalan otomatis belum dapat dimulai.
+                </p>
+                <ul className="mt-1 list-disc space-y-1 pl-4">
+                  {readiness.blockers.map((blocker) => (
+                    <li key={blocker.code}>{blocker.message}</li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-muted">
+                  Lengkapi batas di halaman Periode Akademik dan isi jadwal PDB
+                  pada tab Jadwal PDB.
+                </p>
+              </section>
+            )}
+
             {model.canOperateSchedule && (
               <SchedulingLifecycleStatus
                 staleCount={model.staleCount}
@@ -338,6 +455,10 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
                 selectedProgramId={selectedProgramId || null}
                 mineOnly={model.isOrdinaryLecturer && classScope === "mine"}
                 assignedLecturerId={user?.user_id ?? null}
+                highlightProgramId={
+                  model.isOrdinaryLecturer ? model.lecturerStudyProgramId : null
+                }
+                showConflictIndicators={!model.isOrdinaryLecturer}
                 canEditClass={model.canEditClass}
                 onEditClass={actions.openEdit}
               />
@@ -360,29 +481,40 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
 
       <div
         role="tabpanel"
-        id="scheduling-panel-rooms"
-        aria-labelledby="scheduling-tab-rooms"
-        hidden={activeTab !== "rooms"}
-        className="rounded-xl border border-border bg-surface p-4"
+        id="scheduling-panel-assignment"
+        aria-labelledby="scheduling-tab-assignment"
+        hidden={activeTab !== "assignment"}
+        className="space-y-4"
       >
-        {activeTab === "rooms" && model.isAdmin && <RoomAdminPanel />}
+        {model.isAdmin && (
+          <AssignmentPanel
+            embedded
+            initialAcademicPeriodId={assignmentBootstrap.period}
+            initialCurriculumCourseId={assignmentBootstrap.course}
+            bootstrapKey={assignmentBootstrap.key}
+            page={assignmentView.page}
+            onPageChange={(page) =>
+              setAssignmentView((view) => ({ ...view, page }))
+            }
+            contextFilter={assignmentView.contextFilter}
+            onContextFilterChange={(contextFilter) =>
+              setAssignmentView((view) => ({
+                ...view,
+                page: 1,
+                contextFilter,
+              }))
+            }
+          />
+        )}
       </div>
       <div
         role="tabpanel"
-        id="scheduling-panel-deadlines"
-        aria-labelledby="scheduling-tab-deadlines"
-        hidden={activeTab !== "deadlines"}
+        id="scheduling-panel-pdb"
+        aria-labelledby="scheduling-tab-pdb"
+        hidden={activeTab !== "pdb"}
         className="rounded-xl border border-border bg-surface p-4"
       >
-        {activeTab === "deadlines" && model.isAdmin && (
-          <div className="space-y-8">
-            <AcademicPeriodPanel />
-            <PreferenceDeadlinePanel />
-          </div>
-        )}
-        {activeTab === "deadlines" && model.isPjProdi && !model.isAdmin && (
-          <PreferenceDeadlinePanel />
-        )}
+        {model.isAdmin && <PdbSchedulePanel />}
       </div>
 
       {diagnosticItem && (

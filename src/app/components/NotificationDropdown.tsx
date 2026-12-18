@@ -83,6 +83,22 @@ export default function NotificationDropdown({
     }
   }, [currentUser?.role, attempt])
 
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === "visible") {
+        setAttempt((value) => value + 1)
+      }
+    }
+    const interval = window.setInterval(refresh, 30000)
+    window.addEventListener("focus", refresh)
+    document.addEventListener("visibilitychange", refresh)
+    return () => {
+      window.clearInterval(interval)
+      window.removeEventListener("focus", refresh)
+      document.removeEventListener("visibilitychange", refresh)
+    }
+  }, [])
+
   const dropdownRef = useRef<HTMLDivElement>(null)
 
   const unreadCount = notifications.filter((n) => !n.isRead).length
@@ -148,7 +164,10 @@ export default function NotificationDropdown({
     <div className="relative z-50" ref={dropdownRef}>
       <button
         type="button"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          setIsOpen(!isOpen)
+          if (!isOpen) setAttempt((value) => value + 1)
+        }}
         aria-expanded={isOpen}
         aria-haspopup="true"
         aria-label={`Notifikasi akademik (${unreadCount} belum dibaca)`}

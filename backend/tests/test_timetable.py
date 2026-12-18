@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 
 from models import (
     AcademicPeriod,
+    SchedulePeriodLock,
     ClassSection,
     Course,
     CourseOffering,
@@ -14,19 +15,42 @@ from models import (
     Curriculum,
     CurriculumCourse,
     OfferingComponent,
+    PdbScheduleEntry,
     StudentCurriculumAssignment,
     Timetable,
     TimetableItem,
     User,
 )
 from rate_limit import limiter
+from scheduling_common import PDB_SCOPES
 from tests.conftest import SEEDED_ADMIN, SEEDED_PJ, SEEDED_STUDENT
 
 V1 = "/api/v1"
 TIMETABLE_PATH = f"{V1}/me/timetable"
 DASHBOARD_PATH = f"{V1}/dashboard/me"
 TSD_DEMO_STUDENT = ("mahasiswa.tsd@ftmm.unair.ac.id", "Mahasiswa2026!")
-SEEDED_TIMETABLE_CODES = {f"TSD20{number}" for number in range(1, 7)}
+
+
+@pytest.fixture(autouse=True)
+def _released_active_period(client, db_session):
+    async def setup():
+        period_id = (
+            await db_session.execute(
+                select(AcademicPeriod.academic_period_id).where(
+                    AcademicPeriod.is_active.is_(True)
+                )
+            )
+        ).scalar_one()
+        lock = await db_session.get(SchedulePeriodLock, period_id)
+        if lock is None:
+            db_session.add(
+                SchedulePeriodLock(academic_period_id=period_id, krs_open=True)
+            )
+        else:
+            lock.krs_open = True
+        await db_session.commit()
+
+    client.portal.call(setup)
 
 
 def _login_headers(client, credentials: tuple[str, str]) -> dict[str, str]:
@@ -280,9 +304,7 @@ def test_duplicate_course_is_rejected(client, db_session):
 def test_student_cannot_see_another_students_selections(client, db_session):
     headers = _login_headers(client, TSD_DEMO_STUDENT)
     other_headers = _login_headers(client, SEEDED_STUDENT)
-    item = _discover_sections(
-        client, db_session, exclude_codes=SEEDED_TIMETABLE_CODES
-    )[0]
+    item = _discover_sections(client, db_session)[0]
 
     response = _put_timetable(client, headers, [_selection_input(item)])
     assert response.status_code == 200, response.text
@@ -298,3 +320,108 @@ def test_student_cannot_see_another_students_selections(client, db_session):
         entry["course_code"] != item["course_code"]
         for entry in _dashboard_schedule(client, other_headers)
     )
+
+
+def _create_pdb_entry(client, db_session) -> dict[str, str]:
+    async def create() -> dict[str, str]:
+        course_code, course_id = (
+            await db_session.execute(
+                select(Course.course_code, Course.course_id)
+                .join(
+                    CurriculumCourse,
+                    CurriculumCourse.course_id == Course.course_id,
+                )
+                .join(
+                    StudentCurriculumAssignment,
+                    StudentCurriculumAssignment.curriculum_id
+                    == CurriculumCourse.curriculum_id,
+                )
+                .join(User, User.user_id == StudentCurriculumAssignment.user_id)
+                .where(
+                    User.email == TSD_DEMO_STUDENT[0],
+                    StudentCurriculumAssignment.is_current.is_(True),
+                    CurriculumCourse.course_scope.in_(PDB_SCOPES),
+                    CurriculumCourse.is_active.is_(True),
+                )
+                .limit(1)
+            )
+        ).one()
+        entry = PdbScheduleEntry(
+            course_id=course_id,
+            class_label="Z",
+            day_of_week=5,
+            start_hour=16,
+            end_hour=17,
+            room_name="Ruang Saintek 3.99",
+        )
+        db_session.add(entry)
+        await db_session.flush()
+        return {
+            "course_code": course_code,
+            "section_id": str(entry.entry_id),
+            "section_code": "Z",
+        }
+
+    return client.portal.call(create)
+
+
+def test_pdb_schedule_feeds_schedule_builder_and_dashboard(client, db_session):
+    headers = _login_headers(client, TSD_DEMO_STUDENT)
+    pdb_item = _create_pdb_entry(client, db_session)
+
+    sections_response = client.get(
+        f"{V1}/class-sections",
+        params={"course_code": pdb_item["course_code"]},
+        headers=headers,
+    )
+    assert sections_response.status_code == 200, sections_response.text
+    pdb_section = next(
+        section
+        for section in sections_response.json()["data"]
+        if section["section_id"] == pdb_item["section_id"]
+    )
+    assert pdb_section["section_code"] == "Z"
+    assert pdb_section["schedules"] == [
+        {
+            "day_of_week": 5,
+            "day": "Jumat",
+            "start_time": "16:00",
+            "end_time": "17:00",
+            "room": "Ruang Saintek 3.99",
+        }
+    ]
+
+    only_pdb = _put_timetable(client, headers, [_selection_input(pdb_item)])
+    assert only_pdb.status_code == 200, only_pdb.text
+    assert _selection_keys(only_pdb.json()["selections"]) == {
+        (
+            pdb_item["course_code"],
+            pdb_item["section_id"],
+            pdb_item["section_code"],
+        )
+    }
+    assert _selection_keys(_get_timetable(client, headers)["selections"]) == {
+        (
+            pdb_item["course_code"],
+            pdb_item["section_id"],
+            pdb_item["section_code"],
+        )
+    }
+    pdb_schedule = _dashboard_schedule(client, headers)
+    assert any(
+        item["course_code"] == pdb_item["course_code"]
+        and item["room"] == "Ruang Saintek 3.99"
+        and item["start_time"] == "16:00"
+        and item["end_time"] == "17:00"
+        for item in pdb_schedule
+    )
+
+    class_item = _discover_sections(client, db_session)[0]
+    mixed = _put_timetable(
+        client,
+        headers,
+        [_selection_input(class_item), _selection_input(pdb_item)],
+    )
+    assert mixed.status_code == 200, mixed.text
+    codes = {item["course_code"] for item in _dashboard_schedule(client, headers)}
+    assert codes == {class_item["course_code"], pdb_item["course_code"]}

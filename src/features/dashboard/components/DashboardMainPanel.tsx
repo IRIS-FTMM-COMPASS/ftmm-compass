@@ -1,34 +1,17 @@
-import {
-  Activity,
-  AlertTriangle,
-  BookOpen,
-  CheckCircle2,
-  Database,
-  Server,
-} from "lucide-react"
-import type { AuthUser } from "@/features/auth/authService"
-import type {
-  AdminDashboardStats,
-  DashboardMeResponse,
-} from "@/features/dashboard/dashboardService"
+import { AlertTriangle } from "lucide-react"
+import type { DashboardMeResponse } from "@/features/dashboard/dashboardService"
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
 import { TIMETABLE_DAYS, type ScheduleItem } from "@/shared/domain/models"
 
 interface DashboardMainPanelProps {
-  user: AuthUser | null
   dashboardData: DashboardMeResponse | null
-  adminStats: AdminDashboardStats | null
   displayedSchedule: ScheduleItem[]
   hasConflict: boolean
   onNavigate: (page: string) => void
 }
 
 export default function DashboardMainPanel({
-  user,
-
   dashboardData,
-
-  adminStats,
 
   displayedSchedule,
 
@@ -36,111 +19,52 @@ export default function DashboardMainPanel({
 
   onNavigate,
 }: DashboardMainPanelProps) {
+  const isLecturer = dashboardData?.stats?.type === "lecturer"
   return (
-    <>
-      {user?.role === "admin" ? (
-        <div className="bg-surface rounded-xl border border-border overflow-hidden p-5 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/80 pb-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 rounded-xl bg-navy/10 text-navy flex-shrink-0">
-                <Activity className="w-5 h-5 text-navy" />
-              </div>
-              <div>
-                <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
-                  Monitoring Operasional &amp; Layanan Akademik FTMM
-                </h3>
-                <p className="text-xs text-muted mt-0.5">
-                  Status infrastruktur basis data kurikulum, gateway dual-tier,
-                  dan kesiapan sistem 5 program studi.
-                </p>
-              </div>
-            </div>
-            <span className="text-xs font-mono text-success bg-success-bg border border-success/30 px-3 py-1 rounded-full flex items-center gap-1.5 font-semibold self-start sm:self-center">
-              <CheckCircle2 className="w-3.5 h-3.5 text-success" />
-              {dashboardData?.stats.type === "admin"
-                ? dashboardData.stats.system_status
-                : "Status tidak tersedia"}
+    <div className="bg-surface rounded-xl border border-border overflow-hidden">
+      <div className="p-5 border-b border-border flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
+            {isLecturer
+              ? "Jadwal Mengajar Dosen Minggu Ini"
+              : "Jadwal Perkuliahan"}
+          </h3>
+          {hasConflict && (
+            <span className="flex items-center gap-1 text-xs font-medium text-danger bg-danger/8 px-2 py-0.5 rounded-full border border-danger/20">
+              <AlertTriangle className="w-3 h-3" /> Bentrok
             </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="p-4 rounded-xl bg-background border border-border space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                  <Database className="w-4 h-4 text-teal-700" />
-                  Mahasiswa Aktif
-                </span>
-                <span className="h-2 w-2 rounded-full bg-teal"></span>
-              </div>
-              <p className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
-                {adminStats?.total_active_students ?? 0}
-              </p>
-              <p className="text-[11px] text-muted">
-                Mahasiswa terdaftar pada program studi FTMM.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-background border border-border space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                  <Server className="w-4 h-4 text-teal" />
-                  Dosen
-                </span>
-                <span className="h-2 w-2 rounded-full bg-teal"></span>
-              </div>
-              <p className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
-                {adminStats?.total_lecturers ?? 0}
-              </p>
-              <p className="text-[11px] text-muted">
-                Dosen aktif yang tercatat di basis data.
-              </p>
-            </div>
-
-            <div className="p-4 rounded-xl bg-background border border-border space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                  <BookOpen className="w-4 h-4 text-navy-light" />
-                  Mata Kuliah Aktif
-                </span>
-                <span className="h-2 w-2 rounded-full bg-teal"></span>
-              </div>
-              <p className="text-xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
-                {adminStats?.total_courses ?? 0}
-              </p>
-              <p className="text-[11px] text-muted">
-                {adminStats?.total_study_programs ?? 0} program studi aktif.
-              </p>
-            </div>
-          </div>
+          )}
         </div>
-      ) : (
-        <div className="bg-surface rounded-xl border border-border overflow-hidden">
-          <div className="p-5 border-b border-border flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-3">
-              <h3 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
-                {dashboardData?.stats?.type === "lecturer"
-                  ? "Jadwal Mengajar Dosen Minggu Ini"
-                  : "Jadwal Perkuliahan"}
-              </h3>
-              {hasConflict && (
-                <span className="flex items-center gap-1 text-xs font-medium text-danger bg-danger/8 px-2 py-0.5 rounded-full border border-danger/20">
-                  <AlertTriangle className="w-3 h-3" /> Bentrok
-                </span>
-              )}
-            </div>
-          </div>
+      </div>
 
-          <div className="p-4">
-            <TimetableGrid
-              schedule={displayedSchedule}
-              days={TIMETABLE_DAYS}
-              showActions={false}
-              internalScroll={false}
-              onNavigate={onNavigate}
-            />
+      <div className="p-4">
+        {!isLecturer && displayedSchedule.length === 0 ? (
+          <div
+            role="status"
+            className="flex min-h-[200px] items-center justify-center rounded-xl border border-dashed border-border bg-background px-6 py-10 text-center"
+          >
+            <p className="max-w-md text-sm leading-relaxed text-muted">
+              Aktifkan jadwal di{" "}
+              <button
+                type="button"
+                onClick={() => onNavigate("schedule-builder")}
+                className="cursor-pointer rounded-sm font-semibold text-navy underline underline-offset-4 transition-colors hover:text-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                Schedule Builder
+              </button>{" "}
+              untuk menampilkan jadwal.
+            </p>
           </div>
-        </div>
-      )}
-    </>
+        ) : (
+          <TimetableGrid
+            schedule={displayedSchedule}
+            days={TIMETABLE_DAYS}
+            showActions={false}
+            internalScroll={false}
+            onNavigate={onNavigate}
+          />
+        )}
+      </div>
+    </div>
   )
 }

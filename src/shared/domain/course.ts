@@ -3,8 +3,11 @@ import type {
   CourseCategory,
   PrerequisiteNode,
 } from "@/shared/domain/models"
-import type { PollingPeriod } from "@/features/polling/pollingService"
-import { parityOfSemester } from "@/shared/domain/academics"
+import {
+  parityOfSemester,
+  semesterLabel,
+  type AcademicTerm,
+} from "@/shared/domain/academics"
 
 export const PROGRAM_ABBREVIATIONS: Record<string, string> = {
   "Teknik Industri": "TI",
@@ -216,6 +219,7 @@ export interface CourseSource {
   name: string
   credits: number
   semester: number
+  semester_fixed?: boolean
   type?: string
   parity?: "odd" | "even"
   desc?: string
@@ -246,6 +250,7 @@ export function normalizeCourse(
     name: source.name,
     credits: Number(source.credits) || 0,
     semester: Number(source.semester) || 1,
+    semester_fixed: source.semester_fixed !== false,
     type: normalizeCourseType(source.type),
     parity: source.parity ?? parityOfSemester(Number(source.semester) || 1),
     desc: source.desc ?? "",
@@ -267,21 +272,35 @@ export interface CourseLockStatus {
   reason: "parity" | "pj" | null
 }
 
+export function isSemesterFlexible(course: {
+  semester_fixed?: boolean
+}): boolean {
+  return course.semester_fixed === false
+}
+
+export function courseSemesterLabel(course: {
+  semester: number
+  semester_fixed?: boolean
+}): string {
+  return semesterLabel(isSemesterFlexible(course) ? null : course.semester)
+}
+
 /**
- * MK terkunci bila PJ menonaktifkannya atau paritasnya tidak sesuai periode
- * polling. Cakupan fakultas/universitas bukan alasan kunci.
+ * MK terkunci bila PJ menonaktifkannya atau paritasnya tidak sesuai term yang
+ * dibuka periode akademik aktif (dibalik saat masa pra-KRS). MK pilihan bebas
+ * semester tidak mengikuti batas paritas. Cakupan fakultas/universitas bukan
+ * alasan kunci.
  */
 export function isCourseLocked(
   course: Course,
-  pollingPeriod: PollingPeriod | null | undefined,
+  effectiveTerm: AcademicTerm | null | undefined,
 ): CourseLockStatus {
   if (course.is_active === false) return { locked: true, reason: "pj" }
-  if (!pollingPeriod) return { locked: false, reason: null }
+  if (isSemesterFlexible(course)) return { locked: false, reason: null }
+  if (!effectiveTerm) return { locked: false, reason: null }
 
-  const targetTerm = pollingPeriod.target_semester_type ?? pollingPeriod.term
-  const expectedParity =
-    targetTerm === "ganjil" ? "odd" : targetTerm === "genap" ? "even" : null
-  if (expectedParity && course.parity !== expectedParity) {
+  const expectedParity = effectiveTerm === "ganjil" ? "odd" : "even"
+  if (course.parity !== expectedParity) {
     return { locked: true, reason: "parity" }
   }
   return { locked: false, reason: null }
@@ -289,16 +308,17 @@ export function isCourseLocked(
 
 /**
  * MK dibuka pada semester berjalan bila tidak terkunci dan, untuk MK Pilihan,
- * votenya mencapai kuorum minimum periode polling. Dipakai bersama oleh label
+ * votenya mencapai kuorum minimum periode survei. Dipakai bersama oleh label
  * Dibuka/Ditutup kartu Course Finder dan filter status kelas.
  */
 export function isCourseOpenThisSemester(
   course: Course,
-  pollingPeriod: PollingPeriod | null | undefined,
+  effectiveTerm: AcademicTerm | null | undefined,
   votes: number,
+  minQuorum = 0,
 ): boolean {
-  if (isCourseLocked(course, pollingPeriod).locked) return false
-  return course.type === "Wajib" || votes >= (pollingPeriod?.min_quorum ?? 0)
+  if (isCourseLocked(course, effectiveTerm).locked) return false
+  return course.type === "Wajib" || votes >= minQuorum
 }
 
 /** Mencari Course resmi berdasarkan nama atau kode, mengutamakan prodi pemilik. */

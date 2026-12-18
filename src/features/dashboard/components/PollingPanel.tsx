@@ -160,7 +160,7 @@ export default function PollingPanel({
         </div>
       ) : (
         <div className="bg-surface rounded-xl border border-border overflow-hidden space-y-4 p-5">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-border/70 pb-4">
+          <div className="flex flex-col justify-between gap-3 border-b border-border/70 pb-4 xl:flex-row xl:items-center">
             <div className="flex items-start gap-3">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -178,13 +178,13 @@ export default function PollingPanel({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 self-start md:self-center">
+            <div className="flex w-full flex-wrap items-center gap-2 self-start xl:w-auto xl:flex-nowrap xl:self-center">
               {!isProgramCoordinator && (
-                <div className="relative">
+                <div className="relative w-full xl:w-auto">
                   <select
                     value={selectedProdi}
                     onChange={(e) => setSelectedProdi(e.target.value)}
-                    className="h-11 pl-8 pr-8 rounded-lg border border-border bg-background text-xs font-semibold text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors"
+                    className="h-11 w-full pl-8 pr-8 rounded-lg border border-border bg-background text-xs font-semibold text-foreground hover:border-cyan-500 focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden cursor-pointer appearance-none transition-colors xl:w-auto"
                     aria-label="Filter Program Studi Analitik"
                   >
                     <option value="all">Semua Prodi FTMM</option>
@@ -210,7 +210,7 @@ export default function PollingPanel({
                 type="button"
                 onClick={handleExportCSV}
                 disabled={!items.length || isLoadingAnalytics}
-                className="inline-flex min-h-9 min-w-11 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex min-h-9 min-w-11 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Unduh CSV</span>
@@ -258,9 +258,14 @@ export default function PollingPanel({
             </div>
           </div>
 
-          <div className="overflow-x-auto border border-border rounded-xl">
+          <div
+            role="region"
+            aria-label="Tabel rekap hasil survei mata kuliah pilihan"
+            tabIndex={0}
+            className="overflow-x-auto border border-border rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
             <table className="w-full text-left text-xs">
-              <thead className="bg-background text-muted uppercase font-mono text-xs tracking-wider border-b border-border">
+              <thead className="bg-secondary text-xs uppercase tracking-wide text-navy/80 border-b border-border">
                 <tr>
                   <th className="px-3.5 py-3 font-semibold">Kode MK</th>
                   <th className="px-3.5 py-3 font-semibold">Mata Kuliah</th>
@@ -331,7 +336,9 @@ export default function PollingPanel({
                         {row.course_name}
                       </td>
                       <td className="px-3.5 py-3 text-center font-mono">
-                        {row.semester}
+                        {row.semester_fixed === false
+                          ? "Fleksibel"
+                          : row.semester}
                       </td>
                       <td className="px-3.5 py-3 text-center font-mono">
                         {row.credits}

@@ -2,11 +2,15 @@ import { describe, expect, it } from "vitest"
 import type { ClassSection } from "@/shared/domain/models"
 import {
   activeCartParity,
+  buildActiveTimetableSelections,
   buildBuilderSchedule,
   cartItemFromCourse,
   conflictingCodes,
+  createBuilderDraft,
+  loadBuilderWorkspace,
   normalizeParityEnabled,
   resolveSectionId,
+  saveBuilderWorkspace,
   sectionOptionLabel,
   type BuilderCartItem,
 } from "./builder"
@@ -123,6 +127,56 @@ describe("buildBuilderSchedule", () => {
   })
 })
 
+describe("buildActiveTimetableSelections", () => {
+  it("maps enabled items to their resolved sections", () => {
+    const items = [
+      item(),
+      item({
+        courseId: "c2",
+        code: "IF102",
+        enabled: false,
+        sectionId: "s2",
+      }),
+      item({
+        courseId: "c3",
+        code: "IF103",
+        enabled: true,
+        sectionId: "stale",
+      }),
+    ]
+    const sectionsByCode = {
+      IF101: [section("s1", "A1", "Senin", 7, 9)],
+      IF102: [section("s2", "B1", "Selasa", 10, 12)],
+      IF103: [section("s3", "C1", "Rabu", 13, 15)],
+    }
+
+    expect(buildActiveTimetableSelections(items, sectionsByCode)).toEqual({
+      selections: [
+        { course_code: "IF101", section_id: "s1" },
+        { course_code: "IF103", section_id: "s3" },
+      ],
+      unresolvedCodes: [],
+    })
+  })
+
+  it("reports enabled items that have no resolved section", () => {
+    const items = [
+      item(),
+      item({ courseId: "c2", code: "IF102", enabled: true, sectionId: null }),
+    ]
+
+    expect(
+      buildActiveTimetableSelections(items, {
+        IF101: [section("s1", "A1", "Senin", 7, 9)],
+        IF102: [],
+      }),
+    ).toEqual({
+      selections: [{ course_code: "IF101", section_id: "s1" }],
+      unresolvedCodes: ["IF102"],
+    })
+  })
+})
+
 describe("parity constraints", () => {
   it("reports the parity of the first enabled course", () => {
     expect(activeCartParity([])).toBeNull()
@@ -132,6 +186,26 @@ describe("parity constraints", () => {
         item({ courseId: "c2", semester: 3, enabled: true }),
       ]),
     ).toBe("odd")
+  })
+
+  it("ignores free-semester courses when enforcing parity", () => {
+    const normalized = normalizeParityEnabled([
+      item({ courseId: "c1", semester: 2, enabled: true }),
+      item({
+        courseId: "c2",
+        semester: 1,
+        enabled: true,
+        semester_fixed: false,
+      }),
+      item({ courseId: "c3", semester: 3, enabled: true }),
+    ])
+
+    expect(normalized.map((entry) => entry.enabled)).toEqual([
+      true,
+      true,
+      false,
+    ])
+    expect(activeCartParity(normalized)).toBe("even")
   })
 
   it("disables opposite-parity courses while keeping the first active parity", () => {
@@ -161,6 +235,44 @@ describe("parity constraints", () => {
   })
 })
 
+describe("builder workspace activation", () => {
+  it("keeps one activated scenario and clears unknown ids", () => {
+    const store = new Map<string, string>()
+    const target = globalThis as { window?: unknown }
+    const previousWindow = target.window
+    target.window = {
+      localStorage: {
+        getItem: (key: string) => store.get(key) ?? null,
+        setItem: (key: string, value: string) => {
+          store.set(key, String(value))
+        },
+        removeItem: (key: string) => {
+          store.delete(key)
+        },
+      },
+    }
+    try {
+      const first = createBuilderDraft("Skenario A")
+      const second = createBuilderDraft("Skenario B")
+      saveBuilderWorkspace("u1", {
+        activeDraftId: first.id,
+        activatedDraftId: second.id,
+        drafts: [first, second],
+      })
+      expect(loadBuilderWorkspace("u1").activatedDraftId).toBe(second.id)
+
+      saveBuilderWorkspace("u1", {
+        activeDraftId: first.id,
+        activatedDraftId: "missing",
+        drafts: [first, second],
+      })
+      expect(loadBuilderWorkspace("u1").activatedDraftId).toBeNull()
+    } finally {
+      target.window = previousWindow
+    }
+  })
+})
+
 describe("cartItemFromCourse", () => {
   it("maps a catalog course into a cart item using its official code", () => {
     const mapped = cartItemFromCourse(
@@ -170,6 +282,7 @@ describe("cartItemFromCourse", () => {
         name: "Basis Data",
         credits: 4,
         semester: 3,
+        semester_fixed: false,
         type: "Wajib",
         parity: "odd",
         desc: "",
@@ -183,6 +296,7 @@ describe("cartItemFromCourse", () => {
       courseId: "mk-7",
       code: "IF201",
       credits: 4,
+      semester_fixed: false,
       type: "Wajib",
       colorIndex: 3,
       enabled: true,

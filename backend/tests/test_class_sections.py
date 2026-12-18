@@ -1,9 +1,32 @@
+import pytest
 from sqlalchemy import select
 
 from database import engine
-from models import AcademicPeriod
+from models import AcademicPeriod, SchedulePeriodLock
 
 PATH = "/api/v1/class-sections"
+
+
+@pytest.fixture(autouse=True)
+def _released_active_period(client, db_session):
+    async def setup():
+        period_id = (
+            await db_session.execute(
+                select(AcademicPeriod.academic_period_id).where(
+                    AcademicPeriod.is_active.is_(True)
+                )
+            )
+        ).scalar_one()
+        lock = await db_session.get(SchedulePeriodLock, period_id)
+        if lock is None:
+            db_session.add(
+                SchedulePeriodLock(academic_period_id=period_id, krs_open=True)
+            )
+        else:
+            lock.krs_open = True
+        await db_session.commit()
+
+    client.portal.call(setup)
 
 
 def _period_ids(client):

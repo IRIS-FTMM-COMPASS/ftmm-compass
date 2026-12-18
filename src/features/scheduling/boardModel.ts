@@ -1,9 +1,5 @@
 import type { AuthUser } from "@/features/auth/authService"
-import {
-  canManageSchedule,
-  isAdmin as userIsAdmin,
-  isLecturer,
-} from "@/features/auth/access"
+import { isAdmin as userIsAdmin, isLecturer } from "@/features/auth/access"
 import { LINTAS_PRODI_FILTER } from "./components/BoardGrid"
 import type {
   BoardClassItem,
@@ -54,6 +50,7 @@ export interface SchedulingModel {
   scopedProgram?: BoardProgramStatus
   scopedPrograms: BoardProgramStatus[]
   actorStudyProgramId: string | null
+  lecturerStudyProgramId: string | null
   effectiveProgramId: string
   isAdmin: boolean
   isPjProdi: boolean
@@ -128,9 +125,9 @@ export function buildSchedulingModel({
   isFinal,
 }: SchedulingModelInput): SchedulingModel {
   const isAdmin = userIsAdmin(user)
-  const isPjProdi = canManageSchedule(user) && !isAdmin
-  const canOperateSchedule = isAdmin || isPjProdi
-  const isOrdinaryLecturer = isLecturer(user) && !isPjProdi
+  const isPjProdi = false
+  const canOperateSchedule = isAdmin
+  const isOrdinaryLecturer = isLecturer(user) && !isAdmin
 
   const data = board?.data
   const programs = data?.programs ?? []
@@ -169,6 +166,10 @@ export function buildSchedulingModel({
   const actorStudyProgramId =
     typeof boardMeta?.actor_study_program_id === "string"
       ? boardMeta.actor_study_program_id
+      : null
+  const lecturerStudyProgramId =
+    typeof boardMeta?.lecturer_study_program_id === "string"
+      ? boardMeta.lecturer_study_program_id
       : null
   const scopedProgram = isPjProdi
     ? programs.find(
@@ -325,12 +326,8 @@ export function buildSchedulingModel({
 
   const canEditClass = (item: BoardClassItem) => {
     if (item.read_only || !item.can_edit || item.state === "final") return false
-    if (isPjProdi ? scopedProgram?.state === "final" : isCurrentScopeFinal) {
-      return false
-    }
-    if (isAdmin) return true
-    if (!isPjProdi || !actorStudyProgramId) return false
-    return matchesProgram(item, actorStudyProgramId)
+    if (isCurrentScopeFinal) return false
+    return isAdmin
   }
 
   return {
@@ -342,6 +339,7 @@ export function buildSchedulingModel({
     scopedProgram,
     scopedPrograms,
     actorStudyProgramId,
+    lecturerStudyProgramId,
     effectiveProgramId,
     isAdmin,
     isPjProdi,

@@ -73,7 +73,7 @@ export function useDemandAnalytics(user: AuthUser | null) {
       `"${it.course_code}"`,
       `"${it.course_name.replace(/"/g, '""')}"`,
       `"${it.study_program}"`,
-      it.semester,
+      it.semester_fixed === false ? "Fleksibel" : it.semester,
       it.credits,
       it.total_votes,
       it.min_quorum,
@@ -81,20 +81,21 @@ export function useDemandAnalytics(user: AuthUser | null) {
       it.projected_classes,
     ])
 
-    const csvContent =
-      "data:text/csv;charset=utf-8," +
-      [headers.join(","), ...rows.map((e) => e.join(","))].join("\n")
-
-    const encodedUri = encodeURI(csvContent)
+    const csvContent = [
+      headers.join(","),
+      ...rows.map((e) => e.join(",")),
+    ].join("\n")
+    const blob = new Blob(["\ufeff", csvContent], {
+      type: "text/csv;charset=utf-8",
+    })
+    const url = URL.createObjectURL(blob)
     const link = document.createElement("a")
-    link.setAttribute("href", encodedUri)
-    link.setAttribute(
-      "download",
-      `rekap_peminatan_mk_pilihan_${selectedProdi}_${new Date().toISOString().slice(0, 10)}.csv`,
-    )
+    link.href = url
+    link.download = `rekap_peminatan_mk_pilihan_${selectedProdi}_${new Date().toISOString().slice(0, 10)}.csv`
     document.body.appendChild(link)
     link.click()
-    document.body.removeChild(link)
+    link.remove()
+    URL.revokeObjectURL(url)
   }
 
   return {

@@ -66,6 +66,7 @@ export const canDrop = (
   if (isCompleted(course)) return false
   if (fromSem === targetSem) return true
   if (targetSem < earliestSemester) return false
+  if (course.semester_fixed === false) return true
   if (course.parity === "odd") return isOddSemester(targetSem)
   return !isOddSemester(targetSem)
 }
@@ -83,6 +84,7 @@ export const dropWarningMessage = (
   if (targetSem < earliestSemester) {
     return `Mata kuliah ini baru tersedia mulai semester ${earliestSemester}, jadi belum dapat ditempatkan di semester ${targetSem}.`
   }
+  if (course.semester_fixed === false) return null
   const parityLabel = course.parity === "odd" ? "ganjil" : "genap"
   if (
     (course.parity === "odd" && !isOddSemester(targetSem)) ||

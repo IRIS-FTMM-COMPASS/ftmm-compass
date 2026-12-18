@@ -54,8 +54,9 @@ async def notify_user(
     message: str,
     action_url: str | None = None,
     commit: bool = False,
+    dedupe: bool = True,
 ) -> UserNotification | None:
-    if await _already_exists(
+    if dedupe and await _already_exists(
         db, user_id=user_id, target_role=None, type_=type, title=title
     ):
         return None
@@ -83,14 +84,44 @@ async def notify_role(
     message: str,
     action_url: str | None = None,
     commit: bool = False,
+    dedupe: bool = True,
 ) -> UserNotification | None:
-    if await _already_exists(
+    if dedupe and await _already_exists(
         db, user_id=None, target_role=role, type_=type, title=title
     ):
         return None
     row = UserNotification(
         user_id=None,
         target_role=role,
+        title=title,
+        message=message,
+        type=type,
+        action_url=action_url,
+    )
+    db.add(row)
+    await db.flush()
+    if commit:
+        await db.commit()
+    return row
+
+
+async def notify_all(
+    db: AsyncSession,
+    *,
+    type: str,
+    title: str,
+    message: str,
+    action_url: str | None = None,
+    commit: bool = False,
+    dedupe: bool = True,
+) -> UserNotification | None:
+    if dedupe and await _already_exists(
+        db, user_id=None, target_role=None, type_=type, title=title
+    ):
+        return None
+    row = UserNotification(
+        user_id=None,
+        target_role=None,
         title=title,
         message=message,
         type=type,

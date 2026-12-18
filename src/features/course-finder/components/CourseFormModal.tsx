@@ -27,6 +27,8 @@ function normalizeSavedCourse(raw: Course, program: string): Course {
 
     semester: raw.semester,
 
+    semester_fixed: raw.semester_fixed,
+
     type: raw.type,
 
     parity: raw.parity,
@@ -55,6 +57,9 @@ export default function CourseFormModal({
   availablePrograms,
 }: CourseFormModalProps) {
   const isEdit = Boolean(initialCourse)
+  const flexibleSemester = Boolean(
+    isEdit && initialCourse?.semester_fixed === false,
+  )
 
   const [code, setCode] = useState("")
 
@@ -180,9 +185,7 @@ export default function CourseFormModal({
 
           credits,
 
-          recommended_semester: semester,
-
-          term,
+          ...(flexibleSemester ? {} : { recommended_semester: semester, term }),
 
           course_type: type,
 
@@ -268,7 +271,7 @@ export default function CourseFormModal({
                 id="course-modal-title"
                 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
               >
-                {isEdit ? "Edit Mata Kuliah" : "Tambah Mata Kuliah Baru"}
+                {isEdit ? "Ubah Mata Kuliah" : "Tambah Mata Kuliah Baru"}
               </h3>
               <p className="text-xs text-muted">
                 {isEdit
@@ -280,9 +283,10 @@ export default function CourseFormModal({
           <button
             type="button"
             onClick={requestClose}
-            className="p-1 rounded-lg text-muted hover:text-navy hover:bg-background transition-colors cursor-pointer"
+            aria-label="Tutup formulir"
+            className="inline-flex min-h-9 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -380,53 +384,68 @@ export default function CourseFormModal({
                 </select>
               </div>
 
-              <div className="space-y-1">
-                <label
-                  htmlFor="course-sem"
-                  className="block text-xs font-semibold text-navy"
-                >
-                  Semester
-                </label>
-                <select
-                  id="course-sem"
-                  value={semester}
-                  onChange={(e) => {
-                    const s = Number(e.target.value)
+              {flexibleSemester ? (
+                <div className="space-y-1">
+                  <span className="block text-xs font-semibold text-navy">
+                    Semester
+                  </span>
+                  <p className="flex h-10 items-center rounded-xl border border-border bg-background px-3 text-sm text-muted">
+                    Semester fleksibel (tanpa semester tetap)
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <label
+                    htmlFor="course-sem"
+                    className="block text-xs font-semibold text-navy"
+                  >
+                    Semester
+                  </label>
+                  <select
+                    id="course-sem"
+                    value={semester}
+                    onChange={(e) => {
+                      const s = Number(e.target.value)
 
-                    setSemester(s)
+                      setSemester(s)
 
-                    setTerm(termOfSemester(s))
-                  }}
-                  className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
-                >
-                  {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
-                    <option key={s} value={s}>
-                      Semester {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
+                      setTerm(termOfSemester(s))
+                    }}
+                    className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
+                  >
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
+                      <option key={s} value={s}>
+                        Semester {s}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1">
-              <label
-                htmlFor="course-term"
-                className="block text-xs font-semibold text-navy"
-              >
-                Term / Paritas
-              </label>
-              <select
-                id="course-term"
-                value={term}
-                onChange={(e) => setTerm(e.target.value as "ganjil" | "genap")}
-                className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
-              >
-                <option value="ganjil">Ganjil (Odd)</option>
-                <option value="genap">Genap (Even)</option>
-              </select>
-            </div>
+            {!flexibleSemester && (
+              <div className="space-y-1">
+                <label
+                  htmlFor="course-term"
+                  className="block text-xs font-semibold text-navy"
+                >
+                  Term / Paritas
+                </label>
+                <select
+                  id="course-term"
+                  value={term}
+                  onChange={(e) =>
+                    setTerm(e.target.value as "ganjil" | "genap")
+                  }
+                  className="w-full h-10 px-3 rounded-xl border border-border bg-background text-sm text-foreground focus:border-blue-700 focus:ring-1 focus:ring-blue-700 outline-hidden transition-colors"
+                >
+                  <option value="ganjil">Ganjil (Odd)</option>
+                  <option value="genap">Genap (Even)</option>
+                </select>
+              </div>
+            )}
 
             <div className="space-y-1">
               <label

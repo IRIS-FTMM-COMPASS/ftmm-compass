@@ -263,6 +263,26 @@ def test_vote_for_course_outside_period_parity_is_rejected(
         client.delete(f"/api/v1/admin/courses/{code}", headers=admin_headers)
 
 
+def test_admin_create_polling_period_rejects_reversed_dates(client, admin_headers):
+    response = client.post(
+        "/api/v1/admin/polling/periods",
+        headers=admin_headers,
+        json={
+            "title": "Periode tanggal terbalik",
+            "academic_year": "2026/2027",
+            "target_term": "genap",
+            "target_semester": 4,
+            "start_date": "2027-02-01T00:00:00Z",
+            "end_date": "2027-01-01T00:00:00Z",
+            "status": "upcoming",
+            "min_quota_threshold": 15,
+            "max_votes_per_student": 3,
+        },
+    )
+    assert response.status_code == 422
+    assert "Batas pengisian" in response.json()["detail"]
+
+
 def test_demand_analytics_authorization(client, student_headers, pj_headers, admin_headers):
     denied = client.get(
         "/api/v1/admin/polling/demand-analytics", headers=student_headers
@@ -284,8 +304,8 @@ def test_demand_analytics_authorization(client, student_headers, pj_headers, adm
     assert admin.json()["items"]
 
 
-def test_faculty_staff_is_denied_admin_analytics(client, db_session):
-    headers = _create_user(client, db_session, role="faculty_staff", prodi=None)
+def test_student_is_denied_admin_analytics(client, db_session):
+    headers = _create_user(client, db_session, role="student", prodi="TSD")
     response = client.get("/api/v1/admin/polling/demand-analytics", headers=headers)
     _assert_error(response, 403, "forbidden")
 

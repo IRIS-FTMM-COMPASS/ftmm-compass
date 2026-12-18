@@ -1,7 +1,9 @@
 import {
   BookOpen,
+  Building2,
   CalendarDays,
   CalendarClock,
+  CalendarRange,
   ClipboardList,
   LayoutDashboard,
   Map,
@@ -31,11 +33,14 @@ import {
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import ErrorBoundary from "@/app/components/ErrorBoundary"
 import AppNavbar from "@/app/components/AppNavbar"
+import AcademicPhaseBanner from "@/app/components/AcademicPhaseBanner"
 import { useSession } from "@/features/auth/session"
+import { useAcademicPeriod } from "@/shared/academic-period/academic"
 import { isAdmin, isLecturer } from "@/features/auth/access"
 import { useCatalog } from "@/features/catalog/catalog"
 import { usePlanner } from "@/features/degree-planner/state/planner"
 import {
+  defaultPageForRole,
   isPage,
   pageFromLocation,
   pageTitle,
@@ -43,6 +48,14 @@ import {
   pathSegment,
   type Page,
 } from "@/app/routes"
+import {
+  ADMIN_COURSE_TABS,
+  SCHEDULING_ADMIN_TABS,
+  legacyAdminRedirect,
+  readTabParam,
+  type AdminCoursesTab,
+  type SchedulingAdminTab,
+} from "@/app/adminRoutes"
 
 function historyIndexFromState(state: unknown): number | null {
   if (!state || typeof state !== "object" || !("__ftmmIndex" in state)) {
@@ -76,17 +89,21 @@ const SchedulingPage = lazy(
 const PreferencePanel = lazy(
   () => import("@/features/scheduling/components/PreferencePanel"),
 )
-const InstructorMappingPanel = lazy(
-  () => import("@/features/scheduling/components/InstructorMappingPanel"),
-)
-const AssignmentPanel = lazy(
-  () => import("@/features/scheduling/components/AssignmentPanel"),
-)
 const Chatbot = lazy(() => import("@/features/chatbot/ChatbotPage"))
 const Profile = lazy(() => import("@/features/profile/ProfilePage"))
 const Login = lazy(() => import("@/features/auth/LoginPage"))
 const AdminAccountsPage = lazy(
   () => import("@/features/admin/AdminAccountsPage"),
+)
+const AcademicPeriodPage = lazy(
+  () => import("@/features/admin/AcademicPeriodPage"),
+)
+const AdminCoursesPage = lazy(() => import("@/features/admin/AdminCoursesPage"))
+const LecturerManagementPage = lazy(
+  () => import("@/features/admin/LecturerManagementPage"),
+)
+const RoomManagementPage = lazy(
+  () => import("@/features/admin/RoomManagementPage"),
 )
 
 function PageLoading() {
@@ -102,6 +119,9 @@ function PageLoading() {
 
 export default function AppShell() {
   const { user, isLoggedIn, login, logout, canAccess } = useSession()
+  const { period: academicPeriod } = useAcademicPeriod()
+
+  const defaultPage = defaultPageForRole(user?.role)
 
   const { error: catalogError, reload: reloadCatalog } = useCatalog()
 
@@ -132,18 +152,6 @@ export default function AppShell() {
   const [chatAppliedPlanId, setChatAppliedPlanId] = useState<string | null>(
     null,
   )
-
-  const [teachingTeamView, setTeachingTeamView] = useState({
-    page: 1,
-
-    courseFilter: "all",
-  })
-
-  const [classAssignmentView, setClassAssignmentView] = useState({
-    page: 1,
-
-    contextFilter: "",
-  })
 
   const hasBeenLoggedIn = useRef(isLoggedIn)
 
@@ -181,7 +189,10 @@ export default function AppShell() {
   const navigate = useCallback(
     (page: Page, replace = false) => {
       const doNavigate = () => {
-        const url = pageUrlWithContext(page)
+        const url =
+          page === activePageRef.current
+            ? `${window.location.pathname}${window.location.search}${window.location.hash}`
+            : pageUrlWithContext(page)
 
         writeHistory(url, replace)
 
@@ -209,47 +220,39 @@ export default function AppShell() {
   )
 
   const goBack = useCallback(
-    (fallback: Page = "dashboard") => {
+    (fallback: Page = defaultPage) => {
       if (historyIndexRef.current > 0) {
         window.history.back()
         return
       }
       navigate(fallback, true)
     },
-    [navigate],
+    [defaultPage, navigate],
   )
 
   const openSchedulingPanel = useCallback(
     (
       target: "teaching-team" | "class-assignment",
-
       params: {
         period?: string | null
-
         course?: string | null
-
         reference?: string | null
       },
     ) => {
       const query = new URLSearchParams()
-
+      const destination: Page =
+        target === "teaching-team" ? "admin-courses" : "scheduling"
+      query.set(
+        "tab",
+        target === "teaching-team" ? "teaching-team" : "assignment",
+      )
       if (params.period) query.set("period", params.period)
-
       if (params.course) query.set("course", params.course)
-
       if (params.reference) query.set("reference", params.reference)
-
       const search = query.toString()
-
-      writeHistory(`/${target}${search ? `?${search}` : ""}`, false)
-
-      setTeachingTeamView((view) => ({ ...view, page: 1 }))
-
-      setClassAssignmentView((view) => ({ ...view, page: 1 }))
-
-      setActivePage(target)
+      writeHistory(`/${destination}${search ? `?${search}` : ""}`, false)
+      setActivePage(destination)
     },
-
     [writeHistory],
   )
 
@@ -257,7 +260,7 @@ export default function AppShell() {
     const syncFromLocation = () => {
       const pathname = pathSegment()
 
-      const page = pageFromLocation()
+      const page = isPage(pathname) ? pathname : defaultPage
 
       const storedIndex = historyIndexFromState(window.history.state)
       if (storedIndex !== null) {
@@ -285,7 +288,7 @@ export default function AppShell() {
       }
 
       if (pathname !== "" && !isPage(pathname)) {
-        writeHistory(pageUrlWithContext("dashboard"), true)
+        writeHistory(pageUrlWithContext(defaultPage), true)
       }
 
       setActivePage(page)
@@ -303,11 +306,11 @@ export default function AppShell() {
     window.addEventListener("popstate", syncFromLocation)
 
     return () => window.removeEventListener("popstate", syncFromLocation)
-  }, [writeHistory])
+  }, [defaultPage, writeHistory])
 
   useEffect(() => {
-    if (isLoggedIn && !canAccess(activePage)) navigate("dashboard", true)
-  }, [activePage, canAccess, isLoggedIn, navigate])
+    if (isLoggedIn && !canAccess(activePage)) navigate(defaultPage, true)
+  }, [activePage, canAccess, defaultPage, isLoggedIn, navigate])
 
   useEffect(() => {
     if (isLoggedIn) {
@@ -328,8 +331,8 @@ export default function AppShell() {
 
     setIsLogoutModalOpen(false)
 
-    navigate("dashboard", true)
-  }, [isLoggedIn, navigate])
+    navigate(defaultPage, true)
+  }, [defaultPage, isLoggedIn, navigate])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -352,7 +355,7 @@ export default function AppShell() {
       returnTo?: Page
     },
   ) => {
-    const validPage = isPage(page) ? page : "dashboard"
+    const validPage = isPage(page) ? page : defaultPage
 
     setFinderInitialCourse(options?.course || null)
 
@@ -381,11 +384,23 @@ export default function AppShell() {
     handleNavigate(page)
   }
 
-  const canManageSchedule = canAccess("teaching-team")
+  const canManageCourses = canAccess("course-management")
 
   const panelParams = new URLSearchParams(window.location.search)
 
-  const visiblePage = canAccess(activePage) ? activePage : "dashboard"
+  const visiblePage = canAccess(activePage) ? activePage : defaultPage
+
+  useEffect(() => {
+    if (!isLoggedIn || !isAdmin(user)) return
+    const redirect = legacyAdminRedirect(
+      window.location.pathname,
+      window.location.search,
+    )
+    if (!redirect) return
+    const search = redirect.search ? `?${redirect.search}` : ""
+    writeHistory(`/${redirect.page}${search}`, true)
+    setActivePage(redirect.page)
+  }, [activePage, isAdmin, isLoggedIn, user, writeHistory])
 
   const handleApplyPlanFromChatbot = (payload: DegreePlanPayload) => {
     planner.applyPlan(payload)
@@ -413,7 +428,7 @@ export default function AppShell() {
           label: pageTitle("dashboard", user?.role),
           icon: LayoutDashboard,
         },
-        ...(canManageSchedule
+        ...(canManageCourses
           ? [
               {
                 id: "demand-recap",
@@ -443,52 +458,33 @@ export default function AppShell() {
     if (role === "admin") {
       return [
         {
-          id: "dashboard",
-          label: pageTitle("dashboard", user?.role),
-          icon: LayoutDashboard,
+          id: "academic-period",
+          label: pageTitle("academic-period", user?.role),
+          icon: CalendarRange,
         },
-
         {
-          id: "course-finder",
-          label: pageTitle("course-finder", user?.role),
+          id: "admin-courses",
+          label: pageTitle("admin-courses", user?.role),
           icon: BookOpen,
         },
-
         {
-          id: "demand-recap",
-          label: pageTitle("demand-recap", user?.role),
-          icon: TrendingUp,
+          id: "admin-lecturers",
+          label: pageTitle("admin-lecturers", user?.role),
+          icon: Users,
         },
-
         {
-          id: "course-management",
-          label: pageTitle("course-management", user?.role),
-          icon: BookOpen,
+          id: "admin-rooms",
+          label: pageTitle("admin-rooms", user?.role),
+          icon: Building2,
         },
-
         {
           id: "admin-accounts",
           label: pageTitle("admin-accounts", user?.role),
           icon: Users,
         },
-
         {
           id: "scheduling",
           label: pageTitle("scheduling", user?.role),
-          icon: CalendarDays,
-        },
-
-        {
-          id: "teaching-team",
-          label: pageTitle("teaching-team", user?.role),
-          icon: Users,
-        },
-
-        {
-          id: "class-assignment",
-
-          label: pageTitle("class-assignment", user?.role),
-
           icon: CalendarDays,
         },
       ] as const
@@ -543,7 +539,7 @@ export default function AppShell() {
         icon: MessageSquare,
       },
     ] as const
-  }, [user?.role, user?.is_program_coordinator, canManageSchedule])
+  }, [user?.role, user?.is_program_coordinator, canManageCourses])
 
   if (!isLoggedIn) {
     return (
@@ -552,7 +548,7 @@ export default function AppShell() {
           onLogin={(next, expiresInSeconds) => {
             login(next, expiresInSeconds)
 
-            navigate("dashboard", true)
+            navigate(defaultPageForRole(next.role), true)
           }}
         />
       </Suspense>
@@ -564,13 +560,26 @@ export default function AppShell() {
       <AppNavbar
         navItems={navItems}
         visiblePage={visiblePage}
+        homePage={defaultPage}
         user={user}
         onNavigate={handleAnchorNavigate}
         onLogoutRequest={() => setIsLogoutModalOpen(true)}
       />
 
+      <AcademicPhaseBanner
+        isPreKrs={academicPeriod?.is_pre_krs === true}
+        manageHref={
+          isAdmin(user) ? pageUrlWithContext("academic-period") : undefined
+        }
+        onManagePeriod={
+          isAdmin(user)
+            ? (event) => handleAnchorNavigate(event, "academic-period")
+            : undefined
+        }
+      />
+
       <main className="flex flex-1 flex-col overflow-hidden relative">
-        <div className="flex-1 overflow-auto relative p-8 md:px-12 md:py-10">
+        <div className="flex-1 overflow-auto relative p-4 sm:p-6 md:px-12 md:py-10">
           {catalogError && (
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-orange/30 bg-orange/10 px-4 py-3 text-xs text-navy">
               <span>{catalogError}</span>
@@ -610,7 +619,7 @@ export default function AppShell() {
                     onDetailBack={
                       finderReturnTo || finderInitialCourse
                         ? () => {
-                            const fallback = finderReturnTo ?? "dashboard"
+                            const fallback = finderReturnTo ?? defaultPage
                             setFinderInitialCourse(null)
                             setFinderReturnTo(null)
                             goBack(fallback)
@@ -630,74 +639,54 @@ export default function AppShell() {
                     }
                   />
                 )}
-                {visiblePage === "demand-recap" && <DemandRecapPage />}
-                {visiblePage === "course-management" && (
-                  <CourseManagementPage />
-                )}
-                {visiblePage === "pjmk" && isLecturer(user) && <PjmkPage />}
-                {visiblePage === "scheduling" &&
-                  (isAdmin(user) || isLecturer(user)) && (
-                    <SchedulingPage onOpenPanel={openSchedulingPanel} />
-                  )}
-                {visiblePage === "teaching-team" && canManageSchedule && (
-                  <InstructorMappingPanel
+                {visiblePage === "academic-period" && <AcademicPeriodPage />}
+                {visiblePage === "admin-courses" && isAdmin(user) && (
+                  <AdminCoursesPage
+                    initialTab={readTabParam<AdminCoursesTab>(
+                      window.location.search,
+                      ADMIN_COURSE_TABS,
+                      "catalog",
+                    )}
                     initialAcademicPeriodId={panelParams.get("period")}
                     initialCurriculumCourseId={panelParams.get("course")}
                     initialReferenceId={panelParams.get("reference")}
-                    page={teachingTeamView.page}
-                    onPageChange={(nextPage) =>
-                      setTeachingTeamView((view) => ({
-                        ...view,
-                        page: nextPage,
-                      }))
-                    }
-                    courseFilter={teachingTeamView.courseFilter}
-                    onCourseFilterChange={(courseFilter) =>
-                      setTeachingTeamView((view) => ({
-                        ...view,
-
-                        page: 1,
-
-                        courseFilter,
-                      }))
-                    }
-                    onContinueToAssignment={({
+                    onOpenAssignment={({
                       academicPeriodId,
-
                       curriculumCourseId,
                     }) =>
                       openSchedulingPanel("class-assignment", {
                         period: academicPeriodId,
-
                         course: curriculumCourseId,
                       })
                     }
                   />
                 )}
-                {visiblePage === "class-assignment" && canManageSchedule && (
-                  <AssignmentPanel
-                    initialAcademicPeriodId={panelParams.get("period")}
-                    initialCurriculumCourseId={panelParams.get("course")}
-                    page={classAssignmentView.page}
-                    onPageChange={(nextPage) =>
-                      setClassAssignmentView((view) => ({
-                        ...view,
-
-                        page: nextPage,
-                      }))
-                    }
-                    contextFilter={classAssignmentView.contextFilter}
-                    onContextFilterChange={(contextFilter) =>
-                      setClassAssignmentView((view) => ({
-                        ...view,
-
-                        page: 1,
-
-                        contextFilter,
-                      }))
-                    }
-                  />
+                {visiblePage === "admin-lecturers" && isAdmin(user) && (
+                  <LecturerManagementPage />
                 )}
+                {visiblePage === "admin-rooms" && isAdmin(user) && (
+                  <RoomManagementPage />
+                )}
+                {visiblePage === "demand-recap" && !isAdmin(user) && (
+                  <DemandRecapPage />
+                )}
+                {visiblePage === "course-management" && !isAdmin(user) && (
+                  <CourseManagementPage />
+                )}
+                {visiblePage === "pjmk" && isLecturer(user) && <PjmkPage />}
+                {visiblePage === "scheduling" &&
+                  (isAdmin(user) || isLecturer(user)) && (
+                    <SchedulingPage
+                      onOpenPanel={openSchedulingPanel}
+                      initialTab={readTabParam<SchedulingAdminTab>(
+                        window.location.search,
+                        SCHEDULING_ADMIN_TABS,
+                        "board",
+                      )}
+                      initialAcademicPeriodId={panelParams.get("period")}
+                      initialCurriculumCourseId={panelParams.get("course")}
+                    />
+                  )}
                 {visiblePage === "preferences" && isLecturer(user) && (
                   <PreferencePanel
                     onNavigate={handleNavigate}

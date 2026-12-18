@@ -17,14 +17,16 @@ from models import (
     Course,
     CourseOffering,
     CourseOfferingEligibility,
-    Curriculum,
     CurriculumCourse,
     OfferingComponent,
+    PdbScheduleEntry,
     Timetable,
     TimetableItem,
+    TimetablePdbItem,
     User,
 )
 from plan_storage import NoCurriculumAssignment, ensure_assignment
+from scheduling_common import PDB_SCOPES, university_course_ids
 from schemas import TimetableResponse, TimetableSelectionInput, TimetableSelectionResponse
 
 router = APIRouter()
@@ -137,15 +139,40 @@ async def get_my_timetable(
             .order_by(Course.course_code, ClassSection.section_code)
         )
     ).all()
+    pdb_rows = (
+        await db.execute(
+            select(
+                Course.course_code,
+                PdbScheduleEntry.entry_id,
+                PdbScheduleEntry.class_label,
+            )
+            .join(
+                TimetablePdbItem,
+                TimetablePdbItem.pdb_entry_id == PdbScheduleEntry.entry_id,
+            )
+            .join(Course, Course.course_id == PdbScheduleEntry.course_id)
+            .where(TimetablePdbItem.timetable_id == timetable.timetable_id)
+            .order_by(Course.course_code, PdbScheduleEntry.class_label)
+        )
+    ).all()
+    selections = [
+        (
+            code,
+            str(section_id),
+            section_code,
+        )
+        for code, section_id, section_code in [*rows, *pdb_rows]
+    ]
+    selections.sort(key=lambda item: (item[0], item[2]))
     return TimetableResponse(
         academic_period_id=str(period_id),
         selections=[
             TimetableSelectionResponse(
                 course_code=code,
-                section_id=str(section_id),
+                section_id=section_id,
                 section_code=section_code,
             )
-            for code, section_id, section_code in rows
+            for code, section_id, section_code in selections
         ],
         updated_at=_updated_at(timetable),
     )
@@ -176,29 +203,22 @@ async def replace_my_timetable(
             )
         seen_codes.add(selection.course_code)
 
-    student_profile = current_user.student_profile
-    curriculum_codes: set[str] = set()
-    if student_profile is not None:
-        curriculum_codes = set(
-            (
-                await db.execute(
-                    select(Course.course_code)
-                    .join(
-                        CurriculumCourse,
-                        CurriculumCourse.course_id == Course.course_id,
-                    )
-                    .join(
-                        Curriculum,
-                        Curriculum.curriculum_id == CurriculumCourse.curriculum_id,
-                    )
-                    .where(
-                        Curriculum.study_program_id
-                        == student_profile.study_program_id,
-                        Curriculum.is_active.is_(True),
-                    )
+    curriculum_codes = set(
+        (
+            await db.execute(
+                select(Course.course_code)
+                .join(
+                    CurriculumCourse,
+                    CurriculumCourse.course_id == Course.course_id,
                 )
-            ).scalars().all()
-        )
+                .where(
+                    CurriculumCourse.curriculum_id == assignment.curriculum_id,
+                    CurriculumCourse.is_active.is_(True),
+                    Course.is_active.is_(True),
+                )
+            )
+        ).scalars().all()
+    )
     for selection in request.selections:
         if selection.course_code not in curriculum_codes:
             return _fail(
@@ -209,6 +229,7 @@ async def replace_my_timetable(
 
     section_ids = [selection.section_id for selection in request.selections]
     available: dict[UUID, tuple[str, str]] = {}
+    available_pdb: dict[UUID, tuple[str, str]] = {}
     if section_ids:
         rows = (
             await db.execute(
@@ -231,6 +252,7 @@ async def replace_my_timetable(
                 .where(
                     ClassSection.class_section_id.in_(section_ids),
                     CourseOffering.academic_period_id == period_id,
+                    Course.course_id.not_in(university_course_ids()),
                 )
             )
         ).all()
@@ -238,16 +260,42 @@ async def replace_my_timetable(
             section_id: (section_code, code)
             for section_id, section_code, code in rows
         }
+        pdb_rows = (
+            await db.execute(
+                select(
+                    PdbScheduleEntry.entry_id,
+                    PdbScheduleEntry.class_label,
+                    Course.course_code,
+                )
+                .join(Course, Course.course_id == PdbScheduleEntry.course_id)
+                .where(
+                    PdbScheduleEntry.entry_id.in_(section_ids),
+                    Course.course_id.in_(university_course_ids()),
+                )
+            )
+        ).all()
+        available_pdb = {
+            entry_id: (class_label, code)
+            for entry_id, class_label, code in pdb_rows
+        }
 
     selections: list[TimetableSelectionResponse] = []
+    class_selections: list[TimetableSelectionInput] = []
+    pdb_selections: list[TimetableSelectionInput] = []
     for selection in request.selections:
         found = available.get(selection.section_id)
-        if found is None or found[1] != selection.course_code:
-            return _fail(
-                "section_not_found",
-                f"Section {selection.section_id} tidak tersedia untuk "
-                f"{selection.course_code} pada periode ini",
-            )
+        if found is not None and found[1] == selection.course_code:
+            class_selections.append(selection)
+        else:
+            pdb_found = available_pdb.get(selection.section_id)
+            if pdb_found is None or pdb_found[1] != selection.course_code:
+                return _fail(
+                    "section_not_found",
+                    f"Section {selection.section_id} tidak tersedia untuk "
+                    f"{selection.course_code} pada periode ini",
+                )
+            pdb_selections.append(selection)
+            found = pdb_found
         selections.append(
             TimetableSelectionResponse(
                 course_code=selection.course_code,
@@ -257,7 +305,8 @@ async def replace_my_timetable(
         )
 
     eligible_section_ids: set[UUID] = set()
-    if section_ids:
+    class_section_ids = [selection.section_id for selection in class_selections]
+    if class_section_ids:
         eligible_section_ids = set(
             (
                 await db.execute(
@@ -278,17 +327,45 @@ async def replace_my_timetable(
                         == CourseOfferingEligibility.curriculum_course_id,
                     )
                     .where(
-                        ClassSection.class_section_id.in_(section_ids),
+                        ClassSection.class_section_id.in_(class_section_ids),
                         CurriculumCourse.curriculum_id == assignment.curriculum_id,
                     )
                 )
             ).scalars().all()
         )
-    for selection in request.selections:
+    for selection in class_selections:
         if selection.section_id not in eligible_section_ids:
             return _fail(
                 "section_not_eligible",
                 f"Section untuk {selection.course_code} tidak memenuhi syarat "
+                "kurikulum mahasiswa",
+            )
+
+    eligible_pdb_ids: set[UUID] = set()
+    pdb_entry_ids = [selection.section_id for selection in pdb_selections]
+    if pdb_entry_ids:
+        eligible_pdb_ids = set(
+            (
+                await db.execute(
+                    select(PdbScheduleEntry.entry_id)
+                    .join(
+                        CurriculumCourse,
+                        CurriculumCourse.course_id == PdbScheduleEntry.course_id,
+                    )
+                    .where(
+                        PdbScheduleEntry.entry_id.in_(pdb_entry_ids),
+                        CurriculumCourse.curriculum_id == assignment.curriculum_id,
+                        CurriculumCourse.course_scope.in_(PDB_SCOPES),
+                        CurriculumCourse.is_active.is_(True),
+                    )
+                )
+            ).scalars().all()
+        )
+    for selection in pdb_selections:
+        if selection.section_id not in eligible_pdb_ids:
+            return _fail(
+                "section_not_eligible",
+                f"Kelas PDB untuk {selection.course_code} tidak memenuhi syarat "
                 "kurikulum mahasiswa",
             )
 
@@ -317,6 +394,11 @@ async def replace_my_timetable(
     await db.execute(
         delete(TimetableItem).where(TimetableItem.timetable_id == timetable.timetable_id)
     )
+    await db.execute(
+        delete(TimetablePdbItem).where(
+            TimetablePdbItem.timetable_id == timetable.timetable_id
+        )
+    )
     await db.flush()
     db.add_all(
         [
@@ -324,7 +406,16 @@ async def replace_my_timetable(
                 timetable_id=timetable.timetable_id,
                 class_section_id=selection.section_id,
             )
-            for selection in request.selections
+            for selection in class_selections
+        ]
+    )
+    db.add_all(
+        [
+            TimetablePdbItem(
+                timetable_id=timetable.timetable_id,
+                pdb_entry_id=selection.section_id,
+            )
+            for selection in pdb_selections
         ]
     )
     await db.flush()
@@ -335,6 +426,7 @@ async def replace_my_timetable(
 
     await db.commit()
 
+    selections.sort(key=lambda item: (item.course_code, item.section_code))
     return TimetableResponse(
         academic_period_id=str(period_id),
         selections=selections,

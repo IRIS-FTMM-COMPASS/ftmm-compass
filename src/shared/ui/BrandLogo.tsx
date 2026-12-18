@@ -36,11 +36,11 @@ export default function BrandLogo({
             }}
           />
           <div className="min-w-0">
-            <div className="brand-gradient bg-clip-text font-heading text-lg font-bold tracking-wide whitespace-nowrap text-transparent">
+            <div className="brand-gradient bg-clip-text font-heading text-sm font-bold tracking-wide whitespace-nowrap text-transparent min-[360px]:text-base sm:text-lg">
               FTMM COMPASS
             </div>
             {showSubtitle && (
-              <p className="text-[10px] text-muted uppercase tracking-wider font-mono whitespace-nowrap">
+              <p className="text-[9px] text-muted uppercase tracking-wider font-mono whitespace-nowrap min-[360px]:text-[10px]">
                 Academic Advisor
               </p>
             )}

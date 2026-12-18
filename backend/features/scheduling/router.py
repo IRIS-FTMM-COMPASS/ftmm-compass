@@ -14,6 +14,7 @@ from .routers import (
     scheduling_generate,
     scheduling_instructors,
     scheduling_period_inputs,
+    scheduling_pdb,
     scheduling_period_settings,
     scheduling_pjmk,
     scheduling_rooms,
@@ -26,6 +27,7 @@ router.include_router(scheduling_edits.router)
 router.include_router(scheduling_generate.router)
 router.include_router(scheduling_instructors.router)
 router.include_router(scheduling_rooms.router)
+router.include_router(scheduling_pdb.router)
 router.include_router(scheduling_period_inputs.router)
 router.include_router(scheduling_period_settings.router)
 router.include_router(scheduling_class_assignment.router)

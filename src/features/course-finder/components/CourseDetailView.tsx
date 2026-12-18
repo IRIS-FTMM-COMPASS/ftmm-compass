@@ -6,6 +6,7 @@ import { type AuthUser } from "@/features/auth/authService"
 import PrerequisiteDiagram from "@/features/course-finder/components/PrerequisiteDiagram"
 import CourseDescriptionView from "@/features/course-finder/components/CourseDescriptionView"
 import WorkloadGrid from "@/shared/ui/course/WorkloadGrid"
+import { courseSemesterLabel } from "@/shared/domain/course"
 
 export interface CourseDetailViewProps {
   course: Course
@@ -105,7 +106,7 @@ export default function CourseDetailView({
                 {currentCourse.credits} SKS
               </span>
               <span className="hidden rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy md:inline-block">
-                Semester {currentCourse.semester}
+                {courseSemesterLabel(currentCourse)}
               </span>
             </div>
           </div>

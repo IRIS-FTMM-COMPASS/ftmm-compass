@@ -589,6 +589,50 @@ def test_koreksi_profil_program_angkatan_mengarsipkan_rencana_dan_menonaktifkan_
     new_year = 2024
     _ensure_active_curriculum(client, db_session, target["id"], new_year)
 
+    _run_sql(
+        client,
+        db_session,
+        "INSERT INTO schedule_period_locks (academic_period_id, krs_open) "
+        "SELECT academic_period_id, true FROM academic_periods "
+        "WHERE is_active = true "
+        "ON CONFLICT (academic_period_id) DO UPDATE SET krs_open = true",
+    )
+    section = _query_one(
+        client,
+        db_session,
+        "SELECT c.course_code, cs.class_section_id::text AS section_id "
+        "FROM student_curriculum_assignments sca "
+        "JOIN curriculum_courses cc ON cc.curriculum_id = sca.curriculum_id "
+        "AND cc.is_active = true "
+        "JOIN courses c ON c.course_id = cc.course_id "
+        "JOIN course_offering_eligibilities coe "
+        "ON coe.curriculum_course_id = cc.curriculum_course_id "
+        "JOIN course_offerings co ON co.course_offering_id = coe.course_offering_id "
+        "JOIN academic_periods ap ON ap.academic_period_id = co.academic_period_id "
+        "AND ap.is_active = true "
+        "JOIN offering_components oc "
+        "ON oc.course_offering_id = co.course_offering_id "
+        "JOIN class_sections cs "
+        "ON cs.offering_component_id = oc.offering_component_id "
+        "JOIN class_schedules sch ON sch.class_section_id = cs.class_section_id "
+        "WHERE sca.user_id = CAST(:uid AS uuid) AND sca.is_current = true "
+        "ORDER BY c.course_code, cs.section_code LIMIT 1",
+        {"uid": student_id},
+    )
+    assert section is not None
+    activated = client.put(
+        f"{V1}/me/timetable",
+        headers=student_headers,
+        json={
+            "selections": [
+                {
+                    "course_code": section["course_code"],
+                    "section_id": section["section_id"],
+                }
+            ]
+        },
+    )
+    assert activated.status_code == 200, activated.text
     before = client.get(f"{V1}/dashboard/me", headers=student_headers)
     assert before.status_code == 200
     assert before.json()["schedule"], "seed mahasiswa harus punya jadwal aktif"
@@ -727,6 +771,7 @@ def test_anonimisasi_akun_mahasiswa_menjaga_baris_dan_jejak_wewenang(
     assert kept["email"] == data["email"]
     assert kept["full_name"] == "Akun Anonim"
     assert kept["status"] == "inactive"
+    assert kept["anonymized_at"]
 
     traces = client.get(
         f"{V1}/admin/authority-traces",

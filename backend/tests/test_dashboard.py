@@ -4,6 +4,7 @@ import importlib
 import uuid
 from datetime import date, datetime, time, timezone
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
@@ -21,6 +22,7 @@ from models import (
     LecturerProfile,
     LecturerSchedulePreference,
     OfferingComponent,
+    SchedulePeriodLock,
     SchedulePeriodSettings,
     ScheduleProgramStatus,
     StudyProgram,
@@ -30,6 +32,28 @@ from rate_limit import limiter
 
 DASHBOARD = "/api/v1/dashboard/me"
 LECTURER_PASSWORD = "DashboardDosen2026!"
+
+
+@pytest.fixture(autouse=True)
+def _released_active_period(client, db_session):
+    async def setup():
+        period_id = (
+            await db_session.execute(
+                select(AcademicPeriod.academic_period_id).where(
+                    AcademicPeriod.is_active.is_(True)
+                )
+            )
+        ).scalar_one()
+        lock = await db_session.get(SchedulePeriodLock, period_id)
+        if lock is None:
+            db_session.add(
+                SchedulePeriodLock(academic_period_id=period_id, krs_open=True)
+            )
+        else:
+            lock.krs_open = True
+        await db_session.commit()
+
+    client.portal.call(setup)
 
 
 def _login(client: TestClient, email: str) -> dict[str, str]:

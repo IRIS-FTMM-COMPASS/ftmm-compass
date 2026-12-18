@@ -78,8 +78,10 @@ export default function CoursePickerModal({
   const targetParity = parityOfSemester(pickerSem)
 
   const basePool = catalog.filter((c) => {
-    if (c.parity !== targetParity) return false
-    if (c.semester > pickerSem) return false
+    if (c.semester_fixed !== false) {
+      if (c.parity !== targetParity) return false
+      if (c.semester > pickerSem) return false
+    }
 
     if (creditsFilter !== "all") {
       const credits = c.credits ?? 0

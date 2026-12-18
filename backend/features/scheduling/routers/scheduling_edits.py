@@ -81,16 +81,16 @@ async def finalize_period(
     actor_program = _actor_program_id(current_user)
     if isinstance(actor_program, ServiceError):
         return _reject(actor_program)
-    if actor_program is None:
+    if actor_program is not None:
         return _reject(
             ServiceError(
                 status.HTTP_403_FORBIDDEN,
                 "forbidden",
-                "Finalisasi jadwal dilakukan oleh PJ Prodi untuk prodinya sendiri.",
+                "Validasi dan rilis jadwal hanya dapat dilakukan admin.",
             )
         )
     result = await management.finalize_period(
-        db, period_id, actor_program, current_user.user_id
+        db, period_id, current_user.user_id
     )
     if isinstance(result, ServiceError):
         return _reject(result)

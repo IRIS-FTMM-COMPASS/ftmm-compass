@@ -6,7 +6,7 @@ import {
   useState,
   type FormEvent,
 } from "react"
-import { RefreshCw, Save } from "lucide-react"
+import { RefreshCw } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
 import { useSession } from "@/features/auth/session"
 import {
@@ -19,16 +19,16 @@ import SearchableCombobox from "@/shared/ui/SearchableCombobox"
 import {
   schedulingService,
   type BoardProgramStatus,
-  type PreferenceSummaryItem,
   type PreferenceSummaryResponse,
   type SchedulePeriodSettings,
 } from "../schedulingService"
+import PreferenceSummaryTable from "./PreferenceSummaryTable"
 
 const inputClass =
-  "min-h-11 w-full rounded-full border border-input bg-surface px-4 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-colors"
 
 const buttonClass =
-  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 function toDateTimeLocal(value: string | null): string {
   if (!value) return ""
@@ -42,160 +42,11 @@ function toDateTimeLocal(value: string | null): string {
   return local.toISOString().slice(0, 16)
 }
 
-function formatDeadline(value: string | null): string {
-  if (!value) return "Belum ditetapkan"
-
-  const date = new Date(value)
-
-  if (Number.isNaN(date.getTime())) return "Belum ditetapkan"
-
-  return new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "long",
-
-    timeStyle: "short",
-  }).format(date)
-}
-
-function SummaryRows({ items }: { items: PreferenceSummaryItem[] }) {
-  return (
-    <>
-      <div
-        role="region"
-        aria-label="Tabel kelengkapan preferensi dosen"
-        tabIndex={0}
-        className="hidden overflow-x-auto md:block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-      >
-        <table className="w-full table-fixed min-w-[800px] border-collapse text-left text-sm">
-          <caption className="sr-only">Kelengkapan preferensi dosen</caption>
-          <colgroup>
-            <col className="w-[24%]" />
-            <col className="w-[12%]" />
-            <col className="w-[16%]" />
-            <col className="w-[13%]" />
-            <col className="w-[15%]" />
-            <col className="w-[20%]" />
-          </colgroup>
-          <thead>
-            <tr className="border-b border-border text-xs font-semibold text-muted">
-              <th scope="col" className="px-3 py-3">
-                Nama dosen
-              </th>
-              <th scope="col" className="px-3 py-3">
-                Prodi
-              </th>
-              <th scope="col" className="px-3 py-3">
-                Status
-              </th>
-              <th scope="col" className="px-3 py-3 text-right">
-                Jam preferensi
-              </th>
-              <th scope="col" className="px-3 py-3 text-right">
-                Blok tidak tersedia
-              </th>
-              <th scope="col" className="px-3 py-3">
-                Deadline
-              </th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {items.map((item) => {
-              const deadline = formatDeadline(item.deadline)
-
-              return (
-                <tr key={item.user_id}>
-                  <th scope="row" className="px-3 py-3 font-medium text-navy">
-                    <div className="truncate" title={item.full_name}>
-                      {item.full_name}
-                    </div>
-                  </th>
-                  <td className="px-3 py-3 text-muted">
-                    <div className="truncate" title={item.study_program_code}>
-                      {item.study_program_code}
-                    </div>
-                  </td>
-                  <td className="px-3 py-3">
-                    <span
-                      className={cn(
-                        "rounded border px-2 py-1 text-xs font-semibold",
-
-                        item.status === "filled"
-                          ? "border-teal/40 bg-teal/15 text-navy"
-                          : "border-teal-500/40 bg-teal-100 text-navy",
-                      )}
-                    >
-                      {item.status === "filled"
-                        ? "Sudah mengisi"
-                        : "Belum mengisi"}
-                    </span>
-                  </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
-                    {item.preferred_count}
-                  </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
-                    {item.unavailable_count}
-                  </td>
-                  <td className="px-3 py-3 text-muted">
-                    <div className="truncate" title={deadline}>
-                      {deadline}
-                    </div>
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
-      <ul className="divide-y divide-border md:hidden">
-        {items.map((item) => (
-          <li key={item.user_id} className="space-y-2 p-3">
-            <div className="flex flex-wrap items-start justify-between gap-2">
-              <p className="font-semibold text-navy">{item.full_name}</p>
-              <span
-                className={cn(
-                  "rounded border px-2 py-1 text-xs font-semibold",
-
-                  item.status === "filled"
-                    ? "border-teal/40 bg-teal/15 text-navy"
-                    : "border-teal-500/40 bg-teal-100 text-navy",
-                )}
-              >
-                {item.status === "filled" ? "Sudah mengisi" : "Belum mengisi"}
-              </span>
-            </div>
-            <dl className="grid grid-cols-2 gap-2 text-xs">
-              <div>
-                <dt className="text-muted">Prodi</dt>
-                <dd className="mt-0.5 text-foreground">
-                  {item.study_program_code}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted">Deadline</dt>
-                <dd className="mt-0.5 text-foreground">
-                  {formatDeadline(item.deadline)}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted">Jam preferensi</dt>
-                <dd className="mt-0.5 tabular-nums text-foreground">
-                  {item.preferred_count}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted">Blok tidak tersedia</dt>
-                <dd className="mt-0.5 tabular-nums text-foreground">
-                  {item.unavailable_count}
-                </dd>
-              </div>
-            </dl>
-          </li>
-        ))}
-      </ul>
-    </>
-  )
-}
-
-export default function PreferenceDeadlinePanel() {
+export default function PreferenceDeadlinePanel({
+  showSummary = true,
+}: {
+  showSummary?: boolean
+} = {}) {
   const { user } = useSession()
 
   const isAdmin = userIsAdmin(user)
@@ -334,7 +185,7 @@ export default function PreferenceDeadlinePanel() {
   }, [canManage, periodId, scopeId, settingsReloadKey])
 
   const loadSummary = useCallback(async () => {
-    if (!canManage || !periodId) return
+    if (!canManage || !showSummary || !periodId) return
 
     const sequence = ++summarySequence.current
 
@@ -361,7 +212,7 @@ export default function PreferenceDeadlinePanel() {
     } finally {
       if (sequence === summarySequence.current) setSummaryLoading(false)
     }
-  }, [canManage, periodId, scopeId])
+  }, [canManage, periodId, scopeId, showSummary])
 
   useEffect(() => {
     void loadSummary()
@@ -456,7 +307,7 @@ export default function PreferenceDeadlinePanel() {
           id="preference-deadline-admin-title"
           className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
         >
-          Deadline dan Kelengkapan Preferensi
+          Deadline Preferensi Jadwal Dosen
         </h2>
         <p className="max-w-2xl text-sm text-muted">
           Tetapkan deadline untuk cakupan yang dipilih dan pantau kelengkapan
@@ -465,7 +316,7 @@ export default function PreferenceDeadlinePanel() {
         </p>
       </div>
 
-      <div className="grid gap-3 rounded-xl border border-border bg-surface p-4 md:grid-cols-2">
+      <div className="grid gap-3 rounded-xl border border-border bg-background p-4 md:grid-cols-2">
         <SearchableCombobox
           id="deadline-period"
           label="Periode akademik"
@@ -489,7 +340,7 @@ export default function PreferenceDeadlinePanel() {
           className="w-full"
         />
         {isAdmin ? (
-          <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+          <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
             Cakupan deadline
             <select
               value={scopeId}
@@ -513,9 +364,9 @@ export default function PreferenceDeadlinePanel() {
             </select>
           </label>
         ) : (
-          <div className="flex flex-col gap-1 text-xs font-semibold text-navy">
+          <div className="flex flex-col gap-1 text-xs font-semibold text-foreground">
             Cakupan deadline
-            <p className="flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-sm font-normal text-foreground">
+            <p className="flex min-h-11 items-center rounded-xl border border-border bg-background px-3 text-sm font-normal text-foreground">
               Program studi sesuai sesi PJ Prodi
             </p>
           </div>
@@ -587,7 +438,7 @@ export default function PreferenceDeadlinePanel() {
           )}
           <section
             aria-labelledby="deadline-setting-title"
-            className="space-y-4 rounded-xl border border-border bg-surface p-4"
+            className="space-y-4 rounded-xl border border-border bg-background p-4"
           >
             <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
               <div>
@@ -601,7 +452,7 @@ export default function PreferenceDeadlinePanel() {
               </div>
               {settings && (
                 <p className="text-xs text-muted">
-                  Revision input: {settings.input_revision}
+                  Revisi input: {settings.input_revision}
                 </p>
               )}
             </div>
@@ -637,7 +488,7 @@ export default function PreferenceDeadlinePanel() {
                   </p>
                 )}
                 <div className="grid gap-3 lg:grid-cols-[minmax(0,20rem)_auto] lg:items-end">
-                  <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                  <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                     Deadline preferensi
                     <input
                       type="datetime-local"
@@ -658,12 +509,10 @@ export default function PreferenceDeadlinePanel() {
                       disabled={!deadlineDirty || saving || locked}
                       className={cn(
                         buttonClass,
-
-                        "bg-navy-light text-white hover:bg-navy",
+                        "brand-gradient text-white hover:brightness-105",
                       )}
                       aria-busy={saving}
                     >
-                      <Save className="h-4 w-4" aria-hidden="true" />{" "}
                       {saving ? "Menyimpan..." : "Simpan deadline"}
                     </button>
                     <button
@@ -678,8 +527,7 @@ export default function PreferenceDeadlinePanel() {
                       }}
                       className={cn(
                         buttonClass,
-
-                        "border border-orange/40 text-orange hover:bg-orange/10",
+                        "border border-orange/40 bg-surface text-orange hover:bg-orange/10",
                       )}
                     >
                       Kosongkan deadline
@@ -702,73 +550,75 @@ export default function PreferenceDeadlinePanel() {
             ) : null}
           </section>
 
-          <section
-            aria-labelledby="preference-completeness-title"
-            className="space-y-3"
-          >
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3
-                  id="preference-completeness-title"
-                  className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
-                >
-                  Kelengkapan preferensi
-                </h3>
-                <p className="mt-1 text-sm text-muted">
-                  {summaryLoading
-                    ? "Memuat ringkasan..."
-                    : `${counts.total} dosen, ${counts.filled} sudah mengisi, ${counts.empty} belum mengisi`}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => void loadSummary()}
-                disabled={summaryLoading}
-                className={cn(
-                  buttonClass,
-
-                  "border border-border bg-surface text-navy hover:bg-accent",
-                )}
-              >
-                <RefreshCw className="h-4 w-4" aria-hidden="true" /> Muat ulang
-                ringkasan
-              </button>
-            </div>
-            {summaryLoading ? (
-              <p
-                role="status"
-                className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-muted"
-              >
-                Memuat kelengkapan dosen...
-              </p>
-            ) : summaryError ? (
-              <div
-                role="alert"
-                className="flex flex-wrap items-center gap-3 rounded-xl border border-orange/30 bg-orange/10 p-4"
-              >
-                <span className="text-sm text-navy">{summaryError}</span>
+          {showSummary && (
+            <section
+              aria-labelledby="preference-completeness-title"
+              className="space-y-3"
+            >
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3
+                    id="preference-completeness-title"
+                    className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
+                  >
+                    Kelengkapan preferensi
+                  </h3>
+                  <p className="mt-1 text-sm text-muted">
+                    {summaryLoading
+                      ? "Memuat ringkasan..."
+                      : `${counts.total} dosen, ${counts.filled} sudah mengisi, ${counts.empty} belum mengisi`}
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => void loadSummary()}
+                  disabled={summaryLoading}
                   className={cn(
                     buttonClass,
 
-                    "border border-orange bg-surface text-orange",
+                    "border border-border bg-surface text-navy hover:bg-accent",
                   )}
                 >
-                  Coba lagi
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" /> Muat
+                  ulang ringkasan
                 </button>
               </div>
-            ) : summary && summary.data.length === 0 ? (
-              <p className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-muted">
-                Belum ada dosen aktif dalam cakupan ini.
-              </p>
-            ) : summary ? (
-              <div className="rounded-xl border border-border bg-surface">
-                <SummaryRows items={summary.data} />
-              </div>
-            ) : null}
-          </section>
+              {summaryLoading ? (
+                <p
+                  role="status"
+                  className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-muted"
+                >
+                  Memuat kelengkapan dosen...
+                </p>
+              ) : summaryError ? (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center gap-3 rounded-xl border border-orange/30 bg-orange/10 p-4"
+                >
+                  <span className="text-sm text-navy">{summaryError}</span>
+                  <button
+                    type="button"
+                    onClick={() => void loadSummary()}
+                    className={cn(
+                      buttonClass,
+
+                      "border border-orange bg-surface text-orange",
+                    )}
+                  >
+                    Coba lagi
+                  </button>
+                </div>
+              ) : summary && summary.data.length === 0 ? (
+                <p className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-muted">
+                  Belum ada dosen aktif dalam cakupan ini.
+                </p>
+              ) : summary ? (
+                <div className="rounded-xl border border-border bg-background">
+                  <PreferenceSummaryTable items={summary.data} />
+                </div>
+              ) : null}
+            </section>
+          )}
         </>
       )}
     </section>

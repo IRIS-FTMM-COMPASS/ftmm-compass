@@ -74,12 +74,72 @@ _prepare_test_database()
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 import app as app_module
 from database import AsyncSessionLocal, engine, get_db
 from rate_limit import limiter
 from scripts.seed import seed_data
+
+
+async def ensure_generation_ready(db_session, period_id) -> None:
+    """Lengkapi prasyarat gate penjadwalan otomatis untuk fixture uji."""
+    from datetime import datetime, timedelta, timezone
+    from uuid import UUID
+
+    from models import (
+        Course,
+        CurriculumCourse,
+        PdbScheduleEntry,
+        SchedulePeriodSettings,
+    )
+    from scheduling_common import PDB_SCOPES
+
+    period_uuid = UUID(str(period_id))
+    settings = (
+        await db_session.execute(
+            select(SchedulePeriodSettings).where(
+                SchedulePeriodSettings.academic_period_id == period_uuid,
+                SchedulePeriodSettings.study_program_id.is_(None),
+            )
+        )
+    ).scalars().first()
+    if settings is None:
+        settings = SchedulePeriodSettings(
+            academic_period_id=period_uuid, study_program_id=None
+        )
+        db_session.add(settings)
+    past = datetime.now(timezone.utc) - timedelta(hours=1)
+    settings.preference_deadline = past
+    settings.course_management_deadline = past
+    existing_pdb = (
+        await db_session.execute(select(PdbScheduleEntry.entry_id).limit(1))
+    ).scalar_one_or_none()
+    if existing_pdb is None:
+        course_id = (
+            await db_session.execute(
+                select(Course.course_id)
+                .join(
+                    CurriculumCourse,
+                    CurriculumCourse.course_id == Course.course_id,
+                )
+                .where(CurriculumCourse.course_scope.in_(PDB_SCOPES))
+                .limit(1)
+            )
+        ).scalar_one_or_none()
+        if course_id is not None:
+            db_session.add(
+                PdbScheduleEntry(
+                    course_id=course_id,
+                    class_label="Z",
+                    day_of_week=5,
+                    start_hour=16,
+                    end_hour=17,
+                    room_name="Ruang PDB 3.01",
+                )
+            )
+    await db_session.flush()
 
 
 SEEDED_STUDENT = ("mahasiswa.testing@ftmm.unair.ac.id", "Mahasiswa2026!")

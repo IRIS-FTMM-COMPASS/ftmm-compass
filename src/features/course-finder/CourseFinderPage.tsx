@@ -7,6 +7,8 @@ import CourseFormModal from "@/features/course-finder/components/CourseFormModal
 import CourseResultsList from "@/features/course-finder/components/CourseResultsList"
 import { useCourseFilters } from "@/features/course-finder/hooks/useCourseFilters"
 import { usePolling } from "@/features/polling/polling"
+import { useAcademicPeriod } from "@/shared/academic-period/academic"
+import { availabilityTermOf } from "@/shared/domain/academics"
 import type { Course } from "@/shared/domain/models"
 
 export interface CourseFinderProps {
@@ -41,6 +43,8 @@ export default function CourseFinder({
     error: pollingError,
     loadDemand,
   } = usePolling()
+  const { period: academicPeriod } = useAcademicPeriod()
+  const effectiveTerm = availabilityTermOf(academicPeriod)
   const [detailCourse, setDetailCourse] = useState<Course | null>(null)
   const [isCourseFormOpen, setIsCourseFormOpen] = useState(false)
   const [editingCourse, setEditingCourse] = useState<Course | null>(null)
@@ -67,7 +71,8 @@ export default function CourseFinder({
     catalogCourses,
     programs,
     demandStats,
-    pollingPeriod,
+    effectiveTerm,
+    minQuorum: pollingPeriod?.min_quorum ?? 0,
   })
   const { courses, availablePrograms } = filters
 
@@ -126,7 +131,8 @@ export default function CourseFinder({
           setIsCourseFormOpen(true)
         }}
         votesFor={votesFor}
-        pollingPeriod={pollingPeriod}
+        effectiveTerm={effectiveTerm}
+        minQuorum={pollingPeriod?.min_quorum ?? 0}
         addedCourseIds={addedCourseIds}
       />
       <CourseFormModal

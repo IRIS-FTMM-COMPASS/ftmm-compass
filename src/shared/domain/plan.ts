@@ -21,6 +21,7 @@ export interface DegreePlanCourseItem {
   name: string
   credits?: number
   semester?: number
+  semester_fixed?: boolean
   type?: string
   parity?: string
   status?: string

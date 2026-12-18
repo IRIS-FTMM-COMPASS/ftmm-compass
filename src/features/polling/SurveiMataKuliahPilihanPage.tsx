@@ -4,7 +4,10 @@ import type { Page } from "@/app/routes"
 import { usePolling } from "@/features/polling/polling"
 import { pollingService } from "@/features/polling/pollingService"
 import { fetchCatalog } from "@/features/catalog/courseData"
-import { normalizeProgramName } from "@/shared/domain/course"
+import {
+  isSemesterFlexible,
+  normalizeProgramName,
+} from "@/shared/domain/course"
 import type { Course } from "@/shared/domain/models"
 import { useSession } from "@/features/auth/session"
 import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
@@ -38,7 +41,13 @@ function isEligibleElective(
 ): boolean {
   if (course.type !== "Pilihan") return false
   if (course.is_active === false) return false
-  if (parityTarget && course.parity !== parityTarget) return false
+  if (
+    parityTarget &&
+    !isSemesterFlexible(course) &&
+    course.parity !== parityTarget
+  ) {
+    return false
+  }
 
   if (
     course.course_scope === "fakultas" ||
@@ -178,7 +187,10 @@ export default function SurveiMataKuliahPilihanPage({
     }
 
     return Array.from(byKey.values()).sort(
-      (a, b) => a.semester - b.semester || a.name.localeCompare(b.name),
+      (a, b) =>
+        Number(isSemesterFlexible(a)) - Number(isSemesterFlexible(b)) ||
+        a.semester - b.semester ||
+        a.name.localeCompare(b.name),
     )
   }, [courses, period, user])
 
@@ -308,7 +320,7 @@ export default function SurveiMataKuliahPilihanPage({
         </header>
 
         <section
-          aria-label="Periode dan deadline pengisian"
+          aria-label="Periode dan batas pengisian survei"
           className="rounded-xl border border-border bg-surface p-4"
         >
           {isLoading ? (
@@ -325,11 +337,17 @@ export default function SurveiMataKuliahPilihanPage({
               periode.
             </p>
           ) : (
-            <p className="text-sm text-navy">
-              Silahkan mengisi survei mata kuliah pilihan untuk periode akademik{" "}
-              <strong>{periodLabel}</strong> dengan deadline pengisian paling
-              lambat <strong>{deadline ?? "belum ditetapkan"}</strong>.
-            </p>
+            <div className="space-y-1 text-sm text-navy">
+              <p>
+                Silahkan mengisi survei mata kuliah pilihan untuk periode
+                akademik <strong>{periodLabel}</strong>. Batas pengisian:{" "}
+                <strong>{deadline ?? "belum ditetapkan"}</strong>.
+              </p>
+              <p className="text-xs text-muted">
+                Survei tetap dibuka sepanjang semester, termasuk setelah batas
+                pengisian terlewat.
+              </p>
+            </div>
           )}
         </section>
 

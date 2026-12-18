@@ -273,12 +273,16 @@ Buka **`http://localhost:8443`** di browser. Login memakai salah satu akun hasil
 | student | mahasiswa.ti@ftmm.unair.ac.id | 165231062 | Mahasiswa2026! | TI |
 | student | mahasiswa.te@ftmm.unair.ac.id | 166231062 | Mahasiswa2026! | TE |
 | student | mahasiswa.testing@ftmm.unair.ac.id | 164231001 | Mahasiswa2026! | TSD |
-| PJ Prodi / lecturer | pj.tsd@ftmm.unair.ac.id | - | PjProdi2026! | TSD |
-| PJ Prodi / lecturer | pj.trkb@ftmm.unair.ac.id | - | PjProdi2026! | TRKB |
-| PJ Prodi / lecturer | pj.rn@ftmm.unair.ac.id | - | PjProdi2026! | RN |
-| PJ Prodi / lecturer | pj.ti@ftmm.unair.ac.id | - | PjProdi2026! | TI |
-| PJ Prodi / lecturer | pj.te@ftmm.unair.ac.id | - | PjProdi2026! | TE |
+| PJ Prodi / lecturer | dwi.rantini@ftmm.unair.ac.id | - | PjProdi2026! | TSD |
+| PJ Prodi / lecturer | asif.ali@ftmm.unair.ac.id | - | PjProdi2026! | TRKB |
+| PJ Prodi / lecturer | mirza.ardella@ftmm.unair.ac.id | - | PjProdi2026! | RN |
+| PJ Prodi / lecturer | chandrawati.p.w@ftmm.unair.ac.id | - | PjProdi2026! | TI |
+| PJ Prodi / lecturer | agus.mukhlisin@ftmm.unair.ac.id | - | PjProdi2026! | TE |
 | admin | admin@ftmm.unair.ac.id | - | AdminFTMM2026! | - |
+
+Dosen biasa (non-PJ Prodi) memakai password `DosenFTMM2026!`; contoh akun: `azizfajar@ftmm.unair.ac.id` (TSD) dan `rezi.delfianti@ftmm.unair.ac.id` (TE).
+
+Panduan skenario demo lengkap per role tersedia di [docs/PANDUAN_DEMO.md](docs/PANDUAN_DEMO.md).
 
 Identifier menerima NIM atau email. `backend/scripts/seed.py` adalah sumber kebenaran untuk kredensial akun-akun ini.
 - Database harus sudah di-migrate dan di-seed (make db-up db-wait migrate seed); make seed menjalankan seed_full_catalog.py lalu seed.py, urutan ini wajib.

@@ -1,7 +1,10 @@
-import { BookOpen, CheckCircle2, Edit3 } from "lucide-react"
+import { BookOpen, CheckCircle2 } from "lucide-react"
 import type { AuthUser } from "@/features/auth/authService"
-import type { PollingPeriod } from "@/features/polling/pollingService"
-import { isCourseOpenThisSemester } from "@/shared/domain/course"
+import type { AcademicTerm } from "@/shared/domain/academics"
+import {
+  courseSemesterLabel,
+  isCourseOpenThisSemester,
+} from "@/shared/domain/course"
 import type { Course } from "@/shared/domain/models"
 import StatusLabel from "@/shared/ui/StatusLabel"
 
@@ -12,7 +15,8 @@ interface CourseResultsListProps {
   currentUser: AuthUser | null
   onEditCourse: (course: Course) => void
   votesFor: (course: Course) => number
-  pollingPeriod: PollingPeriod | null
+  effectiveTerm: AcademicTerm | null
+  minQuorum: number
   addedCourseIds: Set<string>
 }
 
@@ -29,7 +33,9 @@ export default function CourseResultsList({
 
   votesFor,
 
-  pollingPeriod,
+  effectiveTerm,
+
+  minQuorum,
 
   addedCourseIds,
 }: CourseResultsListProps) {
@@ -49,8 +55,9 @@ export default function CourseResultsList({
           {filtered.map((course) => {
             const isOpen = isCourseOpenThisSemester(
               course,
-              pollingPeriod,
+              effectiveTerm,
               votesFor(course),
+              minQuorum,
             )
 
             return (
@@ -87,15 +94,15 @@ export default function CourseResultsList({
                     {currentUser?.role === "admin" && (
                       <button
                         type="button"
-                        title="Edit Mata Kuliah"
+                        title="Ubah Mata Kuliah"
                         onClick={(e) => {
                           e.stopPropagation()
 
                           onEditCourse(course)
                         }}
-                        className="min-h-9 min-w-11 flex items-center justify-center rounded-full text-muted hover:text-navy hover:bg-background border border-border/60 transition-colors cursor-pointer flex-shrink-0"
+                        className="min-h-9 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
                       >
-                        <Edit3 className="w-3.5 h-3.5" />
+                        Ubah
                       </button>
                     )}
                   </div>
@@ -111,7 +118,7 @@ export default function CourseResultsList({
                   {course.category === "prodi" && course.program && (
                     <StatusLabel
                       variant="neutral"
-                      className="bg-blue-600/10 text-blue-600"
+                      className="max-w-full whitespace-normal bg-blue-600/10 text-center leading-snug text-blue-600"
                     >
                       {course.program}
                     </StatusLabel>
@@ -121,7 +128,7 @@ export default function CourseResultsList({
                   {course.desc}
                 </p>
                 <div className="mt-auto flex items-baseline justify-between gap-2 border-t border-border pt-2 text-sm text-muted">
-                  <span>Semester {course.semester}</span>
+                  <span>{courseSemesterLabel(course)}</span>
                   <span>{course.credits} SKS</span>
                 </div>
                 {currentUser?.role === "student" &&

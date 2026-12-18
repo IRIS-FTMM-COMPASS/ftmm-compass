@@ -6,7 +6,7 @@ from typing import Any
 from uuid import UUID
 
 from fastapi import status
-from sqlalchemy import or_, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from notification_service import notify_role, period_label
@@ -25,6 +25,7 @@ from models import (
     SchedulePeriodLock,
     SchedulePeriodSettings,
     ScheduleProgramStatus,
+    ScheduleRun,
     StudyProgram,
     User,
 )
@@ -40,7 +41,13 @@ from schemas import (
     FinalizeWarning,
     UnlockRequest,
 )
-from scheduling_common import all_study_program_ids, hour_end, is_valid_block
+from scheduling_common import (
+    all_study_program_ids,
+    hour_end,
+    is_lab_room_code,
+    is_practical_course_name,
+    is_valid_block,
+)
 
 from ..scheduler import (
     DEFAULT_SECTION_CAPACITY,
@@ -159,11 +166,11 @@ def _has_valid_schedule(block: Block) -> bool:
 
 
 def _unassigned_details(
-    blocks: list[Block], study_program_id: UUID
+    blocks: list[Block], study_program_id: UUID | None
 ) -> list[dict[str, object]]:
     grouped: dict[UUID, list[Block]] = defaultdict(list)
     for block in blocks:
-        if study_program_id in block.program_ids:
+        if study_program_id is None or study_program_id in block.program_ids:
             grouped.setdefault(block.section_id, []).append(block)
     details: list[dict[str, object]] = []
     for section_id, rows in grouped.items():
@@ -189,13 +196,13 @@ def _unassigned_details(
 async def _preference_assessment(
     db: AsyncSession,
     period_id: UUID,
-    study_program_id: UUID,
+    study_program_id: UUID | None,
     blocks: list[Block],
 ) -> tuple[list[FinalizeWarning], FinalizeCompleteness]:
     valid_by_section: dict[UUID, Block] = {}
     for block in blocks:
         if (
-            study_program_id in block.program_ids
+            (study_program_id is None or study_program_id in block.program_ids)
             and _has_valid_schedule(block)
         ):
             valid_by_section.setdefault(block.section_id, block)
@@ -277,7 +284,7 @@ async def _preference_assessment(
         {
             block.section_id
             for block in blocks
-            if study_program_id in block.program_ids
+            if study_program_id is None or study_program_id in block.program_ids
         }
     )
     completeness = FinalizeCompleteness(
@@ -372,6 +379,14 @@ async def move_class(
             "Kapasitas ruang kurang dari kapasitas kelas.",
             "insufficient_capacity",
         )
+    if is_practical_course_name(block.course_name) and not is_lab_room_code(
+        room.room_code
+    ):
+        return field_failure(
+            "room_id",
+            "MK praktikum wajib dijadwalkan di ruang laboratorium.",
+            "room_must_be_lab",
+        )
 
     if not is_valid_block(payload.start_hour, block.credits):
         return field_failure(
@@ -437,53 +452,105 @@ async def move_class(
 
 
 async def finalize_period(
-    db: AsyncSession, period_id: UUID, actor_program: UUID, actor_user_id: UUID
+    db: AsyncSession, period_id: UUID, actor_user_id: UUID
 ) -> FinalizeResponse | ServiceError:
+    """Validasi admin untuk seluruh jadwal periode lalu rilis ke dosen/mahasiswa."""
     period = await db.get(AcademicPeriod, period_id)
     if period is None:
         return _failure(
             status.HTTP_404_NOT_FOUND, "period_not_found", "Periode akademik tidak ditemukan."
         )
 
-    states = await _program_states(db, period_id)
-    status_row = states.get(actor_program)
-    if status_row is not None and status_row.state == "final":
-        return _failure(409, "schedule_final", "Jadwal prodi sudah final.")
-
-    blocks = await load_blocks(db, period_id, active_lecturer_only=True)
-    blocks_by_section = {block.section_id: block for block in blocks}
-    hard_conflicts = [
-        conflict
-        for conflict in detect_block_conflicts(blocks, detailed=False)
-        if actor_program
-        in (
-            blocks_by_section[UUID(conflict.class_section_a_id)].program_ids
-            | blocks_by_section[UUID(conflict.class_section_b_id)].program_ids
+    lock = await db.get(SchedulePeriodLock, period_id)
+    if lock is not None and lock.krs_open:
+        return _failure(
+            409, "schedule_final", "Jadwal periode ini sudah divalidasi dan dirilis."
         )
+
+    program_ids = await all_study_program_ids(db)
+    states = await _program_states(db, period_id)
+    runs_by_program: dict[UUID, Any] = {}
+    revisions_by_program: dict[UUID, int] = {}
+    period_latest_run = (
+        await db.execute(
+            select(ScheduleRun)
+            .where(
+                ScheduleRun.academic_period_id == period_id,
+                ScheduleRun.status == "completed",
+            )
+            .order_by(
+                func.coalesce(ScheduleRun.ended_at, ScheduleRun.started_at).desc(),
+                ScheduleRun.run_id.desc(),
+            )
+            .limit(1)
+        )
+    ).scalars().first()
+    for program_id in program_ids:
+        input_revision = await current_input_revision(db, period_id, program_id)
+        run = await latest_completed_run(db, period_id, program_id)
+        if (
+            run is None
+            and period_latest_run is not None
+            and period_latest_run.input_revision >= input_revision
+        ):
+            run = period_latest_run
+        runs_by_program[program_id] = run
+        revisions_by_program[program_id] = input_revision
+        if run is None or run.input_revision < input_revision:
+            return _failure(
+                409,
+                "schedule_stale",
+                "Jadwal stale; buat ulang jadwal sebelum validasi.",
+                {
+                    "study_program_id": str(program_id),
+                    "current_input_revision": input_revision,
+                    "run_input_revision": (
+                        run.input_revision if run is not None else None
+                    ),
+                    "run_id": str(run.run_id) if run is not None else None,
+                },
+            )
+
+    blocks = await load_blocks(
+        db,
+        period_id,
+        active_lecturer_only=True,
+        exclude_university_courses=True,
+    )
+    blocks_by_section = {block.section_id: block for block in blocks}
+    non_lab_practicals = [
+        block
+        for block in blocks
+        if is_practical_course_name(block.course_name)
+        and block.day_of_week
+        and block.end_hour > block.start_hour
+        and block.room_key
+        and not is_lab_room_code(block.room_label)
     ]
+    if non_lab_practicals:
+        return _failure(
+            UNPROCESSABLE,
+            "practical_room_required",
+            "MK praktikum wajib dijadwalkan di ruang laboratorium.",
+            [
+                {
+                    "class_section_id": str(block.section_id),
+                    "course_code": block.course_code,
+                    "room_code": block.room_label,
+                }
+                for block in non_lab_practicals
+            ],
+        )
+    hard_conflicts = detect_block_conflicts(blocks, detailed=False)
     if hard_conflicts:
         payload = [conflict.model_dump() for conflict in hard_conflicts]
         return _failure(
             UNPROCESSABLE,
             "conflicts_exist",
-            "Jadwal prodi masih memiliki bentrok dan belum dapat difinalisasi.",
+            "Jadwal masih memiliki bentrok dan belum dapat divalidasi.",
             payload,
         )
-
-    input_revision = await current_input_revision(db, period_id, actor_program)
-    run = await latest_completed_run(db, period_id, actor_program)
-    if run is None or run.input_revision != input_revision:
-        return _failure(
-            409,
-            "schedule_stale",
-            "Jadwal stale; regenerate prodi sebelum finalisasi.",
-            {
-                "current_input_revision": input_revision,
-                "run_input_revision": run.input_revision if run is not None else None,
-                "run_id": str(run.run_id) if run is not None else None,
-            },
-        )
-    unassigned = _unassigned_details(blocks, actor_program)
+    unassigned = _unassigned_details(blocks, None)
     if unassigned:
         return _failure(
             UNPROCESSABLE,
@@ -493,82 +560,84 @@ async def finalize_period(
         )
 
     warnings, completeness = await _preference_assessment(
-        db, period_id, actor_program, blocks
+        db, period_id, None, blocks
     )
-    if status_row is None:
-        status_row = ScheduleProgramStatus(
-            academic_period_id=period_id,
-            study_program_id=actor_program,
-            state="draft",
-        )
-        db.add(status_row)
-    status_row.state = "final"
-    status_row.finalized_by = actor_user_id
-    status_row.finalized_at = datetime.now(timezone.utc)
+    now = datetime.now(timezone.utc)
+    for program_id in program_ids:
+        status_row = states.get(program_id)
+        if status_row is None:
+            status_row = ScheduleProgramStatus(
+                academic_period_id=period_id,
+                study_program_id=program_id,
+                state="draft",
+            )
+            db.add(status_row)
+        status_row.state = "final"
+        status_row.finalized_by = actor_user_id
+        status_row.finalized_at = now
 
-    program_ids = await all_study_program_ids(db)
-    final_ids = {program_id for program_id, row in states.items() if row.state == "final"}
-    final_ids.add(actor_program)
-    all_final = bool(program_ids) and all(
-        program_id in final_ids for program_id in program_ids
+    if lock is None:
+        lock = SchedulePeriodLock(academic_period_id=period_id)
+        db.add(lock)
+    lock.krs_open = True
+    lock.locked_at = now
+    lock.locked_by = actor_user_id
+
+    label = period_label(period)
+    await notify_role(
+        db,
+        "lecturer",
+        type="success",
+        title=f"Jadwal final: {label}",
+        message=f"Jadwal periode akademik {label} telah divalidasi admin dan dirilis.",
+        action_url="/scheduling",
     )
-    if all_final:
-        lock = await db.get(SchedulePeriodLock, period_id)
-        if lock is None:
-            lock = SchedulePeriodLock(academic_period_id=period_id)
-            db.add(lock)
-        lock.krs_open = True
-        lock.locked_at = datetime.now(timezone.utc)
-        lock.locked_by = actor_user_id
-        label = period_label(period)
-        await notify_role(
-            db,
-            "lecturer",
-            type="success",
-            title=f"Jadwal final: {label}",
-            message=f"Jadwal periode akademik {label} telah difinalisasi.",
-            action_url="/scheduling",
-        )
-        await notify_role(
-            db,
-            "student",
-            type="success",
-            title=f"Jadwal final: {label}",
-            message=f"Jadwal periode akademik {label} telah difinalisasi dan KRS dapat dilakukan.",
-            action_url="/dashboard",
-        )
+    await notify_role(
+        db,
+        "student",
+        type="success",
+        title=f"Jadwal final: {label}",
+        message=f"Jadwal periode akademik {label} telah dirilis dan KRS dapat dilakukan.",
+        action_url="/dashboard",
+    )
 
     settings_rows = (
         await db.execute(
             select(SchedulePeriodSettings)
-            .where(
-                SchedulePeriodSettings.academic_period_id == period_id,
-                or_(
-                    SchedulePeriodSettings.study_program_id == actor_program,
-                    SchedulePeriodSettings.study_program_id.is_(None),
-                ),
-            )
+            .where(SchedulePeriodSettings.academic_period_id == period_id)
             .with_for_update()
         )
     ).scalars().all()
     for settings in settings_rows:
-        if settings.study_program_id == actor_program or all_final:
-            settings.finalized_by = actor_user_id
-            settings.finalized_at = status_row.finalized_at
+        settings.finalized_by = actor_user_id
+        settings.finalized_at = now
 
     for section_id, block in blocks_by_section.items():
-        if actor_program not in block.program_ids:
-            continue
+        run = next(
+            (
+                runs_by_program.get(program_id)
+                for program_id in block.program_ids
+                if runs_by_program.get(program_id) is not None
+            ),
+            None,
+        )
+        input_revision = next(
+            (
+                revisions_by_program.get(program_id, 0)
+                for program_id in block.program_ids
+            ),
+            0,
+        )
         db.add(
             ScheduleEditLog(
                 class_section_id=section_id,
                 changed_by=actor_user_id,
-                reason="finalize",
+                reason="validate_release",
                 is_manual_edit=False,
                 before_state=_snapshot(block),
                 after_state={
                     "state": "final",
-                    "run_id": str(run.run_id),
+                    "run_id": str(run.run_id) if run is not None else None,
                     "input_revision": input_revision,
                     "warnings": [item.model_dump(mode="json") for item in warnings],
                     "completeness": completeness.model_dump(mode="json"),
@@ -577,9 +646,9 @@ async def finalize_period(
         )
     await db.commit()
     return FinalizeResponse(
-        study_program_id=str(actor_program),
-        state=status_row.state,
-        all_final=all_final,
+        study_program_id="",
+        state="final",
+        all_final=True,
         warnings=warnings,
         completeness=completeness,
     )

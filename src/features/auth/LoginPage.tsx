@@ -53,7 +53,7 @@ const MODE_COPY: Record<
 
     subtitle: "Gunakan akun FTMM untuk masuk",
 
-    submit: "Masuk ke Dashboard",
+    submit: "Masuk",
   },
 
   register: {
@@ -404,7 +404,7 @@ export default function Login({ onLogin }: LoginProps) {
     }
   }
 
-  const enterDashboard = () => {
+  const enterApp = () => {
     if (pendingSession) {
       onLogin(pendingSession.user, pendingSession.expiresInSeconds)
     }
@@ -495,8 +495,8 @@ export default function Login({ onLogin }: LoginProps) {
                 code={recoveryCode}
                 title="Pendaftaran Berhasil"
                 description="Akun mahasiswa Anda telah aktif. Kode pemulihan diperlukan untuk mengatur ulang kata sandi."
-                actionLabel="Lanjut ke Dashboard"
-                onAction={enterDashboard}
+                actionLabel="Lanjut"
+                onAction={enterApp}
               />
             </div>
           </div>

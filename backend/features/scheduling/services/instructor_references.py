@@ -24,7 +24,6 @@ from models import (
     User,
 )
 from ..scheduler import bump_input_revisions, scheduling_input_lock
-from scheduling_common import UNIVERSITY_SCOPE
 from .errors import ServiceError
 
 _UNPROCESSABLE = 422
@@ -514,7 +513,7 @@ async def _resolve_curriculum_course(
             "forbidden",
             "Mata kuliah di luar program studi Anda.",
         )
-    if curriculum_course.course_scope == UNIVERSITY_SCOPE:
+    if curriculum_course.course_scope in ("universitas", "fakultas"):
         return _deny(
             403,
             "university_scope",
@@ -555,7 +554,7 @@ async def _resolve_candidate_course(
             "forbidden",
             "Mata kuliah di luar program studi Anda.",
         )
-    if row.course_scope == UNIVERSITY_SCOPE:
+    if row.course_scope in ("universitas", "fakultas"):
         return _deny(
             403,
             "university_scope",
@@ -659,7 +658,7 @@ async def list_references(
     if scope is not None:
         stmt = stmt.where(Curriculum.study_program_id == scope)
     stmt = stmt.where(CourseInstructorReference.academic_period_id == period_id)
-    stmt = stmt.where(CurriculumCourse.course_scope != UNIVERSITY_SCOPE)
+    stmt = stmt.where(CurriculumCourse.course_scope.not_in(("universitas", "fakultas")))
     if role is not None:
         normalized_role = role.strip()
         if normalized_role not in _ROLE_VALUES:
@@ -1084,7 +1083,7 @@ async def copy_references(
     skipped_count = 0
     affected_programs: set[UUID | None] = set()
     for curriculum_course_id, course_rows in grouped.items():
-        if course_rows[0].course_scope == UNIVERSITY_SCOPE:
+        if course_rows[0].course_scope in ("universitas", "fakultas"):
             skipped_count += len(course_rows)
             continue
         resolved_course_id = await _resolve_curriculum_course(

@@ -8,13 +8,18 @@ import sys
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import selectinload
 
-from academics import current_period, semester_end, semester_start
+from academics import (
+    current_period,
+    derive_current_semester,
+    semester_end,
+    semester_start,
+)
 from auth import get_password_hash
 from catalog import get_all_courses, prodi_code, refresh_from_db
 from database import AsyncSessionLocal
 from features.scheduling.scheduler import generate_schedule
 from section_codes import format_section_code, section_prefix
-from scheduling_common import UNIVERSITY_SCOPE
+from scheduling_common import is_pdb_scope
 from models import (
     StudyProgram,
     LecturerSchedulePreference,
@@ -36,8 +41,6 @@ from models import (
     ClassSection,
     ClassSchedule,
     Room,
-    Timetable,
-    TimetableItem,
     ElectivePollingPeriod,
     ElectiveCourseVote,
     UserNotification,
@@ -93,9 +96,9 @@ COURSES_DATA = [
     {"code": "KIK101", "name": "Kalkulus I", "credits": 3, "sem": 1, "term": "ganjil", "type": "wajib"},
     {"code": "KIK102", "name": "Fisika Dasar", "credits": 3, "sem": 1, "term": "ganjil", "type": "wajib"},
     {"code": "TSD101", "name": "Pengantar Sains Data", "credits": 3, "sem": 1, "term": "ganjil", "type": "wajib"},
-    {"code": "PDB101", "name": "Bahasa Indonesia Akademik", "credits": 2, "sem": 1, "term": "ganjil", "type": "wajib"},
-    {"code": "PDB102", "name": "Pendidikan Kewarganegaraan", "credits": 2, "sem": 1, "term": "ganjil", "type": "wajib"},
-    {"code": "PDB103", "name": "Agama Islam I", "credits": 2, "sem": 1, "term": "ganjil", "type": "wajib"},
+    {"code": "PDB101", "name": "Bahasa Indonesia Akademik", "credits": 2, "sem": 1, "term": "ganjil", "type": "wajib", "scope": "universitas"},
+    {"code": "PDB102", "name": "Pendidikan Kewarganegaraan", "credits": 2, "sem": 1, "term": "ganjil", "type": "wajib", "scope": "universitas"},
+    {"code": "PDB103", "name": "Agama Islam I", "credits": 2, "sem": 1, "term": "ganjil", "type": "wajib", "scope": "universitas"},
     {"code": "KIK104", "name": "Kimia Dasar", "credits": 3, "sem": 1, "term": "ganjil", "type": "wajib"},
     {"code": "TSD103", "name": "Logika Pemrograman", "credits": 4, "sem": 1, "term": "ganjil", "type": "wajib"},
 
@@ -103,8 +106,8 @@ COURSES_DATA = [
     {"code": "TSD102", "name": "Statistika Deskriptif", "credits": 3, "sem": 2, "term": "genap", "type": "wajib"},
     {"code": "TSD104", "name": "Pemrograman Python Lanjut", "credits": 3, "sem": 2, "term": "genap", "type": "wajib"},
     {"code": "TSD105", "name": "Aljabar Linier Elementer", "credits": 3, "sem": 2, "term": "genap", "type": "wajib"},
-    {"code": "PDB104", "name": "Bahasa Inggris Komunikasi", "credits": 2, "sem": 2, "term": "genap", "type": "wajib"},
-    {"code": "PDB105", "name": "Pancasila", "credits": 2, "sem": 2, "term": "genap", "type": "wajib"},
+    {"code": "PDB104", "name": "Bahasa Inggris Komunikasi", "credits": 2, "sem": 2, "term": "genap", "type": "wajib", "scope": "universitas"},
+    {"code": "PDB105", "name": "Pancasila", "credits": 2, "sem": 2, "term": "genap", "type": "wajib", "scope": "universitas"},
     {"code": "TSD106", "name": "Etika & Regulasi Data", "credits": 2, "sem": 2, "term": "genap", "type": "wajib"},
     {"code": "TSD107", "name": "Komputasi Numerik", "credits": 4, "sem": 2, "term": "genap", "type": "wajib"},
 
@@ -522,7 +525,7 @@ async def _seed_demo_sections(session, period) -> int:
             .order_by(Course.course_code, CourseOffering.offering_code)
         )
     ).all()
-    rows = [row for row in rows if row.course_scope != UNIVERSITY_SCOPE]
+    rows = [row for row in rows if not is_pdb_scope(row.course_scope)]
     pairs = {(row.course_id, row.study_program_id) for row in rows}
     overrides = {
         (override.course_id, override.study_program_id): override.class_count
@@ -685,6 +688,9 @@ async def seed_data():
             existing.is_active = False
         active_period = period_map[f"{current_year}_{current_term}"]
         active_period.is_active = True
+        active_cohort_semester = derive_current_semester(
+            2023, active_period.academic_year_start, active_period.term
+        )
 
         print("\n[SEED 3/8] Checking and seeding Test Users...")
 
@@ -731,7 +737,7 @@ async def seed_data():
                 study_program_id=tsd_prodi.study_program_id,
                 student_number="164231001",
                 admission_year=2023,
-                current_semester=3,
+                current_semester=active_cohort_semester,
             )
             session.add(profile)
             print(f"  [CREATED] Mahasiswa user: {mhs_email} with NIM 164231001")
@@ -744,9 +750,11 @@ async def seed_data():
                     study_program_id=tsd_prodi.study_program_id,
                     student_number="164231001",
                     admission_year=2023,
-                    current_semester=3,
+                    current_semester=active_cohort_semester,
                 )
                 session.add(profile)
+            else:
+                mhs_user.student_profile.current_semester = active_cohort_semester
             print(f"  [EXISTS] Mahasiswa user: {mhs_email}")
 
         demo_students = [
@@ -780,7 +788,7 @@ async def seed_data():
                         study_program_id=prodi_map[code].study_program_id,
                         student_number=nim,
                         admission_year=2023,
-                        current_semester=3,
+                        current_semester=active_cohort_semester,
                     )
                 )
                 print(f"  [CREATED] Mahasiswa user: {demo_email} with NIM {nim}")
@@ -796,8 +804,12 @@ async def seed_data():
                             study_program_id=prodi_map[code].study_program_id,
                             student_number=nim,
                             admission_year=2023,
-                            current_semester=3,
+                            current_semester=active_cohort_semester,
                         )
+                    )
+                else:
+                    demo_user.student_profile.current_semester = (
+                        active_cohort_semester
                     )
                 print(f"  [EXISTS] Mahasiswa user: {demo_email}")
 
@@ -892,7 +904,11 @@ async def seed_data():
         print(f"  [OK] {len(PJ_PRODI_CODES)} akun PJ Prodi aktif, satu PJ per prodi")
         with open(os.path.join(SEED_DIR, "rooms.json"), encoding="utf-8") as handle:
             room_seed = json.load(handle)
+        room_building = room_seed.get("building", "NANO")
+        seeded_codes = {item["room_code"] for item in room_seed["rooms"]}
         for item in room_seed["rooms"]:
+            owner_code = item.get("owner_program_code")
+            owner = prodi_map.get(owner_code) if owner_code else None
             existing = (
                 await session.execute(
                     select(Room).where(Room.room_code == item["room_code"])
@@ -902,18 +918,28 @@ async def seed_data():
                 session.add(
                     Room(
                         room_code=item["room_code"],
-                        building=item["building"],
+                        building=item.get("building", room_building),
                         floor=item.get("floor"),
-                        capacity=room_seed["capacity"],
-                        owner_study_program_id=None,
+                        capacity=item["capacity"],
+                        owner_study_program_id=(
+                            owner.study_program_id if owner is not None else None
+                        ),
                         is_active=True,
                     )
                 )
             else:
-                existing.building = item["building"]
+                existing.building = item.get("building", room_building)
                 existing.floor = item.get("floor")
-                existing.capacity = room_seed["capacity"]
+                existing.capacity = item["capacity"]
+                existing.owner_study_program_id = (
+                    owner.study_program_id if owner is not None else None
+                )
                 existing.is_active = True
+        stale_rooms = (
+            await session.execute(select(Room).where(Room.room_code.not_in(seeded_codes)))
+        ).scalars().all()
+        for room in stale_rooms:
+            room.is_active = False
         await session.flush()
         print(f"  [OK] {len(room_seed['rooms'])} ruangan master tersedia")
 
@@ -1047,6 +1073,7 @@ async def seed_data():
                 CurriculumCourse.course_id == c_obj.course_id,
             )
             cc_obj = (await session.execute(stmt_cc)).scalars().first()
+            course_scope = cdata.get("scope", "program_studi")
             if not cc_obj:
                 cc_obj = CurriculumCourse(
                     curriculum_id=curriculum.curriculum_id,
@@ -1055,11 +1082,13 @@ async def seed_data():
                     recommended_semester=cdata["sem"],
                     term=cdata["term"],
                     course_type=cdata["type"],
-                    course_scope="program_studi",
+                    course_scope=course_scope,
                     is_active=True,
                 )
                 session.add(cc_obj)
                 await session.flush()
+            elif cc_obj.course_scope != course_scope:
+                cc_obj.course_scope = course_scope
             curriculum_course_map[cdata["code"]] = cc_obj
 
         print(f"  [OK] Verified and mapped {len(COURSES_DATA)} courses in curriculum")
@@ -1151,23 +1180,7 @@ async def seed_data():
         await session.flush()
         print("  [OK] Seeded 16 passed records (44 SKS lulus, IPK 3.82) and 6 active records (20 SKS taking)")
 
-        print("\n[SEED 6/8] Checking and seeding Timetables & Class Schedules...")
-        stmt_tt = select(Timetable).where(
-            Timetable.user_id == mhs_user.user_id,
-            Timetable.academic_period_id == active_period.academic_period_id,
-        )
-        timetable = (await session.execute(stmt_tt)).scalars().first()
-        if not timetable:
-            timetable = Timetable(
-                user_id=mhs_user.user_id,
-                student_curriculum_assignment_id=assignment.student_curriculum_assignment_id,
-                academic_period_id=active_period.academic_period_id,
-                timetable_name="Jadwal Utama Semester 3",
-                is_active=False,
-            )
-            session.add(timetable)
-            await session.flush()
-            print("  [CREATED] Timetable for student")
+        print("\n[SEED 6/8] Checking and seeding Class Schedules...")
 
         # Day: 1=Senin, 2=Selasa, 3=Rabu, 4=Kamis, 5=Jumat
         schedule_configs = [
@@ -1239,7 +1252,7 @@ async def seed_data():
 
         for scfg in schedule_configs:
             cc_obj = curriculum_course_map[scfg["code"]]
-            if cc_obj.course_scope == UNIVERSITY_SCOPE:
+            if is_pdb_scope(cc_obj.course_scope):
                 continue
             c_obj = course_map[scfg["code"]]
             stmt_off = select(CourseOffering).where(
@@ -1319,24 +1332,8 @@ async def seed_data():
                 session.add(cs)
                 await session.flush()
 
-            if scfg["code"] in sem3_codes:
-                stmt_ti = select(TimetableItem).where(
-                    TimetableItem.timetable_id == timetable.timetable_id,
-                    TimetableItem.class_section_id == sec.class_section_id,
-                )
-                ti = (await session.execute(stmt_ti)).scalars().first()
-                if not ti:
-                    ti = TimetableItem(
-                        timetable_id=timetable.timetable_id,
-                        class_section_id=sec.class_section_id,
-                    )
-                    session.add(ti)
-
         await session.flush()
-        timetable.is_active = True
-        await session.flush()
-        print("  [OK] Activated student timetable with scheduled class items")
-        print("  [OK] Seeded course offerings, sections, schedules, and timetable items")
+        print("  [OK] Seeded course offerings, sections, and schedules")
 
         # Seluruh MK wajib pada periode aktif dari semua kurikulum aktif mendapat
         # satu penawaran per course_id; eligibility dibuat per curriculum_course
@@ -1427,7 +1424,7 @@ async def seed_data():
                 session.add(comp)
                 await session.flush()
 
-            if cc_obj.course_scope == UNIVERSITY_SCOPE:
+            if is_pdb_scope(cc_obj.course_scope):
                 continue
             # Seksi kanonik memakai seksi yang sudah ada; kode baru mengikuti
             # aturan penamaan section per prodi atau UM untuk MK bersama.
@@ -1656,7 +1653,7 @@ async def seed_data():
                     CurriculumCourse.curriculum_id == assignment.curriculum_id,
                     CurriculumCourse.course_type == "wajib",
                     CurriculumCourse.term == active_period.term,
-                    CurriculumCourse.course_scope != UNIVERSITY_SCOPE,
+                    CurriculumCourse.course_scope.not_in(("universitas", "fakultas")),
                     CurriculumCourse.is_active.is_(True),
                     Curriculum.is_active.is_(True),
                     Course.is_active.is_(True),
@@ -1692,152 +1689,9 @@ async def seed_data():
             f"  [OK] Active degree plans ready for {len(demo_plan_users)} demo students "
             f"({plans_created} plans, {items_created} items created)"
         )
-        # Jadwal demo mengikuti rencana studi aktif. Seksi dipilih hanya jika
-        # penawarannya memenuhi syarat kurikulum pada item rencana tersebut.
-        timetables_reconciled = 0
-        for user in demo_plan_users:
-            stmt_demo_plan = select(DegreePlan).where(
-                DegreePlan.user_id == user.user_id,
-                DegreePlan.status == "active",
-            ).order_by(DegreePlan.created_at)
-            plan = (await session.execute(stmt_demo_plan)).scalars().first()
-            if plan is None:
-                continue
-
-            stmt_plan_course_ids = select(DegreePlanItem.curriculum_course_id).where(
-                DegreePlanItem.degree_plan_id == plan.degree_plan_id
-            )
-            plan_course_ids = (
-                (await session.execute(stmt_plan_course_ids)).scalars().all()
-            )
-            desired_sections: list[tuple[str, object]] = []
-            seen_course_codes: set[str] = set()
-            if plan_course_ids:
-                stmt_eligible_sections = (
-                    select(
-                        CurriculumCourse,
-                        Course.course_code,
-                        ClassSection.class_section_id,
-                    )
-                    .join(Course, Course.course_id == CurriculumCourse.course_id)
-                    .join(
-                        CourseOfferingEligibility,
-                        CourseOfferingEligibility.curriculum_course_id
-                        == CurriculumCourse.curriculum_course_id,
-                    )
-                    .join(
-                        CourseOffering,
-                        CourseOffering.course_offering_id
-                        == CourseOfferingEligibility.course_offering_id,
-                    )
-                    .join(
-                        OfferingComponent,
-                        OfferingComponent.course_offering_id
-                        == CourseOffering.course_offering_id,
-                    )
-                    .join(
-                        ClassSection,
-                        ClassSection.offering_component_id
-                        == OfferingComponent.offering_component_id,
-                    )
-                    .where(
-                        CurriculumCourse.curriculum_course_id.in_(plan_course_ids),
-                        CourseOffering.academic_period_id
-                        == active_period.academic_period_id,
-                    )
-                    .order_by(
-                        Course.course_code,
-                        OfferingComponent.component_code,
-                        ClassSection.section_code,
-                        ClassSection.class_section_id,
-                    )
-                )
-                for _cc, course_code, section_id in (
-                    await session.execute(stmt_eligible_sections)
-                ).all():
-                    if course_code in seen_course_codes:
-                        continue
-                    seen_course_codes.add(course_code)
-                    desired_sections.append((course_code, section_id))
-
-            stmt_existing = (
-                select(Timetable)
-                .where(
-                    Timetable.user_id == user.user_id,
-                    Timetable.academic_period_id
-                    == active_period.academic_period_id,
-                )
-                .order_by(Timetable.is_active.desc())
-            )
-            existing = (await session.execute(stmt_existing)).scalars().all()
-            active_timetables = [t for t in existing if t.is_active]
-
-            if not desired_sections:
-                if active_timetables:
-                    for timetable in active_timetables:
-                        timetable.is_active = False
-                    await session.flush()
-                    timetables_reconciled += 1
-                continue
-
-            desired_ids = {section_id for _, section_id in desired_sections}
-            timetable = (
-                active_timetables[0]
-                if active_timetables
-                else (existing[0] if existing else None)
-            )
-            if timetable is not None and timetable.is_active:
-                stmt_current = select(TimetableItem.class_section_id).where(
-                    TimetableItem.timetable_id == timetable.timetable_id
-                )
-                current_ids = set((await session.execute(stmt_current)).scalars().all())
-                if current_ids == desired_ids:
-                    continue
-
-            if timetable is None:
-                timetable = Timetable(
-                    user_id=user.user_id,
-                    student_curriculum_assignment_id=(
-                        plan.student_curriculum_assignment_id
-                    ),
-                    academic_period_id=active_period.academic_period_id,
-                    timetable_name="Jadwal Utama",
-                    is_active=False,
-                )
-                session.add(timetable)
-            else:
-                for active in active_timetables:
-                    active.is_active = False
-                if (
-                    timetable.student_curriculum_assignment_id
-                    != plan.student_curriculum_assignment_id
-                ):
-                    timetable.student_curriculum_assignment_id = (
-                        plan.student_curriculum_assignment_id
-                    )
-            # Trigger menolak perubahan item pada timetable aktif.
-            await session.flush()
-
-            await session.execute(
-                delete(TimetableItem).where(
-                    TimetableItem.timetable_id == timetable.timetable_id
-                )
-            )
-            await session.flush()
-            for _course_code, section_id in desired_sections:
-                session.add(
-                    TimetableItem(
-                        timetable_id=timetable.timetable_id,
-                        class_section_id=section_id,
-                    )
-                )
-            await session.flush()
-            timetable.is_active = True
-            await session.flush()
-            timetables_reconciled += 1
         print(
-            f"  [OK] Demo timetables reconciled from active degree plans "
-            f"({timetables_reconciled} updated)"
+            "  [OK] Student timetables left empty; schedules are activated "
+            "from Schedule Builder"
         )
 
         print("\n[SEED 7/8] Checking and seeding Active Polling Period & Votes Peminatan...")
@@ -1894,7 +1748,12 @@ async def seed_data():
         )
         if (target_semester % 2 == 1) != (target_parity == "odd"):
             target_semester += 1
-        voter_semester = target_semester - 1
+        voter_admission_year = today.year - 2
+        voter_semester = derive_current_semester(
+            voter_admission_year,
+            active_period.academic_year_start,
+            active_period.term,
+        )
         max_votes = max(1, int(polling_period.max_votes_per_student or 3))
 
         await refresh_from_db(session)
@@ -1936,7 +1795,7 @@ async def seed_data():
                         user_id=vu.user_id,
                         study_program_id=prodi.study_program_id,
                         student_number=f"VOTER{i:04d}",
-                        admission_year=today.year - 2,
+                        admission_year=voter_admission_year,
                         current_semester=voter_semester,
                     )
                 )
@@ -1948,7 +1807,7 @@ async def seed_data():
                             user_id=vu.user_id,
                             study_program_id=prodi.study_program_id,
                             student_number=f"VOTER{i:04d}",
-                            admission_year=today.year - 2,
+                            admission_year=voter_admission_year,
                             current_semester=voter_semester,
                         )
                     )

@@ -64,6 +64,7 @@ def normalize_plan_payload(raw_payload: dict, profile: StudentProfile) -> Degree
                         name=c.get("name") or "Mata Kuliah Rekomendasi",
                         credits=int(c.get("credits") or 3),
                         semester=sem_int,
+                        semester_fixed=bool(c.get("semester_fixed", True)),
                         type=c_type if c_type in ["Wajib", "Pilihan"] else "Pilihan",
                         parity=c_parity if c_parity in ["odd", "even"] else ("odd" if sem_int % 2 == 1 else "even"),
                         desc=c.get("desc") or "",

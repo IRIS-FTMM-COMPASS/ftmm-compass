@@ -11,7 +11,7 @@ test.describe("Kredensial", () => {
       identifier: ACCOUNTS.admin.identifier,
       password: "kata-sandi-salah",
     })
-    await page.getByRole("button", { name: "Masuk ke Dashboard" }).click()
+    await page.getByRole("button", { name: "Masuk", exact: true }).click()
 
     await expect(
       page.getByText("NIM/Email atau kata sandi tidak valid"),
@@ -37,7 +37,7 @@ test.describe("Sesi mahasiswa", () => {
       page.getByRole("heading", { name: "Selamat Datang" }),
     ).toBeVisible()
     await expect(
-      page.getByRole("button", { name: "Masuk ke Dashboard" }),
+      page.getByRole("button", { name: "Masuk", exact: true }),
     ).toBeVisible()
   })
 })
@@ -46,8 +46,15 @@ test.describe("Rute terlindungi", () => {
   test.use({ storageState: STORAGE_STATE.student })
 
   test("rute khusus admin dialihkan untuk mahasiswa", async ({ page }) => {
-    await page.goto("/admin-accounts")
-    await page.waitForURL("**/dashboard")
+    for (const path of [
+      "/admin-accounts",
+      "/admin-courses",
+      "/admin-lecturers",
+      "/admin-rooms",
+    ]) {
+      await page.goto(path)
+      await page.waitForURL("**/dashboard")
+    }
     await expect(
       page.getByRole("heading", { name: "Manajemen Akun" }),
     ).toHaveCount(0)

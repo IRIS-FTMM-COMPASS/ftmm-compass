@@ -457,17 +457,16 @@ def test_assignment_upsert_is_idempotent_and_keeps_one_active_row(
     client.portal.call(assert_single_active_and_reject_duplicate)
 
 
-def test_assignment_scope_uses_authenticated_program(client, db_session, admin_headers):
+def test_assignment_is_admin_only(client, db_session, admin_headers):
     case = _assignment_case(client, db_session)
     payload = _assignment_payload(case)
     own_pj = _login_headers(client, case["own_pj_email"], "PjProdi2026!")
     other_pj = _login_headers(client, case["other_pj_email"], "PjProdi2026!")
 
-    own = client.put(_assignment_url(case), json=payload, headers=own_pj)
-    assert own.status_code == 200, own.text
-    denied = client.put(_assignment_url(case), json=payload, headers=other_pj)
-    assert denied.status_code == 403, denied.text
-    assert denied.json()["error"]["code"] == "forbidden"
+    for headers in (own_pj, other_pj):
+        assert client.get(_assignment_url(case), headers=headers).status_code == 403
+        denied = client.put(_assignment_url(case), json=payload, headers=headers)
+        assert denied.status_code == 403, denied.text
     assert client.put(_assignment_url(case), json=payload, headers=admin_headers).status_code == 200
 
 
@@ -478,13 +477,18 @@ def test_assignment_rejects_ambiguous_cross_program_context(
     _add_cross_program_eligibility(client, db_session, case)
     payload = _assignment_payload(case)
 
-    for headers in (admin_headers, pj_headers):
+    for response in (
+        client.get(_assignment_url(case), headers=admin_headers),
+        client.put(_assignment_url(case), json=payload, headers=admin_headers),
+    ):
+        assert response.status_code == 409, response.text
+        assert response.json()["error"]["code"] == "curriculum_context_required"
+    for headers in (pj_headers,):
         for response in (
             client.get(_assignment_url(case), headers=headers),
             client.put(_assignment_url(case), json=payload, headers=headers),
         ):
-            assert response.status_code == 409, response.text
-            assert response.json()["error"]["code"] == "curriculum_context_required"
+            assert response.status_code == 403, response.text
 
 
 def test_assignment_does_not_modify_class_schedule(client, db_session, admin_headers):
@@ -526,6 +530,15 @@ def test_period_settings_scope_uniqueness_and_monotonic_revision(client, db_sess
     case = _assignment_case(client, db_session, with_schedule=False)
 
     async def setup_and_check():
+        from sqlalchemy import delete
+
+        await db_session.execute(
+            delete(SchedulePeriodSettings).where(
+                SchedulePeriodSettings.academic_period_id
+                == periods["active_id"]
+            )
+        )
+        await db_session.flush()
         global_settings = SchedulePeriodSettings(
             academic_period_id=periods["active_id"],
             study_program_id=None,

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 import {
+  courseSemesterLabel,
   getProdiAbbreviation,
+  isCourseLocked,
+  isCourseOpenThisSemester,
+  isSemesterFlexible,
   normalizeCourse,
   normalizeCourseType,
   normalizeProgramName,
@@ -23,6 +27,27 @@ describe("normalizeCourse", () => {
     expect(course.prodiAbbr).toBe("TSD")
     expect(course.type).toBe("Pilihan")
     expect(course.parity).toBe("odd")
+  })
+
+  it("keeps free-semester electives unlocked in both terms", () => {
+    const course = normalizeCourse({
+      code: "TIK303",
+      name: "Big Data Analysis",
+      credits: 3,
+      semester: 1,
+      semester_fixed: false,
+      type: "Pilihan",
+      parity: "odd",
+      program: "Teknik Elektro",
+    })
+
+    expect(isSemesterFlexible(course)).toBe(true)
+    expect(courseSemesterLabel(course)).toBe("Semester fleksibel")
+    expect(isCourseLocked(course, "genap")).toEqual({
+      locked: false,
+      reason: null,
+    })
+    expect(isCourseOpenThisSemester(course, "genap", 0, 0)).toBe(true)
   })
 
   it("suffixes duplicate ids instead of overwriting", () => {

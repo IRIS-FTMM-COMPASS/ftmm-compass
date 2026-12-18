@@ -29,6 +29,8 @@ export interface Course {
   name: string
   credits: number
   semester: number
+  /** False for elective courses without a fixed recommended semester or parity. */
+  semester_fixed?: boolean
   type: "Wajib" | "Pilihan"
   desc: string
   parity: "odd" | "even"

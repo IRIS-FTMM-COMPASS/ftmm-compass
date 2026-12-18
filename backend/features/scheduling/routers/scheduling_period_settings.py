@@ -121,17 +121,42 @@ async def put_period_settings(
         program = await _resolve_study_program(db, scope)
         if isinstance(program, JSONResponse):
             return program
+    updates = {
+        field: getattr(payload, field)
+        for field in (
+            "preference_deadline",
+            "course_management_deadline",
+            "pjmk_deadline",
+        )
+        if field in payload.model_fields_set
+    }
+    if scope is not None and (
+        "course_management_deadline" in updates or "pjmk_deadline" in updates
+    ):
+        return _failure(
+            ServiceError(
+                status.HTTP_422_UNPROCESSABLE_CONTENT
+                if hasattr(status, "HTTP_422_UNPROCESSABLE_CONTENT")
+                else 422,
+                "global_deadline_only",
+                "Batas Kelola MK dan PJMK hanya dapat diatur untuk cakupan global.",
+            )
+        )
+    if not updates:
+        return PeriodSettingsResponse.model_validate(
+            await get_settings(db, period.academic_period_id, scope, program)
+        )
     result = await put_settings(
         db,
         period.academic_period_id,
         scope,
         program,
-        payload.preference_deadline,
+        updates,
     )
     if isinstance(result, ServiceError):
         return _failure(result)
-    if payload.preference_deadline is not None:
-        deadline = payload.preference_deadline
+    if updates.get("preference_deadline") is not None:
+        deadline = updates["preference_deadline"]
         label = period_label(period)
         message = (
             f"Silahkan mengisi preferensi jadwal untuk periode akademik "

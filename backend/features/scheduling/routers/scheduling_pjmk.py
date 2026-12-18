@@ -1,6 +1,6 @@
 """Rencana pertemuan M1-M16 kelas yang diampu PJMK."""
 
-from datetime import time
+from datetime import datetime, time, timezone
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
@@ -27,7 +27,23 @@ from models import (
 )
 from sqlalchemy.orm import selectinload
 
+from ..services.period_settings import global_settings
+
 router = APIRouter()
+
+
+async def _pjmk_deadline(db: AsyncSession, period: AcademicPeriod):
+    settings = await global_settings(db, period.academic_period_id)
+    return settings.pjmk_deadline if settings is not None else None
+
+
+def _deadline_passed(deadline) -> bool:
+    if deadline is None:
+        return False
+    value = deadline
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return datetime.now(timezone.utc) > value.astimezone(timezone.utc)
 
 DAY_NAMES = ("Senin", "Selasa", "Rabu", "Kamis", "Jumat")
 FIXED_MATERIALS = {8: "UTS", 16: "UAS"}
@@ -270,6 +286,7 @@ async def _detail_payload(
         "credits": course_row.credits_total,
         "semester": course_row.recommended_semester,
         "academic_period_id": str(period.academic_period_id),
+        "pjmk_deadline": await _pjmk_deadline(db, period),
         "classes": list(classes.values()),
         "instructors": [
             {
@@ -352,6 +369,13 @@ async def save_my_pjmk_meetings(
     authorization = await _authorize_pjmk(db, current_user, course_id, period)
     if isinstance(authorization, JSONResponse):
         return authorization
+    deadline = await _pjmk_deadline(db, period)
+    if _deadline_passed(deadline):
+        return _failure(
+            status.HTTP_409_CONFLICT,
+            "deadline_passed",
+            "Batas waktu pengisian PJMK sudah lewat.",
+        )
 
     detail = await _detail_payload(db, course_id, period)
     if not detail:

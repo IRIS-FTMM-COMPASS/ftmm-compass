@@ -388,9 +388,6 @@ export default function TimetableGrid({
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-mono text-[11px] font-bold opacity-80">
-                            {item.code}
-                          </span>
                           {item.sectionCode && (
                             <SectionLabel>{item.sectionCode}</SectionLabel>
                           )}
@@ -649,19 +646,8 @@ export default function TimetableGrid({
                               <AlertTriangle className="w-3.5 h-3.5" />
                             </div>
                           )}
-                          <div className="flex items-center gap-1">
-                            <span
-                              className={cn(
-                                "font-mono font-bold opacity-80",
-
-                                compact
-                                  ? "text-[9px]"
-                                  : "text-[10px] lg:text-xs",
-                              )}
-                            >
-                              {item.code}
-                            </span>
-                            {item.sectionCode && (
+                          {item.sectionCode && (
+                            <div className="flex items-center gap-1">
                               <SectionLabel
                                 className={
                                   compact ? "px-1 text-[8px]" : "text-[9px]"
@@ -669,8 +655,8 @@ export default function TimetableGrid({
                               >
                                 {item.sectionCode}
                               </SectionLabel>
-                            )}
-                          </div>
+                            </div>
+                          )}
                           <span
                             className={cn(
                               "font-medium leading-tight mt-0.5 line-clamp-2",

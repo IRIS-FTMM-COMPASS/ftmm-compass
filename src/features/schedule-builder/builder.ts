@@ -12,6 +12,7 @@ export interface BuilderCartItem {
   name: string
   credits: number
   semester: number
+  semester_fixed?: boolean
   type: Course["type"]
   colorIndex: number
   enabled: boolean
@@ -62,6 +63,8 @@ export function cartItemFromCourse(
 
     semester: course.semester,
 
+    semester_fixed: course.semester_fixed,
+
     type: course.type,
 
     colorIndex,
@@ -74,18 +77,20 @@ export function cartItemFromCourse(
 
 export function activeCartParity(
   items: BuilderCartItem[],
-): ReturnType<typeof parityOfSemester> | null {
-  const enabled = items.find((item) => item.enabled)
+): "odd" | "even" | null {
+  const enabled = items.find(
+    (item) => item.enabled && item.semester_fixed !== false,
+  )
   return enabled ? parityOfSemester(enabled.semester) : null
 }
 
 export function normalizeParityEnabled(
   items: BuilderCartItem[],
 ): BuilderCartItem[] {
-  let active: ReturnType<typeof parityOfSemester> | null = null
+  let active: "odd" | "even" | null = null
   let changed = false
   const next = items.map((item) => {
-    if (!item.enabled) return item
+    if (!item.enabled || item.semester_fixed === false) return item
     const parity = parityOfSemester(item.semester)
     if (active !== null && active !== parity) {
       changed = true
@@ -125,6 +130,33 @@ export function resolveSectionId(
   }
 
   return sections[0]?.sectionId ?? null
+}
+
+export interface ActiveTimetableSelection {
+  course_code: string
+  section_id: string
+}
+
+export function buildActiveTimetableSelections(
+  items: BuilderCartItem[],
+  sectionsByCode: Record<string, ClassSection[]>,
+): {
+  selections: ActiveTimetableSelection[]
+  unresolvedCodes: string[]
+} {
+  const selections: ActiveTimetableSelection[] = []
+  const unresolvedCodes: string[] = []
+  items
+    .filter((item) => item.enabled)
+    .forEach((item) => {
+      const sectionId = resolveSectionId(item, sectionsByCode[item.code] ?? [])
+      if (!sectionId) {
+        unresolvedCodes.push(item.code)
+        return
+      }
+      selections.push({ course_code: item.code, section_id: sectionId })
+    })
+  return { selections, unresolvedCodes }
 }
 
 export interface BuilderScheduleResult {
@@ -220,6 +252,8 @@ function isCartItem(value: unknown): value is StoredCartItem {
     typeof item.name === "string" &&
     typeof item.credits === "number" &&
     typeof item.semester === "number" &&
+    (item.semester_fixed === undefined ||
+      typeof item.semester_fixed === "boolean") &&
     (item.type === undefined ||
       item.type === "Wajib" ||
       item.type === "Pilihan") &&
@@ -269,6 +303,7 @@ export interface BuilderDraft {
 
 export interface BuilderWorkspace {
   activeDraftId: string
+  activatedDraftId: string | null
   drafts: BuilderDraft[]
 }
 
@@ -341,7 +376,12 @@ export function loadBuilderWorkspace(userId: string): BuilderWorkspace {
         )
           ? (parsed.activeDraftId as string)
           : drafts[0].id
-        return { activeDraftId, drafts }
+        const activatedDraftId = drafts.some(
+          (draft) => draft.id === parsed.activatedDraftId,
+        )
+          ? (parsed.activatedDraftId as string)
+          : null
+        return { activeDraftId, activatedDraftId, drafts }
       }
     }
   } catch {
@@ -350,7 +390,7 @@ export function loadBuilderWorkspace(userId: string): BuilderWorkspace {
 
   const legacy = loadBuilderCart(userId)
   const draft = createBuilderDraft("Jadwal Semester 1", legacy)
-  return { activeDraftId: draft.id, drafts: [draft] }
+  return { activeDraftId: draft.id, activatedDraftId: null, drafts: [draft] }
 }
 
 export function saveBuilderWorkspace(

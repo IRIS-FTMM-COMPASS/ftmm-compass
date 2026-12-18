@@ -27,6 +27,7 @@ const toPlaced = (record: CourseRecordDto): PlacedCourse => ({
   name: record.name,
   credits: record.credits,
   semester: record.semester,
+  semester_fixed: record.semester_fixed,
   type: record.type,
   parity: record.parity,
   desc: record.desc,
@@ -46,7 +47,7 @@ function groupBySemester(
 }
 
 export function useCourseRecords(): CourseRecordsReturn {
-  const { isLoggedIn } = useSession()
+  const { user, isLoggedIn } = useSession()
   const [records, setRecords] = useState<CourseRecordDto[]>([])
   const [isLoading, setIsLoading] = useState(true)
   const [isMutating, setIsMutating] = useState(false)
@@ -67,7 +68,7 @@ export function useCourseRecords(): CourseRecordsReturn {
   }, [])
 
   useEffect(() => {
-    if (!isLoggedIn) {
+    if (!isLoggedIn || user?.role !== "student") {
       loadedRef.current = false
       setRecords([])
       setIsLoading(false)
@@ -76,7 +77,7 @@ export function useCourseRecords(): CourseRecordsReturn {
     if (loadedRef.current) return
     loadedRef.current = true
     void load()
-  }, [isLoggedIn, load])
+  }, [isLoggedIn, load, user?.role])
 
   const markPassed = useCallback(
     async (code: string, grade: string) => {
