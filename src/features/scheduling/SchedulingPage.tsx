@@ -455,6 +455,9 @@ export default function SchedulingPage({
                 selectedProgramId={selectedProgramId || null}
                 mineOnly={model.isOrdinaryLecturer && classScope === "mine"}
                 assignedLecturerId={user?.user_id ?? null}
+                highlightProgramId={
+                  model.isOrdinaryLecturer ? model.lecturerStudyProgramId : null
+                }
                 canEditClass={model.canEditClass}
                 onEditClass={actions.openEdit}
               />

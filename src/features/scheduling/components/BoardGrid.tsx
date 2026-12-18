@@ -370,7 +370,12 @@ export default function BoardGrid({
                               title={`${item.course_code}, ${item.course_name}, ${programNamesFor(item)}`}
                               className="block h-full w-full rounded-sm px-1 py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
                             >
-                              <span className="block text-[11px] font-semibold leading-tight text-navy">
+                              <span
+                                className={cn(
+                                  "block text-[11px] font-semibold leading-tight",
+                                  isHighlighted ? "text-navy" : "text-gray-600",
+                                )}
+                              >
                                 {item.course_name} {item.section_code}
                               </span>
                               {extra > 0 && (
