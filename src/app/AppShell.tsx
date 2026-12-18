@@ -33,7 +33,9 @@ import {
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import ErrorBoundary from "@/app/components/ErrorBoundary"
 import AppNavbar from "@/app/components/AppNavbar"
+import AcademicPhaseBanner from "@/app/components/AcademicPhaseBanner"
 import { useSession } from "@/features/auth/session"
+import { useAcademicPeriod } from "@/shared/academic-period/academic"
 import { isAdmin, isLecturer } from "@/features/auth/access"
 import { useCatalog } from "@/features/catalog/catalog"
 import { usePlanner } from "@/features/degree-planner/state/planner"
@@ -117,6 +119,7 @@ function PageLoading() {
 
 export default function AppShell() {
   const { user, isLoggedIn, login, logout, canAccess } = useSession()
+  const { period: academicPeriod } = useAcademicPeriod()
 
   const defaultPage = defaultPageForRole(user?.role)
 
@@ -561,6 +564,18 @@ export default function AppShell() {
         user={user}
         onNavigate={handleAnchorNavigate}
         onLogoutRequest={() => setIsLogoutModalOpen(true)}
+      />
+
+      <AcademicPhaseBanner
+        isPreKrs={academicPeriod?.is_pre_krs === true}
+        manageHref={
+          isAdmin(user) ? pageUrlWithContext("academic-period") : undefined
+        }
+        onManagePeriod={
+          isAdmin(user)
+            ? (event) => handleAnchorNavigate(event, "academic-period")
+            : undefined
+        }
       />
 
       <main className="flex flex-1 flex-col overflow-hidden relative">

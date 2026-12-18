@@ -15,6 +15,7 @@ import { cn } from "@/shared/utils"
 interface CourseFilterBarProps {
   filters: CourseFiltersReturn
   currentUser: AuthUser | null
+  isPreKrs?: boolean
   onCreateCourse: () => void
 }
 
@@ -23,6 +24,7 @@ export default function CourseFilterBar({
 
   currentUser,
 
+  isPreKrs = false,
   onCreateCourse,
 }: CourseFilterBarProps) {
   const {
@@ -282,6 +284,12 @@ export default function CourseFilterBar({
                 <option value="closed">Ditutup Semester Ini</option>
               </select>
             </div>
+
+            {isPreKrs && (
+              <span className="inline-flex items-center rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-medium leading-4 text-navy">
+                Status kelas: semester berikutnya
+              </span>
+            )}
 
             {hasActiveFilters && (
               <button
