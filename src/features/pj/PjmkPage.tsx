@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { AlertTriangle, RefreshCw } from "lucide-react"
+import { AlertTriangle, CalendarClock, RefreshCw } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import PjmkMeetingModal from "@/features/pj/components/PjmkMeetingModal"
@@ -8,11 +8,23 @@ import {
   type MyPjmkItem,
 } from "@/features/scheduling/schedulingService"
 
+function formatDeadline(value?: string | null): string {
+  if (!value) return "Belum ditetapkan"
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return "Belum ditetapkan"
+  return new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "long",
+    timeStyle: "short",
+  }).format(date)
+}
+
 export default function PjmkPage() {
   const [state, setState] = useState<
     "loading" | "error" | "assigned" | "not-pjmk"
   >("loading")
   const [items, setItems] = useState<MyPjmkItem[]>([])
+  const [deadline, setDeadline] = useState<string | null>(null)
+  const [deadlinePassed, setDeadlinePassed] = useState(false)
   const [selected, setSelected] = useState<MyPjmkItem | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [reloadKey, setReloadKey] = useState(0)
@@ -26,6 +38,8 @@ export default function PjmkPage() {
       .then((response) => {
         if (!active) return
         setItems(response.data)
+        setDeadline(response.meta?.pjmk_deadline ?? null)
+        setDeadlinePassed(Boolean(response.meta?.deadline_passed))
         setState(response.data.length > 0 ? "assigned" : "not-pjmk")
       })
       .catch((cause) => {
@@ -40,6 +54,37 @@ export default function PjmkPage() {
 
   return (
     <section aria-label="PJMK" className="space-y-6">
+      {state === "assigned" && (
+        <div
+          className={
+            deadlinePassed
+              ? "flex items-start gap-3 rounded-xl border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-navy"
+              : "flex items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm text-navy"
+          }
+        >
+          {deadlinePassed ? (
+            <AlertTriangle
+              className="mt-0.5 h-5 w-5 shrink-0 text-warning"
+              aria-hidden="true"
+            />
+          ) : (
+            <CalendarClock
+              className="mt-0.5 h-5 w-5 shrink-0 text-navy"
+              aria-hidden="true"
+            />
+          )}
+          <div className="space-y-1">
+            <p className="font-semibold">
+              Batas pengisian PJMK: {formatDeadline(deadline)}
+            </p>
+            <p className="text-xs text-muted">
+              {deadlinePassed
+                ? "Batas sudah lewat. Rencana pertemuan M1-M16 dikunci; hubungi admin bila perlu perubahan."
+                : "Rencana pertemuan M1-M16 dapat diisi hingga batas waktu ini."}
+            </p>
+          </div>
+        </div>
+      )}
       {state === "loading" && (
         <p
           role="status"
@@ -91,6 +136,7 @@ export default function PjmkPage() {
             <button
               key={item.curriculum_course_id}
               type="button"
+              disabled={deadlinePassed}
               onClick={() => setSelected(item)}
               aria-label={`Atur jadwal mengajar ${item.course_code}, ${item.course_name}`}
               className="flex min-h-36 flex-col gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-navy/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"

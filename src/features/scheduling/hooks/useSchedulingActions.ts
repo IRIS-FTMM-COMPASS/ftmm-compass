@@ -28,7 +28,6 @@ export interface ClassEditDraft {
 
 interface UseSchedulingActionsArgs {
   isAdmin: boolean
-  isPjProdi: boolean
   canGenerate: boolean
   generationTargetProgramId?: string
   finalizeBlockers: string[]
@@ -39,7 +38,6 @@ interface UseSchedulingActionsArgs {
 
 export function useSchedulingActions({
   isAdmin,
-  isPjProdi,
   canGenerate,
   generationTargetProgramId,
   finalizeBlockers,
@@ -90,9 +88,8 @@ export function useSchedulingActions({
 
   const runGenerate = async (mode: "regenerate" | "full_reset") => {
     if (!canGenerate || busyAction || !periodId) return
-    if (mode === "full_reset" && !isAdmin) return
+    if (!isAdmin) return
     const targetProgramId = generationTargetProgramId
-    if (mode === "regenerate" && isPjProdi && !targetProgramId) return
     const requestKey =
       generationKeysRef.current[mode] ??
       (generationKeysRef.current[mode] = crypto.randomUUID())
@@ -112,7 +109,7 @@ export function useSchedulingActions({
       setActionNotice(
         mode === "full_reset"
           ? "Reset penuh jadwal selesai."
-          : "Jadwal berhasil dibuat ulang.",
+          : "Jadwal berhasil dibuat ulang oleh sistem.",
       )
       setConfirmAction(null)
       await loadBoard()
@@ -127,7 +124,7 @@ export function useSchedulingActions({
   }
 
   const runFinalize = async () => {
-    if (!isPjProdi || !periodId || busyAction || finalizeBlockers.length > 0) {
+    if (!isAdmin || !periodId || busyAction || finalizeBlockers.length > 0) {
       return
     }
     setBusyAction("finalize")
@@ -138,14 +135,12 @@ export function useSchedulingActions({
       const result = await schedulingService.finalize(periodId)
       setFinalizeResult(result)
       setActionNotice(
-        result.all_final
-          ? "Seluruh jadwal program studi telah final."
-          : "Jadwal program studi telah difinalisasi.",
+        "Jadwal berhasil divalidasi dan dirilis ke dosen dan mahasiswa.",
       )
       await loadBoard()
       window.dispatchEvent(new CustomEvent(SCHEDULING_STATUS_CHANGED_EVENT))
     } catch (cause) {
-      setActionError(apiErrorMessage(cause, "Finalisasi jadwal gagal."))
+      setActionError(apiErrorMessage(cause, "Validasi jadwal gagal."))
     } finally {
       setBusyAction(null)
     }

@@ -40,7 +40,7 @@ export default function AppNavbar({
 
   return (
     <header className="relative z-40 flex-shrink-0 border-b border-border bg-surface">
-      <div className="flex h-16 items-center gap-2 px-4 md:gap-3 md:px-6">
+      <div className="flex min-h-16 flex-wrap items-center gap-2 px-4 py-2 md:gap-3 md:px-6">
         <a
           href={pageUrlWithContext("dashboard")}
           onClick={(event) => onNavigate(event, "dashboard")}
@@ -52,7 +52,7 @@ export default function AppNavbar({
 
         <nav
           aria-label="Navigasi utama"
-          className="mx-auto hidden items-center gap-1 lg:flex"
+          className="mx-auto hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-1 lg:flex"
         >
           {navItems.map((item) => {
             const isActive = visiblePage === item.id
@@ -64,7 +64,7 @@ export default function AppNavbar({
                 onClick={(event) => onNavigate(event, item.id as Page)}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-semibold transition-colors",
+                  "inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold transition-colors",
 
                   isActive
                     ? "bg-blue-50 text-blue-800"
@@ -77,7 +77,7 @@ export default function AppNavbar({
           })}
         </nav>
 
-        <div className="ml-auto flex items-center gap-2 md:gap-3 lg:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3 lg:ml-0">
           <NotificationDropdown currentUser={user} />
 
           <a

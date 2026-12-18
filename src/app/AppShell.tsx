@@ -2,6 +2,7 @@ import {
   BookOpen,
   CalendarDays,
   CalendarClock,
+  CalendarRange,
   ClipboardList,
   LayoutDashboard,
   Map,
@@ -87,6 +88,9 @@ const Profile = lazy(() => import("@/features/profile/ProfilePage"))
 const Login = lazy(() => import("@/features/auth/LoginPage"))
 const AdminAccountsPage = lazy(
   () => import("@/features/admin/AdminAccountsPage"),
+)
+const AcademicPeriodPage = lazy(
+  () => import("@/features/admin/AcademicPeriodPage"),
 )
 
 function PageLoading() {
@@ -382,6 +386,7 @@ export default function AppShell() {
   }
 
   const canManageSchedule = canAccess("teaching-team")
+  const canManageCourses = canAccess("course-management")
 
   const panelParams = new URLSearchParams(window.location.search)
 
@@ -413,7 +418,7 @@ export default function AppShell() {
           label: pageTitle("dashboard", user?.role),
           icon: LayoutDashboard,
         },
-        ...(canManageSchedule
+        ...(canManageCourses
           ? [
               {
                 id: "demand-recap",
@@ -464,6 +469,12 @@ export default function AppShell() {
           id: "course-management",
           label: pageTitle("course-management", user?.role),
           icon: BookOpen,
+        },
+
+        {
+          id: "academic-period",
+          label: pageTitle("academic-period", user?.role),
+          icon: CalendarRange,
         },
 
         {
@@ -543,7 +554,12 @@ export default function AppShell() {
         icon: MessageSquare,
       },
     ] as const
-  }, [user?.role, user?.is_program_coordinator, canManageSchedule])
+  }, [
+    user?.role,
+    user?.is_program_coordinator,
+    canManageSchedule,
+    canManageCourses,
+  ])
 
   if (!isLoggedIn) {
     return (
@@ -630,6 +646,7 @@ export default function AppShell() {
                     }
                   />
                 )}
+                {visiblePage === "academic-period" && <AcademicPeriodPage />}
                 {visiblePage === "demand-recap" && <DemandRecapPage />}
                 {visiblePage === "course-management" && (
                   <CourseManagementPage />

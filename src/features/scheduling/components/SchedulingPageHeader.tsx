@@ -7,7 +7,7 @@ export const SCHEDULING_TABS = [
 
   { id: "rooms", label: "Ruangan" },
 
-  { id: "deadlines", label: "Deadline Preferensi" },
+  { id: "pdb", label: "Jadwal PDB" },
 ] as const
 
 export type SchedulingTabId = (typeof SCHEDULING_TABS)[number]["id"]
@@ -19,7 +19,6 @@ interface SchedulingPageHeaderProps {
   statusLabel: string
   isCurrentScopeFinal: boolean
   isAdmin: boolean
-  isPjProdi: boolean
   activeTab: SchedulingTabId
   onSelectTab: (tab: SchedulingTabId) => void
   onReload: () => void
@@ -38,8 +37,6 @@ export default function SchedulingPageHeader({
 
   isAdmin,
 
-  isPjProdi,
-
   activeTab,
 
   onSelectTab,
@@ -53,7 +50,7 @@ export default function SchedulingPageHeader({
 
     if (tab.id === "rooms") return isAdmin
 
-    if (tab.id === "deadlines") return isAdmin || isPjProdi
+    if (tab.id === "pdb") return isAdmin
 
     return true
   })

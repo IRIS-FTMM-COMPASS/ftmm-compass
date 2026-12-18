@@ -230,7 +230,7 @@ export default function SchedulingControls({
                 Reset &amp; generate ulang
               </button>
             )}
-            {isPjProdi && !isCurrentScopeFinal && (
+            {isAdmin && !isPeriodFinal && (
               <>
                 <button
                   type="button"
@@ -242,15 +242,15 @@ export default function SchedulingControls({
                   }
                   className="inline-flex min-h-9 items-center rounded-full bg-teal-500 px-4 text-xs font-semibold text-navy-dark transition-colors hover:bg-cyan-600 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
                 >
-                  Finalisasi jadwal
+                  Validasi &amp; rilis jadwal
                 </button>
                 <p
                   role="status"
                   className="w-full text-xs text-muted sm:w-auto"
                 >
                   {finalizeBlockers.length > 0
-                    ? `Finalisasi diblokir: ${finalizeBlockers.join(", ")}.`
-                    : "Siap difinalisasi. Tidak ada blocker pada cakupan prodi ini."}
+                    ? `Validasi diblokir: ${finalizeBlockers.join(", ")}.`
+                    : "Siap divalidasi. Jadwal akan dirilis ke dosen dan mahasiswa setelah validasi admin."}
                 </p>
               </>
             )}
@@ -266,8 +266,8 @@ export default function SchedulingControls({
             )}
             {isCurrentScopeFinal && !isAdmin && (
               <p className="text-xs text-muted">
-                Jadwal sudah final. Perubahan memerlukan pembukaan kunci oleh
-                admin.
+                Jadwal sudah divalidasi admin dan dirilis. Perubahan memerlukan
+                pembukaan kunci oleh admin.
               </p>
             )}
           </div>

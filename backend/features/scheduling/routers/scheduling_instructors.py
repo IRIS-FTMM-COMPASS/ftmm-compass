@@ -34,6 +34,7 @@ from ..schemas import (
     InstructorReferenceUpdateRequest,
 )
 from ..services import instructor_catalog, instructor_references
+from ..services.period_settings import global_settings
 from ..services.errors import ServiceError
 from ._common import service_error_response as _failure
 
@@ -79,7 +80,15 @@ async def list_my_pjmk(
         )
     ).scalars().first()
     if period is None:
-        return {"data": [], "meta": {"total": 0, "academic_period_id": None}}
+        return {
+            "data": [],
+            "meta": {
+                "total": 0,
+                "academic_period_id": None,
+                "pjmk_deadline": None,
+                "deadline_passed": False,
+            },
+        }
     rows = (
         await db.execute(
             select(
@@ -117,9 +126,24 @@ async def list_my_pjmk(
         }
         for row in rows
     ]
+    settings = await global_settings(db, period.academic_period_id)
+    deadline = settings.pjmk_deadline if settings is not None else None
+    deadline_passed = False
+    if deadline is not None:
+        from datetime import datetime, timezone
+
+        value = deadline
+        if value.tzinfo is None:
+            value = value.replace(tzinfo=timezone.utc)
+        deadline_passed = datetime.now(timezone.utc) > value.astimezone(timezone.utc)
     return {
         "data": data,
-        "meta": {"total": len(data), "academic_period_id": str(period.academic_period_id)},
+        "meta": {
+            "total": len(data),
+            "academic_period_id": str(period.academic_period_id),
+            "pjmk_deadline": deadline,
+            "deadline_passed": deadline_passed,
+        },
     }
 
 

@@ -589,6 +589,14 @@ def test_koreksi_profil_program_angkatan_mengarsipkan_rencana_dan_menonaktifkan_
     new_year = 2024
     _ensure_active_curriculum(client, db_session, target["id"], new_year)
 
+    _run_sql(
+        client,
+        db_session,
+        "INSERT INTO schedule_period_locks (academic_period_id, krs_open) "
+        "SELECT academic_period_id, true FROM academic_periods "
+        "WHERE is_active = true "
+        "ON CONFLICT (academic_period_id) DO UPDATE SET krs_open = true",
+    )
     before = client.get(f"{V1}/dashboard/me", headers=student_headers)
     assert before.status_code == 200
     assert before.json()["schedule"], "seed mahasiswa harus punya jadwal aktif"

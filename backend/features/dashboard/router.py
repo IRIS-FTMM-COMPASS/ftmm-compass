@@ -44,7 +44,7 @@ from models import (
     User,
 )
 from schemas import AdminDashboardStats, StudentDashboardStats
-from scheduling_common import current_period_id, status_label
+from scheduling_common import current_period_id, is_period_released, status_label
 
 
 class DashboardScheduleItem(BaseModel):
@@ -308,23 +308,28 @@ async def _lecturer_dashboard(
     if not rows:
         return empty
 
+    released = await is_period_released(db, period_id)
     schedule_rows = (
-        await db.execute(
-            select(ClassSchedule, Room)
-            .outerjoin(Room, Room.room_id == ClassSchedule.room_id)
-            .join(
-                ClassInstructorAssignment,
-                ClassInstructorAssignment.class_section_id
-                == ClassSchedule.class_section_id,
+        (
+            await db.execute(
+                select(ClassSchedule, Room)
+                .outerjoin(Room, Room.room_id == ClassSchedule.room_id)
+                .join(
+                    ClassInstructorAssignment,
+                    ClassInstructorAssignment.class_section_id
+                    == ClassSchedule.class_section_id,
+                )
+                .where(
+                    ClassInstructorAssignment.user_id == user.user_id,
+                    ClassInstructorAssignment.academic_period_id == period_id,
+                    ClassInstructorAssignment.is_active.is_(True),
+                )
+                .order_by(ClassSchedule.day_of_week, ClassSchedule.start_time)
             )
-            .where(
-                ClassInstructorAssignment.user_id == user.user_id,
-                ClassInstructorAssignment.academic_period_id == period_id,
-                ClassInstructorAssignment.is_active.is_(True),
-            )
-            .order_by(ClassSchedule.day_of_week, ClassSchedule.start_time)
-        )
-    ).all()
+        ).all()
+        if released
+        else []
+    )
     schedules_by_class: dict[UUID, list[tuple[ClassSchedule, Room | None]]] = {}
     for schedule, room in schedule_rows:
         schedules_by_class.setdefault(schedule.class_section_id, []).append(
@@ -363,7 +368,8 @@ async def _lecturer_dashboard(
         }
         schedule_state = (
             "final"
-            if class_program_ids
+            if released
+            and class_program_ids
             and all(
                 states.get(program_id) == "final"
                 for program_id in class_program_ids
@@ -443,7 +449,8 @@ async def _lecturer_dashboard(
         schedule=schedule,
         schedule_status=status_label(
             "final"
-            if states
+            if released
+            and states
             and all(states.get(program_id) == "final" for program_id in program_ids)
             else "draft"
         ),
@@ -459,6 +466,15 @@ async def _lecturer_dashboard(
 
 
 async def _student_schedule(db: AsyncSession, user_id) -> list[DashboardScheduleItem]:
+    active_id = (
+        await db.execute(
+            select(AcademicPeriod.academic_period_id).where(
+                AcademicPeriod.is_active.is_(True)
+            )
+        )
+    ).scalars().first()
+    if active_id is None or not await is_period_released(db, active_id):
+        return []
     active_period_id = select(AcademicPeriod.academic_period_id).where(
         AcademicPeriod.is_active.is_(True)
     ).scalar_subquery()

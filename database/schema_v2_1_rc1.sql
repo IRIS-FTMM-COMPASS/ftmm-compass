@@ -33,7 +33,7 @@ CREATE TABLE users (
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
     CONSTRAINT users_role_check
-        CHECK (role IN ('student', 'lecturer', 'faculty_staff', 'admin')),
+        CHECK (role IN ('student', 'lecturer', 'admin')),
     CONSTRAINT users_email_not_blank_check CHECK (btrim(email) <> ''),
     CONSTRAINT users_name_not_blank_check CHECK (btrim(full_name) <> '')
 );
@@ -958,8 +958,8 @@ BEGIN
     v_actor_id := v_actor_text::uuid;
     SELECT role, is_active INTO v_role, v_active FROM users WHERE user_id = v_actor_id;
 
-    IF v_role IS NULL OR NOT v_active OR v_role NOT IN ('lecturer','faculty_staff','admin') THEN
-        RAISE EXCEPTION '% must reference an active lecturer/faculty_staff/admin user', TG_ARGV[0];
+    IF v_role IS NULL OR NOT v_active OR v_role NOT IN ('lecturer','admin') THEN
+        RAISE EXCEPTION '% must reference an active lecturer/admin user', TG_ARGV[0];
     END IF;
     RETURN NEW;
 END;
@@ -1123,10 +1123,10 @@ BEGIN
         IF NEW.assigned_by_user_id IS NULL OR NOT EXISTS (
             SELECT 1 FROM users u
             WHERE u.user_id = NEW.assigned_by_user_id
-              AND u.role IN ('faculty_staff','admin')
+              AND u.role IN ('admin')
               AND u.is_active
         ) THEN
-            RAISE EXCEPTION 'admin_override requires an active faculty_staff/admin actor';
+            RAISE EXCEPTION 'admin_override requires an active admin actor';
         END IF;
     END IF;
 

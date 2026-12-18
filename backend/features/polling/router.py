@@ -9,6 +9,7 @@ if hasattr(sys.stderr, "reconfigure"):
 from typing import Optional
 import logging
 from datetime import datetime, timezone
+from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import JSONResponse
 from sqlalchemy import select, func, or_
@@ -16,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from schemas import (
     PollingPeriodResponse,
     CreatePollingPeriodRequest,
+    UpdatePollingPeriodRequest,
     ElectiveVoteRequest,
     ElectiveVoteResponse,
     SurveyTextRequest,
@@ -80,12 +82,13 @@ router = APIRouter()
 
 def _active_period_query():
     now = datetime.now(timezone.utc)
+    # Batas pengisian (end_date) bersifat informasi: survei tetap dibuka
+    # sepanjang semester selama status periode masih open.
     return (
         select(ElectivePollingPeriod)
         .where(
             ElectivePollingPeriod.status == "open",
             ElectivePollingPeriod.start_date <= now,
-            ElectivePollingPeriod.end_date >= now,
         )
         .order_by(ElectivePollingPeriod.created_at.desc())
     )
@@ -101,10 +104,8 @@ def _to_polling_period_response(period: ElectivePollingPeriod) -> PollingPeriodR
         target_semester_type=term_val,
         start_date=period.start_date.isoformat(),
         end_date=period.end_date.isoformat(),
-        is_active=(
-            period.status == "open"
-            and period.start_date <= now <= period.end_date
-        ),
+        status=period.status,
+        is_active=(period.status == "open" and period.start_date <= now),
         min_quorum=period.min_quota_threshold,
         max_votes_per_student=period.max_votes_per_student,
         description=period.description or period.title,
@@ -120,6 +121,106 @@ async def get_active_polling_period(db: AsyncSession = Depends(get_db)):
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Tidak ada periode survei mata kuliah pilihan pra-KRS yang sedang aktif.",
         )
+    return _to_polling_period_response(period)
+
+
+@router.get("/admin/polling/periods", response_model=list[PollingPeriodResponse])
+async def list_admin_polling_periods(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Akses ditolak: Hanya role admin yang dapat mengelola periode survei.",
+        )
+    rows = (
+        await db.execute(
+            select(ElectivePollingPeriod).order_by(
+                ElectivePollingPeriod.created_at.desc()
+            )
+        )
+    ).scalars().all()
+    return [_to_polling_period_response(period) for period in rows]
+
+
+@router.patch(
+    "/admin/polling/periods/{polling_period_id}",
+    response_model=PollingPeriodResponse,
+)
+async def update_polling_period(
+    polling_period_id: str,
+    payload: UpdatePollingPeriodRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Akses ditolak: Hanya role admin yang dapat mengubah periode survei.",
+        )
+    try:
+        wanted = UUID(polling_period_id)
+    except (ValueError, TypeError):
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Periode survei mata kuliah pilihan tidak ditemukan.",
+        )
+    period = await db.get(ElectivePollingPeriod, wanted)
+    if period is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Periode survei mata kuliah pilihan tidak ditemukan.",
+        )
+    data = payload.model_dump(exclude_unset=True)
+    start_dt = period.start_date
+    end_dt = period.end_date
+    try:
+        if "start_date" in data and data["start_date"] is not None:
+            start_dt = datetime.fromisoformat(data["start_date"].replace("Z", "+00:00"))
+        if "end_date" in data and data["end_date"] is not None:
+            end_dt = datetime.fromisoformat(data["end_date"].replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Format tanggal tidak valid: {exc}",
+        )
+    if end_dt < start_dt:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="Batas pengisian tidak boleh lebih awal dari tanggal mulai survei.",
+        )
+    previous_status = period.status
+    for field in (
+        "title",
+        "academic_year",
+        "target_term",
+        "target_semester",
+        "status",
+        "min_quota_threshold",
+        "max_votes_per_student",
+        "description",
+    ):
+        if field in data and data[field] is not None:
+            setattr(period, field, data[field])
+    period.start_date = start_dt
+    period.end_date = end_dt
+    await db.flush()
+    await db.refresh(period)
+    if period.status == "open" and previous_status != "open":
+        await notify_role(
+            db,
+            "student",
+            type="info",
+            title=f"Survei mata kuliah pilihan dibuka: {period.title}",
+            message=(
+                f"Periode survei mata kuliah pilihan {period.title} "
+                f"({period.academic_year} {period.target_term}) telah dibuka. "
+                "Silahkan memilih mata kuliah pilihan Anda."
+            ),
+            action_url="/survei",
+        )
+    await db.commit()
     return _to_polling_period_response(period)
 
 

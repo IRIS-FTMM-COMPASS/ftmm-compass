@@ -284,8 +284,8 @@ def test_demand_analytics_authorization(client, student_headers, pj_headers, adm
     assert admin.json()["items"]
 
 
-def test_faculty_staff_is_denied_admin_analytics(client, db_session):
-    headers = _create_user(client, db_session, role="faculty_staff", prodi=None)
+def test_student_is_denied_admin_analytics(client, db_session):
+    headers = _create_user(client, db_session, role="student", prodi="TSD")
     response = client.get("/api/v1/admin/polling/demand-analytics", headers=headers)
     _assert_error(response, 403, "forbidden")
 

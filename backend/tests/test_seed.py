@@ -169,18 +169,22 @@ def test_seed_rooms_match_inventory_floor_plan(client, db_session):
     rooms = _rows(
         client,
         db_session,
-        "SELECT room_code, building, floor, capacity, is_active FROM rooms",
+        "SELECT r.room_code, r.building, r.floor, r.capacity, r.is_active, sp.program_code "
+        "FROM rooms r LEFT JOIN study_programs sp "
+        "ON sp.study_program_id = r.owner_study_program_id",
     )
-    assert len(rooms) == 26
-    assert len({room["room_code"] for room in rooms}) == 26
-    assert all(room["is_active"] for room in rooms)
-    assert all(room["capacity"] == 60 for room in rooms)
-
-    by_code = {room["room_code"]: room for room in rooms}
-    assert "L1" not in by_code
-    for code in ("LAB-TRKB", "LAB-TI"):
-        assert (by_code[code]["building"], by_code[code]["floor"]) == ("NANO", "1")
-    assert (by_code["10.RN"]["building"], by_code["10.RN"]["floor"]) == ("NANI", "10")
+    active = [room for room in rooms if room["is_active"]]
+    assert len(active) == 33
+    assert len({room["room_code"] for room in active}) == 33
+    by_code = {room["room_code"]: room for room in active}
+    assert by_code["GC-6.01"]["capacity"] == 80
+    assert by_code["GC-6.01"]["program_code"] == "TI"
+    assert by_code["GC-6.04"]["program_code"] == "TSD"
+    assert by_code["GC-6.06"]["program_code"] is None
+    assert by_code["GC-7.10a"]["program_code"] == "TI"
+    assert by_code["GC-7.10b"]["program_code"] == "TRKB"
+    assert by_code["GC-8.05"]["capacity"] == 60
+    assert all(room["building"] == "FTMM-Nexus" for room in active)
 
 
 def test_seed_creates_52_active_lecturers_from_curated_roster(client, db_session):

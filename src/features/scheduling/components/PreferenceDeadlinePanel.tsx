@@ -195,7 +195,11 @@ function SummaryRows({ items }: { items: PreferenceSummaryItem[] }) {
   )
 }
 
-export default function PreferenceDeadlinePanel() {
+export default function PreferenceDeadlinePanel({
+  showSummary = true,
+}: {
+  showSummary?: boolean
+} = {}) {
   const { user } = useSession()
 
   const isAdmin = userIsAdmin(user)
@@ -334,7 +338,7 @@ export default function PreferenceDeadlinePanel() {
   }, [canManage, periodId, scopeId, settingsReloadKey])
 
   const loadSummary = useCallback(async () => {
-    if (!canManage || !periodId) return
+    if (!canManage || !showSummary || !periodId) return
 
     const sequence = ++summarySequence.current
 
@@ -361,7 +365,7 @@ export default function PreferenceDeadlinePanel() {
     } finally {
       if (sequence === summarySequence.current) setSummaryLoading(false)
     }
-  }, [canManage, periodId, scopeId])
+  }, [canManage, periodId, scopeId, showSummary])
 
   useEffect(() => {
     void loadSummary()
@@ -456,7 +460,7 @@ export default function PreferenceDeadlinePanel() {
           id="preference-deadline-admin-title"
           className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
         >
-          Deadline dan Kelengkapan Preferensi
+          Deadline Preferensi Jadwal Dosen
         </h2>
         <p className="max-w-2xl text-sm text-muted">
           Tetapkan deadline untuk cakupan yang dipilih dan pantau kelengkapan
@@ -702,6 +706,7 @@ export default function PreferenceDeadlinePanel() {
             ) : null}
           </section>
 
+          {showSummary && (
           <section
             aria-labelledby="preference-completeness-title"
             className="space-y-3"
@@ -769,6 +774,7 @@ export default function PreferenceDeadlinePanel() {
               </div>
             ) : null}
           </section>
+          )}
         </>
       )}
     </section>

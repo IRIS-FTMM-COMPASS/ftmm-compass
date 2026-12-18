@@ -25,6 +25,7 @@ from models import (
     OfferingComponent,
     Room,
     SchedulePeriodLock,
+    SchedulePeriodSettings,
     ScheduleProgramStatus,
     ScheduleRun,
     StudentProfile,
@@ -33,6 +34,7 @@ from models import (
     User,
 )
 from scheduling_common import all_study_program_ids, blocks_overlap
+from tests.conftest import ensure_generation_ready
 from tests.test_scheduling_edits_finalize import scheduling_data  # noqa: F401
 
 PATH = "/api/v1/scheduling"
@@ -403,6 +405,14 @@ def _make_case(
             await db_session.flush()
             schedule_id = str(schedule.class_schedule_id)
 
+        await db_session.execute(
+            delete(SchedulePeriodSettings).where(
+                SchedulePeriodSettings.academic_period_id
+                == period.academic_period_id
+            )
+        )
+        await db_session.flush()
+        await ensure_generation_ready(db_session, period.academic_period_id)
         await db_session.commit()
 
         return {
@@ -851,7 +861,7 @@ def test_class_count_override_bounds_idempotency_and_generation(
         PATH + "/class-count-overrides", json=payload, headers=lecturer_headers
     )
     assert denied.status_code == 403, denied.text
-    assert denied.json()["error"]["code"] == "akses_prodi_ditolak"
+    assert denied.json()["error"]["code"] == "forbidden"
 
     first = client.post(
         PATH + "/class-count-overrides", json=payload, headers=admin_headers
@@ -988,51 +998,11 @@ def _pj_study_program_id(client, db_session):
     return client.portal.call(read)
 
 
-def test_class_count_override_blocked_when_actor_prodi_is_final(
+def test_class_count_override_denied_for_pj_lecturer(
     client, db_session, lecturer_headers
 ):
     case = _make_case(client, db_session)
     actor_program_id = _pj_study_program_id(client, db_session)
-
-    async def finalize_actor_prodi():
-        curriculum = Curriculum(
-            study_program_id=actor_program_id,
-            curriculum_name=f"Kurikulum PJ Uji {uuid.uuid4().hex[:6]}",
-            curriculum_year=2099,
-            is_active=True,
-        )
-        db_session.add(curriculum)
-        await db_session.flush()
-        db_session.add(
-            CurriculumCourse(
-                curriculum_id=curriculum.curriculum_id,
-                course_id=uuid.UUID(case["course_id"]),
-                credits_total=3,
-                recommended_semester=1,
-                term="ganjil",
-                course_type="wajib",
-                course_scope="program_studi",
-                is_active=True,
-            )
-        )
-        await db_session.execute(
-            delete(ScheduleProgramStatus).where(
-                ScheduleProgramStatus.academic_period_id
-                == uuid.UUID(case["period_id"]),
-                ScheduleProgramStatus.study_program_id == actor_program_id,
-            )
-        )
-        db_session.add(
-            ScheduleProgramStatus(
-                academic_period_id=uuid.UUID(case["period_id"]),
-                study_program_id=actor_program_id,
-                state="final",
-            )
-        )
-        await db_session.flush()
-
-    client.portal.call(finalize_actor_prodi)
-
     response = client.post(
         PATH + "/class-count-overrides",
         json={
@@ -1043,8 +1013,8 @@ def test_class_count_override_blocked_when_actor_prodi_is_final(
         },
         headers=lecturer_headers,
     )
-    assert response.status_code == 409, response.text
-    assert response.json()["error"]["code"] == "schedule_final"
+    assert response.status_code == 403, response.text
+    assert response.json()["error"]["code"] == "forbidden"
 
 
 def test_class_count_override_admin_allowed_until_all_programs_final(
@@ -1354,7 +1324,7 @@ def test_unassigned_endpoint_filters_by_program_for_admin(client, db_session, ad
         assert payload["meta"]["run_id"] == generated.json()["run_id"]
 
 
-def test_unassigned_endpoint_pj_scope_is_forced_and_other_prodi_denied(
+def test_unassigned_endpoint_is_admin_only_and_filters_by_program(
     client, db_session, admin_headers, pj_headers, scheduling_data
 ):
     data = scheduling_data
@@ -1395,40 +1365,29 @@ def test_unassigned_endpoint_pj_scope_is_forced_and_other_prodi_denied(
     client.portal.call(add_unassigned)
 
     for tier in ("/api/v1", "/api"):
-        response = client.get(
+        denied = client.get(
             f"{tier}/scheduling/unassigned",
             params={"academic_period_id": data["period_id"]},
             headers=pj_headers,
         )
-        assert response.status_code == 200, response.text
-        body = response.json()
-        section_ids = {item["class_section_id"] for item in body["data"]}
-        assert data["section_a"] in section_ids
-        assert data["section_c"] not in section_ids
-        assert body["meta"]["study_program_id"] == data["program_tsd"]
-        assert body["meta"]["total"] == len(body["data"])
+        assert denied.status_code == 403, denied.text
+        assert denied.json()["error"]["code"] == "forbidden"
 
-        own = client.get(
+        filtered = client.get(
             f"{tier}/scheduling/unassigned",
             params={
                 "academic_period_id": data["period_id"],
                 "study_program_id": data["program_tsd"],
             },
-            headers=pj_headers,
+            headers=admin_headers,
         )
-        assert own.status_code == 200, own.text
-        assert own.json()["data"] == body["data"]
-
-        denied = client.get(
-            f"{tier}/scheduling/unassigned",
-            params={
-                "academic_period_id": data["period_id"],
-                "study_program_id": data["program_trkb"],
-            },
-            headers=pj_headers,
-        )
-        assert denied.status_code == 403, denied.text
-        assert denied.json()["error"]["code"] == "akses_prodi_ditolak"
+        assert filtered.status_code == 200, filtered.text
+        body = filtered.json()
+        section_ids = {item["class_section_id"] for item in body["data"]}
+        assert data["section_a"] in section_ids
+        assert data["section_c"] not in section_ids
+        assert body["meta"]["study_program_id"] == data["program_tsd"]
+        assert body["meta"]["total"] == len(body["data"])
 
     admin = client.get(
         PATH + "/unassigned",
@@ -2135,3 +2094,64 @@ def test_scheduler_uses_union_pool_after_explicit_cross_program_context(
         return assignment.user_id
 
     assert client.portal.call(assigned_user) == fallback_id
+
+
+def test_solver_keeps_required_courses_apart_but_allows_parallel_same_course():
+    from features.scheduling.scheduler import ClassTask, RoomOption, solve
+
+    program_id = uuid.uuid4()
+    rooms = {
+        program_id: (
+            RoomOption(uuid.uuid4(), "R1", 40),
+            RoomOption(uuid.uuid4(), "R2", 40),
+        )
+    }
+    room1 = rooms[program_id][0].room_id
+    room2 = rooms[program_id][1].room_id
+    lec1, lec2, lec3 = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    course_a, course_b = uuid.uuid4(), uuid.uuid4()
+    task_a1 = ClassTask(
+        section_id=uuid.uuid4(),
+        course_code="WA101",
+        section_code="A",
+        credits=2,
+        capacity=40,
+        study_program_id=program_id,
+        lecturers=(lec1,),
+        required_group=(program_id, 1),
+        required_course_key=course_a,
+    )
+    task_a2 = ClassTask(
+        section_id=uuid.uuid4(),
+        course_code="WA101",
+        section_code="B",
+        credits=2,
+        capacity=40,
+        study_program_id=program_id,
+        lecturers=(lec3,),
+        required_group=(program_id, 1),
+        required_course_key=course_a,
+    )
+    task_b = ClassTask(
+        section_id=uuid.uuid4(),
+        course_code="WB101",
+        section_code="A",
+        credits=2,
+        capacity=40,
+        study_program_id=program_id,
+        lecturers=(lec2,),
+        required_group=(program_id, 1),
+        required_course_key=course_b,
+    )
+    result = solve([task_a1, task_a2, task_b], rooms, {})
+    assert len(result.assignments) == 3
+    a1 = result.assignments[task_a1.section_id]
+    a2 = result.assignments[task_a2.section_id]
+    b = result.assignments[task_b.section_id]
+    for other in (a1, a2):
+        assert not (
+            other.day == b.day
+            and blocks_overlap(other.start, other.end, b.start, b.end)
+        )
+    # Dua kelas paralel MK wajib yang sama boleh berlangsung bersamaan.
+    assert {a1.room.room_id, a2.room.room_id} <= {room1, room2}

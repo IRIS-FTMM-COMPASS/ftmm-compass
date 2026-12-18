@@ -18,7 +18,7 @@ from models import (
     OfferingComponent,
     StudyProgram,
 )
-from scheduling_common import UNIVERSITY_SCOPE
+from scheduling_common import PDB_SCOPES, UNIVERSITY_SCOPE
 
 V1 = "/api/v1"
 
@@ -189,9 +189,9 @@ def test_board_excludes_university_scope_classes(client, db_session, admin_heade
     assert created["class_section_id"] not in {
         item["class_section_id"] for item in classes
     }
-    university_ids = _course_ids(client, db_session, (UNIVERSITY_SCOPE,))
-    assert all(item["course_id"] not in university_ids for item in classes)
-    regular_ids = _course_ids(client, db_session, ("fakultas", "program_studi"))
+    pdb_ids = _course_ids(client, db_session, PDB_SCOPES)
+    assert all(item["course_id"] not in pdb_ids for item in classes)
+    regular_ids = _course_ids(client, db_session, ("program_studi",))
     assert any(item["course_id"] in regular_ids for item in classes)
 
 
@@ -203,17 +203,15 @@ def test_preview_excludes_university_scope_classes(client, db_session, admin_hea
     groups = response.json()["data"]
     if not groups:
         pytest.skip("Preview kosong; pengecualian tidak dapat dibuktikan.")
-    university_ids = _curriculum_course_ids(client, db_session, (UNIVERSITY_SCOPE,))
-    assert all(group["curriculum_course_id"] not in university_ids for group in groups)
+    pdb_ids = _curriculum_course_ids(client, db_session, PDB_SCOPES)
+    assert all(group["curriculum_course_id"] not in pdb_ids for group in groups)
     assert all(
-        item["curriculum_course_id"] not in university_ids
+        item["curriculum_course_id"] not in pdb_ids
         for group in groups
         for item in group["classes"]
     )
-    assert created["curriculum_course_id"] in university_ids
-    regular_ids = _curriculum_course_ids(
-        client, db_session, ("fakultas", "program_studi")
-    )
+    assert created["curriculum_course_id"] in pdb_ids
+    regular_ids = _curriculum_course_ids(client, db_session, ("program_studi",))
     assert any(group["curriculum_course_id"] in regular_ids for group in groups)
 
 
@@ -270,3 +268,43 @@ def test_instructor_candidates_reject_university_course(
     )
     assert response.status_code == 403, response.text
     assert response.json()["error"]["code"] == "university_scope"
+
+
+def test_pdb_schedule_is_admin_managed(
+    client, admin_headers, student_headers
+):
+    path = f"{V1}/scheduling/pdb-schedule"
+    denied = client.get(path, headers=student_headers)
+    assert denied.status_code == 403, denied.text
+
+    initial = client.get(path, headers=admin_headers)
+    assert initial.status_code == 200, initial.text
+    body = initial.json()
+    assert body["data"] == []
+    courses = body["meta"]["courses"]
+    assert courses
+    course = next(
+        item for item in courses if item["course_scope"] in PDB_SCOPES
+    )
+    payload = {
+        "entries": [
+            {
+                "course_id": course["course_id"],
+                "class_label": "A",
+                "day_of_week": 5,
+                "start_hour": 16,
+                "end_hour": 17,
+                "room_name": "Ruang PDB 3.01",
+            }
+        ]
+    }
+    saved = client.put(path, json=payload, headers=admin_headers)
+    assert saved.status_code == 200, saved.text
+    saved_body = saved.json()
+    assert saved_body["meta"]["total"] == 1
+    assert saved_body["data"][0]["course_code"] == course["course_code"]
+    assert saved_body["data"][0]["room_name"] == "Ruang PDB 3.01"
+
+    reloaded = client.get(path, headers=admin_headers)
+    assert reloaded.status_code == 200, reloaded.text
+    assert reloaded.json()["data"][0]["course_code"] == course["course_code"]

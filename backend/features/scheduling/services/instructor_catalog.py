@@ -21,8 +21,6 @@ from .instructor_references import (
     _period_filter,
     _resolve_candidate_course,
 )
-from scheduling_common import UNIVERSITY_SCOPE
-
 
 async def list_candidates(
     db: AsyncSession,
@@ -130,7 +128,7 @@ async def list_curriculum_courses(
         .join(Curriculum, Curriculum.curriculum_id == CurriculumCourse.curriculum_id)
         .join(Course, Course.course_id == CurriculumCourse.course_id)
         .where(CurriculumCourse.is_active.is_(True))
-        .where(CurriculumCourse.course_scope != UNIVERSITY_SCOPE)
+        .where(CurriculumCourse.course_scope.not_in(("universitas", "fakultas")))
     )
     if scope is not None:
         stmt = stmt.where(Curriculum.study_program_id == scope)

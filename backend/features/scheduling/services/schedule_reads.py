@@ -29,6 +29,7 @@ from schemas import (
 )
 from scheduling_common import (
     all_study_program_ids,
+    is_period_released,
     status_label,
     university_course_ids,
 )
@@ -50,6 +51,7 @@ class BoardContext:
     conflicts: list[BoardConflictItem]
     programs: list[BoardProgramStatus]
     unassigned: list[UnassignedItem]
+    released: bool = True
 
 
 def period_label(period: AcademicPeriod) -> str:
@@ -249,6 +251,16 @@ async def build_board_context(
     period = await _resolve_period(db, period_id)
     if isinstance(period, ServiceError):
         return period
+    released = await is_period_released(db, period.academic_period_id)
+    if not admin_can_edit and not released:
+        return BoardContext(
+            period=period,
+            classes=[],
+            conflicts=[],
+            programs=[],
+            unassigned=[],
+            released=False,
+        )
 
     program_ids = await all_study_program_ids(db)
     global_run = await latest_completed_run(db, period.academic_period_id)
@@ -357,6 +369,7 @@ async def build_board_context(
         conflicts=detect_block_conflicts(blocks),
         programs=program_statuses,
         unassigned=await _unassigned(db, period.academic_period_id),
+        released=released,
     )
 
 
@@ -388,4 +401,5 @@ def board_meta(
         "actor_study_program_id": actor_program_id,
         "can_edit": can_edit,
         "read_only": not can_edit,
+        "released": context.released,
     }

@@ -110,6 +110,8 @@ export interface SchedulePeriodSettings {
   study_program_code?: string | null
   study_program_name?: string | null
   preference_deadline: string | null
+  course_management_deadline?: string | null
+  pjmk_deadline?: string | null
   input_revision: number
   finalized_at: string | null
   updated_at?: string | null
@@ -119,6 +121,77 @@ export interface PeriodSettingsRequest {
   academic_period_id: string
   study_program_id?: string | null
   preference_deadline?: string | null
+  course_management_deadline?: string | null
+  pjmk_deadline?: string | null
+}
+
+export interface SchedulingReadiness {
+  academic_period_id: string
+  ready: boolean
+  blockers: Array<{ code: string; message: string }>
+  preference_deadline?: string | null
+  course_management_deadline?: string | null
+  pjmk_deadline?: string | null
+  pdb_schedule_known: boolean
+  pdb_schedule_count: number
+}
+
+export interface PdbScheduleEntry {
+  entry_id: string
+  course_id: string
+  course_code: string
+  course_name: string
+  course_scope: string
+  class_label: string
+  day_of_week: number
+  day_name: string
+  start_hour: number
+  end_hour: number
+  room_name: string
+  lecturer_id: string | null
+  lecturer_name: string | null
+  notes: string | null
+}
+
+export interface PdbScheduleEntryInput {
+  course_id: string
+  class_label: string
+  day_of_week: number
+  start_hour: number
+  end_hour: number
+  room_name: string
+  lecturer_id?: string | null
+  notes?: string | null
+}
+
+export interface PdbConflict {
+  kind: "room" | "lecturer"
+  entry_id: string
+  pdb_course_code: string
+  pdb_class_label: string
+  class_section_id: string
+  class_course_code: string
+  class_section_code: string
+  day_of_week: number
+  start_hour: number
+  end_hour: number
+}
+
+export interface PdbScheduleResponse {
+  data: PdbScheduleEntry[]
+  meta: {
+    total: number
+    conflict_count: number
+    conflicts: PdbConflict[]
+    courses: Array<{
+      course_id: string
+      course_code: string
+      course_name: string
+      course_scope: string
+    }>
+    lecturers: Array<{ user_id: string; full_name: string }>
+    auto_adjusted: boolean
+  }
 }
 
 export interface PeriodSettingsParams {
@@ -480,6 +553,7 @@ export interface BoardClassItem {
 export interface BoardMeta {
   input_revision: number
   stale_count: number
+  released?: boolean
   [key: string]: unknown
 }
 
@@ -714,7 +788,12 @@ export const schedulingService = {
 
   getMyPjmk(): Promise<{
     data: MyPjmkItem[]
-    meta: { total: number; academic_period_id: string | null }
+    meta: {
+      total: number
+      academic_period_id: string | null
+      pjmk_deadline?: string | null
+      deadline_passed?: boolean
+    }
   }> {
     return apiFetch(`${SCHEDULING_BASE}/my-pjmk`, { auth: true })
   },
@@ -785,6 +864,31 @@ export const schedulingService = {
       `${SCHEDULING_BASE}/period-settings`,
       { method: "PUT", body: request, auth: true },
     )
+  },
+
+  getReadiness(
+    academicPeriodId?: string | null,
+  ): Promise<{ data: SchedulingReadiness }> {
+    const query = academicPeriodId
+      ? `?academic_period_id=${encodeURIComponent(academicPeriodId)}`
+      : ""
+    return apiFetch(`${SCHEDULING_BASE}/readiness${query}`, { auth: true })
+  },
+
+  getPdbSchedule(): Promise<PdbScheduleResponse> {
+    return apiFetch<PdbScheduleResponse>(`${SCHEDULING_BASE}/pdb-schedule`, {
+      auth: true,
+    })
+  },
+
+  savePdbSchedule(
+    entries: PdbScheduleEntryInput[],
+  ): Promise<PdbScheduleResponse> {
+    return apiFetch<PdbScheduleResponse>(`${SCHEDULING_BASE}/pdb-schedule`, {
+      method: "PUT",
+      body: { entries },
+      auth: true,
+    })
   },
 
   getPreferenceSummary(

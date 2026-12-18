@@ -108,8 +108,7 @@ function RoleNotice() {
         Kelola Ruangan
       </h2>
       <p className="mx-auto mt-2 max-w-lg text-sm text-muted">
-        Pengelolaan ruangan tersedia bagi admin FTMM Compass dan PJ Prodi. PJ
-        Prodi hanya dapat mengelola ruangan milik program studinya sendiri.
+        Pengelolaan ruangan hanya tersedia untuk admin FTMM Compass.
       </p>
     </section>
   )

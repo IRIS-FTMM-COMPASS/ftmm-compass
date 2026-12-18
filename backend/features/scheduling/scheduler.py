@@ -37,6 +37,7 @@ from models import (
     LecturerProfile,
     LecturerSchedulePreference,
     OfferingComponent,
+    PdbScheduleEntry,
     Room,
     ScheduleEditLog,
     SchedulePeriodLock,
@@ -53,9 +54,9 @@ from models import (
 from scheduling_common import (
     END_HOUR_MAX,
     START_HOUR_MIN,
-    UNIVERSITY_SCOPE,
     blocks_overlap,
     hour_end,
+    is_pdb_scope,
     is_valid_block,
     university_course_ids,
 )
@@ -387,6 +388,8 @@ class ClassTask:
     source: str = "auto"
     is_pinned: bool = False
     blocked_reason: str | None = None
+    required_group: tuple[UUID, int] | None = None
+    required_course_key: UUID | None = None
 
     @property
     def failure_reason(self) -> str:
@@ -402,6 +405,7 @@ class RoomOption:
     room_id: UUID
     room_code: str
     capacity: int
+    is_shared: bool = False
 
 
 @dataclass(frozen=True)
@@ -422,6 +426,8 @@ class Block:
     room_id: UUID | None
     lecturers: frozenset[UUID]
     section_id: UUID
+    required_group: tuple[UUID, int] | None = None
+    required_course_key: UUID | None = None
 
 
 @dataclass
@@ -495,6 +501,7 @@ def _candidates(
         key=lambda placement: (
             lecturer_order[placement.lecturer_id],
             -placement.preference_score,
+            placement.room.is_shared,
             placement.day,
             placement.start,
             placement.room.room_code,
@@ -515,6 +522,9 @@ def _collides(
     *,
     timetable_ids: tuple[UUID, ...] = (),
     timetable_busy: dict[UUID, list[Block]] | None = None,
+    required_group: tuple[UUID, int] | None = None,
+    required_course_key: UUID | None = None,
+    cohort_busy: dict[tuple[UUID, int], list[Block]] | None = None,
 ) -> bool:
     if any(
         block.day == day and blocks_overlap(start, end, block.start, block.end)
@@ -527,6 +537,16 @@ def _collides(
         for block in lecturer_busy.get(user_id, ())
     ):
         return True
+    if required_group is not None and cohort_busy:
+        # MK wajib berbeda pada prodi dan semester yang sama tidak boleh bertumpuk;
+        # kelas paralel dari MK yang sama boleh berlangsung bersamaan.
+        for block in cohort_busy.get(required_group, ()):
+            if (
+                block.day == day
+                and blocks_overlap(start, end, block.start, block.end)
+                and block.required_course_key != required_course_key
+            ):
+                return True
     if timetable_busy:
         for timetable_id in timetable_ids:
             if any(
@@ -568,11 +588,14 @@ def solve(
 
     room_busy: dict[UUID, list[Block]] = defaultdict(list)
     lecturer_busy: dict[UUID, list[Block]] = defaultdict(list)
+    cohort_busy: dict[tuple[UUID, int], list[Block]] = defaultdict(list)
     for block in occupied:
         if block.room_id is not None:
             room_busy[block.room_id].append(block)
         for user_id in block.lecturers:
             lecturer_busy[user_id].append(block)
+        if block.required_group is not None:
+            cohort_busy[block.required_group].append(block)
 
     order = sorted(
         pending,
@@ -607,9 +630,13 @@ def solve(
             room_id=placement.room.room_id,
             lecturers=frozenset((placement.lecturer_id,)),
             section_id=task.section_id,
+            required_group=task.required_group,
+            required_course_key=task.required_course_key,
         )
         room_busy[placement.room.room_id].append(block)
         lecturer_busy[placement.lecturer_id].append(block)
+        if block.required_group is not None:
+            cohort_busy[block.required_group].append(block)
         for timetable_id in section_timetables.get(task.section_id, ()):
             timetable_busy.setdefault(timetable_id, []).append(block)
 
@@ -617,6 +644,8 @@ def solve(
         del assigned[task.section_id]
         room_busy[placement.room.room_id].pop()
         lecturer_busy[placement.lecturer_id].pop()
+        if task.required_group is not None:
+            cohort_busy[task.required_group].pop()
         for timetable_id in section_timetables.get(task.section_id, ()):
             timetable_busy[timetable_id].pop()
 
@@ -644,6 +673,9 @@ def solve(
                 lecturer_busy,
                 timetable_ids=section_timetables.get(task.section_id, ()),
                 timetable_busy=timetable_busy,
+                required_group=task.required_group,
+                required_course_key=task.required_course_key,
+                cohort_busy=cohort_busy,
             ):
                 continue
             place(task, placement)
@@ -837,7 +869,7 @@ async def _demand_class_counts(
         if course is None:
             continue
         for row in rows:
-            if row.course.course_scope == UNIVERSITY_SCOPE:
+            if is_pdb_scope(row.course.course_scope):
                 continue
             if (
                 study_program_id is not None
@@ -991,7 +1023,7 @@ async def _create_override_sections(
                 for row in rows
                 if row.course.course_id == course_id
                 and row.program.study_program_id == program_id
-                and row.course.course_scope != UNIVERSITY_SCOPE
+                and not is_pdb_scope(row.course.course_scope)
             ]
             if not matched:
                 continue
@@ -1300,7 +1332,10 @@ async def generate_schedule(
         room_rows[room.owner_study_program_id].append(
             RoomOption(room.room_id, room.room_code, room.capacity)
         )
-    shared_rooms = room_rows.pop(None, [])
+    shared_rooms = [
+        RoomOption(room.room_id, room.room_code, room.capacity, True)
+        for room in room_rows.pop(None, [])
+    ]
     room_codes = {room.room_id: room.room_code for room in rooms}
 
     section_ids = [section.class_section_id for section in sections]
@@ -1447,6 +1482,19 @@ async def generate_schedule(
                         else ()
                     )
 
+        required_group: tuple[UUID, int] | None = None
+        required_course_key: UUID | None = None
+        if selected is not None and selected.program is not None:
+            course_type = (selected.course.course_type or "").strip().lower()
+            if (
+                course_type in {"wajib", "wajib_konsentrasi"}
+                and selected.course.recommended_semester is not None
+            ):
+                required_group = (
+                    selected.program.study_program_id,
+                    int(selected.course.recommended_semester),
+                )
+                required_course_key = selected.course.curriculum_course_id
         task = ClassTask(
             section_id=section.class_section_id,
             course_code=course.course_code,
@@ -1463,6 +1511,8 @@ async def generate_schedule(
             source=source,
             is_pinned=is_pinned,
             blocked_reason=blocked_reason,
+            required_group=required_group,
+            required_course_key=required_course_key,
         )
         tasks.append(task)
         task_by_section[task.section_id] = task
@@ -1577,6 +1627,10 @@ async def generate_schedule(
                             else frozenset()
                         ),
                         section_id=section_id,
+                        required_group=task.required_group if task else None,
+                        required_course_key=(
+                            task.required_course_key if task else None
+                        ),
                     )
                 )
                 continue
@@ -1663,6 +1717,10 @@ async def generate_schedule(
                         else frozenset()
                     ),
                     section_id=section_id,
+                    required_group=task.required_group if task else None,
+                    required_course_key=(
+                        task.required_course_key if task else None
+                    ),
                 )
             )
     if normalized or repair_ids:
@@ -1685,6 +1743,27 @@ async def generate_schedule(
         for timetable_id in section_timetables.get(block.section_id, ()):
             timetable_busy[timetable_id].append(block)
 
+    room_id_by_code = {
+        room.room_code.strip().lower(): room.room_id for room in rooms
+    }
+    pdb_blocks: list[Block] = []
+    pdb_entries = (await db.execute(select(PdbScheduleEntry))).scalars().all()
+    for entry in pdb_entries:
+        pdb_blocks.append(
+            Block(
+                day=entry.day_of_week,
+                start=entry.start_hour,
+                end=entry.end_hour,
+                room_id=room_id_by_code.get(entry.room_name.strip().lower()),
+                lecturers=(
+                    frozenset((entry.lecturer_id,))
+                    if entry.lecturer_id is not None
+                    else frozenset()
+                ),
+                section_id=entry.entry_id,
+            )
+        )
+
     result = solve(
         [
             task
@@ -1694,7 +1773,7 @@ async def generate_schedule(
         ],
         rooms_by_program,
         preferences_by_user,
-        tuple(occupied),
+        tuple(occupied) + tuple(pdb_blocks),
         section_timetables=section_timetables,
         timetable_busy=timetable_busy,
     )
@@ -1760,6 +1839,8 @@ async def generate_schedule(
                 room_id=placement.room.room_id,
                 lecturers=frozenset((placement.lecturer_id,)),
                 section_id=section_id,
+                required_group=task.required_group,
+                required_course_key=task.required_course_key,
             )
         )
     if fallback_program_ids:

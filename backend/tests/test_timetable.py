@@ -7,6 +7,7 @@ from sqlalchemy import func, select
 
 from models import (
     AcademicPeriod,
+    SchedulePeriodLock,
     ClassSection,
     Course,
     CourseOffering,
@@ -27,6 +28,28 @@ TIMETABLE_PATH = f"{V1}/me/timetable"
 DASHBOARD_PATH = f"{V1}/dashboard/me"
 TSD_DEMO_STUDENT = ("mahasiswa.tsd@ftmm.unair.ac.id", "Mahasiswa2026!")
 SEEDED_TIMETABLE_CODES = {f"TSD20{number}" for number in range(1, 7)}
+
+
+@pytest.fixture(autouse=True)
+def _released_active_period(client, db_session):
+    async def setup():
+        period_id = (
+            await db_session.execute(
+                select(AcademicPeriod.academic_period_id).where(
+                    AcademicPeriod.is_active.is_(True)
+                )
+            )
+        ).scalar_one()
+        lock = await db_session.get(SchedulePeriodLock, period_id)
+        if lock is None:
+            db_session.add(
+                SchedulePeriodLock(academic_period_id=period_id, krs_open=True)
+            )
+        else:
+            lock.krs_open = True
+        await db_session.commit()
+
+    client.portal.call(setup)
 
 
 def _login_headers(client, credentials: tuple[str, str]) -> dict[str, str]:

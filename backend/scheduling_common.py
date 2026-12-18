@@ -10,18 +10,23 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from models import AcademicPeriod, CurriculumCourse, StudyProgram
+from models import AcademicPeriod, CurriculumCourse, SchedulePeriodLock, StudyProgram
 
 DAY_NAMES = {1: "Senin", 2: "Selasa", 3: "Rabu", 4: "Kamis", 5: "Jumat"}
 
-# MK universitas di luar wewenang FTMM: tidak dibuatkan kelas, tidak masuk jadwal bersama.
+# MK PDB (universitas dan saintek/fakultas) dijadwalkan oleh universitas, bukan solver prodi.
 UNIVERSITY_SCOPE = "universitas"
+PDB_SCOPES = ("universitas", "fakultas")
+
+
+def is_pdb_scope(scope: str | None) -> bool:
+    return (scope or "").strip().lower() in PDB_SCOPES
 
 
 def university_course_ids():
-    """Subquery course_id MK universitas untuk dikecualikan dari penjadwalan."""
+    """Subquery course_id MK PDB untuk dikecualikan dari penjadwalan prodi."""
     return select(CurriculumCourse.course_id).where(
-        CurriculumCourse.course_scope == UNIVERSITY_SCOPE
+        CurriculumCourse.course_scope.in_(PDB_SCOPES)
     )
 
 
@@ -59,6 +64,12 @@ def is_valid_block(start_hour: int, credits: int) -> bool:
 def status_label(state: str) -> str:
     """Label status jadwal untuk PJ Prodi dan PJ MK."""
     return _STATUS_LABELS.get(state, "Jadwal masih dalam proses")
+
+
+async def is_period_released(db: AsyncSession, period_id: UUID) -> bool:
+    """Jadwal resmi rilis setelah admin memvalidasi periode (kunci KRS terbuka)."""
+    lock = await db.get(SchedulePeriodLock, period_id)
+    return bool(lock and lock.krs_open)
 
 
 async def current_period_id(db: AsyncSession) -> UUID | None:

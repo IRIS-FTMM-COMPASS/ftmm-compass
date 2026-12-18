@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react"
-import { RefreshCw, Search } from "lucide-react"
+import { AlertTriangle, CalendarClock, RefreshCw, Search } from "lucide-react"
+import { useSession } from "@/features/auth/session"
 import { apiErrorMessage } from "@/shared/api/client"
 import { semesterMatchesTerm } from "@/shared/domain/academics"
 import { cn } from "@/shared/utils"
@@ -28,7 +29,19 @@ const toggleClass = (active: boolean) =>
 const selectClass =
   "h-9 cursor-pointer appearance-none rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700"
 
+function formatDeadline(value?: string | null): string {
+  if (!value) return "Belum ditetapkan"
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return "Belum ditetapkan"
+  return new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "long",
+    timeStyle: "short",
+  }).format(date)
+}
+
 export default function CourseManagementPage() {
+  const { user } = useSession()
+  const isAdmin = user?.role === "admin"
   const [items, setItems] = useState<PjAvailabilityItem[]>([])
   const [meta, setMeta] = useState<PjAvailabilityMeta | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -46,6 +59,7 @@ export default function CourseManagementPage() {
     (meta?.current_term === "ganjil" || meta?.current_term === "genap"
       ? meta.current_term
       : null)
+  const deadlinePassed = Boolean(meta?.deadline_passed) && !isAdmin
 
   useEffect(() => {
     let active = true
@@ -140,6 +154,37 @@ export default function CourseManagementPage() {
 
   return (
     <section aria-label="Kelola MK" className="space-y-6">
+      <div
+        className={cn(
+          "flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm",
+          deadlinePassed
+            ? "border-warning/40 bg-warning-bg text-navy"
+            : "border-border bg-surface text-navy",
+        )}
+      >
+        {deadlinePassed ? (
+          <AlertTriangle
+            className="mt-0.5 h-5 w-5 shrink-0 text-warning"
+            aria-hidden="true"
+          />
+        ) : (
+          <CalendarClock
+            className="mt-0.5 h-5 w-5 shrink-0 text-navy"
+            aria-hidden="true"
+          />
+        )}
+        <div className="space-y-1">
+          <p className="font-semibold">
+            Batas pengelolaan Kelola MK:{" "}
+            {formatDeadline(meta?.course_management_deadline)}
+          </p>
+          <p className="text-xs text-muted">
+            {deadlinePassed
+              ? "Batas sudah lewat. Pengelolaan ketersediaan dan kuota MK dikunci; hubungi admin bila perlu perubahan."
+              : "Perubahan ketersediaan dan kuota MK dapat dilakukan hingga batas waktu ini."}
+          </p>
+        </div>
+      </div>
       <div className="space-y-3 rounded-2xl border border-border bg-surface p-4">
         <div className="relative">
           <Search
@@ -273,9 +318,15 @@ export default function CourseManagementPage() {
               <button
                 key={item.curriculum_course_id}
                 type="button"
+                disabled={deadlinePassed}
                 onClick={() => setManageItem(item)}
                 aria-label={`Kelola ${item.course_code}, ${item.course_name}`}
-                className="flex min-h-36 flex-col gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-navy/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                title={
+                  deadlinePassed
+                    ? "Batas pengelolaan Kelola MK sudah lewat."
+                    : undefined
+                }
+                className="flex min-h-36 flex-col gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-navy/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border"
               >
                 <span className="flex items-start justify-between gap-2">
                   <span className="min-w-0">

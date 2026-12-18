@@ -1,6 +1,5 @@
 import type { AuthUser } from "@/features/auth/authService"
 import {
-  canManageSchedule,
   isAdmin as userIsAdmin,
   isLecturer,
 } from "@/features/auth/access"
@@ -128,9 +127,9 @@ export function buildSchedulingModel({
   isFinal,
 }: SchedulingModelInput): SchedulingModel {
   const isAdmin = userIsAdmin(user)
-  const isPjProdi = canManageSchedule(user) && !isAdmin
-  const canOperateSchedule = isAdmin || isPjProdi
-  const isOrdinaryLecturer = isLecturer(user) && !isPjProdi
+  const isPjProdi = false
+  const canOperateSchedule = isAdmin
+  const isOrdinaryLecturer = isLecturer(user) && !isAdmin
 
   const data = board?.data
   const programs = data?.programs ?? []
@@ -325,12 +324,8 @@ export function buildSchedulingModel({
 
   const canEditClass = (item: BoardClassItem) => {
     if (item.read_only || !item.can_edit || item.state === "final") return false
-    if (isPjProdi ? scopedProgram?.state === "final" : isCurrentScopeFinal) {
-      return false
-    }
-    if (isAdmin) return true
-    if (!isPjProdi || !actorStudyProgramId) return false
-    return matchesProgram(item, actorStudyProgramId)
+    if (isCurrentScopeFinal) return false
+    return isAdmin
   }
 
   return {

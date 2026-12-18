@@ -7,6 +7,7 @@ export interface PollingPeriod {
   target_semester_type: "ganjil" | "genap"
   start_date: string
   end_date: string
+  status: "upcoming" | "open" | "closed"
   is_active: boolean
   min_quorum: number
   max_votes_per_student: number
@@ -85,6 +86,34 @@ export interface PjAvailabilityMeta {
   current_semester_number?: number | null
   is_pre_krs?: boolean
   availability_term?: "ganjil" | "genap" | null
+  course_management_deadline?: string | null
+  deadline_passed?: boolean
+}
+
+export interface PollingPeriodUpdatePayload {
+  title?: string
+  academic_year?: string
+  target_term?: "ganjil" | "genap"
+  target_semester?: number
+  start_date?: string
+  end_date?: string
+  status?: "upcoming" | "open" | "closed"
+  min_quota_threshold?: number
+  max_votes_per_student?: number
+  description?: string | null
+}
+
+export interface PollingPeriodCreatePayload {
+  title: string
+  academic_year: string
+  target_term: "ganjil" | "genap"
+  target_semester: number
+  start_date: string
+  end_date: string
+  status: "upcoming" | "open" | "closed"
+  min_quota_threshold: number
+  max_votes_per_student: number
+  description?: string | null
 }
 
 export interface PjAvailabilityResponse {

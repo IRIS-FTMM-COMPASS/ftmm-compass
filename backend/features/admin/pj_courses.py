@@ -1,6 +1,7 @@
 """Ketersediaan MK Pilihan yang dikelola PJ prodi."""
 
 from collections import defaultdict
+from datetime import datetime, timezone
 from typing import Any, Optional
 from uuid import UUID
 
@@ -37,6 +38,38 @@ from prodi_access import require_pj_scope
 from schemas import CourseQuotaResponse, CourseQuotaUpdateRequest
 from scheduling_common import current_period_id
 from ..scheduling.scheduler import bump_input_revisions
+from ..scheduling.services.period_settings import global_settings
+
+
+async def _course_deadline(db: AsyncSession, period_id: Optional[UUID]):
+    if period_id is None:
+        return None
+    settings = await global_settings(db, period_id)
+    return settings.course_management_deadline if settings is not None else None
+
+
+def _deadline_passed(deadline) -> bool:
+    if deadline is None:
+        return False
+    value = deadline
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=timezone.utc)
+    return datetime.now(timezone.utc) > value.astimezone(timezone.utc)
+
+
+async def _deadline_guard(
+    db: AsyncSession, period_id: Optional[UUID], current_user: User
+):
+    if current_user.role == "admin":
+        return None
+    deadline = await _course_deadline(db, period_id)
+    if _deadline_passed(deadline):
+        return _deny(
+            status.HTTP_409_CONFLICT,
+            "deadline_passed",
+            "Batas waktu pengelolaan Kelola MK sudah lewat.",
+        )
+    return None
 
 router = APIRouter()
 
@@ -423,6 +456,10 @@ async def get_course_availability(
         )
 
     current_academic = await _resolve_academic_period(db, None)
+    deadline = await _course_deadline(
+        db,
+        current_academic.academic_period_id if current_academic else None,
+    )
     return {
         "data": items,
         "meta": {
@@ -442,6 +479,8 @@ async def get_course_availability(
                 if current_academic
                 else None
             ),
+            "course_management_deadline": deadline,
+            "deadline_passed": _deadline_passed(deadline),
         },
     }
 
@@ -500,6 +539,9 @@ async def update_course_availability(
     locked = await _krs_lock_error(db, active_period_id)
     if locked is not None:
         return locked
+    expired = await _deadline_guard(db, active_period_id, current_user)
+    if expired is not None:
+        return expired
 
     course = (
         await db.execute(
@@ -613,6 +655,9 @@ async def update_course_quota(
     locked = await _krs_lock_error(db, period.academic_period_id)
     if locked is not None:
         return locked
+    expired = await _deadline_guard(db, period.academic_period_id, current_user)
+    if expired is not None:
+        return expired
 
     quota_by_course = await _quota_map(
         db, period.academic_period_id, [row["course_id"]]

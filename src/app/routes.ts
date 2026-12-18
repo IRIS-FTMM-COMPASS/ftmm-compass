@@ -14,6 +14,7 @@ export type Page =
   | "chatbot"
   | "profile"
   | "admin-accounts"
+  | "academic-period"
 
 const PAGES: Page[] = [
   "dashboard",
@@ -31,6 +32,7 @@ const PAGES: Page[] = [
   "chatbot",
   "profile",
   "admin-accounts",
+  "academic-period",
 ]
 export function isPage(value: string): value is Page {
   return PAGES.includes(value as Page)
@@ -69,6 +71,7 @@ const PAGE_TITLES: Record<Page, string> = {
   chatbot: "Compass AI",
   profile: "Profil Pengguna",
   "admin-accounts": "Manajemen Akun",
+  "academic-period": "Periode Akademik",
 }
 
 export function pageTitle(page: Page, role?: string): string {

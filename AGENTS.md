@@ -294,6 +294,20 @@ Repo ini punya dua pola clone: setup fork maintainer (`origin` = fork sendiri, `
    - Setelah user me-merge PR, agent **WAJIB** memverifikasi state tiap issue. Jika masih terbuka (misalnya keyword terlewat atau PR diedit setelah merge), centang DoD dan tutup manual via `update_issue`, lalu tambahkan bagian `## Closure` di body issue berisi nomor PR dan bukti verifikasi singkat.
 ---
 
+## Aturan Penjadwalan Otomatis, PDB, dan Periode Akademik
+
+- **Role aktif**: hanya `student`, `lecturer`, `admin`. Role `faculty_staff` dihapus dari constraint DB dan fungsi verifikasi; migrasi mengubah akun lama menjadi admin.
+- **Otoritas penjadwalan**: hanya `admin` yang dapat generate, edit, mengatur ruangan, memetakan pengajar, assignment, dan memvalidasi/menjadwalkan rilis. PJ Prodi tetap ada sebagai flag dosen, tetapi hanya untuk Rekap Peminatan, Kelola MK (ketersediaan/kuota MK prodinya), dan deadline preferensi tidak lagi menjadi wewenangnya.
+- **Halaman admin Periode Akademik** (`/academic-period`): mengatur periode aktif, pra-KRS, batas pengisian survei MK pilihan, deadline preferensi, serta batas pengelolaan Kelola MK dan PJMK.
+- **Semantik batas waktu**:
+  - Survei MK pilihan (`elective_polling_periods.end_date`) dan preferensi jadwal dosen tetap terbuka sepanjang semester walau batas terlewat; batas hanya penanda. Survei hanya berhenti bila status bukan `open`.
+  - Batas Kelola MK dan PJMK (`schedule_period_settings.course_management_deadline`, `pjmk_deadline`) mengunci perubahan non-admin setelah lewat; admin tetap bisa menyesuaikan.
+- **Gerbang penjadwalan otomatis**: generate ditolak sampai deadline preferensi lewat, deadline Kelola MK lewat, dan jadwal PDB sudah diisi (minimal satu entri). Endpoint `GET /api/v1/scheduling/readiness` melaporkan blocker.
+- **Aturan solver**: ruang milik prodi diutamakan lalu ruang bersama, kapasitas ruang wajib cukup, tidak boleh bentrok ruang/dosen, MK wajib berbeda pada prodi dan semester yang sama tidak boleh bertumpuk waktu (kelas paralel MK yang sama boleh bersamaan), preferensi dosen hanya preferensi lunak.
+- **PDB universitas dan saintek**: MK dengan `course_scope IN ('universitas','fakultas')` tidak dijadwalkan solver prodi. Jadwalnya global di tabel `pdb_schedule_entries`, diinput manual admin tanpa periode/deadline, dan menjadi blok terlarang solver. Jika admin mengubah jadwal PDB dan menimbulkan bentrok, jadwal prodi draf yang bentrok dihapus lalu dibangkitkan ulang otomatis. Ruang PDB ada di lantai 3, 4, 5 (berbeda dari ruang prodi lantai 6-8).
+- **Validasi rilis**: setelah generate selesai, admin memvalidasi seluruh periode lewat `POST /api/v1/scheduling/periods/{id}/finalize`. Setelah validasi, `ScheduleProgramStatus` seluruh prodi `final` dan `schedule_period_lock.krs_open = true`; baru setelah itu papan jadwal, jadwal dosen, dan jadwal mahasiswa ditampilkan. Unlock oleh admin mengembalikan status ke `in_progress`.
+- **Master ruang**: sumber resmi `database/seed/rooms.json` (33 ruang FTMM-Nexus lantai 6-8, kapasitas dan pemilik prodi; BASIS/kosong = ruang bersama). Seed menonaktifkan kode ruang lama di luar daftar.
+
 ## Architecture & Modular Integration
 
 Aplikasi menggunakan arsitektur hybrid SPA + local planner proxy dengan pemisahan komponen modular yang ketat:
@@ -328,7 +342,7 @@ Vite (Port 8443)
 ```
 
 ### Halaman Utama & Struktur Modular (`src/app/App.tsx` state-based swap via `useState<Page>`):
-- **Login (`src/features/auth/LoginPage.tsx`)**: Autentikasi real terhubung ke `/api/v1/auth/login` (JWT token di localStorage, mendukung peran `student`, `lecturer`, `faculty_staff`, `admin`) dengan hero background (`image-4.png`) dan logo resmi FTMM (`image-6.png`).
+- **Login (`src/features/auth/LoginPage.tsx`)**: Autentikasi real terhubung ke `/api/v1/auth/login` (JWT token di localStorage, mendukung peran `student`, `lecturer`, `admin`) dengan hero background (`image-4.png`) dan logo resmi FTMM (`image-6.png`).
 - **Dashboard (`src/features/dashboard/DashboardPage.tsx`)**: Telemetri live terhubung ke `/api/v1/dashboard/me` (ringkasan SKS, IPK, matkul diambil/direncanakan, jadwal mingguan adaptif per peran pengguna) serta widget status polling pra-KRS.
 - **CourseFinder (`src/features/course-finder/CourseFinderPage.tsx`)**: Eksplorasi katalog 5 prodi via `fetchCatalog()`, modal cepat (`CourseQuickModal`), tampilan detail (`CourseDetailView`), diagram SVG prasyarat (`PrerequisiteDiagram`), dan integrasi voting kuorum MK Pilihan via `pollingService.ts`.
 - **DegreePlanner (`src/features/degree-planner/DegreePlannerPage.tsx`)**: Drag-and-drop roadmap rencana studi 8 semester terpecah rapi ke `PlannerHeader`, `SemesterColumn`, dan modal tambah manual `CoursePickerModal`.
@@ -381,7 +395,7 @@ Backend Gateway mengimplementasikan arsitektur dual-tier: rute kanonik versi mod
 `database/schema_v2_1_rc1.sql` adalah canonical baseline PostgreSQL 16+ formal (38 tabel — 36 baseline + 2 tabel polling —, 26 fungsi PL/pgSQL, 44 trigger, 2 views, lulus 97/97 static audit checks di `docs/database/SCHEMA_VALIDATION_V2_1_RC1.md`). `docs/database/DATABASE_SCHEMA_V2_1_RC1.md` adalah design record utamanya, sedangkan `RANCANGAN DIAGRAM AWAL.sql` & `SCHEMA_REVIEW.md` dipertahankan sebagai arsip v2.
 
 Kontrak basis data:
-- `users.role`: tepat satu dari `student`, `lecturer`, `faculty_staff`, atau `admin`.
+- `users.role`: tepat satu dari `student`, `lecturer`, atau `admin`.
 - Jadwal kuliah FTMM: Senin–Jumat, 07:00–17:00; `end_time > start_time`; deteksi bentrok dinamis via view `v_timetable_conflicts`.
 - `recommended_semester` kurikulum: 1–8; `current_semester` & `planned_semester` di DB mendukung 1–14 (antisipasi mahasiswa perpanjangan/retake); bobot SKS: 1–24.
 - Nilai: `A`, `AB`, `B`, `BC`, `C`, `D`, `E` (konversi 4, 3.5, 3, 2.5, 2, 1, 0; D lulus).

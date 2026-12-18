@@ -308,7 +308,7 @@ export default function SurveiMataKuliahPilihanPage({
         </header>
 
         <section
-          aria-label="Periode dan deadline pengisian"
+          aria-label="Periode dan batas pengisian survei"
           className="rounded-xl border border-border bg-surface p-4"
         >
           {isLoading ? (
@@ -325,11 +325,17 @@ export default function SurveiMataKuliahPilihanPage({
               periode.
             </p>
           ) : (
-            <p className="text-sm text-navy">
-              Silahkan mengisi survei mata kuliah pilihan untuk periode akademik{" "}
-              <strong>{periodLabel}</strong> dengan deadline pengisian paling
-              lambat <strong>{deadline ?? "belum ditetapkan"}</strong>.
-            </p>
+            <div className="space-y-1 text-sm text-navy">
+              <p>
+                Silahkan mengisi survei mata kuliah pilihan untuk periode
+                akademik <strong>{periodLabel}</strong>. Batas pengisian:{" "}
+                <strong>{deadline ?? "belum ditetapkan"}</strong>.
+              </p>
+              <p className="text-xs text-muted">
+                Survei tetap dibuka sepanjang semester, termasuk setelah batas
+                pengisian terlewat.
+              </p>
+            </div>
           )}
         </section>
 

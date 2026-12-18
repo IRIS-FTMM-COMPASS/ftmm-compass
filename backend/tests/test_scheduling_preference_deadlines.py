@@ -297,63 +297,27 @@ def test_admin_manages_global_and_program_settings(client, db_session, admin_hea
     assert invalid.json()["error"]["code"] == "validation_error"
 
 
-def test_pj_settings_scope_is_own_program(
+def test_pj_cannot_manage_deadline_settings(
     client, db_session, pj_headers, student_headers
 ):
     case = _case(client, db_session)
     ordinary_headers = _login_headers(client, case["empty_email"])
 
-    own = _put_setting(
-        client,
-        pj_headers,
-        case["period"],
-        PROGRAM_DEADLINE,
-        include_program=False,
-    )
-    assert own.status_code == 200, own.text
-    assert own.json()["study_program_id"] == str(case["own_program"])
-    explicit_own = _put_setting(
-        client,
-        pj_headers,
-        case["period"],
-        PROGRAM_DEADLINE,
-        case["own_program"],
-    )
-    assert explicit_own.status_code == 200, explicit_own.text
-
-    for program_id in (None, case["other_program"]):
-        denied = _put_setting(
-            client, pj_headers, case["period"], GLOBAL_DEADLINE, program_id
-        )
-        assert denied.status_code == 403, denied.text
-        assert denied.json()["error"]["code"] == "forbidden"
-
-    fetched = client.get(
-        SETTINGS,
-        params={"academic_period_id": str(case["period"])},
-        headers=pj_headers,
-    )
-    assert fetched.status_code == 200, fetched.text
-    assert fetched.json()["study_program_id"] == str(case["own_program"])
-    foreign = client.get(
-        SETTINGS,
-        params={
-            "academic_period_id": str(case["period"]),
-            "study_program_id": str(case["other_program"]),
-        },
-        headers=pj_headers,
-    )
-    assert foreign.status_code == 403
-    assert foreign.json()["error"]["code"] == "forbidden"
-
-    for headers in (student_headers, ordinary_headers):
+    for headers in (pj_headers, student_headers, ordinary_headers):
         assert client.get(
             SETTINGS,
             params={"academic_period_id": str(case["period"])},
             headers=headers,
         ).status_code == 403
-        assert _put_setting(
+        denied = _put_setting(
             client, headers, case["period"], GLOBAL_DEADLINE
+        )
+        assert denied.status_code == 403, denied.text
+        assert denied.json()["error"]["code"] == "forbidden"
+        assert client.get(
+            SUMMARY,
+            params={"academic_period_id": str(case["period"])},
+            headers=headers,
         ).status_code == 403
 
 
@@ -462,8 +426,11 @@ def test_summary_scope_completeness_and_deadlines(
 
     own = client.get(
         SUMMARY,
-        params={"academic_period_id": str(case["period"])},
-        headers=pj_headers,
+        params={
+            "academic_period_id": str(case["period"]),
+            "study_program_id": str(case["own_program"]),
+        },
+        headers=admin_headers,
     )
     assert own.status_code == 200, own.text
     own_body = own.json()
@@ -542,7 +509,7 @@ def test_summary_scope_completeness_and_deadlines(
     } <= all_ids
     assert str(case["inactive_id"]) not in all_ids
 
-    for headers in (student_headers, ordinary_headers):
+    for headers in (student_headers, ordinary_headers, pj_headers):
         denied = client.get(
             SUMMARY,
             params={"academic_period_id": str(case["period"])},
@@ -596,12 +563,14 @@ def test_summary_is_read_only_while_pj_retains_self_service(
     ).status_code == 200
 
 
-def test_past_deadline_does_not_block_edit_or_copy(client, db_session, pj_headers):
+def test_past_deadline_does_not_block_edit_or_copy(
+    client, db_session, admin_headers
+):
     case = _case(client, db_session)
     headers = _login_headers(client, case["filled_email"])
     setting = _put_setting(
         client,
-        pj_headers,
+        admin_headers,
         case["period"],
         PAST_DEADLINE,
         include_program=False,
@@ -664,12 +633,12 @@ def test_deadline_settings_and_summary_legacy_parity(
     canonical_summary = client.get(
         SUMMARY,
         params={"academic_period_id": str(case["period"])},
-        headers=pj_headers,
+        headers=admin_headers,
     )
     legacy_summary = client.get(
         f"{LEGACY}/scheduling/preferences/summary",
         params={"academic_period_id": str(case["period"])},
-        headers=pj_headers,
+        headers=admin_headers,
     )
     assert canonical_summary.status_code == legacy_summary.status_code == 200
     assert canonical_summary.json() == legacy_summary.json()

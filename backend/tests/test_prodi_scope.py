@@ -210,7 +210,6 @@ def _create_unrestricted_user(client, db_session, role: str) -> str:
 @pytest.mark.parametrize(
     "role",
     [
-        pytest.param("faculty_staff", id="faculty_staff"),
         pytest.param("lecturer", id="non_coordinator_lecturer"),
     ],
 )

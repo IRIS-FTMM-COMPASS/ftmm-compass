@@ -9,6 +9,7 @@ const STUDENT_ONLY_PAGES: Record<string, true> = {
 
 const ADMIN_ONLY_PAGES: Record<string, true> = {
   "admin-accounts": true,
+  "academic-period": true,
 }
 
 const LECTURER_ONLY_PAGES: Record<string, true> = {
@@ -43,6 +44,10 @@ export function isPjProdi(user: AuthUser | null): boolean {
 }
 
 export function canManageSchedule(user: AuthUser | null): boolean {
+  return isAdmin(user)
+}
+
+export function canManageCourses(user: AuthUser | null): boolean {
   return isAdmin(user) || isPjProdi(user)
 }
 
@@ -50,7 +55,7 @@ export function canAccessPage(user: AuthUser | null, page: string): boolean {
   if (ADMIN_ONLY_PAGES[page]) return isAdmin(user)
   if (STUDENT_ONLY_PAGES[page]) return (user?.role ?? "student") === "student"
   if (LECTURER_ONLY_PAGES[page]) return isLecturer(user)
-  if (PJ_MANAGED_PAGES[page]) return canManageSchedule(user)
+  if (PJ_MANAGED_PAGES[page]) return canManageCourses(user)
   if (SCHEDULING_PAGES[page]) return isAdmin(user) || isLecturer(user)
   if (SCHEDULE_MANAGE_PAGES[page]) return canManageSchedule(user)
   return true

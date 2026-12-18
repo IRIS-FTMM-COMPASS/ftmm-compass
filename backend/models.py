@@ -972,6 +972,62 @@ class CourseInstructorReference(Base):
     )
 
 
+class PdbScheduleEntry(Base):
+    __tablename__ = "pdb_schedule_entries"
+
+    entry_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    course_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("courses.course_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    class_label: Mapped[str] = mapped_column(
+        String(30), nullable=False, default="A", server_default=text("'A'")
+    )
+    day_of_week: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    start_hour: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    end_hour: Mapped[int] = mapped_column(SmallInteger, nullable=False)
+    room_name: Mapped[str] = mapped_column(String(100), nullable=False)
+    lecturer_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.user_id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    notes: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    updated_by: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.user_id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+
+    course: Mapped["Course"] = relationship("Course")
+    lecturer: Mapped[Optional["User"]] = relationship(
+        "User", foreign_keys=[lecturer_id]
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "day_of_week BETWEEN 1 AND 5", name="pdb_schedule_day_check"
+        ),
+        CheckConstraint(
+            "start_hour >= 7 AND end_hour <= 17 AND end_hour > start_hour",
+            name="pdb_schedule_hours_check",
+        ),
+        Index("idx_pdb_schedule_entries_time", "day_of_week", "start_hour"),
+    )
+
+
 class ScheduleRun(Base):
     __tablename__ = "schedule_runs"
 
@@ -1103,6 +1159,12 @@ class SchedulePeriodSettings(Base):
         nullable=True,
     )
     preference_deadline: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    course_management_deadline: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    pjmk_deadline: Mapped[Optional[datetime]] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
     input_revision: Mapped[int] = mapped_column(

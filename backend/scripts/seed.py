@@ -19,7 +19,7 @@ from catalog import get_all_courses, prodi_code, refresh_from_db
 from database import AsyncSessionLocal
 from features.scheduling.scheduler import generate_schedule
 from section_codes import format_section_code, section_prefix
-from scheduling_common import UNIVERSITY_SCOPE
+from scheduling_common import is_pdb_scope
 from models import (
     StudyProgram,
     LecturerSchedulePreference,
@@ -527,7 +527,7 @@ async def _seed_demo_sections(session, period) -> int:
             .order_by(Course.course_code, CourseOffering.offering_code)
         )
     ).all()
-    rows = [row for row in rows if row.course_scope != UNIVERSITY_SCOPE]
+    rows = [row for row in rows if not is_pdb_scope(row.course_scope)]
     pairs = {(row.course_id, row.study_program_id) for row in rows}
     overrides = {
         (override.course_id, override.study_program_id): override.class_count
@@ -906,7 +906,11 @@ async def seed_data():
         print(f"  [OK] {len(PJ_PRODI_CODES)} akun PJ Prodi aktif, satu PJ per prodi")
         with open(os.path.join(SEED_DIR, "rooms.json"), encoding="utf-8") as handle:
             room_seed = json.load(handle)
+        room_building = room_seed.get("building", "FTMM-Nexus")
+        seeded_codes = {item["room_code"] for item in room_seed["rooms"]}
         for item in room_seed["rooms"]:
+            owner_code = item.get("owner_program_code")
+            owner = prodi_map.get(owner_code) if owner_code else None
             existing = (
                 await session.execute(
                     select(Room).where(Room.room_code == item["room_code"])
@@ -916,18 +920,28 @@ async def seed_data():
                 session.add(
                     Room(
                         room_code=item["room_code"],
-                        building=item["building"],
+                        building=item.get("building", room_building),
                         floor=item.get("floor"),
-                        capacity=room_seed["capacity"],
-                        owner_study_program_id=None,
+                        capacity=item["capacity"],
+                        owner_study_program_id=(
+                            owner.study_program_id if owner is not None else None
+                        ),
                         is_active=True,
                     )
                 )
             else:
-                existing.building = item["building"]
+                existing.building = item.get("building", room_building)
                 existing.floor = item.get("floor")
-                existing.capacity = room_seed["capacity"]
+                existing.capacity = item["capacity"]
+                existing.owner_study_program_id = (
+                    owner.study_program_id if owner is not None else None
+                )
                 existing.is_active = True
+        stale_rooms = (
+            await session.execute(select(Room).where(Room.room_code.not_in(seeded_codes)))
+        ).scalars().all()
+        for room in stale_rooms:
+            room.is_active = False
         await session.flush()
         print(f"  [OK] {len(room_seed['rooms'])} ruangan master tersedia")
 
@@ -1253,7 +1267,7 @@ async def seed_data():
 
         for scfg in schedule_configs:
             cc_obj = curriculum_course_map[scfg["code"]]
-            if cc_obj.course_scope == UNIVERSITY_SCOPE:
+            if is_pdb_scope(cc_obj.course_scope):
                 continue
             c_obj = course_map[scfg["code"]]
             stmt_off = select(CourseOffering).where(
@@ -1441,7 +1455,7 @@ async def seed_data():
                 session.add(comp)
                 await session.flush()
 
-            if cc_obj.course_scope == UNIVERSITY_SCOPE:
+            if is_pdb_scope(cc_obj.course_scope):
                 continue
             # Seksi kanonik memakai seksi yang sudah ada; kode baru mengikuti
             # aturan penamaan section per prodi atau UM untuk MK bersama.
@@ -1670,7 +1684,7 @@ async def seed_data():
                     CurriculumCourse.curriculum_id == assignment.curriculum_id,
                     CurriculumCourse.course_type == "wajib",
                     CurriculumCourse.term == active_period.term,
-                    CurriculumCourse.course_scope != UNIVERSITY_SCOPE,
+                    CurriculumCourse.course_scope.not_in(("universitas", "fakultas")),
                     CurriculumCourse.is_active.is_(True),
                     Curriculum.is_active.is_(True),
                     Course.is_active.is_(True),

@@ -187,13 +187,9 @@ def test_pj_prodi_sees_owned_and_shared_rooms_but_cannot_manage(
     assert _by_id(admin_body, foreign["room_id"])["room_code"] == foreign["room_code"]
 
     pj_response = client.get(PATH, headers=pj_headers)
-    assert pj_response.status_code == 200, pj_response.text
-    pj_body = pj_response.json()
-    pj_ids = {item["room_id"] for item in pj_body["data"]}
-    assert own["room_id"] in pj_ids
-    assert foreign["room_id"] not in pj_ids
-    assert shared["room_id"] in pj_ids
-    assert all(item["owner_study_program_id"] in (tsd, None) for item in pj_body["data"])
+    assert pj_response.status_code == 403, pj_response.text
+    assert pj_response.json()["error"]["code"] == "forbidden"
+    assert own["room_id"] and foreign["room_id"] and shared["room_id"]
 
     student = client.get(PATH, headers=student_headers)
     assert student.status_code == 403, student.text

@@ -16,13 +16,16 @@ import SchedulingPageHeader, {
   type SchedulingTabId,
 } from "./components/SchedulingPageHeader"
 import RoomAdminPanel from "./components/RoomAdminPanel"
-import PreferenceDeadlinePanel from "./components/PreferenceDeadlinePanel"
-import AcademicPeriodPanel from "./components/AcademicPeriodPanel"
+import PdbSchedulePanel from "./components/PdbSchedulePanel"
 import UnassignedDiagnosticDialog from "./components/UnassignedDiagnosticDialog"
 import { useSchedulingBoard } from "./hooks/useSchedulingBoard"
 import { useSchedulingActions } from "./hooks/useSchedulingActions"
 import { buildSchedulingModel, type ClassScope } from "./boardModel"
-import type { UnassignedItem } from "./schedulingService"
+import {
+  schedulingService,
+  type SchedulingReadiness,
+  type UnassignedItem,
+} from "./schedulingService"
 
 interface SchedulingPageProps {
   onOpenPanel?: (
@@ -49,6 +52,8 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
 
   const [activeTab, setActiveTab] = useState<SchedulingTabId>("board")
 
+  const [readiness, setReadiness] = useState<SchedulingReadiness | null>(null)
+
   const [diagnosticItem, setDiagnosticItem] = useState<UnassignedItem | null>(
     null,
   )
@@ -73,8 +78,6 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
   const actions = useSchedulingActions({
     isAdmin: model.isAdmin,
 
-    isPjProdi: model.isPjProdi,
-
     canGenerate: model.canGenerate,
 
     generationTargetProgramId: model.generationTargetProgramId,
@@ -91,6 +94,22 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
   useEffect(() => {
     if (!model.canOperateSchedule) setActiveTab("board")
   }, [model.canOperateSchedule])
+
+  useEffect(() => {
+    if (!model.isAdmin) return
+    let active = true
+    schedulingService
+      .getReadiness(model.periodId || null)
+      .then((response) => {
+        if (active) setReadiness(response.data)
+      })
+      .catch(() => {
+        if (active) setReadiness(null)
+      })
+    return () => {
+      active = false
+    }
+  }, [model.isAdmin, model.periodId, actions.actionNotice])
 
   useEffect(() => {
     if (!board) return
@@ -208,7 +227,6 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
           statusLabel={model.statusLabel}
           isCurrentScopeFinal={model.isCurrentScopeFinal}
           isAdmin={model.isAdmin}
-          isPjProdi={model.isPjProdi}
           activeTab={activeTab}
           onSelectTab={setActiveTab}
           onReload={reload}
@@ -278,6 +296,26 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
       >
         {activeTab === "board" && !isLoading && !loadError && (
           <>
+            {model.isAdmin && readiness && !readiness.ready && (
+              <section
+                role="status"
+                className="rounded-xl border border-warning/40 bg-warning-bg px-4 py-3 text-xs text-navy"
+              >
+                <p className="font-semibold">
+                  Penjadwalan otomatis belum dapat dimulai.
+                </p>
+                <ul className="mt-1 list-disc space-y-1 pl-4">
+                  {readiness.blockers.map((blocker) => (
+                    <li key={blocker.code}>{blocker.message}</li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-muted">
+                  Lengkapi batas di halaman Periode Akademik dan isi jadwal PDB
+                  pada tab Jadwal PDB.
+                </p>
+              </section>
+            )}
+
             {model.canOperateSchedule && (
               <SchedulingLifecycleStatus
                 staleCount={model.staleCount}
@@ -369,20 +407,12 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
       </div>
       <div
         role="tabpanel"
-        id="scheduling-panel-deadlines"
-        aria-labelledby="scheduling-tab-deadlines"
-        hidden={activeTab !== "deadlines"}
+        id="scheduling-panel-pdb"
+        aria-labelledby="scheduling-tab-pdb"
+        hidden={activeTab !== "pdb"}
         className="rounded-xl border border-border bg-surface p-4"
       >
-        {activeTab === "deadlines" && model.isAdmin && (
-          <div className="space-y-8">
-            <AcademicPeriodPanel />
-            <PreferenceDeadlinePanel />
-          </div>
-        )}
-        {activeTab === "deadlines" && model.isPjProdi && !model.isAdmin && (
-          <PreferenceDeadlinePanel />
-        )}
+        {activeTab === "pdb" && model.isAdmin && <PdbSchedulePanel />}
       </div>
 
       {diagnosticItem && (

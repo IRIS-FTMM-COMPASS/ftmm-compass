@@ -133,7 +133,7 @@ const adminPages = [
   {
     id: "admin-accounts" as Page,
     title: "Manajemen Akun",
-    description: "Kelola akun mahasiswa, dosen, dan staf fakultas.",
+    description: "Kelola akun mahasiswa, dosen, dan admin.",
     icon: Users,
   },
   {

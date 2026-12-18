@@ -753,7 +753,7 @@ def test_position_validation_and_pjmk_insertion_moves_team_members(
     assert occupied.json()["error"]["code"] == "position_exists"
 
 
-def test_pj_scope_applies_to_every_mutation_and_admin_can_cross_program(
+def test_pj_is_denied_and_admin_can_cross_program(
     client, db_session, admin_headers, pj_headers, student_headers
 ):
     periods = _periods(client, db_session, count=2)
@@ -761,6 +761,15 @@ def test_pj_scope_applies_to_every_mutation_and_admin_can_cross_program(
     foreign = _course(client, db_session, program_code="TI")
     own_lecturer = _lecturer(client, db_session, program_code="TSD")
     foreign_lecturer = _lecturer(client, db_session, program_code="TI")
+    own_ref = _create_reference(
+        client,
+        admin_headers,
+        own,
+        periods[0],
+        role="pjmk",
+        user_id=own_lecturer["user_id"],
+        name=own_lecturer["full_name"],
+    )
     foreign_ref = _create_reference(
         client,
         admin_headers,
@@ -770,8 +779,10 @@ def test_pj_scope_applies_to_every_mutation_and_admin_can_cross_program(
         user_id=foreign_lecturer["user_id"],
         name=foreign_lecturer["full_name"],
     )
-
-    create_foreign = client.post(
+    assert client.get(
+        PATH, headers=pj_headers, params={"academic_period_id": periods[0]}
+    ).status_code == 403
+    assert client.post(
         PATH,
         headers=pj_headers,
         json={
@@ -781,15 +792,14 @@ def test_pj_scope_applies_to_every_mutation_and_admin_can_cross_program(
             "instructor_role": "pjmk",
             "user_id": foreign_lecturer["user_id"],
         },
-    )
-    assert create_foreign.status_code == 403
+    ).status_code == 403
     assert client.patch(
-        f"{PATH}/{foreign_ref['reference_id']}",
+        f"{PATH}/{own_ref['reference_id']}",
         headers=pj_headers,
         json={"academic_period_id": periods[0], "instructor_name": "Nama Asing"},
     ).status_code == 403
     assert client.delete(
-        f"{PATH}/{foreign_ref['reference_id']}",
+        f"{PATH}/{own_ref['reference_id']}",
         headers=pj_headers,
         params={"academic_period_id": periods[0]},
     ).status_code == 403
@@ -797,38 +807,21 @@ def test_pj_scope_applies_to_every_mutation_and_admin_can_cross_program(
         ORDER_PATH,
         headers=pj_headers,
         json={
-            "curriculum_course_id": foreign["curriculum_course_id"],
+            "curriculum_course_id": own["curriculum_course_id"],
             "academic_period_id": periods[0],
-            "ordered_reference_ids": [foreign_ref["reference_id"]],
+            "ordered_reference_ids": [own_ref["reference_id"]],
         },
     ).status_code == 403
-    own_ref = _create_reference(
-        client,
-        pj_headers,
-        own,
-        periods[0],
-        role="pjmk",
-        user_id=own_lecturer["user_id"],
-        name=own_lecturer["full_name"],
-    )
-    assert own_ref["study_program_id"] == own["study_program_id"]
-
     copied = client.post(
         COPY_PATH,
-        headers=pj_headers,
+        headers=admin_headers,
         json={
             "from_academic_period_id": periods[0],
             "academic_period_id": periods[1],
         },
     )
     assert copied.status_code == 200, copied.text
-    assert copied.json()["meta"] == {"copied": 1, "skipped": 0, "total": 1}
-    assert [item["reference_id"] for item in _listed(client, pj_headers, periods[0])] == [
-        own_ref["reference_id"]
-    ]
-    assert [item["source_reference_id"] for item in copied.json()["data"]] == [
-        own_ref["reference_id"]
-    ]
+    assert copied.json()["meta"] == {"copied": 2, "skipped": 0, "total": 2}
     assert foreign_ref["reference_id"] in {
         item["reference_id"] for item in _listed(client, admin_headers, periods[0])
     }
@@ -1057,18 +1050,17 @@ def test_copy_rejects_period_pjmk_without_active_account(
     assert _listed(client, admin_headers, periods[1]) == []
 
 
-def test_mapping_period_options_are_available_to_admin_and_pj(
+def test_mapping_period_options_are_admin_only(
     client, db_session, admin_headers, pj_headers, student_headers
 ):
     periods = _periods(client, db_session, count=2)
     path = f"{PATH}/periods"
     admin = client.get(path, headers=admin_headers)
-    pj = client.get(path, headers=pj_headers)
-    assert admin.status_code == pj.status_code == 200
-    assert admin.json() == pj.json()
+    assert admin.status_code == 200
     ids = {item["academic_period_id"] for item in admin.json()["data"]}
     assert set(periods) <= ids
     assert admin.json()["meta"]["total"] == len(admin.json()["data"])
+    assert client.get(path, headers=pj_headers).status_code == 403
     assert client.get(path, headers=student_headers).status_code == 403
 
 

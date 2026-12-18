@@ -51,11 +51,11 @@ def _field_error(
 
 
 def _scheduler(current_user: User) -> ActorScope | JSONResponse:
-    """Admin dan PJ Prodi boleh membangkitkan jadwal."""
+    """Hanya admin yang boleh membangkitkan jadwal lintas prodi."""
     actor = actor_scope(current_user)
     if actor is None:
         return _forbidden(
-            "forbidden", "Pembangkitan jadwal hanya tersedia untuk admin dan PJ Prodi."
+            "forbidden", "Pembangkitan jadwal hanya tersedia untuk admin."
         )
     return actor
 
@@ -101,9 +101,22 @@ async def generate(
     return JSONResponse(content=_generate_payload(result))
 
 
-@router.post(
-    "/scheduling/class-count-overrides", response_model=ClassCountOverrideResponse
-)
+@router.get("/scheduling/readiness")
+async def get_scheduling_readiness(
+    academic_period_id: str | None = None,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    actor = _scheduler(current_user)
+    if isinstance(actor, JSONResponse):
+        return actor
+    period = await generation_service.resolve_period(db, academic_period_id)
+    if isinstance(period, ServiceError):
+        return _reject(period)
+    return {"data": await generation_service.readiness_status(db, period)}
+
+
+@router.post("/scheduling/class-count-overrides", response_model=ClassCountOverrideResponse)
 async def put_class_count_override(
     payload: ClassCountOverrideRequest,
     current_user: User = Depends(get_current_user),
