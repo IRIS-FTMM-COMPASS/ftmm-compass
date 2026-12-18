@@ -23,80 +23,10 @@ export default function DashboardStats({
       : 0
 
   return (
-    <>
-      {dashboardData?.stats?.type === "admin" ? (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
             <h3 className="text-muted text-sm font-semibold mb-1.5">
-              Mahasiswa Aktif
-            </h3>
-            <div className="flex items-end gap-2 mt-2">
-              <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
-                {dashboardData.stats.total_active_students.toLocaleString(
-                  "id-ID",
-                )}
-              </span>
-              <span className="text-muted text-sm mb-1">Mahasiswa</span>
-            </div>
-            <p className="text-xs text-muted mt-3">
-              Tersebar di 5 Program Studi
-            </p>
-          </div>
-
-          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <h3 className="text-muted text-sm font-semibold mb-1.5">
-              Dosen Pengajar
-            </h3>
-            <div className="flex items-end gap-2 mt-2">
-              <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
-                {dashboardData.stats.total_lecturers}
-              </span>
-              <span className="text-muted text-sm mb-1">Dosen</span>
-            </div>
-            <p className="text-xs text-muted mt-3">Dosen Tetap &amp; LB FTMM</p>
-          </div>
-
-          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <h3 className="text-muted text-sm font-semibold mb-1.5">
-              Kurikulum &amp; MK
-            </h3>
-            <div className="flex items-end gap-2 mt-2">
-              <span className="text-4xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
-                {dashboardData.stats.total_courses}
-              </span>
-              <span className="text-muted text-sm mb-1">Mata Kuliah</span>
-            </div>
-            <p className="text-xs text-muted mt-3">
-              {dashboardData.stats.total_study_programs} Program Studi Aktif
-            </p>
-          </div>
-
-          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <h3 className="text-muted text-sm font-semibold mb-1.5">
-              Periode Aktif
-            </h3>
-            <div className="flex items-end gap-1.5 mt-2">
-              <span className="text-2xl font-heading font-bold brand-gradient bg-clip-text text-transparent">
-                {period
-                  ? `${period.academic_year} ${
-                      period.term === "ganjil"
-                        ? "Ganjil"
-                        : period.term === "genap"
-                          ? "Genap"
-                          : "Pendek"
-                    }`
-                  : "Belum ada periode"}
-              </span>
-            </div>
-            <p className="text-xs text-muted mt-3">
-              Status: {dashboardData.stats.system_status}
-            </p>
-          </div>
         </div>
-      ) : (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-surface rounded-xl p-5 border border-border flex flex-col relative overflow-hidden group">
-            <h3 className="text-muted text-sm font-semibold mb-1.5">
               SKS Ditempuh
             </h3>
             <div className="flex items-end gap-2 mt-2">
@@ -227,7 +157,6 @@ export default function DashboardStats({
             </p>
           </div>
         </div>
-      )}
-    </>
+    </div>
   )
 }

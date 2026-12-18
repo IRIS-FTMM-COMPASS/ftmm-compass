@@ -94,6 +94,10 @@ const PAGE_TITLES: Record<Page, string> = {
   "admin-rooms": "Manajemen Ruangan",
 }
 
+export function defaultPageForRole(role?: string | null): Page {
+  return role === "admin" ? "academic-period" : "dashboard"
+}
+
 export function pageTitle(page: Page, role?: string): string {
   if (page === "course-finder" && role === "admin") {
     return "Manajemen MK"

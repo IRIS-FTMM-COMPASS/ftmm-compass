@@ -29,6 +29,15 @@ describe("pageTitle", () => {
   })
 })
 
+describe("defaultPageForRole", () => {
+  it("routes admin away from the removed admin dashboard", () => {
+    expect(defaultPageForRole("admin")).toBe("academic-period")
+    expect(defaultPageForRole("student")).toBe("dashboard")
+    expect(defaultPageForRole("lecturer")).toBe("dashboard")
+    expect(defaultPageForRole(null)).toBe("dashboard")
+  })
+})
+
 describe("pageUrlWithContext", () => {
   afterEach(() => {
     vi.unstubAllGlobals()
@@ -73,6 +82,17 @@ describe("admin route helpers", () => {
     })
     expect(legacyAdminRedirect("/scheduling", "?tab=rooms")).toEqual({
       page: "admin-rooms",
+      search: "",
+    })
+  })
+
+  it("redirects admin dashboard and root URLs to the academic period page", () => {
+    expect(legacyAdminRedirect("/dashboard", "?period=p1")).toEqual({
+      page: "academic-period",
+      search: "period=p1",
+    })
+    expect(legacyAdminRedirect("/", "")).toEqual({
+      page: "academic-period",
       search: "",
     })
   })

@@ -38,6 +38,7 @@ import { isAdmin, isLecturer } from "@/features/auth/access"
 import { useCatalog } from "@/features/catalog/catalog"
 import { usePlanner } from "@/features/degree-planner/state/planner"
 import {
+  defaultPageForRole,
   isPage,
   pageFromLocation,
   pageTitle,
@@ -118,6 +119,8 @@ function PageLoading() {
 
 export default function AppShell() {
   const { user, isLoggedIn, login, logout, canAccess } = useSession()
+
+  const defaultPage = defaultPageForRole(user?.role)
 
   const { error: catalogError, reload: reloadCatalog } = useCatalog()
 
@@ -216,14 +219,14 @@ export default function AppShell() {
   )
 
   const goBack = useCallback(
-    (fallback: Page = "dashboard") => {
+    (fallback: Page = defaultPage) => {
       if (historyIndexRef.current > 0) {
         window.history.back()
         return
       }
       navigate(fallback, true)
     },
-    [navigate],
+    [defaultPage, navigate],
   )
 
   const openSchedulingPanel = useCallback(
@@ -256,7 +259,7 @@ export default function AppShell() {
     const syncFromLocation = () => {
       const pathname = pathSegment()
 
-      const page = pageFromLocation()
+      const page = isPage(pathname) ? pathname : defaultPage
 
       const storedIndex = historyIndexFromState(window.history.state)
       if (storedIndex !== null) {
@@ -284,7 +287,7 @@ export default function AppShell() {
       }
 
       if (pathname !== "" && !isPage(pathname)) {
-        writeHistory(pageUrlWithContext("dashboard"), true)
+        writeHistory(pageUrlWithContext(defaultPage), true)
       }
 
       setActivePage(page)
@@ -302,11 +305,11 @@ export default function AppShell() {
     window.addEventListener("popstate", syncFromLocation)
 
     return () => window.removeEventListener("popstate", syncFromLocation)
-  }, [writeHistory])
+  }, [defaultPage, writeHistory])
 
   useEffect(() => {
-    if (isLoggedIn && !canAccess(activePage)) navigate("dashboard", true)
-  }, [activePage, canAccess, isLoggedIn, navigate])
+    if (isLoggedIn && !canAccess(activePage)) navigate(defaultPage, true)
+  }, [activePage, canAccess, defaultPage, isLoggedIn, navigate])
 
   useEffect(() => {
     if (isLoggedIn) {
@@ -327,8 +330,8 @@ export default function AppShell() {
 
     setIsLogoutModalOpen(false)
 
-    navigate("dashboard", true)
-  }, [isLoggedIn, navigate])
+    navigate(defaultPage, true)
+  }, [defaultPage, isLoggedIn, navigate])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -351,7 +354,7 @@ export default function AppShell() {
       returnTo?: Page
     },
   ) => {
-    const validPage = isPage(page) ? page : "dashboard"
+    const validPage = isPage(page) ? page : defaultPage
 
     setFinderInitialCourse(options?.course || null)
 
@@ -384,7 +387,7 @@ export default function AppShell() {
 
   const panelParams = new URLSearchParams(window.location.search)
 
-  const visiblePage = canAccess(activePage) ? activePage : "dashboard"
+  const visiblePage = canAccess(activePage) ? activePage : defaultPage
 
   useEffect(() => {
     if (!isLoggedIn || !isAdmin(user)) return
@@ -453,11 +456,6 @@ export default function AppShell() {
 
     if (role === "admin") {
       return [
-        {
-          id: "dashboard",
-          label: pageTitle("dashboard", user?.role),
-          icon: LayoutDashboard,
-        },
         {
           id: "academic-period",
           label: pageTitle("academic-period", user?.role),
@@ -549,7 +547,7 @@ export default function AppShell() {
           onLogin={(next, expiresInSeconds) => {
             login(next, expiresInSeconds)
 
-            navigate("dashboard", true)
+            navigate(defaultPageForRole(next.role), true)
           }}
         />
       </Suspense>
@@ -561,6 +559,7 @@ export default function AppShell() {
       <AppNavbar
         navItems={navItems}
         visiblePage={visiblePage}
+        homePage={defaultPage}
         user={user}
         onNavigate={handleAnchorNavigate}
         onLogoutRequest={() => setIsLogoutModalOpen(true)}
@@ -607,7 +606,7 @@ export default function AppShell() {
                     onDetailBack={
                       finderReturnTo || finderInitialCourse
                         ? () => {
-                            const fallback = finderReturnTo ?? "dashboard"
+                            const fallback = finderReturnTo ?? defaultPage
                             setFinderInitialCourse(null)
                             setFinderReturnTo(null)
                             goBack(fallback)

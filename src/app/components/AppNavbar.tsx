@@ -4,7 +4,7 @@ import { cn, getInitials } from "@/shared/utils"
 import BrandLogo from "@/shared/ui/BrandLogo"
 import NotificationDropdown from "@/app/components/NotificationDropdown"
 import type { AuthUser } from "@/features/auth/authService"
-import { pageUrlWithContext, type Page } from "@/app/routes"
+import { pageTitle, pageUrlWithContext, type Page } from "@/app/routes"
 
 interface AppNavbarProps {
   navItems: readonly {
@@ -14,6 +14,7 @@ interface AppNavbarProps {
   }[]
 
   visiblePage: Page
+  homePage: Page
   user: AuthUser | null
   onNavigate: (event: MouseEvent<HTMLAnchorElement>, page: Page) => void
   onLogoutRequest: () => void
@@ -23,6 +24,8 @@ export default function AppNavbar({
   navItems,
 
   visiblePage,
+
+  homePage,
 
   user,
 
@@ -42,9 +45,9 @@ export default function AppNavbar({
     <header className="relative z-40 flex-shrink-0 border-b border-border bg-surface">
       <div className="flex min-h-16 flex-wrap items-center gap-2 px-4 py-2 md:gap-3 md:px-6">
         <a
-          href={pageUrlWithContext("dashboard")}
-          onClick={(event) => onNavigate(event, "dashboard")}
-          aria-label="FTMM Compass — ke Dashboard"
+          href={pageUrlWithContext(homePage)}
+          onClick={(event) => onNavigate(event, homePage)}
+          aria-label={`FTMM Compass — ke ${pageTitle(homePage, user?.role)}`}
           className="shrink-0 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
         >
           <BrandLogo variant="sidebar" />

@@ -55,6 +55,7 @@ export function canManageCourses(user: AuthUser | null): boolean {
 }
 
 export function canAccessPage(user: AuthUser | null, page: string): boolean {
+  if (page === "dashboard") return !isAdmin(user)
   if (ADMIN_ONLY_PAGES[page]) return isAdmin(user)
   if (STUDENT_ONLY_PAGES[page]) return (user?.role ?? "student") === "student"
   if (LECTURER_ONLY_PAGES[page]) return isLecturer(user)

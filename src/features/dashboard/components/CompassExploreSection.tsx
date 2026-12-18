@@ -4,13 +4,11 @@ import {
   CalendarDays,
   ClipboardList,
   Clock,
-  LayoutDashboard,
   Map,
   MessageSquare,
   Search,
   TrendingUp,
   User,
-  Users,
 } from "lucide-react"
 import type { AuthUser } from "@/features/auth/authService"
 import { canAccessPage } from "@/features/auth/access"
@@ -108,66 +106,13 @@ const lecturerPages = [
   },
 ]
 
-const adminPages = [
-  {
-    id: "course-finder" as Page,
-    title: "Course Management",
-    description:
-      "Akses dan kelola katalog mata kuliah resmi lima program studi.",
-    icon: BookOpen,
-  },
-  {
-    id: "demand-recap" as Page,
-    title: "Rekap Peminatan",
-    description:
-      "Pantau hasil survei mata kuliah pilihan dan proyeksi pembukaan kelas.",
-    icon: TrendingUp,
-  },
-  {
-    id: "course-management" as Page,
-    title: "Kelola MK",
-    description:
-      "Kelola kuota, tim pengajar, dan status ketersediaan mata kuliah.",
-    icon: BookOpen,
-  },
-  {
-    id: "admin-accounts" as Page,
-    title: "Manajemen Akun",
-    description: "Kelola akun mahasiswa, dosen, dan admin.",
-    icon: Users,
-  },
-  {
-    id: "scheduling" as Page,
-    title: "Jadwal Fakultas",
-    description:
-      "Pantau jadwal kelas bersama lintas program studi pada periode aktif.",
-    icon: CalendarDays,
-  },
-  {
-    id: "teaching-team" as Page,
-    title: "Tim Pengajar",
-    description:
-      "Petakan dosen pengampu dan struktur tim pengajar mata kuliah.",
-    icon: Users,
-  },
-  {
-    id: "class-assignment" as Page,
-    title: "Penugasan Kelas",
-    description: "Tetapkan dosen pengajar pada kelas yang dibuka tiap periode.",
-    icon: LayoutDashboard,
-  },
-  {
-    id: "profile" as Page,
-    title: "Profil Pengguna",
-    description: "Kelola informasi akun dan keamanan kata sandi Anda.",
-    icon: User,
-  },
-]
 
 export default function CompassExploreSection({
   user,
   onNavigate,
 }: CompassExploreSectionProps) {
+  if (user?.role === "admin") return null
+
   const pages = (
     user?.role === "admin"
       ? adminPages

@@ -104,7 +104,6 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         />
       )}
       <DashboardMainPanel
-        user={user}
         dashboardData={dashboardData}
         displayedSchedule={displayedSchedule}
         hasConflict={hasConflict}

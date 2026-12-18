@@ -45,6 +45,9 @@ export function legacyAdminRedirect(
     return { page, search: params.toString() }
   }
 
+  if (segment === "dashboard" || segment === "") {
+    return toPage("academic-period")
+  }
   if (segment === "course-finder") return toPage("admin-courses", "catalog")
   if (segment === "course-management") {
     return toPage("admin-courses", "availability")
