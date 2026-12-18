@@ -163,18 +163,12 @@ export default function PdbSchedulePanel() {
     setSaveError(null)
     setNotice(null)
     try {
-      const payload: PdbScheduleEntryInput[] = entries.map((entry) => ({
-        course_id: entry.course_id,
-        class_label: entry.class_label.trim() || "A",
-        day_of_week: entry.day_of_week,
-        start_hour: entry.start_hour,
-        end_hour: entry.end_hour,
-        room_name: entry.room_name.trim(),
-        lecturer_id: entry.lecturer_id || null,
-        notes: entry.notes ?? null,
-      }))
-      const response = await schedulingService.savePdbSchedule(payload)
-      setEntries(toDraft(response))
+      const response = await schedulingService.savePdbSchedule(
+        toPayload(entries),
+      )
+      const draft = toDraft(response)
+      setEntries(draft)
+      setSavedSnapshot(JSON.stringify(toPayload(draft)))
       setMeta(response.meta)
       setNotice(
         response.meta.auto_adjusted
