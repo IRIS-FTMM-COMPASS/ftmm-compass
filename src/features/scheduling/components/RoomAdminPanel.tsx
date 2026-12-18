@@ -129,21 +129,10 @@ export default function RoomAdminPanel() {
   const [roomStatus, setRoomStatus] = useState<"active" | "inactive" | "all">(
     "active",
   )
+  const [buildingFilter, setBuildingFilter] = useState("all")
+  const [floorFilter, setFloorFilter] = useState("all")
+  const [programFilter, setProgramFilter] = useState("all")
   const canManage = isAdmin || (isPjProdi && ownProgramId !== null)
-  const visibleRooms = useMemo(
-    () =>
-      roomStatus === "all"
-        ? rooms
-        : rooms.filter((room) =>
-            roomStatus === "active" ? room.is_active : !room.is_active,
-          ),
-    [rooms, roomStatus],
-  )
-  const roomTable = useTableControls(visibleRooms, {
-    searchFields: ROOM_SEARCH_FIELDS,
-    sorters: ROOM_SORTERS,
-    initialSort: { key: "room_code", order: "asc" },
-  })
 
   const [accountPrograms, setAccountPrograms] = useState<ProgramOption[]>([])
   const [accountFailed, setAccountFailed] = useState(false)
@@ -266,6 +255,64 @@ export default function RoomAdminPanel() {
       a.label.localeCompare(b.label),
     )
   }, [accountPrograms, rooms, isPjProdi, ownProgramId, user?.unit_name])
+
+  const buildingOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          rooms
+            .map((room) => room.building?.trim() ?? "")
+            .filter((building) => building.length > 0),
+        ),
+      ).sort((a, b) => a.localeCompare(b)),
+    [rooms],
+  )
+
+  const floorOptions = useMemo(
+    () =>
+      Array.from(
+        new Set(
+          rooms
+            .map((room) => room.floor?.trim() ?? "")
+            .filter((floor) => floor.length > 0),
+        ),
+      ).sort((a, b) => a.localeCompare(b, "id", { numeric: true })),
+    [rooms],
+  )
+
+  const visibleRooms = useMemo(
+    () =>
+      rooms.filter((room) => {
+        if (roomStatus === "active" && !room.is_active) return false
+        if (roomStatus === "inactive" && room.is_active) return false
+        if (
+          buildingFilter !== "all" &&
+          (room.building ?? "").trim() !== buildingFilter
+        ) {
+          return false
+        }
+        if (
+          floorFilter !== "all" &&
+          (room.floor ?? "").trim() !== floorFilter
+        ) {
+          return false
+        }
+        if (
+          programFilter !== "all" &&
+          (room.owner_study_program_id ?? "shared") !== programFilter
+        ) {
+          return false
+        }
+        return true
+      }),
+    [rooms, roomStatus, buildingFilter, floorFilter, programFilter],
+  )
+
+  const roomTable = useTableControls(visibleRooms, {
+    searchFields: ROOM_SEARCH_FIELDS,
+    sorters: ROOM_SORTERS,
+    initialSort: { key: "room_code", order: "asc" },
+  })
 
   const useProgramSelect = !accountFailed && programOptions.length > 0
 
@@ -763,6 +810,70 @@ export default function RoomAdminPanel() {
               value={roomTable.search}
               onChange={roomTable.setSearch}
             />
+            <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto">
+              <label
+                htmlFor="room-filter-building"
+                className="text-xs font-semibold text-foreground"
+              >
+                Gedung
+              </label>
+              <select
+                id="room-filter-building"
+                value={buildingFilter}
+                onChange={(event) => setBuildingFilter(event.target.value)}
+                className="h-9 w-full min-w-0 cursor-pointer rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 sm:w-auto"
+              >
+                <option value="all">Semua gedung</option>
+                {buildingOptions.map((building) => (
+                  <option key={building} value={building}>
+                    {building}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto">
+              <label
+                htmlFor="room-filter-floor"
+                className="text-xs font-semibold text-foreground"
+              >
+                Lantai
+              </label>
+              <select
+                id="room-filter-floor"
+                value={floorFilter}
+                onChange={(event) => setFloorFilter(event.target.value)}
+                className="h-9 w-full min-w-0 cursor-pointer rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 sm:w-auto"
+              >
+                <option value="all">Semua lantai</option>
+                {floorOptions.map((floor) => (
+                  <option key={floor} value={floor}>
+                    Lantai {floor}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex w-full min-w-0 flex-col gap-1 sm:w-auto">
+              <label
+                htmlFor="room-filter-program"
+                className="text-xs font-semibold text-foreground"
+              >
+                Prodi pemilik
+              </label>
+              <select
+                id="room-filter-program"
+                value={programFilter}
+                onChange={(event) => setProgramFilter(event.target.value)}
+                className="h-9 w-full min-w-0 cursor-pointer rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 sm:w-auto"
+              >
+                <option value="all">Semua prodi</option>
+                <option value="shared">Bersama</option>
+                {programOptions.map((program) => (
+                  <option key={program.id} value={program.id}>
+                    {program.label}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div
               role="group"
               aria-label="Filter status ruangan"
@@ -907,7 +1018,7 @@ export default function RoomAdminPanel() {
               </tbody>
             </table>
           </div>
-          {visibleRooms.length > 10 && (
+          {roomTable.total > 10 && (
             <TablePager
               page={roomTable.page}
               pageCount={roomTable.pageCount}

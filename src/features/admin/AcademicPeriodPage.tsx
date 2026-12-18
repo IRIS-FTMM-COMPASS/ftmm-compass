@@ -12,7 +12,8 @@ export default function AcademicPeriodPage() {
         </h1>
         <p className="max-w-3xl text-sm text-muted">
           Atur periode aktif, masa pra-KRS, serta batas pengisian survei,
-          preferensi jadwal, Kelola MK, dan PJMK dari satu tempat.
+          preferensi jadwal, Kelola MK, dan PJMK dari satu tempat. Rekap
+          kelengkapan preferensi dosen tersedia di halaman Manajemen Dosen.
         </p>
       </header>
 

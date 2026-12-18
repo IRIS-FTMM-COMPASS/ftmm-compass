@@ -39,7 +39,13 @@ function formatDeadline(value?: string | null): string {
   }).format(date)
 }
 
-export default function CourseManagementPage() {
+interface CourseManagementPageProps {
+  hideTeamManagement?: boolean
+}
+
+export default function CourseManagementPage({
+  hideTeamManagement = false,
+}: CourseManagementPageProps = {}) {
   const { user } = useSession()
   const isAdmin = user?.role === "admin"
   const [items, setItems] = useState<PjAvailabilityItem[]>([])
@@ -373,6 +379,7 @@ export default function CourseManagementPage() {
           item={manageItem}
           currentTerm={effectiveTerm}
           academicPeriodId={academicPeriodId}
+          hideTeamManagement={hideTeamManagement}
           onClose={() => setManageItem(null)}
           onSaved={handleSaved}
         />

@@ -17,7 +17,7 @@ test.describe("Penjadwalan admin", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/scheduling")
     await expect(
-      page.getByRole("heading", { name: "Penjadwalan", exact: true }),
+      page.getByRole("heading", { name: "Jadwal Fakultas", exact: true }),
     ).toBeVisible()
   })
 
@@ -34,19 +34,16 @@ test.describe("Penjadwalan admin", () => {
     await page.getByRole("tab", { name: "Papan Jadwal" }).focus()
     await page.keyboard.press("ArrowRight")
 
-    await expect(page.getByRole("tab", { name: "Ruangan" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    )
     await expect(
-      page.getByRole("heading", { name: "Kelola Ruangan" }),
+      page.getByRole("tab", { name: "Penugasan Kelas" }),
+    ).toHaveAttribute("aria-selected", "true")
+    await expect(
+      page.getByRole("heading", { name: "Penugasan Kelas" }),
     ).toBeVisible()
 
-    await page.getByRole("tab", { name: "Deadline Preferensi" }).click()
+    await page.getByRole("tab", { name: "Jadwal PDB" }).click()
     await expect(
-      page.getByRole("heading", {
-        name: "Deadline dan Kelengkapan Preferensi",
-      }),
+      page.getByRole("heading", { name: /Jadwal PDB/ }),
     ).toBeVisible()
   })
 
@@ -154,7 +151,7 @@ test.describe("Penjadwalan mobile", () => {
   test("navigasi mobile dan papan tidak meluber", async ({ page }) => {
     await page.goto("/scheduling")
     await expect(
-      page.getByRole("heading", { name: "Penjadwalan", exact: true }),
+      page.getByRole("heading", { name: "Jadwal Fakultas", exact: true }),
     ).toBeVisible()
 
     await page.getByRole("button", { name: "Buka menu" }).click()

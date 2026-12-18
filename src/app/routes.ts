@@ -15,6 +15,9 @@ export type Page =
   | "profile"
   | "admin-accounts"
   | "academic-period"
+  | "admin-courses"
+  | "admin-lecturers"
+  | "admin-rooms"
 
 const PAGES: Page[] = [
   "dashboard",
@@ -33,6 +36,9 @@ const PAGES: Page[] = [
   "profile",
   "admin-accounts",
   "academic-period",
+  "admin-courses",
+  "admin-lecturers",
+  "admin-rooms",
 ]
 export function isPage(value: string): value is Page {
   return PAGES.includes(value as Page)
@@ -72,11 +78,14 @@ const PAGE_TITLES: Record<Page, string> = {
   profile: "Profil Pengguna",
   "admin-accounts": "Manajemen Akun",
   "academic-period": "Periode Akademik",
+  "admin-courses": "Manajemen MK",
+  "admin-lecturers": "Manajemen Dosen",
+  "admin-rooms": "Manajemen Ruangan",
 }
 
 export function pageTitle(page: Page, role?: string): string {
   if (page === "course-finder" && role === "admin") {
-    return "Course Management"
+    return "Manajemen MK"
   }
   return PAGE_TITLES[page]
 }

@@ -1123,12 +1123,12 @@ export default function InstructorMappingPanel({
     >
       <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div>
-          <h1
+          <h2
             id="mapping-title"
-            className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent md:text-3xl"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
           >
             PJ MK dan Tim Pengajar
-          </h1>
+          </h2>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             Atur satu PJ MK berakun dan urutan pool pengajar untuk setiap mata
             kuliah pada periode ini.

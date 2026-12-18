@@ -146,9 +146,19 @@ def _account_response(
         profile = user.student_profile
         if profile is not None and student_number is None:
             student_number = profile.student_number
+    lecturer_profile = None
+    if "lecturer_profile" not in inspect(user).unloaded:
+        lecturer_profile = user.lecturer_profile
     study_program = None
     if profile is not None and "study_program" not in inspect(profile).unloaded:
         program = profile.study_program
+        if program is not None:
+            study_program = program.program_name or program.program_code
+    elif (
+        lecturer_profile is not None
+        and "study_program" not in inspect(lecturer_profile).unloaded
+    ):
+        program = lecturer_profile.study_program
         if program is not None:
             study_program = program.program_name or program.program_code
     return AccountResponse(
@@ -159,6 +169,16 @@ def _account_response(
         is_active=user.is_active,
         status="active" if user.is_active else "inactive",
         student_number=student_number,
+        employee_number=(
+            lecturer_profile.employee_number
+            if lecturer_profile is not None
+            else None
+        ),
+        is_program_coordinator=bool(
+            lecturer_profile.is_program_coordinator
+            if lecturer_profile is not None
+            else False
+        ),
         study_program=study_program,
         admission_year=profile.admission_year if profile is not None else None,
         current_semester=(
@@ -556,7 +576,10 @@ async def list_accounts(
             base.options(
                 selectinload(User.student_profile).selectinload(
                     StudentProfileModel.study_program
-                )
+                ),
+                selectinload(User.lecturer_profile).selectinload(
+                    LecturerProfile.study_program
+                ),
             )
             .order_by(User.created_at.desc())
             .offset((page - 1) * page_size)
@@ -609,7 +632,10 @@ async def update_account(
             .options(
                 selectinload(User.student_profile).selectinload(
                     StudentProfileModel.study_program
-                )
+                ),
+                selectinload(User.lecturer_profile).selectinload(
+                    LecturerProfile.study_program
+                ),
             )
             .where(User.user_id == user_id)
         )

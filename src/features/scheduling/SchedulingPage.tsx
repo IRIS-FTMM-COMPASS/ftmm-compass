@@ -5,6 +5,7 @@ import { canManageSchedule } from "@/features/auth/access"
 import ConfirmDialog, {
   type ConfirmDialogValues,
 } from "@/shared/ui/ConfirmDialog"
+import type { SchedulingAdminTab } from "@/app/adminRoutes"
 import type { ComboboxOption } from "@/shared/ui/SearchableCombobox"
 import BoardGrid from "./components/BoardGrid"
 import ClassEditSection from "./components/ClassEditSection"
@@ -15,7 +16,7 @@ import SchedulingLifecycleStatus from "./components/SchedulingLifecycleStatus"
 import SchedulingPageHeader, {
   type SchedulingTabId,
 } from "./components/SchedulingPageHeader"
-import RoomAdminPanel from "./components/RoomAdminPanel"
+import AssignmentPanel from "./components/AssignmentPanel"
 import PdbSchedulePanel from "./components/PdbSchedulePanel"
 import UnassignedDiagnosticDialog from "./components/UnassignedDiagnosticDialog"
 import { useSchedulingBoard } from "./hooks/useSchedulingBoard"
@@ -36,9 +37,17 @@ interface SchedulingPageProps {
       reference?: string | null
     },
   ) => void
+  initialTab?: SchedulingAdminTab
+  initialAcademicPeriodId?: string | null
+  initialCurriculumCourseId?: string | null
 }
 
-export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
+export default function SchedulingPage({
+  onOpenPanel,
+  initialTab = "board",
+  initialAcademicPeriodId = null,
+  initialCurriculumCourseId = null,
+}: SchedulingPageProps) {
   const { user } = useSession()
 
   const canOperateSchedule = canManageSchedule(user)
@@ -50,7 +59,18 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
 
   const [classScope, setClassScope] = useState<ClassScope>("all")
 
-  const [activeTab, setActiveTab] = useState<SchedulingTabId>("board")
+  const [activeTab, setActiveTab] = useState<SchedulingTabId>(initialTab)
+
+  const [assignmentView, setAssignmentView] = useState({
+    page: 1,
+    contextFilter: "",
+  })
+
+  const [assignmentBootstrap, setAssignmentBootstrap] = useState({
+    period: initialAcademicPeriodId,
+    course: initialCurriculumCourseId,
+    key: 0,
+  })
 
   const [readiness, setReadiness] = useState<SchedulingReadiness | null>(null)
 
@@ -94,6 +114,26 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
   useEffect(() => {
     if (!model.canOperateSchedule) setActiveTab("board")
   }, [model.canOperateSchedule])
+
+  useEffect(() => {
+    if (!initialAcademicPeriodId && !initialCurriculumCourseId) return
+    setAssignmentBootstrap((previous) => ({
+      period: initialAcademicPeriodId,
+      course: initialCurriculumCourseId,
+      key: previous.key + 1,
+    }))
+  }, [initialAcademicPeriodId, initialCurriculumCourseId])
+
+  const selectTab = (tab: SchedulingTabId) => {
+    setActiveTab(tab)
+    const url = new URL(window.location.href)
+    if (tab === "board") {
+      url.searchParams.delete("tab")
+    } else {
+      url.searchParams.set("tab", tab)
+    }
+    window.history.replaceState(window.history.state, "", url)
+  }
 
   useEffect(() => {
     if (!model.isAdmin) return
@@ -207,14 +247,16 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
       return
     }
 
-    onOpenPanel?.("class-assignment", {
+    setAssignmentBootstrap((previous) => ({
       period: model.periodId,
-
       course:
         item.eligible_curriculum_contexts.length === 1
           ? item.eligible_curriculum_contexts[0].curriculum_course_id
           : null,
-    })
+      key: previous.key + 1,
+    }))
+    setAssignmentView({ page: 1, contextFilter: "" })
+    selectTab("assignment")
   }
 
   return (
@@ -228,7 +270,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
           isCurrentScopeFinal={model.isCurrentScopeFinal}
           isAdmin={model.isAdmin}
           activeTab={activeTab}
-          onSelectTab={setActiveTab}
+          onSelectTab={selectTab}
           onReload={reload}
         />
       )}
@@ -411,12 +453,31 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
 
       <div
         role="tabpanel"
-        id="scheduling-panel-rooms"
-        aria-labelledby="scheduling-tab-rooms"
-        hidden={activeTab !== "rooms"}
-        className="rounded-xl border border-border bg-surface p-4"
+        id="scheduling-panel-assignment"
+        aria-labelledby="scheduling-tab-assignment"
+        hidden={activeTab !== "assignment"}
+        className="space-y-4"
       >
-        {activeTab === "rooms" && model.isAdmin && <RoomAdminPanel />}
+        {activeTab === "assignment" && model.isAdmin && (
+          <AssignmentPanel
+            embedded
+            initialAcademicPeriodId={assignmentBootstrap.period}
+            initialCurriculumCourseId={assignmentBootstrap.course}
+            bootstrapKey={assignmentBootstrap.key}
+            page={assignmentView.page}
+            onPageChange={(page) =>
+              setAssignmentView((view) => ({ ...view, page }))
+            }
+            contextFilter={assignmentView.contextFilter}
+            onContextFilterChange={(contextFilter) =>
+              setAssignmentView((view) => ({
+                ...view,
+                page: 1,
+                contextFilter,
+              }))
+            }
+          />
+        )}
       </div>
       <div
         role="tabpanel"

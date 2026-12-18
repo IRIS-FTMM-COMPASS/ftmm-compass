@@ -168,6 +168,7 @@ export interface AssignmentPanelProps {
   initialAcademicPeriodId?: string | null
   initialCurriculumCourseId?: string | null
   curriculumContexts?: EligibleCurriculumContext[]
+  embedded?: boolean
   bootstrapKey?: number
   page: number
   onPageChange: (page: number) => void
@@ -179,9 +180,8 @@ export default function AssignmentPanel({
   initialAcademicPeriodId = null,
 
   initialCurriculumCourseId = null,
-
   curriculumContexts = [],
-
+  embedded = false,
   bootstrapKey = 0,
 
   page,
@@ -660,12 +660,21 @@ export default function AssignmentPanel({
     <section aria-labelledby="assignment-title" className="space-y-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
-          <h1
-            id="assignment-title"
-            className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent md:text-3xl"
-          >
-            Penugasan Kelas
-          </h1>
+          {embedded ? (
+            <h2
+              id="assignment-title"
+              className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
+            >
+              Penugasan Kelas
+            </h2>
+          ) : (
+            <h1
+              id="assignment-title"
+              className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent md:text-3xl"
+            >
+              Penugasan Kelas
+            </h1>
+          )}
           <p className="max-w-2xl text-sm text-muted">
             Tinjau calon dosen, ubah pilihan, lalu simpan. Preview tidak
             menyimpan assignment dan tidak mengubah jadwal.

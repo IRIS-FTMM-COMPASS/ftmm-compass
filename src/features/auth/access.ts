@@ -10,6 +10,9 @@ const STUDENT_ONLY_PAGES: Record<string, true> = {
 const ADMIN_ONLY_PAGES: Record<string, true> = {
   "admin-accounts": true,
   "academic-period": true,
+  "admin-courses": true,
+  "admin-lecturers": true,
+  "admin-rooms": true,
 }
 
 const LECTURER_ONLY_PAGES: Record<string, true> = {

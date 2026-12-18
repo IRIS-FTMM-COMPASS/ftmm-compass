@@ -55,11 +55,19 @@ describe("canAccessPage", () => {
     for (const page of [
       "admin-accounts",
       "academic-period",
+      "admin-courses",
+      "admin-lecturers",
+      "admin-rooms",
       "scheduling",
       "teaching-team",
       "class-assignment",
     ]) {
       expect(canAccessPage(user("admin"), page)).toBe(true)
+    }
+    for (const page of ["admin-courses", "admin-lecturers", "admin-rooms"]) {
+      expect(canAccessPage(user("lecturer"), page)).toBe(false)
+      expect(canAccessPage(user("student"), page)).toBe(false)
+      expect(canAccessPage(user("lecturer", true), page)).toBe(false)
     }
   })
 

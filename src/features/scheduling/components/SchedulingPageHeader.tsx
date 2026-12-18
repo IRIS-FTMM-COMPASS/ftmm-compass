@@ -6,7 +6,7 @@ import StatusLabel from "@/shared/ui/StatusLabel"
 export const SCHEDULING_TABS = [
   { id: "board", label: "Papan Jadwal" },
 
-  { id: "rooms", label: "Ruangan" },
+  { id: "assignment", label: "Penugasan Kelas" },
 
   { id: "pdb", label: "Jadwal PDB" },
 ] as const
@@ -49,7 +49,7 @@ export default function SchedulingPageHeader({
   const visibleTabs = SCHEDULING_TABS.filter((tab) => {
     if (!canOperateSchedule) return tab.id === "board"
 
-    if (tab.id === "rooms") return isAdmin
+    if (tab.id === "assignment") return isAdmin
 
     if (tab.id === "pdb") return isAdmin
 

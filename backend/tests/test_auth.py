@@ -451,17 +451,29 @@ def test_admin_account_list_search_filter_and_pagination(client, admin_headers):
 
 
 def test_admin_update_and_reset_account(client, admin_headers, db_session):
-    user_id = _create_lecturer(client, db_session, "staf.baru@ftmm.unair.ac.id")
+    program_code, program_name = _create_study_program(client, db_session)
+    employee_number = "198803152015047777"
+    user_id = _create_lecturer(
+        client,
+        db_session,
+        "staf.baru@ftmm.unair.ac.id",
+        program_code=program_code,
+        employee_number=employee_number,
+        is_program_coordinator=True,
+    )
     listed = client.get(
         "/api/v1/admin/accounts",
         params={"search": "staf.baru@ftmm.unair.ac.id"},
         headers=admin_headers,
     )
     assert listed.status_code == 200
-    assert any(
-        item["user_id"] == user_id and item["role"] == "lecturer"
-        for item in listed.json()["data"]
+    row = next(
+        item for item in listed.json()["data"] if item["user_id"] == user_id
     )
+    assert row["role"] == "lecturer"
+    assert row["study_program"] == program_name
+    assert row["employee_number"] == employee_number
+    assert row["is_program_coordinator"] is True
 
     deactivated = client.patch(
         f"/api/v1/admin/accounts/{user_id}",

@@ -700,7 +700,7 @@ export default function AdminAccountsPage() {
                 <th className="px-4 py-3 font-semibold">Peran</th>
                 <th className="px-4 py-3 font-semibold">Status</th>
                 <th className="hidden px-4 py-3 font-semibold md:table-cell">
-                  NIM
+                  NIM / NIP
                 </th>
                 <th className="px-4 py-3 font-semibold">Aksi</th>
               </tr>
@@ -726,6 +726,16 @@ export default function AdminAccountsPage() {
 
                   const isStudent = account.role === "student"
 
+                  const isLecturerAccount = account.role === "lecturer"
+
+                  const identityNumber = isStudent
+                    ? account.student_number
+                    : isLecturerAccount
+                      ? account.employee_number
+                      : null
+
+                  const hasAcademicProfile = isStudent || isLecturerAccount
+
                   const isActionBusy =
                     actionBusy && action?.account.user_id === account.user_id
 
@@ -739,9 +749,12 @@ export default function AdminAccountsPage() {
                           <span className="mt-1 block break-all text-xs font-normal text-muted md:hidden">
                             {account.email}
                           </span>
-                          {isStudent && (
+                          {hasAcademicProfile && (
                             <span className="mt-1 block font-mono text-xs font-normal text-muted md:hidden">
-                              {account.student_number ?? "NIM belum diatur"}
+                              {identityNumber ??
+                                (isStudent
+                                  ? "NIM belum diatur"
+                                  : "NIP belum diatur")}
                             </span>
                           )}
                         </td>
@@ -770,12 +783,16 @@ export default function AdminAccountsPage() {
                             )}
                         </td>
                         <td className="hidden px-4 py-3 text-muted font-mono md:table-cell">
-                          {account.student_number ?? "Tidak tersedia"}
-                          {isStudent && account.study_program && (
+                          {identityNumber ?? "Tidak tersedia"}
+                          {hasAcademicProfile && account.study_program && (
                             <span className="mt-1 block font-sans text-xs text-muted">
                               {account.study_program}
-                              {account.admission_year
+                              {isStudent && account.admission_year
                                 ? `, ${account.admission_year}`
+                                : ""}
+                              {isLecturerAccount &&
+                              account.is_program_coordinator
+                                ? ", Koordinator"
                                 : ""}
                             </span>
                           )}

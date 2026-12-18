@@ -347,6 +347,8 @@ class AccountResponse(BaseModel):
     is_active: bool = True
     status: str = "active"
     student_number: Optional[str] = None
+    employee_number: Optional[str] = None
+    is_program_coordinator: bool = False
     created_at: Optional[str] = None
     needs_revalidation: bool = False
     study_program: Optional[str] = None

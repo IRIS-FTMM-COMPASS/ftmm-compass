@@ -46,8 +46,15 @@ test.describe("Rute terlindungi", () => {
   test.use({ storageState: STORAGE_STATE.student })
 
   test("rute khusus admin dialihkan untuk mahasiswa", async ({ page }) => {
-    await page.goto("/admin-accounts")
-    await page.waitForURL("**/dashboard")
+    for (const path of [
+      "/admin-accounts",
+      "/admin-courses",
+      "/admin-lecturers",
+      "/admin-rooms",
+    ]) {
+      await page.goto(path)
+      await page.waitForURL("**/dashboard")
+    }
     await expect(
       page.getByRole("heading", { name: "Manajemen Akun" }),
     ).toHaveCount(0)
