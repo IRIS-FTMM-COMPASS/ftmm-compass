@@ -154,31 +154,14 @@
     --radius: 0.5rem;
   }
 
-  html.login-scrollbar-subtle {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(51, 101, 212, 0.35) transparent;
+  html.login-scrollbar-hidden {
+    scrollbar-width: none;
   }
 
-  html.login-scrollbar-subtle::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-
-  html.login-scrollbar-subtle::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  html.login-scrollbar-subtle::-webkit-scrollbar-thumb {
-    background: rgba(51, 101, 212, 0.35);
-    border-radius: 999px;
-  }
-
-  html.login-scrollbar-subtle::-webkit-scrollbar-thumb:hover {
-    background: rgba(51, 101, 212, 0.55);
-  }
-
-  html.login-scrollbar-subtle::-webkit-scrollbar-corner {
-    background: transparent;
+  html.login-scrollbar-hidden::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
 
   html[data-text-scale="on"] {
