@@ -133,6 +133,7 @@ async def update(
     room_code: str | None,
     building: str | None,
     floor: str | None,
+    floor_present: bool,
     capacity: int | None,
     is_active: bool | None,
     owner_study_program_id: str | None,
@@ -191,8 +192,8 @@ async def update(
         room.capacity = capacity
     if building is not None:
         room.building = building
-    if floor is not None:
-        room.floor = floor
+    if floor_present:
+        room.floor = floor.strip() if isinstance(floor, str) and floor.strip() else None
     if is_active is not None:
         room.is_active = is_active
     if owner_present:

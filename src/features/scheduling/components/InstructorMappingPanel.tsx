@@ -742,7 +742,11 @@ export default function InstructorMappingPanel({
     restoreFormOpener()
   }, [restoreFormOpener, savingForm])
 
-  const { requestClose: requestCloseForm, discardDialog } = useDiscardGuard({
+  const {
+    requestClose: requestCloseForm,
+    requestDispose: requestDisposeMapping,
+    discardDialog,
+  } = useDiscardGuard({
     dirty:
       formOpen &&
       initialFormSnapshot !== "" &&
@@ -750,6 +754,27 @@ export default function InstructorMappingPanel({
       !savingForm,
     onClose: closeForm,
   })
+
+  const changePeriod = (nextPeriodId: string) => {
+    if (!nextPeriodId || nextPeriodId === periodId) return
+
+    requestDisposeMapping(() => setPeriodId(nextPeriodId))
+  }
+
+  const requestReload = () => {
+    requestDisposeMapping(() => setReloadKey((key) => key + 1))
+  }
+
+  const requestOpenCreate = (
+    role: InstructorReferenceRole = "pjmk",
+    courseId = "",
+  ) => {
+    requestDisposeMapping(() => openCreate(role, courseId))
+  }
+
+  const requestOpenEdit = (reference: InstructorReferenceResponse) => {
+    requestDisposeMapping(() => openEdit(reference))
+  }
 
   useEffect(() => {
     if (
@@ -956,7 +981,11 @@ export default function InstructorMappingPanel({
     }
   }
 
-  const saveOrder = async (courseId: string, orderedIds: string[]) => {
+  const saveOrder = async (
+    courseId: string,
+    orderedIds: string[],
+    previousReferences: InstructorReferenceResponse[],
+  ) => {
     setBusyId(courseId)
 
     setActionError(null)
@@ -982,6 +1011,13 @@ export default function InstructorMappingPanel({
 
       setLastSavedCourseId(courseId)
     } catch (cause) {
+      setReferences((current) => [
+        ...current.filter((item) => item.curriculum_course_id !== courseId),
+        ...previousReferences.filter(
+          (item) => item.curriculum_course_id === courseId,
+        ),
+      ])
+
       setActionError(
         apiErrorMessage(cause, "Urutan Tim Pengajar gagal disimpan."),
       )
@@ -1019,6 +1055,8 @@ export default function InstructorMappingPanel({
 
     ids[target] = firstId
 
+    const previousReferences = references
+
     setReferences((current) =>
       current.map((reference) => {
         const position = ids.indexOf(reference.reference_id)
@@ -1029,7 +1067,7 @@ export default function InstructorMappingPanel({
       }),
     )
 
-    void saveOrder(courseId, ids)
+    void saveOrder(courseId, ids, previousReferences)
   }
 
   const deleteReference = async () => {
@@ -1111,7 +1149,7 @@ export default function InstructorMappingPanel({
           PJ MK dan Tim Pengajar
         </h2>
         <p className="mt-2 text-sm text-muted">
-          Pengelolaan pemetaan hanya tersedia untuk PJ Prodi dan admin.
+          Pengelolaan pemetaan hanya tersedia untuk admin.
         </p>
       </section>
     )
@@ -1171,7 +1209,7 @@ export default function InstructorMappingPanel({
                 hint: period.is_active ? "Aktif" : undefined,
               }))}
               value={periodId}
-              onChange={setPeriodId}
+              onChange={changePeriod}
               placeholder="Pilih periode"
               searchPlaceholder="Cari tahun atau semester"
               emptyLabel="Periode tidak ditemukan."
@@ -1181,7 +1219,9 @@ export default function InstructorMappingPanel({
         </div>
         <button
           type="button"
-          disabled={courseFilter === "all" || !onContinueToAssignment}
+          disabled={
+            !periodId || courseFilter === "all" || !onContinueToAssignment
+          }
           title={
             courseFilter === "all"
               ? "Pilih mata kuliah terlebih dahulu"
@@ -1207,7 +1247,7 @@ export default function InstructorMappingPanel({
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <button
             type="button"
-            onClick={() => openCreate()}
+            onClick={() => requestOpenCreate()}
             disabled={coursesLoading || courses.length === 0}
             className={cn(
               buttonClass,
@@ -1233,7 +1273,7 @@ export default function InstructorMappingPanel({
           </button>
           <button
             type="button"
-            onClick={() => setReloadKey((key) => key + 1)}
+            onClick={requestReload}
             className={cn(
               buttonClass,
 
@@ -1641,7 +1681,9 @@ export default function InstructorMappingPanel({
                           {!pjmk && (
                             <button
                               type="button"
-                              onClick={() => openCreate("pjmk", group.courseId)}
+                              onClick={() =>
+                                requestOpenCreate("pjmk", group.courseId)
+                              }
                               className={cn(
                                 buttonClass,
                                 "border border-border bg-surface text-navy hover:bg-accent",
@@ -1653,7 +1695,7 @@ export default function InstructorMappingPanel({
                           <button
                             type="button"
                             onClick={() =>
-                              openCreate("teaching_team", group.courseId)
+                              requestOpenCreate("teaching_team", group.courseId)
                             }
                             className={cn(
                               buttonClass,
@@ -1732,7 +1774,7 @@ export default function InstructorMappingPanel({
                               </button>
                               <button
                                 type="button"
-                                onClick={() => openEdit(reference)}
+                                onClick={() => requestOpenEdit(reference)}
                                 className={cn(
                                   buttonClass,
                                   "border border-border bg-surface text-navy hover:bg-accent",

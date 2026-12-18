@@ -401,7 +401,7 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
   }, [clearTimer, createWithName])
 
   useEffect(() => {
-    if (!isLoggedIn) {
+    if (!isLoggedIn || user?.role !== "student") {
       loadedRef.current = false
       clearTimer()
       pendingRef.current = false
@@ -420,7 +420,7 @@ export function useDegreeDrafts(): DegreeDraftsReturn {
     if (loadedRef.current) return
     loadedRef.current = true
     void load()
-  }, [clearTimer, isLoggedIn, load])
+  }, [clearTimer, isLoggedIn, load, user?.role])
 
   useEffect(() => clearTimer, [clearTimer])
 

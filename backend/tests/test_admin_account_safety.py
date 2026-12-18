@@ -735,6 +735,7 @@ def test_anonimisasi_akun_mahasiswa_menjaga_baris_dan_jejak_wewenang(
     assert kept["email"] == data["email"]
     assert kept["full_name"] == "Akun Anonim"
     assert kept["status"] == "inactive"
+    assert kept["anonymized_at"]
 
     traces = client.get(
         f"{V1}/admin/authority-traces",

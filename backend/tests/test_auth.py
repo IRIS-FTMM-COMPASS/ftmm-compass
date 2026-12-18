@@ -472,6 +472,7 @@ def test_admin_update_and_reset_account(client, admin_headers, db_session):
     )
     assert row["role"] == "lecturer"
     assert row["study_program"] == program_name
+    assert row["study_program_id"]
     assert row["employee_number"] == employee_number
     assert row["is_program_coordinator"] is True
 

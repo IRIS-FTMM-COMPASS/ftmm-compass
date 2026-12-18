@@ -177,10 +177,6 @@ export default function AdminAccountsPage() {
     () => new Set<string>(),
   )
 
-  const [revalidatingIds, setRevalidatingIds] = useState<Set<string>>(
-    () => new Set<string>(),
-  )
-
   const [identityEditorId, setIdentityEditorId] = useState<string | null>(null)
 
   const [identityForm, setIdentityForm] = useState({
@@ -207,18 +203,20 @@ export default function AdminAccountsPage() {
     reason: "",
   })
 
+  const identityDirty =
+    identityEditorId !== null &&
+    (identityForm.study_program_id !== identityInitialForm.study_program_id ||
+      identityForm.admission_year !== identityInitialForm.admission_year ||
+      identityForm.student_number !== identityInitialForm.student_number ||
+      identityForm.current_semester !== identityInitialForm.current_semester ||
+      identityForm.reason !== identityInitialForm.reason)
+
   const {
     requestClose: requestCloseIdentity,
+    requestDispose: requestDisposeIdentity,
     discardDialog: identityDiscardDialog,
   } = useDiscardGuard({
-    dirty:
-      identityEditorId !== null &&
-      (identityForm.study_program_id !== identityInitialForm.study_program_id ||
-        identityForm.admission_year !== identityInitialForm.admission_year ||
-        identityForm.student_number !== identityInitialForm.student_number ||
-        identityForm.current_semester !==
-          identityInitialForm.current_semester ||
-        identityForm.reason !== identityInitialForm.reason),
+    dirty: identityDirty,
     onClose: () => setIdentityEditorId(null),
   })
 
@@ -235,6 +233,17 @@ export default function AdminAccountsPage() {
   )
 
   const [copyMessage, setCopyMessage] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!temporaryPassword) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      setTemporaryPassword(null)
+      setCopyMessage(null)
+    }
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [temporaryPassword])
 
   const [reloadToken, setReloadToken] = useState(0)
 
@@ -340,20 +349,6 @@ export default function AdminAccountsPage() {
     reload()
   }
 
-  const enrichActionAccount = useCallback(async (userId: string) => {
-    try {
-      const profile = await authService.getAcademicIdentity(userId)
-
-      setAction((current) =>
-        current && current.account.user_id === userId
-          ? { ...current, account: { ...current.account, ...profile } }
-          : current,
-      )
-    } catch {
-      // Data dari daftar akun tetap dipakai bila endpoint profil belum tersedia.
-    }
-  }, [])
-
   const openAction = (next: AccountAction) => {
     setAction(next)
 
@@ -362,8 +357,6 @@ export default function AdminAccountsPage() {
     setActionError(null)
 
     setSuccess(null)
-
-    void enrichActionAccount(next.account.user_id)
   }
 
   const confirmAction = async (values: ConfirmDialogValues) => {
@@ -432,13 +425,7 @@ export default function AdminAccountsPage() {
     }
   }
 
-  const openIdentityEditor = (account: AdminAccount) => {
-    if (identityEditorId === account.user_id) {
-      requestCloseIdentity()
-
-      return
-    }
-
+  const beginIdentityEdit = (account: AdminAccount) => {
     const loadId = identityLoadRef.current + 1
 
     identityLoadRef.current = loadId
@@ -463,6 +450,14 @@ export default function AdminAccountsPage() {
 
     setIdentityEditorId(account.user_id)
 
+    const needsProfileFallback =
+      !account.study_program_id ||
+      account.admission_year == null ||
+      !account.student_number ||
+      account.current_semester == null
+
+    if (!needsProfileFallback) return
+
     void authService
 
       .getAcademicIdentity(account.user_id)
@@ -470,36 +465,59 @@ export default function AdminAccountsPage() {
       .then((profile) => {
         if (identityLoadRef.current !== loadId) return
 
-        setIdentityForm((previous) => {
-          const merged = {
-            study_program_id:
-              previous.study_program_id || profile.study_program_id || "",
+        const resolved = {
+          study_program_id:
+            seeded.study_program_id || profile.study_program_id || "",
 
-            admission_year:
-              previous.admission_year ||
-              profile.admission_year?.toString() ||
-              "",
+          admission_year:
+            seeded.admission_year || profile.admission_year?.toString() || "",
 
-            student_number:
-              previous.student_number || profile.student_number || "",
+          student_number: seeded.student_number || profile.student_number || "",
 
-            current_semester:
-              previous.current_semester ||
-              profile.current_semester?.toString() ||
-              "",
+          current_semester:
+            seeded.current_semester ||
+            profile.current_semester?.toString() ||
+            "",
 
-            reason: previous.reason,
-          }
+          reason: "",
+        }
 
-          setIdentityInitialForm(merged)
+        setIdentityInitialForm(resolved)
 
-          return merged
-        })
+        setIdentityForm((previous) => ({
+          study_program_id:
+            previous.study_program_id || resolved.study_program_id,
+
+          admission_year: previous.admission_year || resolved.admission_year,
+
+          student_number: previous.student_number || resolved.student_number,
+
+          current_semester:
+            previous.current_semester || resolved.current_semester,
+
+          reason: previous.reason,
+        }))
       })
 
       .catch(() => {
         // Nilai dari daftar akun tetap dipakai bila prefill gagal dimuat.
       })
+  }
+
+  const openIdentityEditor = (account: AdminAccount) => {
+    if (identityEditorId === account.user_id) {
+      requestCloseIdentity()
+
+      return
+    }
+
+    if (identityDirty) {
+      requestDisposeIdentity(() => beginIdentityEdit(account))
+
+      return
+    }
+
+    beginIdentityEdit(account)
   }
 
   const saveIdentity = async (event: FormEvent, account: AdminAccount) => {
@@ -526,15 +544,18 @@ export default function AdminAccountsPage() {
     }
 
     try {
-      await authService.updateAcademicIdentity(account.user_id, payload)
+      const updated = await authService.updateAcademicIdentity(
+        account.user_id,
+        payload,
+      )
 
       setIdentityEditorId(null)
 
       setSuccess(
-        "Data identitas akademik terkunci berhasil dikoreksi. Mahasiswa perlu validasi ulang.",
+        updated.needs_revalidation
+          ? "Data identitas akademik terkunci berhasil dikoreksi. Mahasiswa perlu validasi ulang."
+          : "Data identitas akademik berhasil dikoreksi.",
       )
-
-      setRevalidatingIds((previous) => new Set(previous).add(account.user_id))
 
       reload()
     } catch (err: unknown) {
@@ -774,13 +795,11 @@ export default function AdminAccountsPage() {
                           >
                             {accountStatusLabel(account, isAnonymized)}
                           </StatusLabel>
-                          {isStudent &&
-                            (account.needs_revalidation ||
-                              revalidatingIds.has(account.user_id)) && (
-                              <span className="mt-1 block text-xs font-medium text-navy">
-                                perlu validasi ulang
-                              </span>
-                            )}
+                          {isStudent && account.needs_revalidation && (
+                            <span className="mt-1 block text-xs font-medium text-navy">
+                              perlu validasi ulang
+                            </span>
+                          )}
                         </td>
                         <td className="hidden px-4 py-3 text-muted font-mono md:table-cell">
                           {identityNumber ?? "Tidak tersedia"}
@@ -820,7 +839,7 @@ export default function AdminAccountsPage() {
                             </button>
                             <button
                               type="button"
-                              disabled={isActionBusy}
+                              disabled={isAnonymized || isActionBusy}
                               onClick={() =>
                                 openAction({ kind: "reset", account })
                               }
@@ -834,6 +853,7 @@ export default function AdminAccountsPage() {
                             {isStudent && (
                               <button
                                 type="button"
+                                disabled={isAnonymized || identityBusy}
                                 aria-expanded={
                                   identityEditorId === account.user_id
                                 }
@@ -1373,9 +1393,13 @@ export default function AdminAccountsPage() {
                 </p>
                 <dl className="mt-2 grid gap-1 text-xs text-muted sm:grid-cols-2">
                   <div>
-                    <dt className="inline font-medium">NIM: </dt>
+                    <dt className="inline font-medium">
+                      {action.account.role === "student" ? "NIM: " : "NIP: "}
+                    </dt>
                     <dd className="inline font-mono">
-                      {action.account.student_number ?? "Tidak tersedia"}
+                      {(action.account.role === "student"
+                        ? action.account.student_number
+                        : action.account.employee_number) ?? "Tidak tersedia"}
                     </dd>
                   </div>
                   <div>
@@ -1384,18 +1408,30 @@ export default function AdminAccountsPage() {
                       {action.account.study_program ?? "Tidak tersedia"}
                     </dd>
                   </div>
-                  <div>
-                    <dt className="inline font-medium">Angkatan: </dt>
-                    <dd className="inline">
-                      {action.account.admission_year ?? "Tidak tersedia"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="inline font-medium">Semester aktif: </dt>
-                    <dd className="inline">
-                      {action.account.current_semester ?? "Tidak tersedia"}
-                    </dd>
-                  </div>
+                  {action.account.role === "student" && (
+                    <>
+                      <div>
+                        <dt className="inline font-medium">Angkatan: </dt>
+                        <dd className="inline">
+                          {action.account.admission_year ?? "Tidak tersedia"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="inline font-medium">Semester aktif: </dt>
+                        <dd className="inline">
+                          {action.account.current_semester ?? "Tidak tersedia"}
+                        </dd>
+                      </div>
+                    </>
+                  )}
+                  {action.account.role === "lecturer" && (
+                    <div>
+                      <dt className="inline font-medium">Koordinator: </dt>
+                      <dd className="inline">
+                        {action.account.is_program_coordinator ? "Ya" : "Tidak"}
+                      </dd>
+                    </div>
+                  )}
                 </dl>
               </div>
               {action.kind === "status" ? (

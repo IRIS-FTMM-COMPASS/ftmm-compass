@@ -202,12 +202,16 @@ export default function PjCourseManageModal({
 
   const availabilityLocked = !isActive
 
-  const dirty =
+  const quotaChanged =
     classCount !== String(initialClassCount) ||
-    capacity !== String(initialCapacity) ||
-    isActive !== item.is_active ||
-    reason.trim() !== "" ||
-    instructorName.trim() !== ""
+    capacity !== String(initialCapacity)
+
+  const statusChanged = isActive !== item.is_active
+
+  const hasChanges = quotaChanged || statusChanged
+
+  const dirty =
+    hasChanges || (!hideTeamManagement && instructorName.trim() !== "")
 
   const { requestClose, discardDialog } = useDiscardGuard({
     dirty: dirty && !isSaving,
@@ -216,6 +220,11 @@ export default function PjCourseManageModal({
   })
 
   useEffect(() => {
+    if (hideTeamManagement) {
+      setTeamLoading(false)
+      return
+    }
+
     let active = true
 
     if (!academicPeriodId) {
@@ -272,7 +281,12 @@ export default function PjCourseManageModal({
     return () => {
       active = false
     }
-  }, [academicPeriodId, item.curriculum_course_id, teamReloadKey])
+  }, [
+    academicPeriodId,
+    hideTeamManagement,
+    item.curriculum_course_id,
+    teamReloadKey,
+  ])
 
   const totalQuota = useMemo(() => {
     const count = Number(classCount)
@@ -309,7 +323,7 @@ export default function PjCourseManageModal({
   }
 
   const handleSave = async () => {
-    if (isReadOnly || isSaving) return
+    if (isReadOnly || isSaving || !hasChanges) return
 
     const count = Number(classCount)
 
@@ -335,25 +349,29 @@ export default function PjCourseManageModal({
     setSaveError(null)
 
     try {
-      const quota = await pjService.setQuota(item.curriculum_course_id, {
-        class_count: count,
+      let merged: PjAvailabilityItem = { ...item }
 
-        capacity_per_class: size,
-      })
+      if (quotaChanged) {
+        const quota = await pjService.setQuota(item.curriculum_course_id, {
+          class_count: count,
 
-      let merged: PjAvailabilityItem = {
-        ...item,
+          capacity_per_class: size,
+        })
 
-        class_count: quota.class_count,
+        merged = {
+          ...merged,
 
-        capacity_per_class: quota.capacity_per_class,
+          class_count: quota.class_count,
 
-        total_quota: quota.total_quota,
+          capacity_per_class: quota.capacity_per_class,
 
-        enrolled_count: quota.enrolled_count,
+          total_quota: quota.total_quota,
+
+          enrolled_count: quota.enrolled_count,
+        }
       }
 
-      if (isActive !== item.is_active) {
+      if (statusChanged) {
         const availability = await pjService.setAvailability(
           item.curriculum_course_id,
 
@@ -363,15 +381,17 @@ export default function PjCourseManageModal({
         )
 
         merged = {
+          ...merged,
+
           ...availability,
 
-          class_count: quota.class_count,
+          class_count: merged.class_count,
 
-          capacity_per_class: quota.capacity_per_class,
+          capacity_per_class: merged.capacity_per_class,
 
-          total_quota: quota.total_quota,
+          total_quota: merged.total_quota,
 
-          enrolled_count: quota.enrolled_count,
+          enrolled_count: merged.enrolled_count,
         }
       }
 
@@ -1059,8 +1079,8 @@ export default function PjCourseManageModal({
               <button
                 type="button"
                 onClick={() => void handleSave()}
-                disabled={isReadOnly || isSaving}
-                aria-disabled={isReadOnly || isSaving}
+                disabled={isReadOnly || isSaving || !hasChanges}
+                aria-disabled={isReadOnly || isSaving || !hasChanges}
                 className="inline-flex min-h-9 items-center justify-center gap-2 rounded-full brand-gradient px-4 text-xs font-semibold text-white transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
               >
                 {isSaving && (

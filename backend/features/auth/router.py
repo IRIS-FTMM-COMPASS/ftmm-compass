@@ -150,10 +150,13 @@ def _account_response(
     if "lecturer_profile" not in inspect(user).unloaded:
         lecturer_profile = user.lecturer_profile
     study_program = None
+    study_program_id = None
     if profile is not None and "study_program" not in inspect(profile).unloaded:
         program = profile.study_program
         if program is not None:
             study_program = program.program_name or program.program_code
+        if "study_program_id" not in inspect(profile).unloaded and profile.study_program_id:
+            study_program_id = str(profile.study_program_id)
     elif (
         lecturer_profile is not None
         and "study_program" not in inspect(lecturer_profile).unloaded
@@ -161,6 +164,14 @@ def _account_response(
         program = lecturer_profile.study_program
         if program is not None:
             study_program = program.program_name or program.program_code
+        if (
+            "study_program_id" not in inspect(lecturer_profile).unloaded
+            and lecturer_profile.study_program_id
+        ):
+            study_program_id = str(lecturer_profile.study_program_id)
+    anonymized_at = None
+    if "anonymized_at" not in inspect(user).unloaded and user.anonymized_at:
+        anonymized_at = user.anonymized_at.isoformat()
     return AccountResponse(
         user_id=str(user.user_id),
         email=user.email,
@@ -180,7 +191,9 @@ def _account_response(
             else False
         ),
         study_program=study_program,
+        study_program_id=study_program_id,
         admission_year=profile.admission_year if profile is not None else None,
+        anonymized_at=anonymized_at,
         current_semester=(
             semester_for_profile(profile, active_period)
             if profile is not None

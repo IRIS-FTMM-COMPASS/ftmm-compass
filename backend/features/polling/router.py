@@ -245,6 +245,13 @@ async def create_polling_period(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Format tanggal tidak valid: {exc}",
         )
+    if end_dt < start_dt:
+        raise HTTPException(
+            status_code=getattr(
+                status, "HTTP_422_UNPROCESSABLE_CONTENT", 422
+            ),
+            detail="Batas pengisian tidak boleh lebih awal dari tanggal mulai survei.",
+        )
 
     period = ElectivePollingPeriod(
         title=payload.title,

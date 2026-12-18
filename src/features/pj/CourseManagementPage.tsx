@@ -65,7 +65,15 @@ export default function CourseManagementPage({
     (meta?.current_term === "ganjil" || meta?.current_term === "genap"
       ? meta.current_term
       : null)
-  const deadlinePassed = Boolean(meta?.deadline_passed) && !isAdmin
+  const deadlinePassed = Boolean(meta?.deadline_passed)
+  const editLocked = deadlinePassed && !isAdmin
+  const deadlineCopy = editLocked
+    ? "Batas sudah lewat. Pengelolaan ketersediaan dan kuota MK dikunci; hubungi admin bila perlu perubahan."
+    : deadlinePassed
+      ? "Batas sudah lewat. Sebagai admin, Anda tetap dapat mengubah ketersediaan dan kuota MK."
+      : meta?.course_management_deadline
+        ? "Perubahan ketersediaan dan kuota MK dapat dilakukan hingga batas waktu ini."
+        : "Belum ada batas waktu. Pengelolaan ketersediaan dan kuota MK tetap terbuka."
 
   useEffect(() => {
     let active = true
@@ -163,12 +171,12 @@ export default function CourseManagementPage({
       <div
         className={cn(
           "flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm",
-          deadlinePassed
+          editLocked
             ? "border-warning/40 bg-warning-bg text-navy"
             : "border-border bg-surface text-navy",
         )}
       >
-        {deadlinePassed ? (
+        {editLocked ? (
           <AlertTriangle
             className="mt-0.5 h-5 w-5 shrink-0 text-warning"
             aria-hidden="true"
@@ -184,11 +192,7 @@ export default function CourseManagementPage({
             Batas pengelolaan Kelola MK:{" "}
             {formatDeadline(meta?.course_management_deadline)}
           </p>
-          <p className="text-xs text-muted">
-            {deadlinePassed
-              ? "Batas sudah lewat. Pengelolaan ketersediaan dan kuota MK dikunci; hubungi admin bila perlu perubahan."
-              : "Perubahan ketersediaan dan kuota MK dapat dilakukan hingga batas waktu ini."}
-          </p>
+          <p className="text-xs text-muted">{deadlineCopy}</p>
         </div>
       </div>
       <div className="space-y-3 rounded-2xl border border-border bg-surface p-4">
@@ -324,11 +328,11 @@ export default function CourseManagementPage({
               <button
                 key={item.curriculum_course_id}
                 type="button"
-                disabled={deadlinePassed}
+                disabled={editLocked}
                 onClick={() => setManageItem(item)}
                 aria-label={`Kelola ${item.course_code}, ${item.course_name}`}
                 title={
-                  deadlinePassed
+                  editLocked
                     ? "Batas pengelolaan Kelola MK sudah lewat."
                     : undefined
                 }

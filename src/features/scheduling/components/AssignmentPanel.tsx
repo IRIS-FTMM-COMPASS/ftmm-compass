@@ -9,6 +9,7 @@ import SearchableCombobox from "@/shared/ui/SearchableCombobox"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import { TablePager } from "@/shared/ui/TableControls"
 import { cn } from "@/shared/utils"
+import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
 import {
   schedulingService,
   type AssignmentDecision,
@@ -247,6 +248,17 @@ export default function AssignmentPanel({
 
   const consumedBootstrapKey = useRef(0)
 
+  const dirty = useMemo(
+    () => JSON.stringify(decisions) !== JSON.stringify(savedDecisions),
+
+    [decisions, savedDecisions],
+  )
+
+  const { requestDispose, discardDialog } = useDiscardGuard({
+    dirty: dirty && !saving && !deleting,
+    onClose: () => {},
+  })
+
   const applyPreview = (response: AssignmentPreviewResponse) => {
     const selections = selectionsFromPreview(
       response,
@@ -323,9 +335,15 @@ export default function AssignmentPanel({
     } catch (cause) {
       if (sequence !== requestSequence.current) return
 
+      selectedContextsRef.current = {}
+
+      setSelectedContexts({})
+
       setPreview(null)
 
       setDecisions({})
+
+      setSavedDecisions({})
 
       setLoadError(
         apiErrorMessage(
@@ -340,11 +358,21 @@ export default function AssignmentPanel({
   }
 
   const changePeriod = (nextPeriodId: string) => {
-    setPeriodId(nextPeriodId)
+    if (nextPeriodId === periodId) return
 
-    onContextFilterChange("")
+    requestDispose(() => {
+      setPeriodId(nextPeriodId)
 
-    resetPreviewState()
+      onContextFilterChange("")
+
+      resetPreviewState()
+    })
+  }
+
+  const requestReloadPreview = () => {
+    requestDispose(() => {
+      void loadPreview()
+    })
   }
 
   const changeContextFilter = (nextCurriculumCourseId: string) => {
@@ -419,12 +447,6 @@ export default function AssignmentPanel({
       },
     }))
   }
-
-  const dirty = useMemo(
-    () => JSON.stringify(decisions) !== JSON.stringify(savedDecisions),
-
-    [decisions, savedDecisions],
-  )
 
   const contextOptions = useMemo(() => {
     const byId = new Map<string, AssignmentContextOption>()
@@ -827,7 +849,7 @@ export default function AssignmentPanel({
             </p>
             <button
               type="button"
-              onClick={() => void loadPreview()}
+              onClick={requestReloadPreview}
               disabled={loading || saving || deleting}
               className={cn(
                 buttonClass,
@@ -873,7 +895,7 @@ export default function AssignmentPanel({
               </span>
               <button
                 type="button"
-                onClick={() => void loadPreview()}
+                onClick={requestReloadPreview}
                 className={cn(
                   buttonClass,
 
@@ -1180,7 +1202,7 @@ export default function AssignmentPanel({
 
                                   setDeleteTarget({ group, item })
                                 }}
-                                disabled={saving || deleting}
+                                disabled={saving || deleting || dirty}
                                 className={cn(
                                   buttonClass,
                                   "border border-orange/40 bg-surface text-orange hover:bg-orange/10",
@@ -1254,6 +1276,7 @@ export default function AssignmentPanel({
           onConfirm={removeAssignment}
         />
       )}
+      {discardDialog}
     </section>
   )
 }

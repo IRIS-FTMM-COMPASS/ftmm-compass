@@ -119,7 +119,9 @@ export default function OperationalDeadlinePanel() {
       )
     } catch (cause) {
       setSaveError(
-        apiErrorMessage(cause, "Batas Kelola MK dan PJMK gagal disimpan."),
+        cause instanceof Error && cause.message
+          ? cause.message
+          : apiErrorMessage(cause, "Batas Kelola MK dan PJMK gagal disimpan."),
       )
     } finally {
       setSaving(false)

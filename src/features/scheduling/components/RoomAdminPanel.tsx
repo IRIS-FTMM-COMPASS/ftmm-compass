@@ -69,8 +69,8 @@ function validate(values: RoomFormValues): FieldErrors {
     errors.capacity = "Kapasitas wajib diisi."
   } else {
     const capacity = Number(values.capacity)
-    if (!Number.isInteger(capacity) || capacity < 1) {
-      errors.capacity = "Kapasitas harus bilangan bulat minimal 1."
+    if (!Number.isInteger(capacity) || capacity < 1 || capacity > 32767) {
+      errors.capacity = "Kapasitas harus bilangan bulat antara 1 dan 32767."
     }
   }
   return errors
@@ -364,7 +364,11 @@ export default function RoomAdminPanel() {
     setFormError(null)
   }
 
-  const { requestClose: requestCloseForm, discardDialog } = useDiscardGuard({
+  const {
+    requestClose: requestCloseForm,
+    requestDispose: requestDisposeForm,
+    discardDialog,
+  } = useDiscardGuard({
     dirty:
       formOpen &&
       initialFormSnapshot !== "" &&
@@ -372,6 +376,11 @@ export default function RoomAdminPanel() {
       !isSaving,
     onClose: closeForm,
   })
+
+  const requestOpenCreate = () => requestDisposeForm(openCreate)
+
+  const requestOpenEdit = (room: RoomResponse) =>
+    requestDisposeForm(() => openEdit(room))
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -442,7 +451,7 @@ export default function RoomAdminPanel() {
         {canManage && (
           <button
             type="button"
-            onClick={openCreate}
+            onClick={requestOpenCreate}
             className={cn(
               buttonClass,
               "brand-gradient text-white hover:brightness-105",
@@ -992,7 +1001,7 @@ export default function RoomAdminPanel() {
                             {editable ? (
                               <button
                                 type="button"
-                                onClick={() => openEdit(room)}
+                                onClick={() => requestOpenEdit(room)}
                                 aria-label={`Ubah ruangan ${room.room_code}`}
                                 className={cn(
                                   buttonClass,

@@ -60,7 +60,9 @@ export function useSchedulingActions({
     useState<SchedulingConfirmAction>(null)
   const [editDraft, setEditDraft] = useState<ClassEditDraft | null>(null)
   const generationKeysRef = useRef<
-    Partial<Record<"regenerate" | "full_reset", string>>
+    Partial<
+      Record<"regenerate" | "full_reset", { signature: string; key: string }>
+    >
   >({})
 
   const editDirty =
@@ -90,9 +92,11 @@ export function useSchedulingActions({
     if (!canGenerate || busyAction || !periodId) return
     if (!isAdmin) return
     const targetProgramId = generationTargetProgramId
+    const signature = `${periodId}:${targetProgramId ?? "all"}`
+    const existing = generationKeysRef.current[mode]
     const requestKey =
-      generationKeysRef.current[mode] ??
-      (generationKeysRef.current[mode] = crypto.randomUUID())
+      existing?.signature === signature ? existing.key : crypto.randomUUID()
+    generationKeysRef.current[mode] = { signature, key: requestKey }
     setBusyAction(mode)
     setActionError(null)
     setActionNotice(null)
@@ -112,13 +116,13 @@ export function useSchedulingActions({
           : "Jadwal berhasil dibuat ulang oleh sistem.",
       )
       setConfirmAction(null)
+      delete generationKeysRef.current[mode]
       await loadBoard()
     } catch (cause) {
       setActionError(
         apiErrorMessage(cause, "Penjadwalan otomatis gagal dijalankan."),
       )
     } finally {
-      delete generationKeysRef.current[mode]
       setBusyAction(null)
     }
   }

@@ -125,6 +125,7 @@ async def update_room(
         room_code=payload.room_code,
         building=payload.building,
         floor=payload.floor,
+        floor_present="floor" in payload.model_fields_set,
         capacity=payload.capacity,
         is_active=payload.is_active,
         owner_study_program_id=payload.owner_study_program_id,

@@ -124,6 +124,23 @@ export default function PdbSchedulePanel() {
   const save = async (event: FormEvent) => {
     event.preventDefault()
     if (saving) return
+
+    for (const [index, entry] of entries.entries()) {
+      const label = `Baris ${index + 1}`
+      if (!entry.course_id) {
+        setSaveError(`${label}: pilih mata kuliah PDB terlebih dahulu.`)
+        return
+      }
+      if (!entry.room_name.trim()) {
+        setSaveError(`${label}: nama ruang PDB wajib diisi.`)
+        return
+      }
+      if (entry.end_hour <= entry.start_hour) {
+        setSaveError(`${label}: jam selesai harus lebih besar dari jam mulai.`)
+        return
+      }
+    }
+
     setSaving(true)
     setSaveError(null)
     setNotice(null)
@@ -215,6 +232,9 @@ export default function PdbSchedulePanel() {
                       {conflict.class_section_code}
                     </li>
                   ))}
+                  {meta.conflicts.length > 5 && (
+                    <li>Dan {meta.conflicts.length - 5} bentrok lainnya.</li>
+                  )}
                 </ul>
               </div>
             </div>
@@ -237,11 +257,13 @@ export default function PdbSchedulePanel() {
                     </p>
                     <button
                       type="button"
-                      onClick={() =>
+                      onClick={() => {
                         setEntries((rows) =>
                           rows.filter((row) => row.key !== entry.key),
                         )
-                      }
+                        setNotice(null)
+                        setSaveError(null)
+                      }}
                       aria-label={`Hapus baris jadwal ${index + 1}`}
                       className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-orange/40 bg-surface px-3 text-xs font-semibold text-orange transition-colors hover:bg-orange/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
                     >

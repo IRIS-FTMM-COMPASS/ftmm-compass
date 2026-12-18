@@ -510,7 +510,7 @@ export default function SchedulingPage({
         hidden={activeTab !== "pdb"}
         className="rounded-xl border border-border bg-surface p-4"
       >
-        {activeTab === "pdb" && model.isAdmin && <PdbSchedulePanel />}
+        {model.isAdmin && <PdbSchedulePanel />}
       </div>
 
       {diagnosticItem && (

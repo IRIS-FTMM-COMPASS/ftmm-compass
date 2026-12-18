@@ -113,7 +113,6 @@ export default function PollingDeadlinePanel() {
     setStatusDraft(selected.status ?? "open")
     setMaxVotesDraft(String(selected.max_votes_per_student ?? 3))
     setSaveError(null)
-    setNotice(null)
   }, [selected?.period_id])
 
   const save = async (event: FormEvent) => {
@@ -131,11 +130,22 @@ export default function PollingDeadlinePanel() {
       ) {
         throw new Error("Tanggal mulai dan batas pengisian harus valid.")
       }
+      if (endDate < startDate) {
+        throw new Error(
+          "Batas pengisian tidak boleh lebih awal dari tanggal mulai survei.",
+        )
+      }
+      const maxVotes = Number(maxVotesDraft)
+      if (!Number.isInteger(maxVotes) || maxVotes < 1 || maxVotes > 10) {
+        throw new Error(
+          "Maksimal vote per mahasiswa harus berupa angka antara 1 dan 10.",
+        )
+      }
       const payload: PollingPeriodUpdatePayload = {
         start_date: startDate.toISOString(),
         end_date: endDate.toISOString(),
         status: statusDraft,
-        max_votes_per_student: Number(maxVotesDraft),
+        max_votes_per_student: maxVotes,
       }
       const updated = await pollingService.adminUpdatePeriod(
         selected.period_id,
@@ -149,7 +159,9 @@ export default function PollingDeadlinePanel() {
       setNotice("Batas pengisian survei tersimpan.")
     } catch (cause) {
       setSaveError(
-        apiErrorMessage(cause, "Batas pengisian survei gagal disimpan."),
+        cause instanceof Error && cause.message
+          ? cause.message
+          : apiErrorMessage(cause, "Batas pengisian survei gagal disimpan."),
       )
     } finally {
       setSaving(false)
@@ -170,15 +182,27 @@ export default function PollingDeadlinePanel() {
       ) {
         throw new Error("Tanggal mulai dan batas pengisian harus valid.")
       }
+      if (endDate < startDate) {
+        throw new Error(
+          "Batas pengisian tidak boleh lebih awal dari tanggal mulai survei.",
+        )
+      }
+      const year = newYear.trim()
+      if (!year) {
+        throw new Error("Tahun akademik wajib diisi.")
+      }
       const semester = Number(newSemester)
+      if (!Number.isInteger(semester) || semester < 1 || semester > 8) {
+        throw new Error("Semester target harus berupa angka antara 1 dan 8.")
+      }
       const title =
         newTitle.trim() ||
         `Survei Mata Kuliah Pilihan Semester ${
           newTerm === "ganjil" ? "Ganjil" : "Genap"
-        } ${newYear}`
+        } ${year}`
       const created = await pollingService.adminCreatePeriod({
         title,
-        academic_year: newYear.trim(),
+        academic_year: year,
         target_term: newTerm,
         target_semester: semester,
         start_date: startDate.toISOString(),
@@ -191,9 +215,19 @@ export default function PollingDeadlinePanel() {
       setSelectedId(created.period_id)
       setCreateOpen(false)
       setNewTitle("")
+      setNewYear(nextYearLabel())
+      setNewTerm("ganjil")
+      setNewSemester("1")
+      setNewStart("")
+      setNewEnd("")
+      setNewStatus("open")
       setNotice("Periode survei baru dibuat.")
     } catch (cause) {
-      setCreateError(apiErrorMessage(cause, "Periode survei gagal dibuat."))
+      setCreateError(
+        cause instanceof Error && cause.message
+          ? cause.message
+          : apiErrorMessage(cause, "Periode survei gagal dibuat."),
+      )
     } finally {
       setCreating(false)
     }
@@ -369,7 +403,11 @@ export default function PollingDeadlinePanel() {
                   <li key={period.period_id}>
                     <button
                       type="button"
-                      onClick={() => setSelectedId(period.period_id)}
+                      onClick={() => {
+                        setSelectedId(period.period_id)
+                        setNotice(null)
+                        setSaveError(null)
+                      }}
                       aria-pressed={selectedId === period.period_id}
                       className={cn(
                         "flex w-full flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-700 cursor-pointer",

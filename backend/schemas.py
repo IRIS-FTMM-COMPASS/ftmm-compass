@@ -352,8 +352,10 @@ class AccountResponse(BaseModel):
     created_at: Optional[str] = None
     needs_revalidation: bool = False
     study_program: Optional[str] = None
+    study_program_id: Optional[str] = None
     admission_year: Optional[int] = None
     current_semester: Optional[int] = None
+    anonymized_at: Optional[str] = None
 
 
 class AccountListResponse(BaseModel):

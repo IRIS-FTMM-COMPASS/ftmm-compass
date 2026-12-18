@@ -96,7 +96,8 @@ export default function LecturerPreferenceTab() {
       if (
         query &&
         !item.full_name.toLowerCase().includes(query) &&
-        !item.study_program_code.toLowerCase().includes(query)
+        !item.study_program_code.toLowerCase().includes(query) &&
+        !item.study_program_name.toLowerCase().includes(query)
       ) {
         return false
       }
@@ -198,7 +199,9 @@ export default function LecturerPreferenceTab() {
               <p className="text-sm text-muted">
                 {loading
                   ? "Memuat ringkasan..."
-                  : `${counts.total} dosen, ${counts.filled} sudah mengisi, ${counts.empty} belum mengisi`}
+                  : error
+                    ? "Ringkasan gagal dimuat."
+                    : `${counts.total} dosen, ${counts.filled} sudah mengisi, ${counts.empty} belum mengisi`}
               </p>
             </div>
           </div>

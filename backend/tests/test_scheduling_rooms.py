@@ -130,6 +130,19 @@ def test_admin_create_update_and_list_room(client, admin_headers, db_session):
     assert legacy.json() == body
 
 
+def test_admin_can_clear_room_floor(client, admin_headers, db_session):
+    room = _create_room(client, admin_headers, db_session, floor="6")
+    assert room["floor"] == "6"
+
+    cleared = client.patch(
+        f"{PATH}/{room['room_id']}",
+        headers=admin_headers,
+        json={"floor": None},
+    )
+    assert cleared.status_code == 200, cleared.text
+    assert cleared.json()["floor"] is None
+
+
 def test_duplicate_code_conflicts_on_create_and_update(
     client, admin_headers, db_session
 ):
