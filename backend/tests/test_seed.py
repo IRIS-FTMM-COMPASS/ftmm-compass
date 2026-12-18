@@ -174,8 +174,8 @@ def test_seed_rooms_match_inventory_floor_plan(client, db_session):
         "ON sp.study_program_id = r.owner_study_program_id",
     )
     active = [room for room in rooms if room["is_active"]]
-    assert len(active) == 33
-    assert len({room["room_code"] for room in active}) == 33
+    assert len(active) == 37
+    assert len({room["room_code"] for room in active}) == 37
     by_code = {room["room_code"]: room for room in active}
     assert by_code["GC-6.01"]["capacity"] == 80
     assert by_code["GC-6.01"]["program_code"] == "TI"
@@ -184,7 +184,24 @@ def test_seed_rooms_match_inventory_floor_plan(client, db_session):
     assert by_code["GC-7.10a"]["program_code"] == "TI"
     assert by_code["GC-7.10b"]["program_code"] == "TRKB"
     assert by_code["GC-8.05"]["capacity"] == 60
-    assert all(room["building"] == "FTMM-Nexus" for room in active)
+    assert all(
+        room["building"] == "NANO"
+        for room in active
+        if room["room_code"].startswith("GC-")
+    )
+    assert by_code["LAB-TI"]["building"] == "NANO"
+    assert by_code["LAB-TI"]["floor"] == "1"
+    assert by_code["LAB-TRKB"]["building"] == "NANO"
+    assert by_code["LAB-TRKB"]["floor"] == "1"
+    assert by_code["LAB-TE"]["building"] == "NANO"
+    assert by_code["LAB-TE"]["floor"] == "G"
+    assert by_code["LAB-TE"]["capacity"] == 60
+    assert by_code["10.RN"]["building"] == "NANI"
+    assert by_code["10.RN"]["floor"] == "10"
+    assert all(
+        by_code[code]["program_code"] is None
+        for code in ("LAB-TI", "LAB-TRKB", "LAB-TE", "10.RN")
+    )
 
 
 def test_seed_creates_52_active_lecturers_from_curated_roster(client, db_session):

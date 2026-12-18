@@ -306,7 +306,7 @@ Repo ini punya dua pola clone: setup fork maintainer (`origin` = fork sendiri, `
 - **Aturan solver**: ruang milik prodi diutamakan lalu ruang bersama, kapasitas ruang wajib cukup, tidak boleh bentrok ruang/dosen, MK wajib berbeda pada prodi dan semester yang sama tidak boleh bertumpuk waktu (kelas paralel MK yang sama boleh bersamaan), preferensi dosen hanya preferensi lunak.
 - **PDB universitas dan saintek**: MK dengan `course_scope IN ('universitas','fakultas')` tidak dijadwalkan solver prodi. Jadwalnya global di tabel `pdb_schedule_entries`, diinput manual admin tanpa periode/deadline, dan menjadi blok terlarang solver. Jika admin mengubah jadwal PDB dan menimbulkan bentrok, jadwal prodi draf yang bentrok dihapus lalu dibangkitkan ulang otomatis. Ruang PDB ada di lantai 3, 4, 5 (berbeda dari ruang prodi lantai 6-8).
 - **Validasi rilis**: setelah generate selesai, admin memvalidasi seluruh periode lewat `POST /api/v1/scheduling/periods/{id}/finalize`. Setelah validasi, `ScheduleProgramStatus` seluruh prodi `final` dan `schedule_period_lock.krs_open = true`; baru setelah itu papan jadwal, jadwal dosen, dan jadwal mahasiswa ditampilkan. Unlock oleh admin mengembalikan status ke `in_progress`.
-- **Master ruang**: sumber resmi `database/seed/rooms.json` (33 ruang FTMM-Nexus lantai 6-8, kapasitas dan pemilik prodi; BASIS/kosong = ruang bersama). Seed menonaktifkan kode ruang lama di luar daftar.
+- **Master ruang**: sumber resmi `database/seed/rooms.json` (33 ruang FTMM-Nexus di Gedung NANO lantai 6-8 + 4 lab: `LAB-TI` dan `LAB-TRKB` NANO lantai 1, `LAB-TE` NANO lantai G, `10.RN` NANI lantai 10; kapasitas dan pemilik prodi; BASIS/kosong = ruang bersama). Seed menonaktifkan kode ruang lama di luar daftar.
 
 ## Architecture & Modular Integration
 

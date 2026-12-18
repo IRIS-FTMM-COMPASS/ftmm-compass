@@ -906,7 +906,7 @@ async def seed_data():
         print(f"  [OK] {len(PJ_PRODI_CODES)} akun PJ Prodi aktif, satu PJ per prodi")
         with open(os.path.join(SEED_DIR, "rooms.json"), encoding="utf-8") as handle:
             room_seed = json.load(handle)
-        room_building = room_seed.get("building", "FTMM-Nexus")
+        room_building = room_seed.get("building", "NANO")
         seeded_codes = {item["room_code"] for item in room_seed["rooms"]}
         for item in room_seed["rooms"]:
             owner_code = item.get("owner_program_code")

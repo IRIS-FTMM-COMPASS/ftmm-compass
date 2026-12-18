@@ -1,6 +1,6 @@
 {
-  "source": "FTMM-Nexus (LayananTerpadu-FTMM) - daftar ruang, kapasitas, lantai, dan pembagian prodi",
-  "building": "FTMM-Nexus",
+  "source": "FTMM-Nexus (LayananTerpadu-FTMM) + inventaris laboratorium FTMM",
+  "building": "NANO",
   "rooms": [
     {"room_code": "GC-6.01", "floor": "6", "capacity": 80, "owner_program_code": "TI"},
     {"room_code": "GC-6.02", "floor": "6", "capacity": 54, "owner_program_code": "RN"},
@@ -34,6 +34,10 @@
     {"room_code": "GC-8.02", "floor": "8", "capacity": 60, "owner_program_code": null},
     {"room_code": "GC-8.03", "floor": "8", "capacity": 60, "owner_program_code": null},
     {"room_code": "GC-8.04", "floor": "8", "capacity": 60, "owner_program_code": null},
-    {"room_code": "GC-8.05", "floor": "8", "capacity": 60, "owner_program_code": null}
+    {"room_code": "GC-8.05", "floor": "8", "capacity": 60, "owner_program_code": null},
+    {"room_code": "LAB-TI", "building": "NANO", "floor": "1", "capacity": 60, "owner_program_code": null},
+    {"room_code": "LAB-TRKB", "building": "NANO", "floor": "1", "capacity": 60, "owner_program_code": null},
+    {"room_code": "LAB-TE", "building": "NANO", "floor": "G", "capacity": 60, "owner_program_code": null},
+    {"room_code": "10.RN", "building": "NANI", "floor": "10", "capacity": 60, "owner_program_code": null}
   ]
 }
