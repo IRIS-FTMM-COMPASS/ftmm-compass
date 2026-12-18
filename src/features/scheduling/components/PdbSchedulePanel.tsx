@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react"
-import { AlertTriangle, Plus, RefreshCw, Save, Trash2 } from "lucide-react"
+import { AlertTriangle, RefreshCw } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
 import { cn } from "@/shared/utils"
 import SearchableCombobox from "@/shared/ui/SearchableCombobox"
@@ -10,10 +10,10 @@ import {
 } from "../schedulingService"
 
 const inputClass =
-  "min-h-11 w-full rounded-xl border border-input bg-surface px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-colors"
 
 const buttonClass =
-  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 const DAYS = [
   { value: 1, label: "Senin" },
@@ -243,9 +243,8 @@ export default function PdbSchedulePanel() {
                         )
                       }
                       aria-label={`Hapus baris jadwal ${index + 1}`}
-                      className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-orange/40 px-3 text-xs font-semibold text-orange transition-colors hover:bg-orange/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-orange/40 bg-surface px-3 text-xs font-semibold text-orange transition-colors hover:bg-orange/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
                     >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       Hapus
                     </button>
                   </div>
@@ -263,7 +262,7 @@ export default function PdbSchedulePanel() {
                       emptyLabel="MK PDB tidak ditemukan."
                       className="w-full"
                     />
-                    <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                       Kelas
                       <input
                         value={entry.class_label}
@@ -276,7 +275,7 @@ export default function PdbSchedulePanel() {
                         placeholder="A"
                       />
                     </label>
-                    <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                       Hari
                       <select
                         value={entry.day_of_week}
@@ -295,7 +294,7 @@ export default function PdbSchedulePanel() {
                       </select>
                     </label>
                     <div className="grid grid-cols-2 gap-2">
-                      <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                      <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                         Mulai
                         <select
                           value={entry.start_hour}
@@ -313,7 +312,7 @@ export default function PdbSchedulePanel() {
                           ))}
                         </select>
                       </label>
-                      <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                      <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                         Selesai
                         <select
                           value={entry.end_hour}
@@ -332,7 +331,7 @@ export default function PdbSchedulePanel() {
                         </select>
                       </label>
                     </div>
-                    <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                       Ruang PDB (lantai 3, 4, atau 5)
                       <input
                         value={entry.room_name}
@@ -377,21 +376,20 @@ export default function PdbSchedulePanel() {
               onClick={() => setEntries((rows) => [...rows, blankEntry()])}
               className={cn(
                 buttonClass,
-                "border border-navy bg-surface text-navy hover:bg-accent",
+                "border border-border bg-surface text-navy hover:bg-accent",
               )}
             >
-              <Plus className="h-4 w-4" aria-hidden="true" /> Tambah baris
+              Tambah baris
             </button>
             <button
               type="submit"
               disabled={saving}
               className={cn(
                 buttonClass,
-                "bg-navy-light text-white hover:bg-navy",
+                "brand-gradient text-white hover:brightness-105",
               )}
               aria-busy={saving}
             >
-              <Save className="h-4 w-4" aria-hidden="true" />
               {saving ? "Menyimpan..." : "Simpan jadwal PDB"}
             </button>
             {notice && (

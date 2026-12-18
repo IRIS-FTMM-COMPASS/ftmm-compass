@@ -12,7 +12,7 @@ import {
 } from "../schedulingService"
 
 const buttonClass =
-  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 const segmentClass = (active: boolean) =>
   cn(
@@ -226,12 +226,10 @@ export default function AcademicPeriodPanel() {
       </div>
 
       {activePeriod && (
-        <div className="rounded-xl border border-border bg-surface p-4">
+        <div className="rounded-xl border border-border bg-background p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted">
-                Periode Aktif
-              </p>
+              <p className="text-xs text-muted">Periode aktif</p>
               <p className="mt-1 text-sm font-semibold text-foreground">
                 {periodLabel(activePeriod)}
               </p>
@@ -247,7 +245,7 @@ export default function AcademicPeriodPanel() {
               aria-label="Semester aktif"
               className="flex flex-wrap items-center gap-2"
             >
-              <span className="text-xs font-semibold text-navy">
+              <span className="text-xs font-semibold text-foreground">
                 Semester aktif
               </span>
               <div className="inline-flex items-center gap-1 rounded-full border border-border bg-background p-1">
@@ -279,7 +277,7 @@ export default function AcademicPeriodPanel() {
                 buttonClass,
                 activePeriod.is_pre_krs
                   ? "border border-orange/40 bg-surface text-orange hover:bg-orange/10"
-                  : "border border-navy bg-navy text-white hover:bg-navy-light",
+                  : "brand-gradient text-white hover:brightness-105",
               )}
             >
               {activePeriod.is_pre_krs
@@ -343,7 +341,7 @@ export default function AcademicPeriodPanel() {
                   }}
                   className={cn(
                     buttonClass,
-                    "border border-navy bg-navy-light text-white hover:bg-navy",
+                    "border border-border bg-surface text-navy hover:bg-accent",
                   )}
                 >
                   Jadikan aktif

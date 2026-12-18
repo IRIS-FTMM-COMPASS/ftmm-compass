@@ -6,7 +6,7 @@ import {
   useState,
   type FormEvent,
 } from "react"
-import { RefreshCw, Save } from "lucide-react"
+import { RefreshCw } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
 import { useSession } from "@/features/auth/session"
 import {
@@ -16,6 +16,7 @@ import {
 import { useSchedulingPeriods } from "@/features/scheduling/hooks/useSchedulingPeriods"
 import { cn } from "@/shared/utils"
 import SearchableCombobox from "@/shared/ui/SearchableCombobox"
+import StatusLabel from "@/shared/ui/StatusLabel"
 import {
   schedulingService,
   type BoardProgramStatus,
@@ -25,10 +26,10 @@ import {
 } from "../schedulingService"
 
 const inputClass =
-  "min-h-11 w-full rounded-full border border-input bg-surface px-4 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-colors"
 
 const buttonClass =
-  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 function toDateTimeLocal(value: string | null): string {
   if (!value) return ""
@@ -114,19 +115,13 @@ function SummaryRows({ items }: { items: PreferenceSummaryItem[] }) {
                     </div>
                   </td>
                   <td className="px-3 py-3">
-                    <span
-                      className={cn(
-                        "rounded border px-2 py-1 text-xs font-semibold",
-
-                        item.status === "filled"
-                          ? "border-teal/40 bg-teal/15 text-navy"
-                          : "border-teal-500/40 bg-teal-100 text-navy",
-                      )}
+                    <StatusLabel
+                      variant={item.status === "filled" ? "success" : "danger"}
                     >
                       {item.status === "filled"
                         ? "Sudah mengisi"
                         : "Belum mengisi"}
-                    </span>
+                    </StatusLabel>
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">
                     {item.preferred_count}
@@ -150,17 +145,11 @@ function SummaryRows({ items }: { items: PreferenceSummaryItem[] }) {
           <li key={item.user_id} className="space-y-2 p-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <p className="font-semibold text-navy">{item.full_name}</p>
-              <span
-                className={cn(
-                  "rounded border px-2 py-1 text-xs font-semibold",
-
-                  item.status === "filled"
-                    ? "border-teal/40 bg-teal/15 text-navy"
-                    : "border-teal-500/40 bg-teal-100 text-navy",
-                )}
+              <StatusLabel
+                variant={item.status === "filled" ? "success" : "danger"}
               >
                 {item.status === "filled" ? "Sudah mengisi" : "Belum mengisi"}
-              </span>
+              </StatusLabel>
             </div>
             <dl className="grid grid-cols-2 gap-2 text-xs">
               <div>
@@ -469,7 +458,7 @@ export default function PreferenceDeadlinePanel({
         </p>
       </div>
 
-      <div className="grid gap-3 rounded-xl border border-border bg-surface p-4 md:grid-cols-2">
+      <div className="grid gap-3 rounded-xl border border-border bg-background p-4 md:grid-cols-2">
         <SearchableCombobox
           id="deadline-period"
           label="Periode akademik"
@@ -493,7 +482,7 @@ export default function PreferenceDeadlinePanel({
           className="w-full"
         />
         {isAdmin ? (
-          <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+          <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
             Cakupan deadline
             <select
               value={scopeId}
@@ -517,9 +506,9 @@ export default function PreferenceDeadlinePanel({
             </select>
           </label>
         ) : (
-          <div className="flex flex-col gap-1 text-xs font-semibold text-navy">
+          <div className="flex flex-col gap-1 text-xs font-semibold text-foreground">
             Cakupan deadline
-            <p className="flex min-h-11 items-center rounded-full border border-border bg-background px-4 text-sm font-normal text-foreground">
+            <p className="flex min-h-11 items-center rounded-xl border border-border bg-background px-3 text-sm font-normal text-foreground">
               Program studi sesuai sesi PJ Prodi
             </p>
           </div>
@@ -591,7 +580,7 @@ export default function PreferenceDeadlinePanel({
           )}
           <section
             aria-labelledby="deadline-setting-title"
-            className="space-y-4 rounded-xl border border-border bg-surface p-4"
+            className="space-y-4 rounded-xl border border-border bg-background p-4"
           >
             <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
               <div>
@@ -605,7 +594,7 @@ export default function PreferenceDeadlinePanel({
               </div>
               {settings && (
                 <p className="text-xs text-muted">
-                  Revision input: {settings.input_revision}
+                  Revisi input: {settings.input_revision}
                 </p>
               )}
             </div>
@@ -641,7 +630,7 @@ export default function PreferenceDeadlinePanel({
                   </p>
                 )}
                 <div className="grid gap-3 lg:grid-cols-[minmax(0,20rem)_auto] lg:items-end">
-                  <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                  <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                     Deadline preferensi
                     <input
                       type="datetime-local"
@@ -662,12 +651,10 @@ export default function PreferenceDeadlinePanel({
                       disabled={!deadlineDirty || saving || locked}
                       className={cn(
                         buttonClass,
-
-                        "bg-navy-light text-white hover:bg-navy",
+                        "brand-gradient text-white hover:brightness-105",
                       )}
                       aria-busy={saving}
                     >
-                      <Save className="h-4 w-4" aria-hidden="true" />{" "}
                       {saving ? "Menyimpan..." : "Simpan deadline"}
                     </button>
                     <button
@@ -682,8 +669,7 @@ export default function PreferenceDeadlinePanel({
                       }}
                       className={cn(
                         buttonClass,
-
-                        "border border-orange/40 text-orange hover:bg-orange/10",
+                        "border border-orange/40 bg-surface text-orange hover:bg-orange/10",
                       )}
                     >
                       Kosongkan deadline
@@ -769,7 +755,7 @@ export default function PreferenceDeadlinePanel({
                   Belum ada dosen aktif dalam cakupan ini.
                 </p>
               ) : summary ? (
-                <div className="rounded-xl border border-border bg-surface">
+                <div className="rounded-xl border border-border bg-background">
                   <SummaryRows items={summary.data} />
                 </div>
               ) : null}

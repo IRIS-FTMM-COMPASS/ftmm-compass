@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react"
-import { AlertCircle, Pencil, Plus, RefreshCw } from "lucide-react"
+import { AlertCircle, RefreshCw } from "lucide-react"
 import { useSession } from "@/features/auth/session"
 import {
   canManageSchedule,
   isAdmin as userIsAdmin,
   isPjProdi as userIsPjProdi,
 } from "@/features/auth/access"
-import { authService } from "@/features/auth/authService"
 import {
   schedulingService,
   type RoomCreateRequest,
@@ -20,6 +19,7 @@ import {
   TablePager,
   TableSearchInput,
 } from "@/shared/ui/TableControls"
+import StatusLabel from "@/shared/ui/StatusLabel"
 import { cn } from "@/shared/utils"
 
 interface RoomFormValues {
@@ -50,9 +50,9 @@ const EMPTY_FORM: RoomFormValues = {
 }
 
 const inputClass =
-  "min-h-11 w-full rounded-lg border border-input bg-surface px-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground placeholder:text-muted focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-colors"
 const buttonClass =
-  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 cursor-pointer"
+  "inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 function validate(values: RoomFormValues): FieldErrors {
   const errors: FieldErrors = {}
@@ -81,7 +81,7 @@ function roomLocation(room: RoomResponse): string {
   if (room.building?.trim()) parts.push(room.building.trim())
   if (room.floor?.trim()) parts.push(`Lantai ${room.floor.trim()}`)
   parts.push(room.room_code)
-  return parts.join(" · ")
+  return parts.join(", ")
 }
 
 const ROOM_SEARCH_FIELDS = (room: RoomResponse) => [
@@ -126,8 +126,20 @@ export default function RoomAdminPanel() {
   const [reloadKey, setReloadKey] = useState(0)
   const [ownProgramId, setOwnProgramId] = useState<string | null>(null)
   const [ownProgramResolved, setOwnProgramResolved] = useState(!isPjProdi)
+  const [roomStatus, setRoomStatus] = useState<"active" | "inactive" | "all">(
+    "active",
+  )
   const canManage = isAdmin || (isPjProdi && ownProgramId !== null)
-  const roomTable = useTableControls(rooms, {
+  const visibleRooms = useMemo(
+    () =>
+      roomStatus === "all"
+        ? rooms
+        : rooms.filter((room) =>
+            roomStatus === "active" ? room.is_active : !room.is_active,
+          ),
+    [rooms, roomStatus],
+  )
+  const roomTable = useTableControls(visibleRooms, {
     searchFields: ROOM_SEARCH_FIELDS,
     sorters: ROOM_SORTERS,
     initialSort: { key: "room_code", order: "asc" },
@@ -207,23 +219,20 @@ export default function RoomAdminPanel() {
   useEffect(() => {
     if (!isAdmin) return
     let active = true
-    authService
-      .listAccounts({ role: "lecturer", page: 1, page_size: 100 })
-      .then((result) => {
+    schedulingService
+      .getBoard()
+      .then((board) => {
         if (!active) return
-        const byId = new Map<string, string>()
-        for (const account of result.items) {
-          if (account.study_program_id) {
-            byId.set(
-              account.study_program_id,
-              account.study_program?.trim() || account.study_program_id,
-            )
-          }
-        }
         setAccountPrograms(
-          Array.from(byId, ([id, label]) => ({ id, label })).sort((a, b) =>
-            a.label.localeCompare(b.label),
-          ),
+          board.data.programs
+            .map((program) => ({
+              id: program.study_program_id,
+              label:
+                [program.study_program_code, program.study_program_name]
+                  .filter(Boolean)
+                  .join(" ") || program.study_program_id,
+            }))
+            .sort((a, b) => a.label.localeCompare(b.label)),
         )
         setAccountFailed(false)
       })
@@ -367,7 +376,7 @@ export default function RoomAdminPanel() {
         <div>
           <h2
             id="room-admin-title"
-            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent md:text-xl"
+            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
           >
             Kelola Ruangan
           </h2>
@@ -389,10 +398,9 @@ export default function RoomAdminPanel() {
             onClick={openCreate}
             className={cn(
               buttonClass,
-              "border border-navy bg-navy-light text-white hover:bg-navy",
+              "brand-gradient text-white hover:brightness-105",
             )}
           >
-            <Plus className="h-4 w-4" aria-hidden="true" />
             Tambah ruangan
           </button>
         )}
@@ -401,7 +409,7 @@ export default function RoomAdminPanel() {
       {canManage && success && (
         <p
           role="status"
-          className="rounded-lg border border-border bg-accent px-4 py-2.5 text-xs text-navy"
+          className="rounded-xl border border-teal/40 bg-teal/15 px-4 py-3 text-sm text-navy"
         >
           {success}
         </p>
@@ -682,7 +690,7 @@ export default function RoomAdminPanel() {
               disabled={isSaving}
               className={cn(
                 buttonClass,
-                "border border-navy bg-navy-light text-white hover:bg-navy disabled:cursor-not-allowed disabled:opacity-60",
+                "brand-gradient text-white hover:brightness-105",
               )}
             >
               {isSaving ? "Menyimpan..." : "Simpan ruangan"}
@@ -693,7 +701,7 @@ export default function RoomAdminPanel() {
               disabled={isSaving}
               className={cn(
                 buttonClass,
-                "border border-border bg-surface text-navy hover:bg-secondary disabled:cursor-not-allowed disabled:opacity-60",
+                "border border-border bg-surface text-navy hover:bg-accent",
               )}
             >
               Batal
@@ -703,10 +711,11 @@ export default function RoomAdminPanel() {
       )}
 
       {isLoading && (
-        <div className="rounded-xl border border-border bg-surface px-4 py-10 text-center">
-          <p className="font-mono text-xs text-muted">
-            Memuat daftar ruangan...
-          </p>
+        <div
+          role="status"
+          className="rounded-xl border border-border bg-surface px-4 py-10 text-center text-sm text-muted"
+        >
+          Memuat daftar ruangan...
         </div>
       )}
 
@@ -746,7 +755,7 @@ export default function RoomAdminPanel() {
 
       {!isLoading && !loadError && rooms.length > 0 && (
         <div className="rounded-xl border border-border bg-surface">
-          <div className="border-b border-border p-3">
+          <div className="flex flex-wrap items-end gap-3 border-b border-border p-3">
             <TableSearchInput
               id="room-admin-search"
               label="Cari ruangan"
@@ -754,6 +763,34 @@ export default function RoomAdminPanel() {
               value={roomTable.search}
               onChange={roomTable.setSearch}
             />
+            <div
+              role="group"
+              aria-label="Filter status ruangan"
+              className="inline-flex h-11 items-stretch rounded-lg border border-border bg-background p-0.5"
+            >
+              {(
+                [
+                  ["active", "Aktif"],
+                  ["inactive", "Nonaktif"],
+                  ["all", "Semua"],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={roomStatus === value}
+                  onClick={() => setRoomStatus(value)}
+                  className={cn(
+                    "cursor-pointer rounded-md px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700",
+                    roomStatus === value
+                      ? "brand-gradient text-white"
+                      : "text-muted hover:text-navy",
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[50rem] table-fixed text-left text-sm">
@@ -803,7 +840,7 @@ export default function RoomAdminPanel() {
                       colSpan={canManage ? 5 : 4}
                       className="px-4 py-10 text-center text-sm text-muted"
                     >
-                      Tidak ada ruangan yang cocok dengan pencarian.
+                      Tidak ada ruangan yang cocok dengan pencarian atau filter.
                     </td>
                   </tr>
                 ) : (
@@ -833,16 +870,11 @@ export default function RoomAdminPanel() {
                           {owner}
                         </td>
                         <td className="px-4 py-3">
-                          <span
-                            className={cn(
-                              "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold",
-                              room.is_active
-                                ? "bg-accent text-navy"
-                                : "bg-secondary text-muted",
-                            )}
+                          <StatusLabel
+                            variant={room.is_active ? "success" : "neutral"}
                           >
                             {room.is_active ? "Aktif" : "Nonaktif"}
-                          </span>
+                          </StatusLabel>
                         </td>
                         {canManage && (
                           <td className="px-4 py-3">
@@ -853,13 +885,9 @@ export default function RoomAdminPanel() {
                                 aria-label={`Ubah ruangan ${room.room_code}`}
                                 className={cn(
                                   buttonClass,
-                                  "min-w-11 border border-border bg-surface px-2.5 text-navy hover:bg-accent",
+                                  "min-w-11 border border-border bg-surface px-3 text-navy hover:bg-accent",
                                 )}
                               >
-                                <Pencil
-                                  className="h-3.5 w-3.5"
-                                  aria-hidden="true"
-                                />
                                 Ubah
                               </button>
                             ) : (
@@ -879,7 +907,7 @@ export default function RoomAdminPanel() {
               </tbody>
             </table>
           </div>
-          {rooms.length > 10 && (
+          {visibleRooms.length > 10 && (
             <TablePager
               page={roomTable.page}
               pageCount={roomTable.pageCount}

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { AlertCircle, Pin, RefreshCw, Save, Trash2 } from "lucide-react"
+import { AlertCircle, RefreshCw } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
 import { useSession } from "@/features/auth/session"
 import { canManageSchedule } from "@/features/auth/access"
 import { useSchedulingPeriods } from "@/features/scheduling/hooks/useSchedulingPeriods"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import SearchableCombobox from "@/shared/ui/SearchableCombobox"
+import StatusLabel from "@/shared/ui/StatusLabel"
 import { TablePager } from "@/shared/ui/TableControls"
 import { cn } from "@/shared/utils"
 import {
@@ -19,7 +20,7 @@ import {
 } from "../schedulingService"
 
 const buttonClass =
-  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 const comboboxClass =
   "[&_button]:min-h-9 [&_input]:min-h-11 [&_[role=option]]:min-h-11"
@@ -659,12 +660,12 @@ export default function AssignmentPanel({
     <section aria-labelledby="assignment-title" className="space-y-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div className="space-y-1">
-          <h2
+          <h1
             id="assignment-title"
-            className="font-heading text-lg font-bold brand-gradient bg-clip-text text-transparent"
+            className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent md:text-3xl"
           >
             Penugasan Kelas
-          </h2>
+          </h1>
           <p className="max-w-2xl text-sm text-muted">
             Tinjau calon dosen, ubah pilihan, lalu simpan. Preview tidak
             menyimpan assignment dan tidak mengubah jadwal.
@@ -741,7 +742,10 @@ export default function AssignmentPanel({
           onClick={() => setHelpOpen((open) => !open)}
           aria-expanded={helpOpen}
           aria-controls="assignment-context-help"
-          className={cn(buttonClass, "border border-border text-navy")}
+          className={cn(
+            buttonClass,
+            "border border-border bg-surface text-navy hover:bg-accent",
+          )}
         >
           Apa itu konteks kurikulum?
         </button>
@@ -789,7 +793,7 @@ export default function AssignmentPanel({
             className={cn(
               buttonClass,
 
-              "border border-orange bg-surface text-orange",
+              "border border-orange bg-surface text-orange hover:bg-orange/10",
             )}
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" /> Coba lagi
@@ -816,12 +820,10 @@ export default function AssignmentPanel({
               disabled={loading || saving || deleting}
               className={cn(
                 buttonClass,
-
-                "border border-navy bg-navy-light text-white hover:bg-navy",
+                "brand-gradient text-white hover:brightness-105",
               )}
               aria-busy={loading}
             >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
               {loading
                 ? "Memuat preview..."
                 : preview
@@ -864,7 +866,7 @@ export default function AssignmentPanel({
                 className={cn(
                   buttonClass,
 
-                  "border border-orange bg-surface text-orange",
+                  "border border-orange bg-surface text-orange hover:bg-orange/10",
                 )}
               >
                 Coba lagi
@@ -955,9 +957,11 @@ export default function AssignmentPanel({
                             group.study_program_code ||
                             "Program studi tidak tersedia"}
                         </p>
-                        <span className="rounded border border-border bg-background px-2 py-1 text-xs font-semibold text-navy">
+                        <StatusLabel
+                          variant={group.can_edit ? "info" : "neutral"}
+                        >
                           {group.can_edit ? "Dapat diubah" : "Hanya lihat"}
-                        </span>
+                        </StatusLabel>
                       </div>
                       <div className="mt-3">
                         <h4 className="text-xs font-semibold text-foreground">
@@ -1091,16 +1095,16 @@ export default function AssignmentPanel({
                               </div>
                               <div className="flex flex-wrap gap-2">
                                 {decision && (
-                                  <span className="rounded border border-border bg-background px-2 py-1 text-xs text-navy">
+                                  <StatusLabel variant="neutral">
                                     {decision.source === "manual"
                                       ? "Manual"
                                       : "Otomatis"}
-                                  </span>
+                                  </StatusLabel>
                                 )}
                                 {decision?.is_pinned && (
-                                  <span className="rounded border border-teal-500/50 bg-teal-100 px-2 py-1 text-xs font-semibold text-navy">
+                                  <StatusLabel variant="teal">
                                     Dipin
-                                  </span>
+                                  </StatusLabel>
                                 )}
                               </div>
                             </div>
@@ -1123,7 +1127,7 @@ export default function AssignmentPanel({
                                   className={comboboxClass}
                                   describeBy={`${controlId}-help`}
                                 />
-                                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-navy">
+                                <label className="flex min-h-11 cursor-pointer items-center gap-2 text-xs font-semibold text-foreground">
                                   <input
                                     type="checkbox"
                                     checked={decision.is_pinned}
@@ -1133,9 +1137,8 @@ export default function AssignmentPanel({
                                         is_pinned: event.target.checked,
                                       })
                                     }
-                                    className="h-5 w-5 rounded border-input text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                                    className="h-5 w-5 accent-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
                                   />
-                                  <Pin className="h-4 w-4" aria-hidden="true" />{" "}
                                   Pin dosen
                                 </label>
                               </div>
@@ -1169,14 +1172,9 @@ export default function AssignmentPanel({
                                 disabled={saving || deleting}
                                 className={cn(
                                   buttonClass,
-
-                                  "border border-orange/40 text-orange hover:bg-orange/10",
+                                  "border border-orange/40 bg-surface text-orange hover:bg-orange/10",
                                 )}
                               >
-                                <Trash2
-                                  className="h-4 w-4"
-                                  aria-hidden="true"
-                                />{" "}
                                 Hapus assignment
                               </button>
                             )}
@@ -1213,12 +1211,10 @@ export default function AssignmentPanel({
                   }
                   className={cn(
                     buttonClass,
-
-                    "bg-navy-light text-white hover:bg-navy",
+                    "brand-gradient text-white hover:brightness-105",
                   )}
                   aria-busy={saving}
                 >
-                  <Save className="h-4 w-4" aria-hidden="true" />
                   {saving ? "Menyimpan..." : "Simpan assignment"}
                 </button>
               </div>

@@ -1,6 +1,7 @@
 import { useRef, type KeyboardEvent as ReactKeyboardEvent } from "react"
 import { RefreshCw } from "lucide-react"
 import { cn } from "@/shared/utils"
+import StatusLabel from "@/shared/ui/StatusLabel"
 
 export const SCHEDULING_TABS = [
   { id: "board", label: "Papan Jadwal" },
@@ -86,13 +87,10 @@ export default function SchedulingPageHeader({
     <>
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
-          <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-teal-700">
-            Penjadwalan kelas lintas prodi
-          </p>
-          <h2 className="font-heading text-xl font-bold brand-gradient bg-clip-text text-transparent md:text-2xl">
-            Penjadwalan
-          </h2>
-          <p className="text-xs text-muted">
+          <h1 className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent md:text-3xl">
+            Jadwal Bersama
+          </h1>
+          <p className="text-sm text-muted">
             {periodLabel || "Periode akademik aktif"},{" "}
             {canOperateSchedule
               ? `cakupan ${scopeLabel.toLowerCase()}`
@@ -100,25 +98,17 @@ export default function SchedulingPageHeader({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <span
-            role="status"
-            aria-live="polite"
-            className={cn(
-              "inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-semibold",
-
-              isCurrentScopeFinal
-                ? "border-navy/25 bg-navy/10 text-navy"
-                : "border-teal-500/40 bg-teal-100 text-navy",
-            )}
-          >
-            {statusLabel}
+          <span role="status" aria-live="polite">
+            <StatusLabel variant={isCurrentScopeFinal ? "success" : "info"}>
+              {statusLabel}
+            </StatusLabel>
           </span>
           <button
             type="button"
             onClick={onReload}
-            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
           >
-            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <RefreshCw className="h-4 w-4" aria-hidden="true" />
             Muat ulang
           </button>
         </div>
@@ -127,7 +117,7 @@ export default function SchedulingPageHeader({
       <div
         role="tablist"
         aria-label="Bagian penjadwalan"
-        className="flex flex-wrap gap-2 border-b border-border"
+        className="flex flex-wrap items-center gap-2"
       >
         {visibleTabs.map((tab, index) => (
           <button
@@ -144,11 +134,11 @@ export default function SchedulingPageHeader({
             onClick={() => onSelectTab(tab.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
-              "min-h-9 rounded-t-lg border-b-2 px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring cursor-pointer",
+              "min-h-9 cursor-pointer rounded-full border px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2",
 
               activeTab === tab.id
-                ? "border-navy text-navy"
-                : "border-transparent text-muted hover:text-navy",
+                ? "border-transparent brand-gradient text-white"
+                : "border-border bg-surface text-navy hover:bg-accent",
             )}
           >
             {tab.label}

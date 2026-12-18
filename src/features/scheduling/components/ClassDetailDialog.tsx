@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react"
-import { Pencil, X } from "lucide-react"
+import { X } from "lucide-react"
 import { cn } from "@/shared/utils"
 import type { BoardClassItem, BoardConflictItem } from "../schedulingService"
 
@@ -222,8 +222,8 @@ export default function ClassDetailDialog({
               ))}
             </ul>
             <p className="text-xs text-muted">
-              Hubungi PJ Prodi melalui kanal resmi untuk menindaklanjuti
-              bentrok. Aplikasi tidak menyediakan kontak atau rekomendasi dosen.
+              Tindak lanjuti bentrok melalui panel penjadwalan admin. Aplikasi
+              tidak menyediakan kontak atau rekomendasi dosen.
             </p>
           </section>
         )}
@@ -237,10 +237,9 @@ export default function ClassDetailDialog({
               onEdit(item)
             }}
             className={cn(
-              "inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-full bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer sm:w-auto",
+              "inline-flex min-h-9 w-full items-center justify-center gap-2 rounded-full brand-gradient px-4 text-xs font-semibold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer sm:w-auto",
             )}
           >
-            <Pencil className="h-4 w-4" aria-hidden="true" />
             Ubah jadwal
           </button>
         )}

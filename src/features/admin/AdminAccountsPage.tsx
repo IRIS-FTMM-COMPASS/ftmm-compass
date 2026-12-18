@@ -1,15 +1,4 @@
-import {
-  AlertCircle,
-  Check,
-  ChevronLeft,
-  ChevronRight,
-  Copy,
-  Download,
-  Pencil,
-  RotateCcw,
-  Search,
-  ShieldCheck,
-} from "lucide-react"
+import { AlertCircle, Search } from "lucide-react"
 import {
   Fragment,
   useCallback,
@@ -33,6 +22,8 @@ import {
 import ConfirmDialog, {
   type ConfirmDialogValues,
 } from "@/shared/ui/ConfirmDialog"
+import StatusLabel from "@/shared/ui/StatusLabel"
+import { TablePager } from "@/shared/ui/TableControls"
 
 const ADMIN_ROLE_LABELS: Record<string, string> = {
   admin: "Administrator",
@@ -43,10 +34,13 @@ const ADMIN_ROLE_LABELS: Record<string, string> = {
 }
 
 const ADMIN_INPUT_CLASS =
-  "w-full min-h-11 rounded-xl border border-border bg-surface px-3 text-sm text-foreground placeholder:text-muted focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-all disabled:opacity-70"
+  "w-full min-h-11 rounded-xl border border-border bg-surface px-3 text-sm text-foreground placeholder:text-muted focus:border-blue-700 focus:ring-1 focus:ring-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-colors disabled:opacity-70"
 
 const ADMIN_ACTION_CLASS =
-  "min-h-9 inline-flex items-center justify-center gap-2 rounded-full px-4 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+  "min-h-9 inline-flex items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+
+const ADMIN_FILTER_SELECT_CLASS =
+  "h-9 cursor-pointer rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700"
 
 const TRACE_PAGE_SIZE = 10
 
@@ -586,57 +580,42 @@ export default function AdminAccountsPage() {
       : ""
 
   return (
-    <div className="space-y-5">
-      <section className="rounded-2xl border border-border bg-surface p-5 md:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-navy/10 text-navy flex items-center justify-center flex-shrink-0">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="font-heading font-bold text-xl brand-gradient bg-clip-text text-transparent">
-                Manajemen Akun
-              </h2>
-              <p className="text-xs text-muted mt-1">
-                Kelola akun, status, dan kata sandi pengguna FTMM Compass.
-              </p>
-            </div>
-          </div>
-        </div>
+    <div className="space-y-6 animate-in fade-in duration-500">
+      <header className="space-y-1">
+        <h1 className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent md:text-3xl">
+          Manajemen Akun
+        </h1>
+        <p className="max-w-3xl text-sm text-muted">
+          Kelola akun, status, dan kata sandi pengguna FTMM Compass.
+        </p>
+      </header>
 
-        <form
-          onSubmit={applyFilters}
-          className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end"
-        >
-          <div className="space-y-1.5">
-            <label
-              htmlFor="account-search"
-              className="text-xs font-medium text-foreground"
-            >
-              Pencarian
+      <section className="rounded-xl border border-border bg-surface p-4">
+        <form onSubmit={applyFilters} className="space-y-3">
+          <div className="relative">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
+            <label className="sr-only" htmlFor="account-search">
+              Cari akun
             </label>
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted" />
-              <input
-                id="account-search"
-                type="search"
-                placeholder="Cari nama atau email"
-                className={cn(ADMIN_INPUT_CLASS, "pl-9")}
-                value={searchInput}
-                onChange={(e) => setSearchInput(e.target.value)}
-              />
-            </div>
+            <input
+              id="account-search"
+              type="search"
+              placeholder="Cari nama atau email"
+              className={cn(ADMIN_INPUT_CLASS, "pl-9")}
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+            />
           </div>
-          <div className="space-y-1.5">
-            <label
-              htmlFor="account-role"
-              className="text-xs font-medium text-foreground"
-            >
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="sr-only" htmlFor="account-role">
               Peran
             </label>
             <select
               id="account-role"
-              className={ADMIN_INPUT_CLASS}
+              className={ADMIN_FILTER_SELECT_CLASS}
               value={role}
               onChange={(e) => applySelection(e.target.value, status)}
             >
@@ -645,17 +624,12 @@ export default function AdminAccountsPage() {
               <option value="lecturer">Dosen</option>
               <option value="admin">Administrator</option>
             </select>
-          </div>
-          <div className="space-y-1.5">
-            <label
-              htmlFor="account-status"
-              className="text-xs font-medium text-foreground"
-            >
+            <label className="sr-only" htmlFor="account-status">
               Status
             </label>
             <select
               id="account-status"
-              className={ADMIN_INPUT_CLASS}
+              className={ADMIN_FILTER_SELECT_CLASS}
               value={status}
               onChange={(e) => applySelection(role, e.target.value)}
             >
@@ -663,14 +637,11 @@ export default function AdminAccountsPage() {
               <option value="active">Aktif</option>
               <option value="inactive">Nonaktif</option>
             </select>
-          </div>
-          <div className="flex items-center gap-2">
             <button
               type="submit"
               className={cn(
                 ADMIN_ACTION_CLASS,
-
-                "bg-navy-light text-white hover:bg-navy",
+                "brand-gradient text-white hover:brightness-105",
               )}
             >
               Terapkan
@@ -679,43 +650,42 @@ export default function AdminAccountsPage() {
               type="button"
               onClick={() => {
                 setSearchInput("")
-
                 setSearch("")
-
                 applySelection("all", "all")
               }}
-              className={cn(
-                ADMIN_ACTION_CLASS,
-
-                "border border-border bg-background text-foreground hover:bg-secondary",
-              )}
+              className="inline-flex h-9 cursor-pointer items-center rounded-lg border border-border bg-background px-4 text-xs font-medium text-muted transition-colors hover:border-cyan-500 hover:text-navy"
             >
               Atur ulang
             </button>
+            <span className="ml-auto text-xs tabular-nums text-muted">
+              {total} akun
+            </span>
           </div>
         </form>
 
         {generalError && (
           <div
-            className="mt-4 flex items-start gap-2 rounded-xl border border-orange/30 bg-orange/10 p-3 text-sm text-orange"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-orange/30 bg-orange/10 p-3 text-sm text-navy"
             role="alert"
           >
-            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <AlertCircle
+              className="mt-0.5 h-4 w-4 flex-shrink-0 text-orange"
+              aria-hidden="true"
+            />
             <span>{generalError}</span>
           </div>
         )}
         {success && (
           <div
-            className="mt-4 flex items-start gap-2 rounded-xl border border-teal-500/40 bg-teal-100 p-3 text-sm text-navy"
+            className="mt-4 rounded-xl border border-teal/40 bg-teal/15 p-3 text-sm text-navy"
             role="status"
           >
-            <Check className="w-4 h-4 flex-shrink-0 mt-0.5" />
-            <span>{success}</span>
+            {success}
           </div>
         )}
       </section>
 
-      <section className="rounded-2xl border border-border bg-surface overflow-hidden">
+      <section className="rounded-xl border border-border bg-surface overflow-hidden">
         <p className="border-b border-border px-4 py-2 text-[11px] text-muted md:hidden">
           Geser tabel ke samping untuk melihat seluruh aksi.
         </p>
@@ -782,17 +752,15 @@ export default function AdminAccountsPage() {
                           {ADMIN_ROLE_LABELS[account.role] ?? account.role}
                         </td>
                         <td className="px-4 py-3">
-                          <span
-                            className={cn(
-                              "inline-flex items-center rounded-full px-2 py-1 text-xs font-medium",
-
+                          <StatusLabel
+                            variant={
                               account.is_active && !isAnonymized
-                                ? "bg-teal/15 text-navy"
-                                : "bg-orange/10 text-orange",
-                            )}
+                                ? "success"
+                                : "warning"
+                            }
                           >
                             {accountStatusLabel(account, isAnonymized)}
-                          </span>
+                          </StatusLabel>
                           {isStudent &&
                             (account.needs_revalidation ||
                               revalidatingIds.has(account.user_id)) && (
@@ -828,8 +796,7 @@ export default function AdminAccountsPage() {
                               }
                               className={cn(
                                 ADMIN_ACTION_CLASS,
-
-                                "border border-border bg-background text-navy hover:bg-secondary px-3",
+                                "border border-border bg-surface px-3 text-navy hover:bg-accent",
                               )}
                             >
                               {account.is_active ? "Nonaktifkan" : "Aktifkan"}
@@ -842,11 +809,10 @@ export default function AdminAccountsPage() {
                               }
                               className={cn(
                                 ADMIN_ACTION_CLASS,
-
-                                "border border-orange/30 bg-orange/10 text-orange hover:bg-orange/20 px-3",
+                                "border border-orange/40 bg-surface px-3 text-orange hover:bg-orange/10",
                               )}
                             >
-                              <RotateCcw className="w-4 h-4" /> Reset sandi
+                              Reset sandi
                             </button>
                             {isStudent && (
                               <button
@@ -857,11 +823,10 @@ export default function AdminAccountsPage() {
                                 onClick={() => openIdentityEditor(account)}
                                 className={cn(
                                   ADMIN_ACTION_CLASS,
-
-                                  "border border-border bg-background text-navy hover:bg-secondary px-3",
+                                  "border border-border bg-surface px-3 text-navy hover:bg-accent",
                                 )}
                               >
-                                <Pencil className="w-4 h-4" /> Koreksi identitas
+                                Koreksi identitas
                               </button>
                             )}
                             <button
@@ -872,8 +837,7 @@ export default function AdminAccountsPage() {
                               }
                               className={cn(
                                 ADMIN_ACTION_CLASS,
-
-                                "border border-orange/30 bg-background text-orange hover:bg-orange/10 px-3",
+                                "border border-orange/40 bg-surface px-3 text-orange hover:bg-orange/10",
                               )}
                             >
                               Anonimisasi
@@ -1071,9 +1035,9 @@ export default function AdminAccountsPage() {
                               {Boolean(identityError) && (
                                 <div
                                   role="alert"
-                                  className="flex items-start gap-2 rounded-xl border border-orange/30 bg-white p-3 text-sm text-orange md:col-span-2 lg:col-span-4"
+                                  className="flex items-start gap-2 rounded-xl border border-orange/30 bg-surface p-3 text-sm text-navy md:col-span-2 lg:col-span-4"
                                 >
-                                  <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                                  <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-orange" />
                                   <span>
                                     {authErrorMessage(
                                       identityError,
@@ -1101,8 +1065,7 @@ export default function AdminAccountsPage() {
                                   disabled={identityBusy}
                                   className={cn(
                                     ADMIN_ACTION_CLASS,
-
-                                    "bg-navy-light text-white hover:bg-navy",
+                                    "brand-gradient text-white hover:brightness-105",
                                   )}
                                 >
                                   {identityBusy
@@ -1121,45 +1084,23 @@ export default function AdminAccountsPage() {
             </tbody>
           </table>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
-          <p className="text-xs text-muted">
-            Menampilkan {items.length} dari {total} akun
-          </p>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Halaman sebelumnya"
-              disabled={page <= 1 || isLoading}
-              onClick={() => setPage((value) => Math.max(1, value - 1))}
-              className={cn(
-                ADMIN_ACTION_CLASS,
-
-                "min-w-11 border border-border bg-background text-navy hover:bg-secondary px-2",
-              )}
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="text-xs text-foreground">
-              Halaman {page} dari {Math.max(1, pages)}
-            </span>
-            <button
-              type="button"
-              aria-label="Halaman berikutnya"
-              disabled={page >= pages || isLoading}
-              onClick={() => setPage((value) => Math.min(pages, value + 1))}
-              className={cn(
-                ADMIN_ACTION_CLASS,
-
-                "min-w-11 border border-border bg-background text-navy hover:bg-secondary px-2",
-              )}
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+        <TablePager
+          idPrefix="admin-accounts"
+          page={page}
+          pageCount={Math.max(1, pages)}
+          pageSize={pageSize}
+          total={total}
+          from={total === 0 ? 0 : (page - 1) * pageSize + 1}
+          to={
+            total === 0
+              ? 0
+              : Math.min(total, (page - 1) * pageSize + items.length)
+          }
+          onPage={setPage}
+        />
       </section>
 
-      <section className="rounded-2xl border border-border bg-surface overflow-hidden">
+      <section className="rounded-xl border border-border bg-surface overflow-hidden">
         <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 md:px-6">
           <div>
             <h2 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent">
@@ -1175,9 +1116,9 @@ export default function AdminAccountsPage() {
         {Boolean(traceError) && (
           <div
             role="alert"
-            className="mx-5 mt-4 flex items-start gap-2 rounded-xl border border-orange/30 bg-white p-3 text-sm text-orange md:mx-6"
+            className="mx-5 mt-4 flex items-start gap-2 rounded-xl border border-orange/30 bg-surface p-3 text-sm text-navy md:mx-6"
           >
-            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+            <AlertCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-orange" />
             <span>
               {authErrorMessage(
                 traceError,
@@ -1302,41 +1243,23 @@ export default function AdminAccountsPage() {
             </tbody>
           </table>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
-          <p className="text-xs text-muted">
-            Halaman {tracePage} dari {Math.max(1, tracePages)}
-          </p>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Halaman jejak sebelumnya"
-              disabled={tracePage <= 1 || traceLoading}
-              onClick={() => setTracePage((value) => Math.max(1, value - 1))}
-              className={cn(
-                ADMIN_ACTION_CLASS,
-
-                "min-w-11 border border-border bg-background text-navy hover:bg-secondary px-2",
-              )}
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="Halaman jejak berikutnya"
-              disabled={tracePage >= tracePages || traceLoading}
-              onClick={() =>
-                setTracePage((value) => Math.min(tracePages, value + 1))
-              }
-              className={cn(
-                ADMIN_ACTION_CLASS,
-
-                "min-w-11 border border-border bg-background text-navy hover:bg-secondary px-2",
-              )}
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-        </div>
+        <TablePager
+          idPrefix="admin-trace"
+          page={tracePage}
+          pageCount={Math.max(1, tracePages)}
+          pageSize={TRACE_PAGE_SIZE}
+          total={traceTotal}
+          from={traceTotal === 0 ? 0 : (tracePage - 1) * TRACE_PAGE_SIZE + 1}
+          to={
+            traceTotal === 0
+              ? 0
+              : Math.min(
+                  traceTotal,
+                  (tracePage - 1) * TRACE_PAGE_SIZE + traces.length,
+                )
+          }
+          onPage={setTracePage}
+        />
       </section>
 
       {temporaryPassword && (
@@ -1348,14 +1271,9 @@ export default function AdminAccountsPage() {
           onClick={() => setTemporaryPassword(null)}
         >
           <div
-            className="w-full max-w-md rounded-2xl border border-border bg-surface p-6 space-y-4 animate-in zoom-in-95 duration-200"
+            className="w-full max-w-md rounded-xl border border-border bg-surface p-6 space-y-4 animate-in zoom-in-95 duration-200"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex justify-center">
-              <div className="w-12 h-12 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center border border-teal-500/40">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-            </div>
             <div className="text-center space-y-1">
               <h3
                 id="temporary-password-title"
@@ -1384,35 +1302,31 @@ export default function AdminAccountsPage() {
                 onClick={() => void copyTemporaryPassword()}
                 className={cn(
                   ADMIN_ACTION_CLASS,
-
-                  "border border-border bg-surface text-navy hover:bg-secondary",
+                  "border border-border bg-surface text-navy hover:bg-accent",
                 )}
               >
-                <Copy className="w-4 h-4" /> Salin
+                Salin
               </button>
               <button
                 type="button"
                 onClick={downloadTemporaryPassword}
                 className={cn(
                   ADMIN_ACTION_CLASS,
-
-                  "border border-border bg-surface text-navy hover:bg-secondary",
+                  "border border-border bg-surface text-navy hover:bg-accent",
                 )}
               >
-                <Download className="w-4 h-4" /> Unduh
+                Unduh
               </button>
             </div>
             <button
               type="button"
               onClick={() => {
                 setTemporaryPassword(null)
-
                 setCopyMessage(null)
               }}
               className={cn(
                 ADMIN_ACTION_CLASS,
-
-                "w-full bg-navy-light text-white hover:bg-navy",
+                "w-full brand-gradient text-white hover:brightness-105",
               )}
             >
               Selesai

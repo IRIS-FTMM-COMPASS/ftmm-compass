@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react"
-import { CalendarClock, RefreshCw, Save } from "lucide-react"
+import { RefreshCw } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
 import { cn } from "@/shared/utils"
 import StatusLabel from "@/shared/ui/StatusLabel"
@@ -10,10 +10,10 @@ import {
 } from "@/features/polling/pollingService"
 
 const inputClass =
-  "min-h-11 w-full rounded-xl border border-input bg-surface px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-colors"
 
 const buttonClass =
-  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 function toDateTimeLocal(value: string | null): string {
   if (!value) return ""
@@ -236,7 +236,7 @@ export default function PollingDeadlinePanel() {
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-xs text-muted">
+            <p className="text-xs text-muted tabular-nums">
               {periods.length} periode survei terdaftar.
             </p>
             <button
@@ -247,7 +247,7 @@ export default function PollingDeadlinePanel() {
               }}
               className={cn(
                 buttonClass,
-                "border border-navy bg-surface text-navy hover:bg-accent",
+                "border border-border bg-surface text-navy hover:bg-accent",
               )}
             >
               {createOpen ? "Tutup formulir" : "Buat periode survei"}
@@ -257,9 +257,9 @@ export default function PollingDeadlinePanel() {
           {createOpen && (
             <form
               onSubmit={(event) => void create(event)}
-              className="grid gap-3 rounded-xl border border-border bg-surface p-4 md:grid-cols-2"
+              className="grid gap-3 rounded-xl border border-border bg-background p-4 md:grid-cols-2"
             >
-              <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+              <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                 Judul
                 <input
                   value={newTitle}
@@ -268,7 +268,7 @@ export default function PollingDeadlinePanel() {
                   className={inputClass}
                 />
               </label>
-              <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+              <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                 Tahun akademik
                 <input
                   value={newYear}
@@ -277,7 +277,7 @@ export default function PollingDeadlinePanel() {
                   className={inputClass}
                 />
               </label>
-              <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+              <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                 Semester target
                 <select
                   value={newTerm}
@@ -290,7 +290,7 @@ export default function PollingDeadlinePanel() {
                   <option value="genap">Genap</option>
                 </select>
               </label>
-              <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+              <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                 Semester ke
                 <input
                   type="number"
@@ -301,7 +301,7 @@ export default function PollingDeadlinePanel() {
                   className={inputClass}
                 />
               </label>
-              <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+              <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                 Mulai dibuka
                 <input
                   type="datetime-local"
@@ -310,7 +310,7 @@ export default function PollingDeadlinePanel() {
                   className={inputClass}
                 />
               </label>
-              <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+              <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                 Batas pengisian
                 <input
                   type="datetime-local"
@@ -319,7 +319,7 @@ export default function PollingDeadlinePanel() {
                   className={inputClass}
                 />
               </label>
-              <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+              <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                 Status
                 <select
                   value={newStatus}
@@ -341,10 +341,9 @@ export default function PollingDeadlinePanel() {
                   disabled={creating}
                   className={cn(
                     buttonClass,
-                    "bg-navy-light text-white hover:bg-navy",
+                    "brand-gradient text-white hover:brightness-105",
                   )}
                 >
-                  <Save className="h-4 w-4" aria-hidden="true" />
                   {creating ? "Menyimpan..." : "Simpan periode"}
                 </button>
               </div>
@@ -365,7 +364,7 @@ export default function PollingDeadlinePanel() {
             </p>
           ) : (
             <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
-              <ul className="divide-y divide-border rounded-xl border border-border bg-surface">
+              <ul className="divide-y divide-border rounded-xl border border-border bg-background">
                 {periods.map((period) => (
                   <li key={period.period_id}>
                     <button
@@ -373,7 +372,7 @@ export default function PollingDeadlinePanel() {
                       onClick={() => setSelectedId(period.period_id)}
                       aria-pressed={selectedId === period.period_id}
                       className={cn(
-                        "flex w-full flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring cursor-pointer",
+                        "flex w-full flex-col gap-1 px-4 py-3 text-left transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-700 cursor-pointer",
                         selectedId === period.period_id && "bg-accent",
                       )}
                     >
@@ -408,24 +407,18 @@ export default function PollingDeadlinePanel() {
               {selected && (
                 <form
                   onSubmit={(event) => void save(event)}
-                  className="space-y-4 rounded-xl border border-border bg-surface p-4"
+                  className="space-y-4 rounded-xl border border-border bg-background p-4"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h3 className="font-heading text-base font-bold text-navy">
-                        Ubah batas pengisian
-                      </h3>
-                      <p className="mt-1 text-xs text-muted">
-                        {periodTitle(selected)}
-                      </p>
-                    </div>
-                    <CalendarClock
-                      className="h-5 w-5 text-navy"
-                      aria-hidden="true"
-                    />
+                  <div className="space-y-1">
+                    <h3 className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent">
+                      Ubah batas pengisian
+                    </h3>
+                    <p className="text-xs text-muted">
+                      {periodTitle(selected)}
+                    </p>
                   </div>
                   <div className="grid gap-3 md:grid-cols-2">
-                    <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                       Mulai dibuka
                       <input
                         type="datetime-local"
@@ -434,7 +427,7 @@ export default function PollingDeadlinePanel() {
                         className={inputClass}
                       />
                     </label>
-                    <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                       Batas pengisian
                       <input
                         type="datetime-local"
@@ -443,7 +436,7 @@ export default function PollingDeadlinePanel() {
                         className={inputClass}
                       />
                     </label>
-                    <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                       Status
                       <select
                         value={statusDraft}
@@ -462,7 +455,7 @@ export default function PollingDeadlinePanel() {
                         <option value="closed">Ditutup</option>
                       </select>
                     </label>
-                    <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                    <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                       Maksimal vote per mahasiswa
                       <input
                         type="number"
@@ -486,11 +479,10 @@ export default function PollingDeadlinePanel() {
                       disabled={saving}
                       className={cn(
                         buttonClass,
-                        "bg-navy-light text-white hover:bg-navy",
+                        "brand-gradient text-white hover:brightness-105",
                       )}
                       aria-busy={saving}
                     >
-                      <Save className="h-4 w-4" aria-hidden="true" />
                       {saving ? "Menyimpan..." : "Simpan batas"}
                     </button>
                     {notice && (

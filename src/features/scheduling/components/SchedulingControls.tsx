@@ -92,12 +92,12 @@ export default function SchedulingControls({
           </h2>
         </div>
         <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-end">
-          <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+          <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
             Filter program studi
             <select
               value={selectedProgramId}
               onChange={(event) => onSelectProgram(event.target.value)}
-              className="min-h-11 rounded-full border border-input bg-surface px-4 text-xs font-normal text-navy disabled:cursor-not-allowed disabled:bg-background"
+              className="h-9 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
             >
               <>
                 <option value="">Semua program studi</option>
@@ -122,14 +122,14 @@ export default function SchedulingControls({
             </select>
           </label>
           {isOrdinaryLecturer && (
-            <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+            <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
               Cakupan kelas
               <select
                 value={classScope}
                 onChange={(event) =>
                   onSelectClassScope(event.target.value as ClassScope)
                 }
-                className="min-h-11 rounded-full border border-input bg-surface px-4 text-xs font-normal text-navy"
+                className="h-9 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 cursor-pointer"
               >
                 <option value="all">Semua kelas</option>
                 <option value="mine">Kelas Saya</option>
@@ -215,7 +215,7 @@ export default function SchedulingControls({
                 type="button"
                 onClick={onRegenerate}
                 disabled={busyAction !== null || !periodId}
-                className="inline-flex min-h-9 items-center rounded-full bg-navy-light px-4 text-xs font-semibold text-white transition-colors hover:bg-navy disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex min-h-9 items-center rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
               >
                 Buat ulang jadwal
               </button>
@@ -225,7 +225,7 @@ export default function SchedulingControls({
                 type="button"
                 onClick={onFullReset}
                 disabled={busyAction !== null || !periodId}
-                className="inline-flex min-h-9 items-center rounded-full border border-orange/40 px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/10 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex min-h-9 items-center rounded-full border border-orange/40 bg-surface px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/10 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
               >
                 Reset &amp; generate ulang
               </button>
@@ -240,7 +240,7 @@ export default function SchedulingControls({
                     !periodId ||
                     finalizeBlockers.length > 0
                   }
-                  className="inline-flex min-h-9 items-center rounded-full bg-teal-500 px-4 text-xs font-semibold text-navy-dark transition-colors hover:bg-cyan-600 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
+                  className="inline-flex min-h-9 items-center rounded-full brand-gradient px-4 text-xs font-semibold text-white transition-colors hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
                 >
                   Validasi &amp; rilis jadwal
                 </button>
@@ -259,7 +259,7 @@ export default function SchedulingControls({
                 type="button"
                 onClick={onUnlock}
                 disabled={busyAction !== null || !periodId}
-                className="inline-flex min-h-9 items-center rounded-full border border-navy/30 px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer disabled:cursor-not-allowed"
+                className="inline-flex min-h-9 items-center rounded-full border border-border bg-surface px-4 text-xs font-semibold text-navy transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer"
               >
                 Buka kunci jadwal
               </button>

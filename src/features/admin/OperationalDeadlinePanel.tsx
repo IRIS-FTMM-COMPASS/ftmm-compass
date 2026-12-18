@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react"
-import { RefreshCw, Save } from "lucide-react"
+import { RefreshCw } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
 import { cn } from "@/shared/utils"
 import SearchableCombobox from "@/shared/ui/SearchableCombobox"
@@ -10,10 +10,10 @@ import {
 } from "@/features/scheduling/schedulingService"
 
 const inputClass =
-  "min-h-11 w-full rounded-xl border border-input bg-surface px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-colors"
 
 const buttonClass =
-  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 function toDateTimeLocal(value: string | null | undefined): string {
   if (!value) return ""
@@ -197,7 +197,7 @@ export default function OperationalDeadlinePanel() {
                 onClick={() => setReloadKey((key) => key + 1)}
                 className={cn(
                   buttonClass,
-                  "border border-border bg-surface text-navy",
+                  "border border-border bg-surface text-navy hover:bg-accent",
                 )}
               >
                 <RefreshCw className="h-4 w-4" aria-hidden="true" /> Muat ulang
@@ -206,10 +206,10 @@ export default function OperationalDeadlinePanel() {
           ) : settings ? (
             <form
               onSubmit={(event) => void save(event)}
-              className="space-y-4 rounded-xl border border-border bg-surface p-4"
+              className="space-y-4 rounded-xl border border-border bg-background p-4"
             >
               <div className="grid gap-3 md:grid-cols-2">
-                <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                   Batas pengelolaan Kelola MK
                   <input
                     type="datetime-local"
@@ -230,7 +230,7 @@ export default function OperationalDeadlinePanel() {
                     .
                   </span>
                 </label>
-                <label className="flex flex-col gap-1 text-xs font-semibold text-navy">
+                <label className="flex flex-col gap-1 text-xs font-semibold text-foreground">
                   Batas pengisian PJMK
                   <input
                     type="datetime-local"
@@ -254,11 +254,10 @@ export default function OperationalDeadlinePanel() {
                   disabled={saving}
                   className={cn(
                     buttonClass,
-                    "bg-navy-light text-white hover:bg-navy",
+                    "brand-gradient text-white hover:brightness-105",
                   )}
                   aria-busy={saving}
                 >
-                  <Save className="h-4 w-4" aria-hidden="true" />
                   {saving ? "Menyimpan..." : "Simpan batas"}
                 </button>
                 {notice && (

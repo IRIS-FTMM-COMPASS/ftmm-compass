@@ -1,4 +1,4 @@
-import { BookOpen, CheckCircle2, Edit3 } from "lucide-react"
+import { BookOpen, CheckCircle2 } from "lucide-react"
 import type { AuthUser } from "@/features/auth/authService"
 import type { AcademicTerm } from "@/shared/domain/academics"
 import { isCourseOpenThisSemester } from "@/shared/domain/course"
@@ -97,9 +97,9 @@ export default function CourseResultsList({
 
                           onEditCourse(course)
                         }}
-                        className="min-h-9 min-w-11 flex items-center justify-center rounded-full text-muted hover:text-navy hover:bg-background border border-border/60 transition-colors cursor-pointer flex-shrink-0"
+                        className="min-h-9 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-navy transition-colors hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
                       >
-                        <Edit3 className="w-3.5 h-3.5" />
+                        Ubah
                       </button>
                     )}
                   </div>

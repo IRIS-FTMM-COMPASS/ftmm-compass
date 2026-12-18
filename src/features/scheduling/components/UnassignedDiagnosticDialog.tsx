@@ -17,7 +17,7 @@ function diagnosticCopy(item: UnassignedItem): DiagnosticCopy {
       title: "Detail kendala ruangan",
 
       guidance:
-        "Kelas belum mendapatkan ruangan yang memenuhi aturan kapasitas atau kepemilikan program studi. Tinjau data ruangan bersama admin melalui kanal resmi.",
+        "Kelas belum mendapatkan ruangan yang memenuhi aturan kapasitas atau kepemilikan program studi. Tinjau data ruangan pada panel admin.",
     }
   }
 
@@ -31,8 +31,8 @@ function diagnosticCopy(item: UnassignedItem): DiagnosticCopy {
 
       guidance:
         item.reason_code === "course_locked"
-          ? "Mata kuliah terkunci sehingga belum dapat dijadwalkan. PJ Prodi perlu meninjau penguncian melalui kanal resmi."
-          : "Paritas kelas belum sesuai dengan aturan program studi. Hubungi PJ Prodi melalui kanal resmi untuk meninjau kelas ini.",
+          ? "Mata kuliah terkunci sehingga belum dapat dijadwalkan. Admin perlu meninjau penguncian mata kuliah ini."
+          : "Paritas kelas belum sesuai dengan aturan program studi. Admin perlu meninjau kelas ini.",
     }
   }
 
@@ -49,7 +49,7 @@ function diagnosticCopy(item: UnassignedItem): DiagnosticCopy {
     title: "Detail kelas belum terjadwal",
 
     guidance:
-      "Hubungi PJ Prodi melalui kanal resmi untuk meninjau kendala penjadwalan kelas ini.",
+      "Tinjau kendala penjadwalan kelas ini melalui panel penjadwalan admin.",
   }
 }
 
@@ -221,7 +221,7 @@ export default function UnassignedDiagnosticDialog({
         <button
           type="button"
           onClick={() => onCloseRef.current()}
-          className="inline-flex min-h-9 w-full items-center justify-center rounded-full border border-navy bg-navy-light px-4 text-sm font-semibold text-white hover:bg-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer sm:w-auto"
+          className="inline-flex min-h-9 w-full items-center justify-center rounded-full brand-gradient px-4 text-xs font-semibold text-white transition-colors hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 cursor-pointer sm:w-auto"
         >
           Tutup
         </button>

@@ -5,7 +5,7 @@ import OperationalDeadlinePanel from "./OperationalDeadlinePanel"
 
 export default function AcademicPeriodPage() {
   return (
-    <div className="space-y-8 animate-in fade-in duration-500">
+    <div className="space-y-6 animate-in fade-in duration-500">
       <header className="space-y-1">
         <h1 className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent md:text-3xl">
           Periode Akademik
@@ -16,17 +16,11 @@ export default function AcademicPeriodPage() {
         </p>
       </header>
 
-      <div className="space-y-8 rounded-2xl border border-border bg-surface p-5">
+      <div className="space-y-6 rounded-xl border border-border bg-surface p-4 md:p-5">
         <AcademicPeriodPanel />
-        <div className="border-t border-border pt-6">
-          <PreferenceDeadlinePanel showSummary={false} />
-        </div>
-        <div className="border-t border-border pt-6">
-          <PollingDeadlinePanel />
-        </div>
-        <div className="border-t border-border pt-6">
-          <OperationalDeadlinePanel />
-        </div>
+        <PreferenceDeadlinePanel showSummary={false} />
+        <PollingDeadlinePanel />
+        <OperationalDeadlinePanel />
       </div>
     </div>
   )

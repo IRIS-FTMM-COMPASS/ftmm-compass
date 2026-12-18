@@ -271,7 +271,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
           <button
             type="button"
             onClick={reload}
-            className="min-h-9 rounded-full border border-orange/40 px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/20 cursor-pointer"
+            className="min-h-9 rounded-full border border-orange bg-surface px-4 text-xs font-semibold text-orange transition-colors hover:bg-orange/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 cursor-pointer"
           >
             Coba lagi
           </button>
@@ -281,7 +281,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
       {model.canOperateSchedule && actions.actionError && (
         <div
           role="alert"
-          className="rounded-xl border border-orange/30 bg-orange/10 px-4 py-2.5 text-xs text-navy"
+          className="rounded-xl border border-orange/30 bg-orange/10 px-4 py-3 text-sm text-navy"
         >
           {actions.actionError}
         </div>
@@ -289,7 +289,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
       {model.canOperateSchedule && actions.actionNotice && (
         <div
           role="status"
-          className="rounded-xl border border-teal/40 bg-teal/15 px-4 py-2.5 text-xs text-navy"
+          className="rounded-xl border border-teal/40 bg-teal/15 px-4 py-3 text-sm text-navy"
         >
           {actions.actionNotice}
         </div>
@@ -312,7 +312,7 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
             {model.isAdmin && readiness && !readiness.ready && (
               <section
                 role="status"
-                className="rounded-xl border border-warning/40 bg-warning-bg px-4 py-3 text-xs text-navy"
+                className="rounded-xl border border-warning/40 bg-warning-bg px-4 py-3 text-sm text-navy"
               >
                 <p className="font-semibold">
                   Penjadwalan otomatis belum dapat dimulai.

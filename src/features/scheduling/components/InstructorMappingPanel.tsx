@@ -6,16 +6,7 @@ import {
   useState,
   type FormEvent,
 } from "react"
-import {
-  ArrowDown,
-  ArrowUp,
-  Copy,
-  Pencil,
-  Plus,
-  RefreshCw,
-  Trash2,
-  X,
-} from "lucide-react"
+import { ArrowDown, ArrowUp, RefreshCw, X } from "lucide-react"
 import { useSession } from "@/features/auth/session"
 import { canManageSchedule } from "@/features/auth/access"
 import { useSchedulingPeriods } from "@/features/scheduling/hooks/useSchedulingPeriods"
@@ -44,10 +35,10 @@ import {
 } from "../schedulingService"
 
 const inputClass =
-  "min-h-11 w-full rounded-lg border border-input bg-surface px-3 text-sm text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  "min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-foreground placeholder:text-muted focus:border-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 transition-colors"
 
 const buttonClass =
-  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
+  "inline-flex min-h-9 items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
 
 const CARD_PAGE_SIZE = 10
 
@@ -1132,12 +1123,12 @@ export default function InstructorMappingPanel({
     >
       <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
         <div>
-          <h2
+          <h1
             id="mapping-title"
-            className="font-heading text-xl font-bold brand-gradient bg-clip-text text-transparent"
+            className="font-heading text-2xl font-bold brand-gradient bg-clip-text text-transparent md:text-3xl"
           >
             PJ MK dan Tim Pengajar
-          </h2>
+          </h1>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             Atur satu PJ MK berakun dan urutan pool pengajar untuk setiap mata
             kuliah pada periode ini.
@@ -1203,8 +1194,7 @@ export default function InstructorMappingPanel({
           }
           className={cn(
             buttonClass,
-
-            "mt-3 border border-navy bg-navy-light text-white hover:bg-navy disabled:cursor-not-allowed disabled:opacity-50",
+            "mt-3 whitespace-nowrap border border-border bg-surface text-navy hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50",
           )}
         >
           Lanjut ke Penugasan Kelas
@@ -1219,11 +1209,10 @@ export default function InstructorMappingPanel({
             disabled={coursesLoading || courses.length === 0}
             className={cn(
               buttonClass,
-
-              "border border-navy bg-navy-light text-white hover:bg-navy",
+              "brand-gradient text-white hover:brightness-105",
             )}
           >
-            <Plus className="h-4 w-4" aria-hidden="true" /> Tambah PJ MK
+            Tambah PJ MK
           </button>
           <button
             type="button"
@@ -1235,12 +1224,10 @@ export default function InstructorMappingPanel({
             disabled={!previousPeriod}
             className={cn(
               buttonClass,
-
               "border border-border bg-surface text-navy hover:bg-accent",
             )}
           >
-            <Copy className="h-4 w-4" aria-hidden="true" /> Salin periode
-            sebelumnya
+            Salin periode sebelumnya
           </button>
           <button
             type="button"
@@ -1274,8 +1261,7 @@ export default function InstructorMappingPanel({
               }
               className={cn(
                 buttonClass,
-
-                "border border-navy bg-navy-light text-white hover:bg-navy",
+                "border border-border bg-surface text-navy hover:bg-accent",
               )}
             >
               Lanjut atur penugasan kelas
@@ -1314,7 +1300,7 @@ export default function InstructorMappingPanel({
               type="button"
               aria-label="Tutup formulir"
               onClick={requestCloseForm}
-              className="inline-flex min-h-9 min-w-11 items-center justify-center rounded-full border border-border text-navy hover:bg-accent"
+              className="inline-flex min-h-9 min-w-11 items-center justify-center rounded-full border border-border bg-surface text-navy hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -1329,7 +1315,7 @@ export default function InstructorMappingPanel({
             </p>
           )}
           <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <div className="flex flex-col gap-2 text-sm font-semibold">
+            <div className="flex flex-col gap-2 text-xs font-semibold text-foreground">
               <label htmlFor="mapping-role">Jenis referensi</label>
               <select
                 id="mapping-role"
@@ -1364,7 +1350,7 @@ export default function InstructorMappingPanel({
             <div className="flex flex-col gap-2">
               <label
                 htmlFor="mapping-course-trigger"
-                className="text-sm font-semibold"
+                className="text-xs font-semibold text-foreground"
               >
                 Mata kuliah
               </label>
@@ -1380,8 +1366,7 @@ export default function InstructorMappingPanel({
                     onClick={() => setCourseReloadKey((key) => key + 1)}
                     className={cn(
                       buttonClass,
-
-                      "border border-orange text-orange",
+                      "border border-orange bg-surface text-orange hover:bg-orange/10",
                     )}
                   >
                     Coba lagi
@@ -1418,7 +1403,7 @@ export default function InstructorMappingPanel({
                 )}
             </div>
             {form.instructor_role === "teaching_team" && (
-              <label className="flex min-h-11 items-center gap-3 text-sm font-semibold md:col-span-2">
+              <label className="flex min-h-11 items-center gap-3 text-xs font-semibold text-foreground md:col-span-2">
                 <input
                   type="checkbox"
                   checked={form.external}
@@ -1459,8 +1444,7 @@ export default function InstructorMappingPanel({
                       onClick={() => setCandidateReloadKey((key) => key + 1)}
                       className={cn(
                         buttonClass,
-
-                        "border border-orange text-orange",
+                        "border border-orange bg-surface text-orange hover:bg-orange/10",
                       )}
                     >
                       Coba lagi
@@ -1503,7 +1487,7 @@ export default function InstructorMappingPanel({
               </div>
             )}
             {form.external && (
-              <div className="flex flex-col gap-2 text-sm font-semibold md:col-span-2">
+              <div className="flex flex-col gap-2 text-xs font-semibold text-foreground md:col-span-2">
                 <label htmlFor="mapping-instructor-name">
                   Nama dosen eksternal
                 </label>
@@ -1542,7 +1526,10 @@ export default function InstructorMappingPanel({
               type="button"
               onClick={requestCloseForm}
               disabled={savingForm}
-              className={cn(buttonClass, "border border-border text-navy")}
+              className={cn(
+                buttonClass,
+                "border border-border bg-surface text-navy hover:bg-accent",
+              )}
             >
               Batal
             </button>
@@ -1551,8 +1538,7 @@ export default function InstructorMappingPanel({
               disabled={savingForm || coursesLoading || candidatesLoading}
               className={cn(
                 buttonClass,
-
-                "border border-navy bg-navy-light text-white hover:bg-navy",
+                "brand-gradient text-white hover:brightness-105",
               )}
               aria-busy={savingForm}
             >
@@ -1583,7 +1569,10 @@ export default function InstructorMappingPanel({
           <button
             type="button"
             onClick={() => setReloadKey((key) => key + 1)}
-            className={cn(buttonClass, "border border-orange text-orange")}
+            className={cn(
+              buttonClass,
+              "border border-orange bg-surface text-orange hover:bg-orange/10",
+            )}
           >
             Coba lagi
           </button>
@@ -1594,7 +1583,7 @@ export default function InstructorMappingPanel({
           <div className="max-w-xl">
             <label
               htmlFor="mapping-course-filter-trigger"
-              className="mb-2 block text-sm font-semibold"
+              className="mb-2 block text-xs font-semibold text-foreground"
             >
               Filter mata kuliah
             </label>
@@ -1653,11 +1642,9 @@ export default function InstructorMappingPanel({
                               onClick={() => openCreate("pjmk", group.courseId)}
                               className={cn(
                                 buttonClass,
-
-                                "border border-navy text-navy",
+                                "border border-border bg-surface text-navy hover:bg-accent",
                               )}
                             >
-                              <Plus className="h-4 w-4" aria-hidden="true" />{" "}
                               Tambah PJ MK
                             </button>
                           )}
@@ -1668,11 +1655,9 @@ export default function InstructorMappingPanel({
                             }
                             className={cn(
                               buttonClass,
-
-                              "border border-border text-navy",
+                              "border border-border bg-surface text-navy hover:bg-accent",
                             )}
                           >
-                            <Plus className="h-4 w-4" aria-hidden="true" />{" "}
                             Tambah anggota
                           </button>
                         </div>
@@ -1714,8 +1699,7 @@ export default function InstructorMappingPanel({
                                 }
                                 className={cn(
                                   buttonClass,
-
-                                  "min-w-11 border border-border text-navy",
+                                  "min-w-11 border border-border bg-surface text-navy hover:bg-accent",
                                 )}
                               >
                                 <ArrowUp
@@ -1736,8 +1720,7 @@ export default function InstructorMappingPanel({
                                 }
                                 className={cn(
                                   buttonClass,
-
-                                  "min-w-11 border border-border text-navy",
+                                  "min-w-11 border border-border bg-surface text-navy hover:bg-accent",
                                 )}
                               >
                                 <ArrowDown
@@ -1750,14 +1733,9 @@ export default function InstructorMappingPanel({
                                 onClick={() => openEdit(reference)}
                                 className={cn(
                                   buttonClass,
-
-                                  "border border-border text-navy",
+                                  "border border-border bg-surface text-navy hover:bg-accent",
                                 )}
                               >
-                                <Pencil
-                                  className="h-4 w-4"
-                                  aria-hidden="true"
-                                />{" "}
                                 Ubah
                               </button>
                               <button
@@ -1769,14 +1747,9 @@ export default function InstructorMappingPanel({
                                 }}
                                 className={cn(
                                   buttonClass,
-
-                                  "border border-orange/40 text-orange",
+                                  "border border-orange/40 bg-surface text-orange hover:bg-orange/10",
                                 )}
                               >
-                                <Trash2
-                                  className="h-4 w-4"
-                                  aria-hidden="true"
-                                />{" "}
                                 Hapus
                               </button>
                             </div>
