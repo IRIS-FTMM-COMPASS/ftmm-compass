@@ -5,6 +5,7 @@ import DemandRecapPage from "@/features/pj/DemandRecapPage"
 import InstructorMappingPanel from "@/features/scheduling/components/InstructorMappingPanel"
 import { cn } from "@/shared/utils"
 import AdminCourseCatalogTab from "./components/AdminCourseCatalogTab"
+import PollingDeadlineCard from "./PollingDeadlineCard"
 
 const TAB_LABELS: Record<AdminCoursesTab, string> = {
   catalog: "Katalog MK",
@@ -129,7 +130,8 @@ export default function AdminCoursesPage({
         </h1>
         <p className="max-w-3xl text-sm text-muted">
           Kelola katalog mata kuliah, ketersediaan dan kuota, rekap peminatan,
-          serta pemetaan PJMK dan tim pengajar.
+          serta pemetaan PJMK dan tim pengajar. Batas waktu pengisian setiap
+          bagian dapat diatur langsung dari tab terkait.
         </p>
       </header>
 
@@ -176,13 +178,19 @@ export default function AdminCoursesPage({
           {tab === "availability" && (
             <CourseManagementPage hideTeamManagement />
           )}
-          {tab === "demand" && <DemandRecapPage embedded />}
+          {tab === "demand" && (
+            <div className="space-y-6">
+              <PollingDeadlineCard />
+              <DemandRecapPage embedded />
+            </div>
+          )}
           {tab === "teaching-team" && (
             <InstructorMappingPanel
               initialAcademicPeriodId={teachingTeamBootstrap.period}
               initialCurriculumCourseId={teachingTeamBootstrap.course}
               initialReferenceId={teachingTeamBootstrap.reference}
               bootstrapKey={teachingTeamBootstrap.key}
+              showPjmkDeadline
               page={teachingTeamView.page}
               onPageChange={(page) =>
                 setTeachingTeamView((view) => ({ ...view, page }))

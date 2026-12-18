@@ -10,6 +10,7 @@ import { ArrowDown, ArrowUp, RefreshCw, X } from "lucide-react"
 import { useSession } from "@/features/auth/session"
 import { canManageSchedule } from "@/features/auth/access"
 import { useSchedulingPeriods } from "@/features/scheduling/hooks/useSchedulingPeriods"
+import DeadlineSettingCard from "@/features/scheduling/components/DeadlineSettingCard"
 import {
   apiErrorMessage,
   apiFieldErrors,
@@ -268,6 +269,7 @@ export interface InstructorMappingPanelProps {
   initialReferenceId?: string | null
   initialRole?: InstructorReferenceRole
   bootstrapKey?: number
+  showPjmkDeadline?: boolean
   onContinueToAssignment?: (payload: {
     academicPeriodId: string
     curriculumCourseId: string
@@ -289,6 +291,8 @@ export default function InstructorMappingPanel({
   initialRole = "pjmk",
 
   bootstrapKey = 0,
+
+  showPjmkDeadline = false,
 
   onContinueToAssignment,
 
@@ -1142,6 +1146,13 @@ export default function InstructorMappingPanel({
     }
   }
 
+  const selectedPeriod = periods.find(
+    (period) => period.academic_period_id === periodId,
+  )
+  const selectedPeriodLabel = selectedPeriod
+    ? periodLabel(selectedPeriod)
+    : null
+
   if (!canManage) {
     return (
       <section className="rounded-xl border border-border bg-surface p-6">
@@ -1242,6 +1253,21 @@ export default function InstructorMappingPanel({
           Lanjut ke Penugasan Kelas
         </button>
       </div>
+
+      {showPjmkDeadline && periodId && (
+        <DeadlineSettingCard
+          periodId={periodId}
+          periodLabel={selectedPeriodLabel}
+          field="pjmk_deadline"
+          title="Batas pengisian PJMK"
+          description="Pengisian rencana pertemuan M1-M16 oleh PJMK terkunci setelah batas ini lewat. Admin tetap dapat menyesuaikan setelah batas lewat."
+          helperText="Berlaku untuk seluruh program studi pada periode ini. Kosongkan tanggal untuk menghapus batas."
+          savedMessage="Batas pengisian PJMK tersimpan."
+          clearedMessage="Batas pengisian PJMK dihapus."
+          loadErrorMessage="Batas pengisian PJMK tidak dapat dimuat."
+          saveErrorMessage="Batas pengisian PJMK gagal disimpan."
+        />
+      )}
 
       {periodId && (
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">

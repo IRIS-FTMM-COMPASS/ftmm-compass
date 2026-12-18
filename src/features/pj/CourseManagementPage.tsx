@@ -11,6 +11,7 @@ import {
   type PjAvailabilityMeta,
 } from "@/features/polling/pollingService"
 import { schedulingService } from "@/features/scheduling/schedulingService"
+import DeadlineSettingCard from "@/features/scheduling/components/DeadlineSettingCard"
 import PjCourseManageModal from "@/features/pj/components/PjCourseManageModal"
 
 type TypeFilter = "all" | "Wajib" | "Pilihan"
@@ -55,6 +56,7 @@ export default function CourseManagementPage({
   const [reloadKey, setReloadKey] = useState(0)
   const [manageItem, setManageItem] = useState<PjAvailabilityItem | null>(null)
   const [academicPeriodId, setAcademicPeriodId] = useState("")
+  const [academicPeriodLabel, setAcademicPeriodLabel] = useState("")
   const [query, setQuery] = useState("")
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all")
   const [semesterFilter, setSemesterFilter] = useState<SemesterFilter>("all")
@@ -80,11 +82,19 @@ export default function CourseManagementPage({
     schedulingService
       .listPreferencePeriods()
       .then((response) => {
-        if (active)
-          setAcademicPeriodId(response.meta.current_academic_period_id ?? "")
+        if (!active) return
+        const currentId = response.meta.current_academic_period_id ?? ""
+        setAcademicPeriodId(currentId)
+        setAcademicPeriodLabel(
+          response.data.find(
+            (period) => period.academic_period_id === currentId,
+          )?.label ?? "",
+        )
       })
       .catch(() => {
-        if (active) setAcademicPeriodId("")
+        if (!active) return
+        setAcademicPeriodId("")
+        setAcademicPeriodLabel("")
       })
     return () => {
       active = false
@@ -168,33 +178,63 @@ export default function CourseManagementPage({
 
   return (
     <section aria-label="Kelola MK" className="space-y-6">
-      <div
-        className={cn(
-          "flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm",
-          editLocked
-            ? "border-warning/40 bg-warning-bg text-navy"
-            : "border-border bg-surface text-navy",
-        )}
-      >
-        {editLocked ? (
-          <AlertTriangle
-            className="mt-0.5 h-5 w-5 shrink-0 text-warning"
-            aria-hidden="true"
-          />
-        ) : (
-          <CalendarClock
-            className="mt-0.5 h-5 w-5 shrink-0 text-navy"
-            aria-hidden="true"
-          />
-        )}
-        <div className="space-y-1">
-          <p className="font-semibold">
-            Batas pengelolaan Kelola MK:{" "}
-            {formatDeadline(meta?.course_management_deadline)}
-          </p>
-          <p className="text-xs text-muted">{deadlineCopy}</p>
+      {isAdmin ? (
+        <DeadlineSettingCard
+          periodId={academicPeriodId || null}
+          periodLabel={academicPeriodLabel || null}
+          field="course_management_deadline"
+          title="Batas pengelolaan Kelola MK"
+          description="Ketersediaan dan kuota MK oleh PJ Prodi terkunci setelah batas ini lewat. Admin tetap dapat menyesuaikan setelah batas lewat."
+          helperText="Berlaku untuk seluruh program studi pada periode ini. Kosongkan tanggal untuk menghapus batas."
+          savedMessage="Batas pengelolaan Kelola MK tersimpan."
+          clearedMessage="Batas pengelolaan Kelola MK dihapus."
+          loadErrorMessage="Batas pengelolaan Kelola MK tidak dapat dimuat."
+          saveErrorMessage="Batas pengelolaan Kelola MK gagal disimpan."
+          onSaved={(updated) => {
+            const nextDeadline = updated.course_management_deadline ?? null
+            setMeta((previous) =>
+              previous
+                ? {
+                    ...previous,
+                    course_management_deadline: nextDeadline,
+                    deadline_passed: Boolean(
+                      nextDeadline &&
+                      new Date(nextDeadline).getTime() < Date.now(),
+                    ),
+                  }
+                : previous,
+            )
+          }}
+        />
+      ) : (
+        <div
+          className={cn(
+            "flex items-start gap-3 rounded-2xl border px-4 py-3 text-sm",
+            editLocked
+              ? "border-warning/40 bg-warning-bg text-navy"
+              : "border-border bg-surface text-navy",
+          )}
+        >
+          {editLocked ? (
+            <AlertTriangle
+              className="mt-0.5 h-5 w-5 shrink-0 text-warning"
+              aria-hidden="true"
+            />
+          ) : (
+            <CalendarClock
+              className="mt-0.5 h-5 w-5 shrink-0 text-navy"
+              aria-hidden="true"
+            />
+          )}
+          <div className="space-y-1">
+            <p className="font-semibold">
+              Batas pengelolaan Kelola MK:{" "}
+              {formatDeadline(meta?.course_management_deadline)}
+            </p>
+            <p className="text-xs text-muted">{deadlineCopy}</p>
+          </div>
         </div>
-      </div>
+      )}
       <div className="space-y-3 rounded-2xl border border-border bg-surface p-4">
         <div className="relative">
           <Search
