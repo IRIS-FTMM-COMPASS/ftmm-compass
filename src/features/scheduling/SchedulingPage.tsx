@@ -233,6 +233,19 @@ export default function SchedulingPage({ onOpenPanel }: SchedulingPageProps) {
         />
       )}
 
+      {!isLoading &&
+        !model.isAdmin &&
+        board &&
+        board.meta.released === false && (
+          <div
+            role="status"
+            className="rounded-xl border border-border bg-surface px-4 py-3 text-sm text-navy"
+          >
+            Jadwal periode ini belum dirilis. Jadwal akan tampil setelah admin
+            memvalidasi hasil pembagian jadwal.
+          </div>
+        )}
+
       {isLoading && (
         <div
           role="status"

@@ -138,6 +138,31 @@ export interface CourseQuotaResponse {
 }
 
 export const pollingService = {
+  adminListPeriods(): Promise<PollingPeriod[]> {
+    return apiFetch<PollingPeriod[]>("/api/v1/admin/polling/periods", {
+      auth: true,
+    })
+  },
+
+  adminUpdatePeriod(
+    periodId: string,
+    payload: PollingPeriodUpdatePayload,
+  ): Promise<PollingPeriod> {
+    return apiFetch<PollingPeriod>(
+      `/api/v1/admin/polling/periods/${encodeURIComponent(periodId)}`,
+      { method: "PATCH", body: payload, auth: true },
+    )
+  },
+
+  adminCreatePeriod(
+    payload: PollingPeriodCreatePayload,
+  ): Promise<PollingPeriod> {
+    return apiFetch<PollingPeriod>("/api/v1/admin/polling/periods", {
+      method: "POST",
+      body: payload,
+      auth: true,
+    })
+  },
   getActivePeriod(): Promise<PollingPeriod> {
     return apiFetch<PollingPeriod>("/api/v1/polling/periods/active", {
       auth: true,

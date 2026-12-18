@@ -139,7 +139,10 @@ export default function PjmkPage() {
               disabled={deadlinePassed}
               onClick={() => setSelected(item)}
               aria-label={`Atur jadwal mengajar ${item.course_code}, ${item.course_name}`}
-              className="flex min-h-36 flex-col gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-navy/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer"
+              title={
+                deadlinePassed ? "Batas pengisian PJMK sudah lewat." : undefined
+              }
+              className="flex min-h-36 flex-col gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-navy/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border"
             >
               <span className="min-w-0">
                 <span className="block font-mono text-sm font-bold text-navy">

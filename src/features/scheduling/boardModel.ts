@@ -1,8 +1,5 @@
 import type { AuthUser } from "@/features/auth/authService"
-import {
-  isAdmin as userIsAdmin,
-  isLecturer,
-} from "@/features/auth/access"
+import { isAdmin as userIsAdmin, isLecturer } from "@/features/auth/access"
 import { LINTAS_PRODI_FILTER } from "./components/BoardGrid"
 import type {
   BoardClassItem,

@@ -707,73 +707,73 @@ export default function PreferenceDeadlinePanel({
           </section>
 
           {showSummary && (
-          <section
-            aria-labelledby="preference-completeness-title"
-            className="space-y-3"
-          >
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3
-                  id="preference-completeness-title"
-                  className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
-                >
-                  Kelengkapan preferensi
-                </h3>
-                <p className="mt-1 text-sm text-muted">
-                  {summaryLoading
-                    ? "Memuat ringkasan..."
-                    : `${counts.total} dosen, ${counts.filled} sudah mengisi, ${counts.empty} belum mengisi`}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => void loadSummary()}
-                disabled={summaryLoading}
-                className={cn(
-                  buttonClass,
-
-                  "border border-border bg-surface text-navy hover:bg-accent",
-                )}
-              >
-                <RefreshCw className="h-4 w-4" aria-hidden="true" /> Muat ulang
-                ringkasan
-              </button>
-            </div>
-            {summaryLoading ? (
-              <p
-                role="status"
-                className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-muted"
-              >
-                Memuat kelengkapan dosen...
-              </p>
-            ) : summaryError ? (
-              <div
-                role="alert"
-                className="flex flex-wrap items-center gap-3 rounded-xl border border-orange/30 bg-orange/10 p-4"
-              >
-                <span className="text-sm text-navy">{summaryError}</span>
+            <section
+              aria-labelledby="preference-completeness-title"
+              className="space-y-3"
+            >
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3
+                    id="preference-completeness-title"
+                    className="font-heading text-base font-bold brand-gradient bg-clip-text text-transparent"
+                  >
+                    Kelengkapan preferensi
+                  </h3>
+                  <p className="mt-1 text-sm text-muted">
+                    {summaryLoading
+                      ? "Memuat ringkasan..."
+                      : `${counts.total} dosen, ${counts.filled} sudah mengisi, ${counts.empty} belum mengisi`}
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => void loadSummary()}
+                  disabled={summaryLoading}
                   className={cn(
                     buttonClass,
 
-                    "border border-orange bg-surface text-orange",
+                    "border border-border bg-surface text-navy hover:bg-accent",
                   )}
                 >
-                  Coba lagi
+                  <RefreshCw className="h-4 w-4" aria-hidden="true" /> Muat
+                  ulang ringkasan
                 </button>
               </div>
-            ) : summary && summary.data.length === 0 ? (
-              <p className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-muted">
-                Belum ada dosen aktif dalam cakupan ini.
-              </p>
-            ) : summary ? (
-              <div className="rounded-xl border border-border bg-surface">
-                <SummaryRows items={summary.data} />
-              </div>
-            ) : null}
-          </section>
+              {summaryLoading ? (
+                <p
+                  role="status"
+                  className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-muted"
+                >
+                  Memuat kelengkapan dosen...
+                </p>
+              ) : summaryError ? (
+                <div
+                  role="alert"
+                  className="flex flex-wrap items-center gap-3 rounded-xl border border-orange/30 bg-orange/10 p-4"
+                >
+                  <span className="text-sm text-navy">{summaryError}</span>
+                  <button
+                    type="button"
+                    onClick={() => void loadSummary()}
+                    className={cn(
+                      buttonClass,
+
+                      "border border-orange bg-surface text-orange",
+                    )}
+                  >
+                    Coba lagi
+                  </button>
+                </div>
+              ) : summary && summary.data.length === 0 ? (
+                <p className="rounded-xl border border-border bg-surface p-8 text-center text-sm text-muted">
+                  Belum ada dosen aktif dalam cakupan ini.
+                </p>
+              ) : summary ? (
+                <div className="rounded-xl border border-border bg-surface">
+                  <SummaryRows items={summary.data} />
+                </div>
+              ) : null}
+            </section>
           )}
         </>
       )}
