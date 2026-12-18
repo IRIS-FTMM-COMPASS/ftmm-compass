@@ -7,6 +7,7 @@ export interface DegreePlanItemDto {
   name: string
   credits: number
   semester: number
+  semester_fixed?: boolean
   type: "Wajib" | "Pilihan"
   parity: "odd" | "even"
   desc: string
@@ -44,6 +45,7 @@ export interface PlannerCatalogItemDto {
   name: string
   credits: number
   semester: number
+  semester_fixed?: boolean
   type: "Wajib" | "Pilihan"
   parity: "odd" | "even"
   desc?: string

@@ -12,6 +12,7 @@ export interface BuilderCartItem {
   name: string
   credits: number
   semester: number
+  semester_fixed?: boolean
   type: Course["type"]
   colorIndex: number
   enabled: boolean
@@ -62,6 +63,8 @@ export function cartItemFromCourse(
 
     semester: course.semester,
 
+    semester_fixed: course.semester_fixed,
+
     type: course.type,
 
     colorIndex,
@@ -74,18 +77,20 @@ export function cartItemFromCourse(
 
 export function activeCartParity(
   items: BuilderCartItem[],
-): ReturnType<typeof parityOfSemester> | null {
-  const enabled = items.find((item) => item.enabled)
+): "odd" | "even" | null {
+  const enabled = items.find(
+    (item) => item.enabled && item.semester_fixed !== false,
+  )
   return enabled ? parityOfSemester(enabled.semester) : null
 }
 
 export function normalizeParityEnabled(
   items: BuilderCartItem[],
 ): BuilderCartItem[] {
-  let active: ReturnType<typeof parityOfSemester> | null = null
+  let active: "odd" | "even" | null = null
   let changed = false
   const next = items.map((item) => {
-    if (!item.enabled) return item
+    if (!item.enabled || item.semester_fixed === false) return item
     const parity = parityOfSemester(item.semester)
     if (active !== null && active !== parity) {
       changed = true
@@ -220,6 +225,8 @@ function isCartItem(value: unknown): value is StoredCartItem {
     typeof item.name === "string" &&
     typeof item.credits === "number" &&
     typeof item.semester === "number" &&
+    (item.semester_fixed === undefined ||
+      typeof item.semester_fixed === "boolean") &&
     (item.type === undefined ||
       item.type === "Wajib" ||
       item.type === "Pilihan") &&

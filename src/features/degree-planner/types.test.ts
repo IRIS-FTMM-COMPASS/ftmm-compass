@@ -43,6 +43,13 @@ describe("planner drop rules", () => {
     expect(canDrop(course({ parity: "odd" }), 3, 5)).toBe(true)
   })
 
+  it("lets free-semester electives move to either parity", () => {
+    const flexible = course({ parity: "odd", semester_fixed: false })
+    expect(canDrop(flexible, 4, 3)).toBe(true)
+    expect(canDrop(flexible, 5, 3)).toBe(true)
+    expect(dropWarningMessage(flexible, 4, 3, 3)).toBeNull()
+  })
+
   it("blocks placing an elective before its curriculum semester", () => {
     expect(canDrop(course({ parity: "odd" }), 3, 5, 5)).toBe(false)
     expect(canDrop(course({ parity: "odd" }), 5, 3, 5)).toBe(true)

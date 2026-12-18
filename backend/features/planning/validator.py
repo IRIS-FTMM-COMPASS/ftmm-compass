@@ -56,11 +56,12 @@ def validate_plan_constraints(
         is_odd_sem = (sem % 2 == 1)
 
         for course in courses:
-            if course.parity == "odd" and not is_odd_sem:
+            semester_fixed = getattr(course, "semester_fixed", True) is not False
+            if semester_fixed and course.parity == "odd" and not is_odd_sem:
                 errors.append(
                     f"Mata kuliah '{course.name}' adalah matkul Semester Ganjil (odd), tidak boleh diambil di Semester {sem} (Genap)."
                 )
-            elif course.parity == "even" and is_odd_sem:
+            elif semester_fixed and course.parity == "even" and is_odd_sem:
                 errors.append(
                     f"Mata kuliah '{course.name}' adalah matkul Semester Genap (even), tidak boleh diambil di Semester {sem} (Ganjil)."
                 )

@@ -1,7 +1,10 @@
 import { BookOpen, CheckCircle2 } from "lucide-react"
 import type { AuthUser } from "@/features/auth/authService"
 import type { AcademicTerm } from "@/shared/domain/academics"
-import { isCourseOpenThisSemester } from "@/shared/domain/course"
+import {
+  courseSemesterLabel,
+  isCourseOpenThisSemester,
+} from "@/shared/domain/course"
 import type { Course } from "@/shared/domain/models"
 import StatusLabel from "@/shared/ui/StatusLabel"
 
@@ -125,7 +128,7 @@ export default function CourseResultsList({
                   {course.desc}
                 </p>
                 <div className="mt-auto flex items-baseline justify-between gap-2 border-t border-border pt-2 text-sm text-muted">
-                  <span>Semester {course.semester}</span>
+                  <span>{courseSemesterLabel(course)}</span>
                   <span>{course.credits} SKS</span>
                 </div>
                 {currentUser?.role === "student" &&

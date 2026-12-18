@@ -44,6 +44,7 @@ export interface CourseDemandItem {
   program_code?: string
   credits: number
   semester: number
+  semester_fixed?: boolean
   total_votes: number
   min_quorum: number
   status: "QUALIFIED" | "UNQUALIFIED"

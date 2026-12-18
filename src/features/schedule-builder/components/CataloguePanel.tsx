@@ -51,9 +51,12 @@ export default function CataloguePanel({
     const keyword = query.trim().toLowerCase()
 
     return courses.filter((course) => {
-      if (
+      if (semesterFilter === "flexible") {
+        if (course.semester_fixed !== false) return false
+      } else if (
         semesterFilter !== "all" &&
-        course.semester !== Number(semesterFilter)
+        (course.semester_fixed === false ||
+          course.semester !== Number(semesterFilter))
       ) {
         return false
       }
@@ -111,6 +114,7 @@ export default function CataloguePanel({
           className="h-8 w-full cursor-pointer appearance-none rounded-xl border border-input bg-surface py-1 pl-3 pr-8 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
         >
           <option value="all">Semua Semester</option>
+          <option value="flexible">Semester fleksibel</option>
           {SEMESTERS.map((semester) => (
             <option key={semester} value={String(semester)}>
               Semester {semester}
@@ -187,7 +191,9 @@ export default function CataloguePanel({
                     variant="neutral"
                     className={BUILDER_LABEL_CLASS}
                   >
-                    SEM {course.semester}
+                    {course.semester_fixed === false
+                      ? "FLEKSIBEL"
+                      : `SEM ${course.semester}`}
                   </StatusLabel>
                   <StatusLabel
                     variant="neutral"

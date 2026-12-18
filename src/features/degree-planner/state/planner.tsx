@@ -52,6 +52,7 @@ function planFromPayload(
         name: item.name,
         credits: item.credits ?? 3,
         semester: placement,
+        semester_fixed: item.semester_fixed,
         type: normalizeCourseType(item.type),
         parity:
           item.parity === "odd" || item.parity === "even"

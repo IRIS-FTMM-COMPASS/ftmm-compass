@@ -27,6 +27,7 @@ const toPlaced = (record: CourseRecordDto): PlacedCourse => ({
   name: record.name,
   credits: record.credits,
   semester: record.semester,
+  semester_fixed: record.semester_fixed,
   type: record.type,
   parity: record.parity,
   desc: record.desc,

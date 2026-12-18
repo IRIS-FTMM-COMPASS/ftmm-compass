@@ -178,6 +178,7 @@ class DegreePlanItemResponse(BaseModel):
     name: str
     credits: int
     semester: int
+    semester_fixed: bool = True
     type: Literal["Wajib", "Pilihan"]
     parity: Literal["odd", "even"]
     desc: str = ""
@@ -218,6 +219,7 @@ class CourseRecordResponse(BaseModel):
     name: str
     credits: int
     semester: int
+    semester_fixed: bool = True
     type: Literal["Wajib", "Pilihan"]
     parity: Literal["odd", "even"]
     desc: str = ""
@@ -479,6 +481,7 @@ class CourseDemandItem(BaseModel):
     program_code: Optional[str] = None
     credits: int = 3
     semester: int = 1
+    semester_fixed: bool = True
     total_votes: int = 0
     min_quorum: int = 15
     status: Literal["QUALIFIED", "UNQUALIFIED"]

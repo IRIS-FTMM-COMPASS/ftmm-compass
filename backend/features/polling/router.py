@@ -716,6 +716,7 @@ async def _fetch_demand_analytics(
                 program_code=prog_code or None,
                 credits=row.credits,
                 semester=int(course_semester),
+                semester_fixed=bool(getattr(c_obj, "semester_fixed", True)),
                 total_votes=tot,
                 min_quorum=min_q,
                 status=c_status,

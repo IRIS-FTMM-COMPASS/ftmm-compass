@@ -134,6 +134,26 @@ describe("parity constraints", () => {
     ).toBe("odd")
   })
 
+  it("ignores free-semester courses when enforcing parity", () => {
+    const normalized = normalizeParityEnabled([
+      item({ courseId: "c1", semester: 2, enabled: true }),
+      item({
+        courseId: "c2",
+        semester: 1,
+        enabled: true,
+        semester_fixed: false,
+      }),
+      item({ courseId: "c3", semester: 3, enabled: true }),
+    ])
+
+    expect(normalized.map((entry) => entry.enabled)).toEqual([
+      true,
+      true,
+      false,
+    ])
+    expect(activeCartParity(normalized)).toBe("even")
+  })
+
   it("disables opposite-parity courses while keeping the first active parity", () => {
     const normalized = normalizeParityEnabled([
       item({ courseId: "c1", semester: 1, enabled: true }),
@@ -170,6 +190,7 @@ describe("cartItemFromCourse", () => {
         name: "Basis Data",
         credits: 4,
         semester: 3,
+        semester_fixed: false,
         type: "Wajib",
         parity: "odd",
         desc: "",
@@ -183,6 +204,7 @@ describe("cartItemFromCourse", () => {
       courseId: "mk-7",
       code: "IF201",
       credits: 4,
+      semester_fixed: false,
       type: "Wajib",
       colorIndex: 3,
       enabled: true,

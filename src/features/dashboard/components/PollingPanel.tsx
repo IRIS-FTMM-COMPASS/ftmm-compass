@@ -331,7 +331,9 @@ export default function PollingPanel({
                         {row.course_name}
                       </td>
                       <td className="px-3.5 py-3 text-center font-mono">
-                        {row.semester}
+                        {row.semester_fixed === false
+                          ? "Fleksibel"
+                          : row.semester}
                       </td>
                       <td className="px-3.5 py-3 text-center font-mono">
                         {row.credits}

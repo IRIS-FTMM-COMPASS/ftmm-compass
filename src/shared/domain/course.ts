@@ -3,7 +3,11 @@ import type {
   CourseCategory,
   PrerequisiteNode,
 } from "@/shared/domain/models"
-import { parityOfSemester, type AcademicTerm } from "@/shared/domain/academics"
+import {
+  parityOfSemester,
+  semesterLabel,
+  type AcademicTerm,
+} from "@/shared/domain/academics"
 
 export const PROGRAM_ABBREVIATIONS: Record<string, string> = {
   "Teknik Industri": "TI",
@@ -215,6 +219,7 @@ export interface CourseSource {
   name: string
   credits: number
   semester: number
+  semester_fixed?: boolean
   type?: string
   parity?: "odd" | "even"
   desc?: string
@@ -245,6 +250,7 @@ export function normalizeCourse(
     name: source.name,
     credits: Number(source.credits) || 0,
     semester: Number(source.semester) || 1,
+    semester_fixed: source.semester_fixed !== false,
     type: normalizeCourseType(source.type),
     parity: source.parity ?? parityOfSemester(Number(source.semester) || 1),
     desc: source.desc ?? "",
@@ -266,16 +272,31 @@ export interface CourseLockStatus {
   reason: "parity" | "pj" | null
 }
 
+export function isSemesterFlexible(course: {
+  semester_fixed?: boolean
+}): boolean {
+  return course.semester_fixed === false
+}
+
+export function courseSemesterLabel(course: {
+  semester: number
+  semester_fixed?: boolean
+}): string {
+  return semesterLabel(isSemesterFlexible(course) ? null : course.semester)
+}
+
 /**
  * MK terkunci bila PJ menonaktifkannya atau paritasnya tidak sesuai term yang
- * dibuka periode akademik aktif (dibalik saat masa pra-KRS). Cakupan
- * fakultas/universitas bukan alasan kunci.
+ * dibuka periode akademik aktif (dibalik saat masa pra-KRS). MK pilihan bebas
+ * semester tidak mengikuti batas paritas. Cakupan fakultas/universitas bukan
+ * alasan kunci.
  */
 export function isCourseLocked(
   course: Course,
   effectiveTerm: AcademicTerm | null | undefined,
 ): CourseLockStatus {
   if (course.is_active === false) return { locked: true, reason: "pj" }
+  if (isSemesterFlexible(course)) return { locked: false, reason: null }
   if (!effectiveTerm) return { locked: false, reason: null }
 
   const expectedParity = effectiveTerm === "ganjil" ? "odd" : "even"

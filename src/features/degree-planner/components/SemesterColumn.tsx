@@ -415,12 +415,18 @@ export function ElectiveCourseBank({
                 className={cn(
                   "text-[9px] font-bold uppercase tracking-wide px-1.5 py-0.5 rounded-full ml-auto",
 
-                  course.parity === "odd"
-                    ? "bg-teal/10 text-navy"
-                    : "bg-teal-100 text-navy",
+                  course.semester_fixed === false
+                    ? "bg-navy/10 text-navy"
+                    : course.parity === "odd"
+                      ? "bg-teal/10 text-navy"
+                      : "bg-teal-100 text-navy",
                 )}
               >
-                {course.parity === "odd" ? "Ganjil" : "Genap"}
+                {course.semester_fixed === false
+                  ? "Fleksibel"
+                  : course.parity === "odd"
+                    ? "Ganjil"
+                    : "Genap"}
               </span>
             </div>
           </div>

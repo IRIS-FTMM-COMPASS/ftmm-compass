@@ -1,6 +1,7 @@
 import type { Course } from "@/shared/domain/models"
 import { cn } from "@/shared/utils"
 import CourseIdentityBadges from "@/shared/ui/course/CourseIdentityBadges"
+import { courseSemesterLabel, isSemesterFlexible } from "@/shared/domain/course"
 
 interface CourseBadgesProps {
   course: Course
@@ -36,7 +37,7 @@ export default function CourseBadges({
         {course.credits} SKS
       </span>
       <span className={cn("font-medium rounded", size, chip)}>
-        Semester {course.semester}
+        {courseSemesterLabel(course)}
       </span>
       <span
         className={cn(
@@ -55,10 +56,13 @@ export default function CourseBadges({
       </span>
       {showParity && (
         <span className={cn("font-medium rounded", size, chip)}>
-          Ditawarkan Sem{" "}
-          {course.parity === "odd"
-            ? "Ganjil (1, 3, 5, 7)"
-            : "Genap (2, 4, 6, 8)"}
+          {isSemesterFlexible(course)
+            ? "Ditawarkan semua semester"
+            : `Ditawarkan Sem ${
+                course.parity === "odd"
+                  ? "Ganjil (1, 3, 5, 7)"
+                  : "Genap (2, 4, 6, 8)"
+              }`}
         </span>
       )}
       {showLecturer && (

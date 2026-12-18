@@ -73,7 +73,7 @@ export function useDemandAnalytics(user: AuthUser | null) {
       `"${it.course_code}"`,
       `"${it.course_name.replace(/"/g, '""')}"`,
       `"${it.study_program}"`,
-      it.semester,
+      it.semester_fixed === false ? "Fleksibel" : it.semester,
       it.credits,
       it.total_votes,
       it.min_quorum,

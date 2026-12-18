@@ -145,9 +145,19 @@ export default function ScheduleBuilderPage({
       let changed = false
       const next = prev.map((item) => {
         const course = courseByCode.get(item.code)
-        if (!course || course.type === item.type) return item
+        if (
+          !course ||
+          (course.type === item.type &&
+            course.semester_fixed === item.semester_fixed)
+        ) {
+          return item
+        }
         changed = true
-        return { ...item, type: course.type }
+        return {
+          ...item,
+          type: course.type,
+          semester_fixed: course.semester_fixed,
+        }
       })
       return changed ? next : prev
     })
@@ -298,7 +308,9 @@ export default function ScheduleBuilderPage({
       const next = cartItemFromCourse(course, prev.length % 6)
       const active = activeCartParity(prev)
       const canEnable =
-        active === null || active === parityOfSemester(course.semester)
+        course.semester_fixed === false ||
+        active === null ||
+        active === parityOfSemester(course.semester)
       return [...prev, { ...next, enabled: canEnable }]
     })
   }
@@ -311,14 +323,19 @@ export default function ScheduleBuilderPage({
     updateCart((prev) => {
       const target = prev.find((item) => item.courseId === courseId)
       if (!target) return prev
+      const targetParity =
+        target.semester_fixed === false
+          ? null
+          : parityOfSemester(target.semester)
       if (
         enabled &&
+        targetParity &&
         prev.some(
           (item) =>
             item.courseId !== courseId &&
             item.enabled &&
-            parityOfSemester(item.semester) !==
-              parityOfSemester(target.semester),
+            item.semester_fixed !== false &&
+            parityOfSemester(item.semester) !== targetParity,
         )
       ) {
         return prev
@@ -512,9 +529,12 @@ export default function ScheduleBuilderPage({
             ) : (
               <div className="space-y-3">
                 {cart.map((item) => {
-                  const itemParity = parityOfSemester(item.semester)
+                  const itemParity =
+                    item.semester_fixed === false
+                      ? null
+                      : parityOfSemester(item.semester)
                   const parityWarning =
-                    activeParity && activeParity !== itemParity
+                    itemParity && activeParity && activeParity !== itemParity
                       ? "Mata kuliah ini tidak dibuka bersamaan dengan mata kuliah yang sudah dipilih."
                       : null
                   return (

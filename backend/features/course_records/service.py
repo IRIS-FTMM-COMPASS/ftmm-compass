@@ -254,20 +254,25 @@ def to_response(record: StudentCourseRecord) -> CourseRecordResponse:
     course = record.curriculum_course
     period = record.academic_period
     term_label = TERM_TITLES.get(period.term, period.term)
+    semester_fixed = (
+        course.recommended_semester is not None and course.term is not None
+    )
+    semester = course.recommended_semester if semester_fixed else 1
     return CourseRecordResponse(
         id=str(record.student_course_record_id),
         course_id=str(course.course_id),
         code=course.course.course_code,
         name=course.course.course_name,
         credits=course.credits_total,
-        semester=course.recommended_semester,
+        semester=semester,
+        semester_fixed=semester_fixed,
         type=normalize_course_type(course.course_type),
         parity=(
             "odd"
             if course.term == "ganjil"
             else "even"
             if course.term == "genap"
-            else parity_of(course.recommended_semester)
+            else parity_of(semester)
         ),
         desc=course.description or "",
         record_status=record.record_status,

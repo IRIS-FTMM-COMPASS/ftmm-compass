@@ -114,7 +114,11 @@ export function useCourseFilters({
         (selectedAvailability === "closed" && !isCourseOpen)
 
       const matchesSemester =
-        selectedSemester === "all" || c.semester === Number(selectedSemester)
+        selectedSemester === "all" ||
+        (selectedSemester === "flexible"
+          ? c.semester_fixed === false
+          : c.semester_fixed !== false &&
+            c.semester === Number(selectedSemester))
 
       const matchesCredits =
         selectedCredits === "all" ||

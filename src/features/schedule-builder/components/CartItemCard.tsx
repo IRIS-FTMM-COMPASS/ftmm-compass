@@ -106,7 +106,7 @@ export default function CartItemCard({
           {item.type}
         </StatusLabel>
         <StatusLabel variant="neutral" className={BUILDER_LABEL_CLASS}>
-          SEM {item.semester}
+          {item.semester_fixed === false ? "FLEKSIBEL" : `SEM ${item.semester}`}
         </StatusLabel>
         <StatusLabel variant="neutral" className={BUILDER_LABEL_CLASS}>
           {item.credits} SKS

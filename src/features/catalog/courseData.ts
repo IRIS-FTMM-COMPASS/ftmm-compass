@@ -8,6 +8,7 @@ interface ApiCourseItem {
   name: string
   credits: number
   semester: number
+  semester_fixed?: boolean | null
   type: "Wajib" | "Pilihan"
   parity: "odd" | "even"
   desc?: string
@@ -45,6 +46,7 @@ export async function fetchCatalog(program?: string): Promise<CatalogResult> {
         name: item.name,
         credits: item.credits,
         semester: item.semester,
+        semester_fixed: item.semester_fixed ?? undefined,
         type: item.type,
         parity: item.parity,
         desc: item.desc,
