@@ -1680,7 +1680,7 @@ export default function InstructorMappingPanel({
             </div>
           ) : (
             <div className="space-y-4">
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                 {pageGroups.map((group) => {
                   const pjmk = group.references.find(
                     (item) => item.instructor_role === "pjmk",
@@ -1755,7 +1755,7 @@ export default function InstructorMappingPanel({
                                 {eligibilityLabel(reference)}
                               </p>
                             </div>
-                            <div className="flex flex-wrap gap-2">
+                            <div className="flex flex-wrap gap-2 sm:shrink-0 sm:flex-nowrap">
                               <button
                                 type="button"
                                 aria-label={`Naikkan ${reference.instructor_name}`}

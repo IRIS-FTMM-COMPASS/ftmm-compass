@@ -710,7 +710,12 @@ export default function AdminAccountsPage() {
         <p className="border-b border-border px-4 py-2 text-[11px] text-muted md:hidden">
           Geser tabel ke samping untuk melihat seluruh aksi.
         </p>
-        <div className="overflow-x-auto">
+        <div
+          role="region"
+          aria-label="Tabel daftar akun"
+          tabIndex={0}
+          className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
           <table className="w-full min-w-[520px] text-sm md:min-w-[760px]">
             <thead className="bg-secondary text-left text-xs uppercase tracking-wide text-navy/80">
               <tr>
@@ -1219,7 +1224,12 @@ export default function AdminAccountsPage() {
             ))
           )}
         </div>
-        <div className="mt-4 hidden overflow-x-auto md:block">
+        <div
+          role="region"
+          aria-label="Tabel jejak wewenang admin"
+          tabIndex={0}
+          className="mt-4 hidden overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:block"
+        >
           <table className="w-full min-w-[900px] text-sm">
             <thead className="bg-secondary text-left text-xs uppercase tracking-wide text-navy/80">
               <tr>

@@ -105,6 +105,12 @@ export default function PollingDeadlinePanel() {
   }, [reloadKey])
 
   const selected = periods.find((item) => item.period_id === selectedId) ?? null
+  const dirty =
+    selected !== null &&
+    (startDraft !== toDateTimeLocal(selected.start_date) ||
+      endDraft !== toDateTimeLocal(selected.end_date) ||
+      statusDraft !== selected.status ||
+      maxVotesDraft !== String(selected.max_votes_per_student ?? 3))
 
   useEffect(() => {
     if (!selected) return
@@ -117,7 +123,7 @@ export default function PollingDeadlinePanel() {
 
   const save = async (event: FormEvent) => {
     event.preventDefault()
-    if (!selected || saving) return
+    if (!selected || !dirty || saving) return
     setSaving(true)
     setSaveError(null)
     setNotice(null)
@@ -397,7 +403,7 @@ export default function PollingDeadlinePanel() {
               Belum ada periode survei. Buat periode survei terlebih dahulu.
             </p>
           ) : (
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+            <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
               <ul className="divide-y divide-border rounded-xl border border-border bg-background">
                 {periods.map((period) => (
                   <li key={period.period_id}>
@@ -432,6 +438,13 @@ export default function PollingDeadlinePanel() {
                       </span>
                       <span className="text-xs text-muted">
                         {period.description}
+                      </span>
+                      <span className="text-xs text-muted">
+                        Mulai dibuka: {formatDeadline(period.start_date)}
+                      </span>
+                      <span className="text-xs text-muted">
+                        Maksimal vote: {period.max_votes_per_student} per
+                        mahasiswa
                       </span>
                       <span className="text-xs text-navy">
                         Batas pengisian:{" "}
@@ -514,7 +527,7 @@ export default function PollingDeadlinePanel() {
                   <div className="flex flex-wrap items-center gap-3">
                     <button
                       type="submit"
-                      disabled={saving}
+                      disabled={!dirty || saving}
                       className={cn(
                         buttonClass,
                         "brand-gradient text-white hover:brightness-105",

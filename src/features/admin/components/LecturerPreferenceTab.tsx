@@ -132,7 +132,7 @@ export default function LecturerPreferenceTab() {
           disabled={loading || !periodId}
           className={cn(
             statusButtonClass,
-            "inline-flex items-center gap-2 border border-border bg-surface text-navy hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60",
+            "inline-flex w-full items-center justify-center gap-2 border border-border bg-surface text-navy hover:bg-accent disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto",
           )}
         >
           <RefreshCw className="h-4 w-4" aria-hidden />

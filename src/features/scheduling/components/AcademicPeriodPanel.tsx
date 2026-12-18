@@ -37,6 +37,20 @@ function oppositeTerm(term: string): "ganjil" | "genap" {
   return term === "genap" ? "ganjil" : "genap"
 }
 
+function formatPeriodDate(value: string | null): string {
+  if (!value) return "-"
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value)
+  if (!match) return value
+  const date = new Date(
+    Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])),
+  )
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat("id-ID", {
+    dateStyle: "long",
+    timeZone: "UTC",
+  }).format(date)
+}
+
 interface PendingPeriodUpdate {
   period: AdminAcademicPeriodItem
   payload: AcademicPeriodUpdatePayload
@@ -327,7 +341,8 @@ export default function AcademicPeriodPanel() {
                   {periodLabel(period)}
                 </p>
                 <p className="text-xs text-muted">
-                  {period.start_date ?? "-"} s.d. {period.end_date ?? "-"}
+                  {formatPeriodDate(period.start_date)} s.d.{" "}
+                  {formatPeriodDate(period.end_date)}
                 </p>
               </div>
               {period.is_active ? (

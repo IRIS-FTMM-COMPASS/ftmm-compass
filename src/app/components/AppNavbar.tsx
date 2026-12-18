@@ -40,10 +40,13 @@ export default function AppNavbar({
   }, [visiblePage])
 
   const isProfileActive = visiblePage === "profile"
+  const hasDenseNav = navItems.length > 5
+  const desktopNavVisibility = "hidden xl:flex"
+  const mobileMenuVisibility = "xl:hidden"
 
   return (
     <header className="relative z-40 flex-shrink-0 border-b border-border bg-surface">
-      <div className="flex min-h-16 flex-wrap items-center gap-2 px-4 py-2 md:gap-3 md:px-6">
+      <div className="flex min-h-16 items-center gap-2 px-3 py-2 min-[360px]:px-4 md:gap-3 md:px-6">
         <a
           href={pageUrlWithContext(homePage)}
           onClick={(event) => onNavigate(event, homePage)}
@@ -55,7 +58,11 @@ export default function AppNavbar({
 
         <nav
           aria-label="Navigasi utama"
-          className="mx-auto hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-1 lg:flex"
+          className={cn(
+            "mx-auto min-w-0 flex-1 flex-nowrap items-center justify-center",
+            hasDenseNav ? "gap-0.5" : "gap-1",
+            desktopNavVisibility,
+          )}
         >
           {navItems.map((item) => {
             const isActive = visiblePage === item.id
@@ -67,7 +74,8 @@ export default function AppNavbar({
                 onClick={(event) => onNavigate(event, item.id as Page)}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "inline-flex min-h-9 items-center whitespace-nowrap rounded-full px-2.5 text-[13px] font-semibold transition-colors",
+                  "inline-flex min-h-9 items-center whitespace-nowrap rounded-full text-[13px] font-semibold transition-colors",
+                  hasDenseNav ? "px-2" : "px-2.5",
 
                   isActive
                     ? "bg-blue-50 text-blue-800"
@@ -80,16 +88,17 @@ export default function AppNavbar({
           })}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3 lg:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-2 md:gap-3 xl:ml-0">
           <NotificationDropdown currentUser={user} />
 
           <a
             href={pageUrlWithContext("profile")}
             onClick={(event) => onNavigate(event, "profile")}
+            aria-label="Buka halaman profil"
             aria-current={isProfileActive ? "page" : undefined}
             title="Buka Halaman Profil Pengguna"
             className={cn(
-              "flex min-h-9 items-center gap-2.5 rounded-full p-1 pr-1 transition-colors md:pr-3",
+              "hidden min-h-9 items-center gap-2.5 rounded-full p-1 transition-colors sm:flex md:pr-3",
 
               isProfileActive
                 ? "bg-blue-50 text-navy"
@@ -111,7 +120,12 @@ export default function AppNavbar({
                 <User className="h-4 w-4" aria-hidden="true" />
               )}
             </span>
-            <span className="hidden min-w-0 text-left md:block">
+            <span
+              className={cn(
+                "hidden min-w-0 text-left",
+                hasDenseNav ? "min-[1440px]:block" : "md:block",
+              )}
+            >
               <span className="block max-w-[150px] truncate text-sm font-medium text-foreground">
                 {user?.full_name || "Mahasiswa FTMM"}
               </span>
@@ -129,7 +143,7 @@ export default function AppNavbar({
             onClick={onLogoutRequest}
             title="Keluar / Logout dari Sesi"
             aria-label="Logout"
-            className="inline-flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full border border-input text-muted transition-colors hover:border-danger/40 hover:bg-danger-bg hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+            className="hidden min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full border border-input text-muted transition-colors hover:border-danger/40 hover:bg-danger-bg hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 sm:inline-flex"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -140,7 +154,10 @@ export default function AppNavbar({
             aria-expanded={mobileOpen}
             aria-controls="app-mobile-nav"
             aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
-            className="flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-navy lg:hidden"
+            className={cn(
+              "flex min-h-9 min-w-11 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-navy",
+              mobileMenuVisibility,
+            )}
           >
             {mobileOpen ? (
               <X className="h-5 w-5" aria-hidden="true" />
@@ -155,8 +172,31 @@ export default function AppNavbar({
         <nav
           id="app-mobile-nav"
           aria-label="Navigasi utama mobile"
-          className="border-t border-border px-4 py-3 lg:hidden"
+          className={cn(
+            "border-t border-border px-4 py-3",
+            mobileMenuVisibility,
+          )}
         >
+          <div className="mb-3 flex items-center gap-2.5 rounded-xl bg-background px-3 py-2 sm:hidden">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 font-heading text-xs font-bold text-navy">
+              {user?.full_name ? (
+                getInitials(user.full_name)
+              ) : (
+                <User className="h-4 w-4" aria-hidden="true" />
+              )}
+            </span>
+            <span className="min-w-0 text-left">
+              <span className="block truncate text-sm font-semibold text-foreground">
+                {user?.full_name || "Mahasiswa FTMM"}
+              </span>
+              <span className="block truncate font-mono text-[11px] text-muted">
+                {user?.academic_identifier ||
+                  user?.student_profile?.student_number ||
+                  user?.email ||
+                  user?.role}
+              </span>
+            </span>
+          </div>
           <div className="space-y-1">
             {navItems.map((item) => {
               const Icon = item.icon
@@ -170,7 +210,7 @@ export default function AppNavbar({
                   onClick={(event) => onNavigate(event, item.id as Page)}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "flex min-h-9 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors",
+                    "flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors",
 
                     isActive
                       ? "bg-blue-50 text-blue-800"
@@ -182,6 +222,33 @@ export default function AppNavbar({
                 </a>
               )
             })}
+          </div>
+          <div className="mt-3 space-y-1 border-t border-border pt-3 sm:hidden">
+            <a
+              href={pageUrlWithContext("profile")}
+              onClick={(event) => onNavigate(event, "profile")}
+              aria-current={isProfileActive ? "page" : undefined}
+              className={cn(
+                "flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-sm font-semibold transition-colors",
+                isProfileActive
+                  ? "bg-blue-50 text-blue-800"
+                  : "text-foreground hover:bg-accent",
+              )}
+            >
+              <User className="h-5 w-5 shrink-0" aria-hidden="true" />
+              Profil Saya
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false)
+                onLogoutRequest()
+              }}
+              className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3.5 text-left text-sm font-semibold text-orange transition-colors hover:bg-orange/10"
+            >
+              <LogOut className="h-5 w-5 shrink-0" aria-hidden="true" />
+              Keluar
+            </button>
           </div>
         </nav>
       )}

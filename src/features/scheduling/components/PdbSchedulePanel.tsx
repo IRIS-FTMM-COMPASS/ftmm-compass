@@ -57,8 +57,22 @@ function toDraft(response: PdbScheduleResponse): DraftEntry[] {
   }))
 }
 
+function toPayload(entries: DraftEntry[]): PdbScheduleEntryInput[] {
+  return entries.map((entry) => ({
+    course_id: entry.course_id,
+    class_label: entry.class_label.trim() || "A",
+    day_of_week: entry.day_of_week,
+    start_hour: entry.start_hour,
+    end_hour: entry.end_hour,
+    room_name: entry.room_name.trim(),
+    lecturer_id: entry.lecturer_id || null,
+    notes: entry.notes ?? null,
+  }))
+}
+
 export default function PdbSchedulePanel() {
   const [entries, setEntries] = useState<DraftEntry[]>([])
+  const [savedSnapshot, setSavedSnapshot] = useState("[]")
   const [meta, setMeta] = useState<PdbScheduleResponse["meta"] | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -75,7 +89,9 @@ export default function PdbSchedulePanel() {
       .getPdbSchedule()
       .then((response) => {
         if (!active) return
-        setEntries(toDraft(response))
+        const draft = toDraft(response)
+        setEntries(draft)
+        setSavedSnapshot(JSON.stringify(toPayload(draft)))
         setMeta(response.meta)
       })
       .catch((cause) => {
@@ -121,9 +137,11 @@ export default function PdbSchedulePanel() {
     setNotice(null)
   }
 
+  const dirty = JSON.stringify(toPayload(entries)) !== savedSnapshot
+
   const save = async (event: FormEvent) => {
     event.preventDefault()
-    if (saving) return
+    if (!dirty || saving) return
 
     for (const [index, entry] of entries.entries()) {
       const label = `Baris ${index + 1}`
@@ -405,7 +423,7 @@ export default function PdbSchedulePanel() {
             </button>
             <button
               type="submit"
-              disabled={saving}
+              disabled={!dirty || saving}
               className={cn(
                 buttonClass,
                 "brand-gradient text-white hover:brightness-105",

@@ -94,7 +94,7 @@ export default function CourseResultsList({
                     {currentUser?.role === "admin" && (
                       <button
                         type="button"
-                        title="Edit Mata Kuliah"
+                        title="Ubah Mata Kuliah"
                         onClick={(e) => {
                           e.stopPropagation()
 
@@ -118,7 +118,7 @@ export default function CourseResultsList({
                   {course.category === "prodi" && course.program && (
                     <StatusLabel
                       variant="neutral"
-                      className="bg-blue-600/10 text-blue-600"
+                      className="max-w-full whitespace-normal bg-blue-600/10 text-center leading-snug text-blue-600"
                     >
                       {course.program}
                     </StatusLabel>

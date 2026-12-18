@@ -448,7 +448,7 @@ export default function RoomAdminPanel() {
             </p>
           )}
         </div>
-        {canManage && (
+        {canManage && !formOpen && (
           <button
             type="button"
             onClick={requestOpenCreate}
@@ -830,7 +830,7 @@ export default function RoomAdminPanel() {
                 id="room-filter-building"
                 value={buildingFilter}
                 onChange={(event) => setBuildingFilter(event.target.value)}
-                className="h-9 w-full min-w-0 cursor-pointer rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 sm:w-auto"
+                className="h-11 w-full min-w-0 cursor-pointer rounded-lg border border-border bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 sm:w-auto"
               >
                 <option value="all">Semua gedung</option>
                 {buildingOptions.map((building) => (
@@ -851,7 +851,7 @@ export default function RoomAdminPanel() {
                 id="room-filter-floor"
                 value={floorFilter}
                 onChange={(event) => setFloorFilter(event.target.value)}
-                className="h-9 w-full min-w-0 cursor-pointer rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 sm:w-auto"
+                className="h-11 w-full min-w-0 cursor-pointer rounded-lg border border-border bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 sm:w-auto"
               >
                 <option value="all">Semua lantai</option>
                 {floorOptions.map((floor) => (
@@ -872,7 +872,7 @@ export default function RoomAdminPanel() {
                 id="room-filter-program"
                 value={programFilter}
                 onChange={(event) => setProgramFilter(event.target.value)}
-                className="h-9 w-full min-w-0 cursor-pointer rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 sm:w-auto"
+                className="h-11 w-full min-w-0 cursor-pointer rounded-lg border border-border bg-surface px-3 text-xs font-medium text-foreground transition-colors hover:border-cyan-500 focus:border-blue-700 focus:outline-none focus:ring-1 focus:ring-blue-700 sm:w-auto"
               >
                 <option value="all">Semua prodi</option>
                 <option value="shared">Bersama</option>
@@ -883,43 +883,56 @@ export default function RoomAdminPanel() {
                 ))}
               </select>
             </div>
-            <div
-              role="group"
-              aria-label="Filter status ruangan"
-              className="inline-flex h-11 items-stretch rounded-lg border border-border bg-background p-0.5"
-            >
-              {(
-                [
-                  ["active", "Aktif"],
-                  ["inactive", "Nonaktif"],
-                  ["all", "Semua"],
-                ] as const
-              ).map(([value, label]) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={roomStatus === value}
-                  onClick={() => setRoomStatus(value)}
-                  className={cn(
-                    "cursor-pointer rounded-md px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700",
-                    roomStatus === value
-                      ? "brand-gradient text-white"
-                      : "text-muted hover:text-navy",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
+            <div className="flex w-full flex-col gap-1 sm:w-auto">
+              <span className="text-xs font-semibold text-foreground">
+                Status
+              </span>
+              <div
+                role="group"
+                aria-label="Filter status ruangan"
+                className="inline-flex h-11 items-stretch rounded-lg border border-border bg-surface p-0.5"
+              >
+                {(
+                  [
+                    ["active", "Aktif"],
+                    ["inactive", "Nonaktif"],
+                    ["all", "Semua"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={roomStatus === value}
+                    onClick={() => setRoomStatus(value)}
+                    className={cn(
+                      "cursor-pointer rounded-md px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700",
+                      roomStatus === value
+                        ? "brand-gradient text-white"
+                        : "text-muted hover:text-navy",
+                    )}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[50rem] table-fixed text-left text-sm">
+          <p className="border-b border-border px-4 py-2 text-[11px] text-muted md:hidden">
+            Geser tabel ke samping untuk melihat seluruh kolom dan aksi.
+          </p>
+          <div
+            role="region"
+            aria-label="Tabel daftar ruangan"
+            tabIndex={0}
+            className="overflow-x-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <table className="w-full min-w-[52rem] table-fixed text-left text-sm">
               <caption className="sr-only">
                 Daftar ruangan beserta gedung, lantai, kapasitas, dan statusnya
               </caption>
               <colgroup>
                 <col className="w-[18rem]" />
-                <col className="w-[7rem]" />
+                <col className="w-[9rem]" />
                 <col className="w-[11rem]" />
                 <col className="w-[7rem]" />
                 {canManage && <col className="w-[7rem]" />}

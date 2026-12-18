@@ -36,24 +36,24 @@ export default function PreferenceSummaryTable({
             <col className="w-[15%]" />
             <col className="w-[20%]" />
           </colgroup>
-          <thead>
-            <tr className="border-b border-border text-xs font-semibold text-muted">
-              <th scope="col" className="px-3 py-3">
+          <thead className="bg-secondary text-xs uppercase tracking-wide text-navy/80">
+            <tr>
+              <th scope="col" className="px-3 py-3 font-semibold">
                 Nama dosen
               </th>
-              <th scope="col" className="px-3 py-3">
+              <th scope="col" className="px-3 py-3 font-semibold">
                 Prodi
               </th>
-              <th scope="col" className="px-3 py-3">
+              <th scope="col" className="px-3 py-3 font-semibold">
                 Status
               </th>
-              <th scope="col" className="px-3 py-3 text-right">
+              <th scope="col" className="px-3 py-3 text-right font-semibold">
                 Jam preferensi
               </th>
-              <th scope="col" className="px-3 py-3 text-right">
+              <th scope="col" className="px-3 py-3 text-right font-semibold">
                 Blok tidak tersedia
               </th>
-              <th scope="col" className="px-3 py-3">
+              <th scope="col" className="px-3 py-3 font-semibold">
                 Deadline
               </th>
             </tr>

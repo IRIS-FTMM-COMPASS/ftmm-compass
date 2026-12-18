@@ -93,9 +93,15 @@ export default function OperationalDeadlinePanel() {
     }
   }, [periodId, reloadKey])
 
+  const dirty =
+    settings !== null &&
+    (courseDraft !==
+      toDateTimeLocal(settings.course_management_deadline ?? null) ||
+      pjmkDraft !== toDateTimeLocal(settings.pjmk_deadline ?? null))
+
   const save = async (event: FormEvent) => {
     event.preventDefault()
-    if (!periodId || saving) return
+    if (!periodId || !settings || !dirty || saving) return
     setSaving(true)
     setSaveError(null)
     setNotice(null)
@@ -114,6 +120,10 @@ export default function OperationalDeadlinePanel() {
         pjmk_deadline: pjmkDate?.toISOString() ?? null,
       })
       setSettings(updated)
+      setCourseDraft(
+        toDateTimeLocal(updated.course_management_deadline ?? null),
+      )
+      setPjmkDraft(toDateTimeLocal(updated.pjmk_deadline ?? null))
       setNotice(
         "Batas Kelola MK dan PJMK tersimpan. Penjadwalan otomatis dapat dimulai setelah batas preferensi dan batas Kelola MK terlewat serta jadwal PDB terisi.",
       )
@@ -253,7 +263,7 @@ export default function OperationalDeadlinePanel() {
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
-                  disabled={saving}
+                  disabled={!dirty || saving}
                   className={cn(
                     buttonClass,
                     "brand-gradient text-white hover:brightness-105",

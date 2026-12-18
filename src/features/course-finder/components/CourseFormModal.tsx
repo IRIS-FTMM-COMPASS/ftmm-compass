@@ -271,7 +271,7 @@ export default function CourseFormModal({
                 id="course-modal-title"
                 className="font-heading font-bold text-lg brand-gradient bg-clip-text text-transparent"
               >
-                {isEdit ? "Edit Mata Kuliah" : "Tambah Mata Kuliah Baru"}
+                {isEdit ? "Ubah Mata Kuliah" : "Tambah Mata Kuliah Baru"}
               </h3>
               <p className="text-xs text-muted">
                 {isEdit
@@ -283,9 +283,10 @@ export default function CourseFormModal({
           <button
             type="button"
             onClick={requestClose}
-            className="p-1 rounded-lg text-muted hover:text-navy hover:bg-background transition-colors cursor-pointer"
+            aria-label="Tutup formulir"
+            className="inline-flex min-h-9 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted transition-colors hover:bg-accent hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
