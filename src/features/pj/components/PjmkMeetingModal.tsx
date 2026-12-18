@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { AlertCircle, RefreshCw, X } from "lucide-react"
 import ModalShell from "@/shared/ui/course/ModalShell"
 import StatusLabel from "@/shared/ui/StatusLabel"
+import { semesterLabel } from "@/shared/domain/academics"
 import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
 import { apiErrorMessage } from "@/shared/api/client"
 import {
@@ -202,11 +203,9 @@ export default function PjmkMeetingModal({
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <StatusLabel variant="neutral">{item.type}</StatusLabel>
               <StatusLabel variant="neutral">{item.credits} SKS</StatusLabel>
-              {item.semester !== null && (
-                <StatusLabel variant="neutral">
-                  Semester {item.semester}
-                </StatusLabel>
-              )}
+              <StatusLabel variant="neutral">
+                {semesterLabel(item.semester)}
+              </StatusLabel>
             </div>
           </div>
           <button

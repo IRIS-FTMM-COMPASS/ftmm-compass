@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react"
 import { AlertTriangle, CalendarClock, RefreshCw, Search } from "lucide-react"
 import { useSession } from "@/features/auth/session"
 import { apiErrorMessage } from "@/shared/api/client"
-import { semesterMatchesTerm } from "@/shared/domain/academics"
+import { semesterLabel, semesterMatchesTerm } from "@/shared/domain/academics"
 import { cn } from "@/shared/utils"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import {
@@ -134,8 +134,11 @@ export default function CourseManagementPage({
         if (!haystack.includes(needle)) return false
       }
       if (typeFilter !== "all" && item.type !== typeFilter) return false
-      if (semesterFilter !== "all") {
-        if (item.semester === null || item.semester === undefined) return false
+      if (
+        semesterFilter !== "all" &&
+        item.semester !== null &&
+        item.semester !== undefined
+      ) {
         const odd = item.semester % 2 === 1
         if (semesterFilter === "ganjil" && !odd) return false
         if (semesterFilter === "genap" && odd) return false
@@ -408,7 +411,7 @@ export default function CourseManagementPage({
                   )}
                 </span>
                 <span className="mt-auto flex items-baseline justify-between gap-2 border-t border-border pt-2 text-sm text-muted">
-                  <span>Semester {item.semester ?? "-"}</span>
+                  <span>{semesterLabel(item.semester)}</span>
                   <span>{item.credits} SKS</span>
                 </span>
               </button>

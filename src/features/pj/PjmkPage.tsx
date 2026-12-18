@@ -2,6 +2,7 @@ import { useEffect, useState } from "react"
 import { AlertTriangle, CalendarClock, RefreshCw } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
 import StatusLabel from "@/shared/ui/StatusLabel"
+import { semesterLabel } from "@/shared/domain/academics"
 import PjmkMeetingModal from "@/features/pj/components/PjmkMeetingModal"
 import {
   schedulingService,
@@ -156,7 +157,7 @@ export default function PjmkPage() {
                 <StatusLabel variant="neutral">{item.type}</StatusLabel>
               </span>
               <span className="mt-auto flex items-baseline justify-between gap-2 border-t border-border pt-2 text-sm text-muted">
-                <span>Semester {item.semester ?? "-"}</span>
+                <span>{semesterLabel(item.semester)}</span>
                 <span>{item.credits} SKS</span>
               </span>
             </button>

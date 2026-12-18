@@ -11,6 +11,7 @@ import {
 import ModalShell from "@/shared/ui/course/ModalShell"
 import ConfirmDialog from "@/shared/ui/ConfirmDialog"
 import StatusLabel from "@/shared/ui/StatusLabel"
+import { semesterLabel } from "@/shared/domain/academics"
 import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
 import { ApiError, apiErrorMessage } from "@/shared/api/client"
 import { cn } from "@/shared/utils"
@@ -611,7 +612,7 @@ export default function PjCourseManageModal({
               </h2>
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <StatusLabel variant="neutral">
-                  Semester {item.semester ?? "—"}
+                  {semesterLabel(item.semester)}
                 </StatusLabel>
                 <StatusLabel variant="neutral">{item.credits} SKS</StatusLabel>
               </div>

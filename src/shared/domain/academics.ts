@@ -33,6 +33,13 @@ export function semesterMatchesTerm(
   return !term || termOfSemester(semester) === term
 }
 
+/** Label semester; MK pilihan bebas semester tidak punya semester rekomendasi. */
+export function semesterLabel(semester: number | null | undefined): string {
+  return semester === null || semester === undefined
+    ? "Semester fleksibel"
+    : `Semester ${semester}`
+}
+
 export interface AcademicTermSource {
   term: string
   is_pre_krs?: boolean | null
