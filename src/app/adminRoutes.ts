@@ -9,10 +9,6 @@ export const ADMIN_COURSE_TABS = [
 
 export type AdminCoursesTab = (typeof ADMIN_COURSE_TABS)[number]
 
-export const ADMIN_LECTURER_TABS = ["directory", "preferences"] as const
-
-export type AdminLecturersTab = (typeof ADMIN_LECTURER_TABS)[number]
-
 export const SCHEDULING_ADMIN_TABS = ["board", "assignment", "pdb"] as const
 
 export type SchedulingAdminTab = (typeof SCHEDULING_ADMIN_TABS)[number]

@@ -48,12 +48,10 @@ import {
 } from "@/app/routes"
 import {
   ADMIN_COURSE_TABS,
-  ADMIN_LECTURER_TABS,
   SCHEDULING_ADMIN_TABS,
   legacyAdminRedirect,
   readTabParam,
   type AdminCoursesTab,
-  type AdminLecturersTab,
   type SchedulingAdminTab,
 } from "@/app/adminRoutes"
 
@@ -649,13 +647,7 @@ export default function AppShell() {
                   />
                 )}
                 {visiblePage === "admin-lecturers" && isAdmin(user) && (
-                  <LecturerManagementPage
-                    initialTab={readTabParam<AdminLecturersTab>(
-                      window.location.search,
-                      ADMIN_LECTURER_TABS,
-                      "directory",
-                    )}
-                  />
+                  <LecturerManagementPage />
                 )}
                 {visiblePage === "admin-rooms" && isAdmin(user) && (
                   <RoomManagementPage />
