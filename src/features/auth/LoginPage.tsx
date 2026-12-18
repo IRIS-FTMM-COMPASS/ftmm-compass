@@ -249,9 +249,9 @@ function RecoveryCodePanel({
 
 export default function Login({ onLogin }: LoginProps) {
   useEffect(() => {
-    document.documentElement.classList.add("login-scrollbar-hidden")
+    document.documentElement.classList.add("login-scrollbar-subtle")
     return () => {
-      document.documentElement.classList.remove("login-scrollbar-hidden")
+      document.documentElement.classList.remove("login-scrollbar-subtle")
     }
   }, [])
 
