@@ -497,7 +497,12 @@ async def finalize_period(
                 },
             )
 
-    blocks = await load_blocks(db, period_id, active_lecturer_only=True)
+    blocks = await load_blocks(
+        db,
+        period_id,
+        active_lecturer_only=True,
+        exclude_university_courses=True,
+    )
     blocks_by_section = {block.section_id: block for block in blocks}
     hard_conflicts = detect_block_conflicts(blocks, detailed=False)
     if hard_conflicts:
