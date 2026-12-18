@@ -51,6 +51,8 @@ def _make_case(
     capacity=50,
     room_capacity=80,
     room_owner=True,
+    room_prefixes=None,
+    course_name="Mata Kuliah Uji",
     instructor=True,
     with_schedule=False,
     extra_section=False,
@@ -138,7 +140,7 @@ def _make_case(
             lecturer = pool_lecturers[0]
 
         code = f"SC{uuid.uuid4().int % 10000:04d}"
-        course = Course(course_code=code, course_name="Mata Kuliah Uji", is_active=True)
+        course = Course(course_code=code, course_name=course_name, is_active=True)
         db_session.add(course)
         await db_session.flush()
         effective_term = (
@@ -215,8 +217,13 @@ def _make_case(
 
         room_ids = []
         for index in range(room_count):
+            prefix = (
+                room_prefixes[index]
+                if room_prefixes is not None and index < len(room_prefixes)
+                else "RUANG"
+            )
             room = Room(
-                room_code=f"RUANG-{suffix}-{index}",
+                room_code=f"{prefix}-{suffix}-{index}",
                 capacity=room_capacity,
                 owner_study_program_id=(
                     program.study_program_id if room_owner else other_program.study_program_id
@@ -2155,3 +2162,76 @@ def test_solver_keeps_required_courses_apart_but_allows_parallel_same_course():
         )
     # Dua kelas paralel MK wajib yang sama boleh berlangsung bersamaan.
     assert {a1.room.room_id, a2.room.room_id} <= {room1, room2}
+
+
+def test_practical_course_is_assigned_to_lab_room(client, db_session, admin_headers):
+    case = _make_case(
+        client,
+        db_session,
+        course_name="Praktikum Rangkaian Uji",
+        room_count=2,
+        room_prefixes=["GC", "LAB"],
+    )
+    generated = _generate(
+        client,
+        admin_headers,
+        mode="fill_empty",
+        academic_period_id=case["period_id"],
+    )
+    assert generated.status_code == 200, generated.text
+    assert _unassigned(generated.json(), case["section_id"]) is None
+    schedules = _schedules(client, db_session, [case["section_id"]])
+    assert len(schedules) == 1
+    assert schedules[0]["room_name"].startswith("LAB-")
+
+
+def test_practical_course_without_lab_is_unassigned():
+    from features.scheduling.scheduler import ClassTask, RoomOption, solve
+
+    program_id = uuid.uuid4()
+    lecturer_id = uuid.uuid4()
+    task = ClassTask(
+        section_id=uuid.uuid4(),
+        course_code="TEL299",
+        section_code="A",
+        credits=2,
+        capacity=40,
+        study_program_id=program_id,
+        lecturers=(lecturer_id,),
+        requires_lab=True,
+        program_code="TE",
+    )
+    rooms = {
+        program_id: (RoomOption(uuid.uuid4(), "GC-6.05", 60, is_lab=False),)
+    }
+    result = solve([task], rooms, {})
+    assert result.assignments == {}
+    assert result.unassigned == [(task.section_id, "no_lab_room")]
+
+
+def test_solver_prefers_own_program_lab_room():
+    from features.scheduling.scheduler import ClassTask, RoomOption, solve
+
+    program_id = uuid.uuid4()
+    lecturer_id = uuid.uuid4()
+    rooms = {
+        program_id: (
+            RoomOption(uuid.uuid4(), "GC-6.01", 60, is_lab=False),
+            RoomOption(uuid.uuid4(), "LAB-AA", 60, is_lab=True),
+            RoomOption(uuid.uuid4(), "LAB-TE", 60, is_lab=True),
+        )
+    }
+    task = ClassTask(
+        section_id=uuid.uuid4(),
+        course_code="TEE202",
+        section_code="A",
+        credits=2,
+        capacity=40,
+        study_program_id=program_id,
+        lecturers=(lecturer_id,),
+        requires_lab=True,
+        program_code="TE",
+    )
+    result = solve([task], rooms, {})
+    placement = result.assignments[task.section_id]
+    assert placement.room.room_code == "LAB-TE"

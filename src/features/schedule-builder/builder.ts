@@ -132,6 +132,33 @@ export function resolveSectionId(
   return sections[0]?.sectionId ?? null
 }
 
+export interface ActiveTimetableSelection {
+  course_code: string
+  section_id: string
+}
+
+export function buildActiveTimetableSelections(
+  items: BuilderCartItem[],
+  sectionsByCode: Record<string, ClassSection[]>,
+): {
+  selections: ActiveTimetableSelection[]
+  unresolvedCodes: string[]
+} {
+  const selections: ActiveTimetableSelection[] = []
+  const unresolvedCodes: string[] = []
+  items
+    .filter((item) => item.enabled)
+    .forEach((item) => {
+      const sectionId = resolveSectionId(item, sectionsByCode[item.code] ?? [])
+      if (!sectionId) {
+        unresolvedCodes.push(item.code)
+        return
+      }
+      selections.push({ course_code: item.code, section_id: sectionId })
+    })
+  return { selections, unresolvedCodes }
+}
+
 export interface BuilderScheduleResult {
   schedule: ScheduleItem[]
   conflicts: TimetableConflict[]

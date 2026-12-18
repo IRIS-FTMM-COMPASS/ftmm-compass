@@ -9,7 +9,7 @@ import {
 import PlannerHeader from "@/features/degree-planner/components/PlannerHeader"
 import { usePolling } from "@/features/polling/polling"
 import { useAcademicPeriod } from "@/shared/academic-period/academic"
-import { ApiError } from "@/shared/api/client"
+import { ApiError, apiErrorMessage } from "@/shared/api/client"
 import type { ClassSection, Course } from "@/shared/domain/models"
 import { formatTime, TIMETABLE_DAYS } from "@/shared/domain/models"
 import {
@@ -22,8 +22,11 @@ import Toast, { useToast } from "@/shared/ui/Toast"
 import TimetableGrid from "@/shared/timetable/TimetableGrid"
 import { DRAFT_NAME_MAX_LENGTH } from "@/shared/domain/plan"
 import { exportSchedulePdf } from "@/features/schedule-builder/utils/exportSchedulePdf"
+import { timetableService } from "@/features/degree-planner/services/timetableService"
+import { TIMETABLE_UPDATED_EVENT } from "@/features/scheduling/events"
 import {
   activeCartParity,
+  buildActiveTimetableSelections,
   buildBuilderSchedule,
   cartItemFromCourse,
   conflictingCodes,
@@ -62,6 +65,7 @@ export default function ScheduleBuilderPage({
   const [pendingResetDraft, setPendingResetDraft] = useState(false)
 
   const [isExportingSchedule, setIsExportingSchedule] = useState(false)
+  const [isSettingActiveSchedule, setIsSettingActiveSchedule] = useState(false)
 
   const { toast, showToast, dismissToast } = useToast()
 
@@ -274,6 +278,22 @@ export default function ScheduleBuilderPage({
     [conflicts],
   )
 
+  const { selections: activeSelections, unresolvedCodes } = useMemo(
+    () => buildActiveTimetableSelections(cart, sectionsByCode),
+    [cart, sectionsByCode],
+  )
+
+  const activeScheduleBlockedReason =
+    sectionsLoading && unresolvedCodes.length > 0
+      ? "Memuat jadwal kelas."
+      : activeSelections.length === 0
+        ? "Pilih minimal satu mata kuliah yang memiliki kelas."
+        : unresolvedCodes.length > 0
+          ? `Pilih kelas untuk ${unresolvedCodes.join(", ")}.`
+          : conflicts.length > 0
+            ? "Selesaikan bentrok jadwal terlebih dahulu."
+            : null
+
   const inCartCodes = useMemo(
     () => new Set(cart.map((item) => item.code)),
     [cart],
@@ -422,6 +442,22 @@ export default function ScheduleBuilderPage({
     updateCart([])
     setPendingResetDraft(false)
     showToast("Skenario berhasil direset.")
+  }
+
+  const handleSetActiveSchedule = async () => {
+    if (isSettingActiveSchedule || activeScheduleBlockedReason) return
+    setIsSettingActiveSchedule(true)
+    try {
+      await timetableService.replace(activeSelections)
+      window.dispatchEvent(new Event(TIMETABLE_UPDATED_EVENT))
+      showToast("Jadwal aktif berhasil diperbarui.")
+    } catch (error) {
+      showToast(
+        apiErrorMessage(error, "Gagal mengatur jadwal aktif. Coba lagi."),
+      )
+    } finally {
+      setIsSettingActiveSchedule(false)
+    }
   }
 
   const handleDownloadSchedule = async () => {
@@ -579,15 +615,31 @@ export default function ScheduleBuilderPage({
               >
                 Pratinjau Jadwal Mingguan
               </h3>
-              <button
-                type="button"
-                onClick={() => void handleDownloadSchedule()}
-                disabled={isExportingSchedule}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 print:hidden"
-              >
-                <Download className="h-4 w-4" aria-hidden="true" />
-                {isExportingSchedule ? "Menyiapkan PDF..." : "Unduh Jadwal"}
-              </button>
+              <div className="flex flex-wrap items-center justify-end gap-2 print:hidden">
+                <button
+                  type="button"
+                  onClick={() => void handleSetActiveSchedule()}
+                  disabled={
+                    isSettingActiveSchedule ||
+                    activeScheduleBlockedReason !== null
+                  }
+                  title={activeScheduleBlockedReason ?? undefined}
+                  className="inline-flex h-8 cursor-pointer items-center rounded-full bg-navy px-3 text-xs font-semibold text-white transition-colors hover:bg-navy-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {isSettingActiveSchedule
+                    ? "Menyimpan..."
+                    : "Atur sebagai Jadwal Aktif"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleDownloadSchedule()}
+                  disabled={isExportingSchedule}
+                  className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary hover:text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 print:hidden"
+                >
+                  <Download className="h-4 w-4" aria-hidden="true" />
+                  {isExportingSchedule ? "Menyiapkan PDF..." : "Unduh Jadwal"}
+                </button>
+              </div>
             </div>
             <TimetableGrid
               schedule={schedule}

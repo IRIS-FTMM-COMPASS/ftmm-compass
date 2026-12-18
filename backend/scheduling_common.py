@@ -5,6 +5,7 @@ tidak mengimpor modul router/endpoint lain agar dapat dipakai solver, papan
 jadwal, dan admin tanpa siklus impor.
 """
 
+import re
 from uuid import UUID
 
 from sqlalchemy import func, or_, select
@@ -52,6 +53,29 @@ def non_scheduled_course_ids():
     return select(Course.course_id).where(
         or_(*(lowered.contains(term) for term in NON_SCHEDULED_COURSE_TERMS))
     )
+
+
+def is_practical_course_name(course_name: str | None) -> bool:
+    """MK praktikum wajib dijadwalkan di ruang laboratorium."""
+    normalized = " ".join((course_name or "").lower().split())
+    return bool(re.search(r"\bpraktikum\b", normalized))
+
+
+def is_lab_room_code(room_code: str | None) -> bool:
+    """Ruang lab: kode berawalan LAB- atau ruang lab gedung Nani berpola 10.RN."""
+    code = (room_code or "").strip().upper()
+    return code.startswith("LAB-") or bool(re.fullmatch(r"\d+\.[A-Z]{2,5}", code))
+
+
+def lab_room_matches_program(
+    room_code: str | None, program_code: str | None
+) -> bool:
+    """Lab prodi sendiri: LAB-<PRODI> atau ruang berpola <nomor>.<PRODI>."""
+    code = (room_code or "").strip().upper()
+    program = (program_code or "").strip().upper()
+    if not code or not program:
+        return False
+    return code == f"LAB-{program}" or code.endswith(f".{program}")
 
 
 START_HOUR_MIN = 7

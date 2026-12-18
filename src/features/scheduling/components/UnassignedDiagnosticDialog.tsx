@@ -8,6 +8,14 @@ interface DiagnosticCopy {
 }
 
 function diagnosticCopy(item: UnassignedItem): DiagnosticCopy {
+  if (item.reason_code === "no_lab_room") {
+    return {
+      title: "Ruang laboratorium belum tersedia",
+      guidance:
+        "MK praktikum belum mendapatkan ruang laboratorium dengan kapasitas yang memenuhi. Tinjau data ruang laboratorium atau kapasitas kelas.",
+    }
+  }
+
   if (
     item.action === "open_room_detail" ||
     item.reason_code === "room_capacity" ||

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { ClassSection } from "@/shared/domain/models"
 import {
   activeCartParity,
+  buildActiveTimetableSelections,
   buildBuilderSchedule,
   cartItemFromCourse,
   conflictingCodes,
@@ -120,6 +121,56 @@ describe("buildBuilderSchedule", () => {
 
     expect(schedule.map((entry) => entry.code)).toEqual(["IF101"])
     expect(conflicts).toHaveLength(0)
+  })
+})
+
+describe("buildActiveTimetableSelections", () => {
+  it("maps enabled items to their resolved sections", () => {
+    const items = [
+      item(),
+      item({
+        courseId: "c2",
+        code: "IF102",
+        enabled: false,
+        sectionId: "s2",
+      }),
+      item({
+        courseId: "c3",
+        code: "IF103",
+        enabled: true,
+        sectionId: "stale",
+      }),
+    ]
+    const sectionsByCode = {
+      IF101: [section("s1", "A1", "Senin", 7, 9)],
+      IF102: [section("s2", "B1", "Selasa", 10, 12)],
+      IF103: [section("s3", "C1", "Rabu", 13, 15)],
+    }
+
+    expect(buildActiveTimetableSelections(items, sectionsByCode)).toEqual({
+      selections: [
+        { course_code: "IF101", section_id: "s1" },
+        { course_code: "IF103", section_id: "s3" },
+      ],
+      unresolvedCodes: [],
+    })
+  })
+
+  it("reports enabled items that have no resolved section", () => {
+    const items = [
+      item(),
+      item({ courseId: "c2", code: "IF102", enabled: true, sectionId: null }),
+    ]
+
+    expect(
+      buildActiveTimetableSelections(items, {
+        IF101: [section("s1", "A1", "Senin", 7, 9)],
+        IF102: [],
+      }),
+    ).toEqual({
+      selections: [{ course_code: "IF101", section_id: "s1" }],
+      unresolvedCodes: ["IF102"],
+    })
   })
 })
 

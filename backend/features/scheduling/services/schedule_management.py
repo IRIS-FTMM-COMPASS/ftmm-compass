@@ -41,7 +41,13 @@ from schemas import (
     FinalizeWarning,
     UnlockRequest,
 )
-from scheduling_common import all_study_program_ids, hour_end, is_valid_block
+from scheduling_common import (
+    all_study_program_ids,
+    hour_end,
+    is_lab_room_code,
+    is_practical_course_name,
+    is_valid_block,
+)
 
 from ..scheduler import (
     DEFAULT_SECTION_CAPACITY,
@@ -373,6 +379,14 @@ async def move_class(
             "Kapasitas ruang kurang dari kapasitas kelas.",
             "insufficient_capacity",
         )
+    if is_practical_course_name(block.course_name) and not is_lab_room_code(
+        room.room_code
+    ):
+        return field_failure(
+            "room_id",
+            "MK praktikum wajib dijadwalkan di ruang laboratorium.",
+            "room_must_be_lab",
+        )
 
     if not is_valid_block(payload.start_hour, block.credits):
         return field_failure(
@@ -504,6 +518,29 @@ async def finalize_period(
         exclude_university_courses=True,
     )
     blocks_by_section = {block.section_id: block for block in blocks}
+    non_lab_practicals = [
+        block
+        for block in blocks
+        if is_practical_course_name(block.course_name)
+        and block.day_of_week
+        and block.end_hour > block.start_hour
+        and block.room_key
+        and not is_lab_room_code(block.room_label)
+    ]
+    if non_lab_practicals:
+        return _failure(
+            UNPROCESSABLE,
+            "practical_room_required",
+            "MK praktikum wajib dijadwalkan di ruang laboratorium.",
+            [
+                {
+                    "class_section_id": str(block.section_id),
+                    "course_code": block.course_code,
+                    "room_code": block.room_label,
+                }
+                for block in non_lab_practicals
+            ],
+        )
     hard_conflicts = detect_block_conflicts(blocks, detailed=False)
     if hard_conflicts:
         payload = [conflict.model_dump() for conflict in hard_conflicts]
