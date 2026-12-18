@@ -116,7 +116,6 @@ export default function CourseFinder({
       <CourseFilterBar
         filters={filters}
         currentUser={currentUser}
-        isPreKrs={academicPeriod?.is_pre_krs === true}
         onCreateCourse={() => {
           setEditingCourse(null)
           setIsCourseFormOpen(true)

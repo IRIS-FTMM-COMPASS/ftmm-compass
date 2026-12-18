@@ -17,7 +17,9 @@ describe("AcademicPhaseBanner", () => {
     )
 
     expect(html).toContain("Masa pra-KRS")
-    expect(html).toContain("Ketersediaan MK: semester berikutnya.")
+    expect(html).toContain(
+      "Mata kuliah aktif mengacu pada semester berikutnya.",
+    )
     expect(html).toContain("bg-blue-50")
     expect(html).toContain("min-h-5")
     expect(html).not.toContain("Kelola periode")

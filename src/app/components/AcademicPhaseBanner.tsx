@@ -25,7 +25,7 @@ export default function AcademicPhaseBanner({
           Masa pra-KRS
         </StatusLabel>
         <p className="min-w-0 flex-1 text-xs font-medium leading-4 text-navy sm:text-[13px] sm:leading-5">
-          Ketersediaan MK: semester berikutnya.
+          Mata kuliah aktif mengacu pada semester berikutnya.
         </p>
         {manageHref && (
           <a
