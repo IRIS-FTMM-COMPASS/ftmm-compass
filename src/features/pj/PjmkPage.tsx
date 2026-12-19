@@ -3,9 +3,13 @@ import { AlertTriangle, CalendarClock, RefreshCw } from "lucide-react"
 import { apiErrorMessage } from "@/shared/api/client"
 import StatusLabel from "@/shared/ui/StatusLabel"
 import { semesterLabel } from "@/shared/domain/academics"
-import PjmkMeetingModal from "@/features/pj/components/PjmkMeetingModal"
+import { cn } from "@/shared/utils"
+import PjmkMeetingModal, {
+  FIXED_MATERIALS,
+} from "@/features/pj/components/PjmkMeetingModal"
 import {
   schedulingService,
+  type MyPjmkClass,
   type MyPjmkItem,
 } from "@/features/scheduling/schedulingService"
 
@@ -19,11 +23,60 @@ function formatDeadline(value?: string | null): string {
   }).format(date)
 }
 
+interface MeetingProgress {
+  filled: number
+  total: number
+}
+
+function meetingProgress(classes: MyPjmkClass[]): MeetingProgress {
+  let filled = 0
+  let total = 0
+  for (const entry of classes) {
+    for (const meeting of entry.meetings) {
+      if (FIXED_MATERIALS[meeting.meeting_number] !== undefined) continue
+      total += 1
+      if (meeting.material?.trim() && meeting.instructor_reference_id) {
+        filled += 1
+      }
+    }
+  }
+  return { filled, total }
+}
+
+function ProgressBadge({ filled, total }: MeetingProgress) {
+  const done = filled >= total
+  const partial = !done && filled > 0
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-bold",
+        done && "border-success/40 text-success",
+        partial && "border-warning/40 text-warning",
+        !done && !partial && "border-border text-muted",
+      )}
+    >
+      <span
+        aria-hidden="true"
+        className={cn(
+          "h-1.5 w-1.5 rounded-full",
+          done && "bg-success",
+          partial && "bg-warning",
+          !done && !partial && "bg-muted",
+        )}
+      />
+      {`${done ? "Sudah diisi" : partial ? "Sebagian" : "Belum diisi"}, ${filled}/${total}`}
+    </span>
+  )
+}
+
 export default function PjmkPage() {
   const [state, setState] = useState<
     "loading" | "error" | "assigned" | "not-pjmk"
   >("loading")
   const [items, setItems] = useState<MyPjmkItem[]>([])
+  const [progressByCourse, setProgressByCourse] = useState<
+    Record<string, MeetingProgress>
+  >({})
   const [deadline, setDeadline] = useState<string | null>(null)
   const [deadlinePassed, setDeadlinePassed] = useState(false)
   const [selected, setSelected] = useState<MyPjmkItem | null>(null)
@@ -34,6 +87,7 @@ export default function PjmkPage() {
     let active = true
     setState("loading")
     setError(null)
+    setProgressByCourse({})
     schedulingService
       .getMyPjmk()
       .then((response) => {
@@ -42,6 +96,31 @@ export default function PjmkPage() {
         setDeadline(response.meta?.pjmk_deadline ?? null)
         setDeadlinePassed(Boolean(response.meta?.deadline_passed))
         setState(response.data.length > 0 ? "assigned" : "not-pjmk")
+        const courses = response.data
+        if (courses.length > 0) {
+          // shortcut: one detail request per course; add a batch field to the list endpoint if N grows
+          Promise.all(
+            courses.map((course) =>
+              schedulingService
+                .getMyPjmkDetail(course.curriculum_course_id)
+                .then(
+                  (detail) =>
+                    [
+                      course.curriculum_course_id,
+                      meetingProgress(detail.data.classes),
+                    ] as const,
+                )
+                .catch(() => null),
+            ),
+          ).then((entries) => {
+            if (!active) return
+            const next: Record<string, MeetingProgress> = {}
+            for (const entry of entries) {
+              if (entry) next[entry[0]] = entry[1]
+            }
+            setProgressByCourse(next)
+          })
+        }
       })
       .catch((cause) => {
         if (!active) return
@@ -146,8 +225,15 @@ export default function PjmkPage() {
               className="flex min-h-36 flex-col gap-3 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-navy/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:border-border"
             >
               <span className="min-w-0">
-                <span className="block font-mono text-sm font-bold text-navy">
-                  {item.course_code}
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-sm font-bold text-navy">
+                    {item.course_code}
+                  </span>
+                  {progressByCourse[item.curriculum_course_id]?.total ? (
+                    <ProgressBadge
+                      {...progressByCourse[item.curriculum_course_id]}
+                    />
+                  ) : null}
                 </span>
                 <span className="mt-1 block text-sm font-semibold text-foreground line-clamp-2">
                   {item.course_name}
