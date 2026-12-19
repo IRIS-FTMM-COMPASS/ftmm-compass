@@ -5,6 +5,7 @@ Router per resource ada di `api/`; setiap router dipasang dua kali: `/api/v1`
 """
 
 import os
+import time
 from contextlib import asynccontextmanager
 
 import httpx
@@ -96,6 +97,28 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# Registered after CORS/SlowAPI so it wraps them and also logs preflight and 429 responses.
+@app.middleware("http")
+async def log_api_request(request: Request, call_next):
+    started = time.perf_counter()
+    try:
+        response = await call_next(request)
+    except Exception:
+        elapsed_ms = (time.perf_counter() - started) * 1000
+        print(
+            f"[API] {request.method} {request.url.path} -> 500 ({elapsed_ms:.0f}ms)",
+            flush=True,
+        )
+        raise
+    elapsed_ms = (time.perf_counter() - started) * 1000
+    print(
+        f"[API] {request.method} {request.url.path} -> "
+        f"{response.status_code} ({elapsed_ms:.0f}ms)",
+        flush=True,
+    )
+    return response
 
 
 def mount_resource(router):
@@ -340,4 +363,4 @@ if __name__ == "__main__":
         print(f"Warning: could not write .backend-port: {e}")
 
     print(f"Starting FTMM Compass Backend Gateway on http://0.0.0.0:{port}")
-    uvicorn.run("app:app", host="0.0.0.0", port=port, reload=True)
+    uvicorn.run("app:app", host="0.0.0.0", port=port, reload=True, access_log=False)
