@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
-    "dev:backend": "uv run --directory backend python -u app.py",
+    "dev": "trap 'exit 0' INT TERM; vite --host 0.0.0.0",
+    "dev:backend": "trap 'exit 0' INT TERM; uv run --directory backend python -u app.py",
     "dev:all": "concurrently -n backend,frontend -c magenta,cyan \"pnpm dev:backend\" \"pnpm dev\"",
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
