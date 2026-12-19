@@ -33,8 +33,7 @@ export default function PreferenceSummaryTable({
             <col className="w-[12%]" />
             <col className="w-[16%]" />
             <col className="w-[13%]" />
-            <col className="w-[15%]" />
-            <col className="w-[20%]" />
+            <col className="w-[35%]" />
           </colgroup>
           <thead className="bg-secondary text-xs uppercase tracking-wide text-navy/80">
             <tr>
@@ -49,9 +48,6 @@ export default function PreferenceSummaryTable({
               </th>
               <th scope="col" className="px-3 py-3 text-right font-semibold">
                 Jam preferensi
-              </th>
-              <th scope="col" className="px-3 py-3 text-right font-semibold">
-                Blok tidak tersedia
               </th>
               <th scope="col" className="px-3 py-3 font-semibold">
                 Deadline
@@ -84,9 +80,6 @@ export default function PreferenceSummaryTable({
                   </td>
                   <td className="px-3 py-3 text-right tabular-nums">
                     {item.preferred_count}
-                  </td>
-                  <td className="px-3 py-3 text-right tabular-nums">
-                    {item.unavailable_count}
                   </td>
                   <td className="px-3 py-3 text-muted">
                     <div className="truncate" title={deadline}>
@@ -127,12 +120,6 @@ export default function PreferenceSummaryTable({
                 <dt className="text-muted">Jam preferensi</dt>
                 <dd className="mt-0.5 tabular-nums text-foreground">
                   {item.preferred_count}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-muted">Blok tidak tersedia</dt>
-                <dd className="mt-0.5 tabular-nums text-foreground">
-                  {item.unavailable_count}
                 </dd>
               </div>
             </dl>
