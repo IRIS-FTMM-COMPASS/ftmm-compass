@@ -5,6 +5,7 @@ import StatusLabel from "@/shared/ui/StatusLabel"
 import { semesterLabel } from "@/shared/domain/academics"
 import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard"
 import { apiErrorMessage } from "@/shared/api/client"
+import { cn } from "@/shared/utils"
 import {
   schedulingService,
   type MyPjmkClass,
@@ -13,7 +14,7 @@ import {
   type MyPjmkMeeting,
 } from "@/features/scheduling/schedulingService"
 
-const FIXED_MATERIALS: Record<number, string> = { 8: "UTS", 16: "UAS" }
+export const FIXED_MATERIALS: Record<number, string> = { 8: "UTS", 16: "UAS" }
 
 interface DraftClass extends MyPjmkClass {
   meetings: MyPjmkMeeting[]
@@ -24,6 +25,41 @@ function normalizeClasses(classes: MyPjmkClass[]): DraftClass[] {
     ...item,
     meetings: item.meetings.map((meeting) => ({ ...meeting })),
   }))
+}
+
+function meetingStatus(meeting: MyPjmkMeeting): {
+  label: string
+  className: string
+} {
+  const hasMaterial = Boolean(meeting.material?.trim())
+  const hasInstructor = Boolean(meeting.instructor_reference_id)
+  if (hasMaterial && hasInstructor) {
+    return { label: "Terisi", className: "text-success" }
+  }
+  if (hasMaterial || hasInstructor) {
+    return { label: "Sebagian", className: "text-warning" }
+  }
+  return { label: "Kosong", className: "text-muted" }
+}
+
+function ClassMeetingSummary({ entry }: { entry: MyPjmkClass }) {
+  let filled = 0
+  let total = 0
+  for (const meeting of entry.meetings) {
+    if (FIXED_MATERIALS[meeting.meeting_number] !== undefined) continue
+    total += 1
+    if (meeting.material?.trim() && meeting.instructor_reference_id) {
+      filled += 1
+    }
+  }
+  return (
+    <span className="text-xs text-muted">
+      <span className="font-bold text-foreground">
+        {filled}/{total}
+      </span>{" "}
+      pertemuan terisi
+    </span>
+  )
 }
 
 function scheduleSummary(item: MyPjmkClass): string {
@@ -310,12 +346,15 @@ export default function PjmkMeetingModal({
                   className="space-y-3 rounded-xl border border-border bg-background p-4"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <h4
-                      id={`pjmk-class-${entry.class_section_id}`}
-                      className="font-heading text-sm font-bold text-foreground"
-                    >
-                      Kelas {entry.section_code}
-                    </h4>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h4
+                        id={`pjmk-class-${entry.class_section_id}`}
+                        className="font-heading text-sm font-bold text-foreground"
+                      >
+                        Kelas {entry.section_code}
+                      </h4>
+                      <ClassMeetingSummary entry={entry} />
+                    </div>
                     {index > 0 && classes[0] && (
                       <button
                         type="button"
@@ -341,10 +380,23 @@ export default function PjmkMeetingModal({
                       <tbody className="divide-y divide-border">
                         {entry.meetings.map((meeting) => {
                           const fixed = FIXED_MATERIALS[meeting.meeting_number]
+                          const status = meetingStatus(meeting)
                           return (
                             <tr key={meeting.meeting_number}>
-                              <td className="px-3 py-2 font-mono text-xs font-semibold text-navy">
-                                M{meeting.meeting_number}
+                              <td className="px-3 py-2">
+                                <span className="block font-mono text-xs font-semibold text-navy">
+                                  M{meeting.meeting_number}
+                                </span>
+                                {fixed === undefined && (
+                                  <span
+                                    className={cn(
+                                      "mt-0.5 block text-[10px] font-semibold",
+                                      status.className,
+                                    )}
+                                  >
+                                    {status.label}
+                                  </span>
+                                )}
                               </td>
                               <td className="px-3 py-2">
                                 <input
